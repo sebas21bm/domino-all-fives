@@ -17,6 +17,24 @@ namespace DominoAllFives.Contracts.Enums
         [EnumMember]
         UsernameAlreadyExists,
         [EnumMember]
-        EmailAlreadyExists
+        EmailAlreadyExists,
+        [EnumMember]
+        VerificationRequired,
+        [EnumMember]
+        VerificationIncorrect,
+        [EnumMember]
+        VerificationExpired,
+        [EnumMember]
+        VerificationAttemptsExhausted,
+        [EnumMember]
+        VerificationUnavailable,
+        [EnumMember]
+        VerificationWait,
+        [EnumMember]
+        VerificationMailUnavailable,
+        [EnumMember]
+        VerificationMailRejected,
+        [EnumMember]
+        VerificationMailUncertain
     }
 }

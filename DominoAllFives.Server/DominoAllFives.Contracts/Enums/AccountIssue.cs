@@ -15,10 +15,7 @@ namespace DominoAllFives.Contracts.Enums
         Banned,
 
         [EnumMember]
-        Suspended,
-
-        [EnumMember]
-        PlayerNotFound,
+        PlayerNotFound = 3,
 
         [EnumMember]
         IncorrectCurrentPassword,

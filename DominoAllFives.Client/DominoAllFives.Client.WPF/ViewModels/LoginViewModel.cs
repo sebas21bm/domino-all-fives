@@ -239,13 +239,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
                             TitleKey = "MessageAuthentication_msgBannedAccountTitle",
                             MessageKey = "MessageAuthentication_msgBannedAccount" });
                     break;
-                case AccountIssue.Suspended:
-                    _dialogService.ShowDialog(
-                        new DialogRequest {
-                            Type = DialogType.Warning,
-                            TitleKey = "MessageAuthentication_msgSuspendedAccountTitle",
-                            MessageKey = "MessageAuthentication_msgSuspendedAccount" });
-                    break;
                 case AccountIssue.InvalidCredentials:
                     _dialogService.ShowDialog(
                         new DialogRequest {

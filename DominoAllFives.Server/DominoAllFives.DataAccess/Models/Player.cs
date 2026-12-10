@@ -23,8 +23,6 @@ namespace DominoAllFives.DataAccess.Models
             this.GameInvitation1 = new HashSet<GameInvitation>();
             this.MatchHistory = new HashSet<MatchHistory>();
             this.MatchParticipant = new HashSet<MatchParticipant>();
-            this.Report = new HashSet<Report>();
-            this.Report1 = new HashSet<Report>();
             this.VerificationCode = new HashSet<VerificationCode>();
             this.Player1 = new HashSet<Player>();
             this.Player2 = new HashSet<Player>();
@@ -36,8 +34,8 @@ namespace DominoAllFives.DataAccess.Models
         public string PasswordHash { get; set; }
         public string ProfilePicture { get; set; }
         public bool IsGuest { get; set; }
-        public Nullable<System.DateTime> SuspensionUntil { get; set; }
         public bool IsBanned { get; set; }
+        public int ExpulsionCount { get; set; }
         public string PreferredLanguageId { get; set; }
         public bool IsDeleted { get; set; }
         public Nullable<System.DateTime> DeletedAt { get; set; }
@@ -56,10 +54,6 @@ namespace DominoAllFives.DataAccess.Models
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<MatchParticipant> MatchParticipant { get; set; }
         public virtual PlayerStats PlayerStats { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Report> Report { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Report> Report1 { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<VerificationCode> VerificationCode { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

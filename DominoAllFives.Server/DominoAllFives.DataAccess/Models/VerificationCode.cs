@@ -22,6 +22,9 @@ namespace DominoAllFives.DataAccess.Models
         public System.DateTime ExpiresAt { get; set; }
         public bool IsUsed { get; set; }
         public int AttemptCount { get; set; }
+        public Nullable<System.Guid> VerificationContext { get; set; }
+        public Nullable<System.Guid> SendReservation { get; set; }
+        public Nullable<System.DateTime> ResendAfter { get; set; }
         public Nullable<int> IdPlayer { get; set; }
     
         public virtual Player Player { get; set; }

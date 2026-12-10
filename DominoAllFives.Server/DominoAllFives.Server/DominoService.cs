@@ -161,14 +161,27 @@ namespace DominoAllFives.Server
     public partial class DominoService : IRegistrationService
     {
         /// <inheritdoc/>
-        public PlayerAccount Register(AccountRegistration registrationData)
+        public int SendRegistrationCode(AccountRegistration registrationData, Guid verificationContext)
+        {
+            return ExecuteRegistration(() =>
+                new RegistrationController().SendRegistrationCode(registrationData, verificationContext));
+        }
+
+        /// <inheritdoc/>
+        public PlayerAccount Register(
+            AccountRegistration registrationData, Guid verificationContext, string verificationCode)
+        {
+            PlayerAccount account = ExecuteRegistration(() => new RegistrationController()
+                .Register(registrationData, verificationContext, verificationCode));
+            account.SetSessionKey(SessionManager.CreateSession(account.PlayerId));
+            return account;
+        }
+
+        private T ExecuteRegistration<T>(Func<T> operation)
         {
             try
             {
-                RegistrationController controller = new RegistrationController();
-                PlayerAccount account = controller.Register(registrationData);
-                account.SetSessionKey(SessionManager.CreateSession(account.PlayerId));
-                return account;
+                return operation();
             }
             catch (RegistrationRuleException ex)
             {
@@ -178,7 +191,7 @@ namespace DominoAllFives.Server
                     ex.Issue);
                 throw new FaultException<RegistrationIssue>(ex.Issue);
             }
-            catch (ArgumentNullException ex) when (ex.ParamName == nameof(registrationData))
+            catch (ArgumentNullException ex) when (ex.ParamName == "registrationData")
             {
                 _logger.LogDebug(ex, "Registration rejected an incomplete request.");
                 throw new FaultException<RegistrationIssue>(

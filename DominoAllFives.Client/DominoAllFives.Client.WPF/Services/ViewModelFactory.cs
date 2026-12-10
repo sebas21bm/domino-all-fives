@@ -5,6 +5,7 @@ using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFives.Client.WPF.Services.Wcf.Services;
 using DominoAllFives.Client.WPF.ViewModels;
 using DominoAllFives.Client.WPF.ViewModels.Base;
+using DominoAllFivesService;
 
 namespace DominoAllFives.Client.WPF.Services
 {
@@ -83,17 +84,21 @@ namespace DominoAllFives.Client.WPF.Services
         }
 
         public RegisterAccountViewModel CreateRegisterAccount(
-            Action onRegistrationSuccess,
+            Action<AccountRegistration> onVerify,
             Action onCancel)
         {
-            RegisterAccountViewModel viewModel = new RegisterAccountViewModel(
-                _playerSession,
-                onRegistrationSuccess,
-                onCancel);
-            viewModel.Initialize(
-                _dialogService,
-                _registrationClient,
-                LoggerFactoryProvider.CreateLogger<RegisterAccountViewModel>());
+            RegisterAccountViewModel viewModel = new RegisterAccountViewModel(onVerify, onCancel);
+            viewModel.Initialize(_dialogService);
+            return viewModel;
+        }
+
+        public VerifyEmailViewModel CreateVerifyEmail(
+            AccountRegistration registration, Action onRegistered, Action onBack, Action onLogin)
+        {
+            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(
+                registration, _playerSession, onRegistered, onBack, onLogin);
+            viewModel.Initialize(_registrationClient, _dialogService,
+                LoggerFactoryProvider.CreateLogger<VerifyEmailViewModel>());
             return viewModel;
         }
 
@@ -144,7 +149,7 @@ namespace DominoAllFives.Client.WPF.Services
             {
                 case nameof(HomePageViewModel):
                     HomePageViewModel homePage = new HomePageViewModel(_playerSession);
-                    homePage.Initialize(_navigationService, this);
+                    homePage.Initialize(_navigationService, this, _dialogService);
                     viewModel = homePage;
                     break;
                 case nameof(MainMenuViewModel):

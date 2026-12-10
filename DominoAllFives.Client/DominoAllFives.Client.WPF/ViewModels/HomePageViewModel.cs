@@ -5,6 +5,7 @@ using DominoAllFives.Client.WPF.Localization;
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.Services;
 using DominoAllFives.Client.WPF.ViewModels.Base;
+using DominoAllFivesService;
 
 namespace DominoAllFives.Client.WPF.ViewModels
 {
@@ -12,6 +13,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
     {
         private IFrameNavigationService _navigationService;
         private ViewModelFactory _viewModelFactory;
+        private IDialogService _dialogService;
         private ViewModelBase _currentModal;
         private bool _isModalVisible;
         private string _selectedLanguage;
@@ -86,10 +88,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public void Initialize(
             IFrameNavigationService navigationService,
-            ViewModelFactory viewModelFactory)
+            ViewModelFactory viewModelFactory,
+            IDialogService dialogService)
         {
             _navigationService = navigationService;
             _viewModelFactory = viewModelFactory;
+            _dialogService = dialogService;
         }
 
         private void OnLanguageChanged(string cultureCode)
@@ -122,15 +126,37 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void OpenRegisterModal()
         {
             CurrentModal = _viewModelFactory.CreateRegisterAccount(
-                OpenUploadProfilePictureModal,
-                CloseModal);
+                OpenVerificationModal,
+                OpenLoginModal);
             IsModalVisible = true;
+        }
+
+        private void OpenVerificationModal(AccountRegistration registration)
+        {
+            ViewModelBase registerModal = CurrentModal;
+            VerifyEmailViewModel verification = _viewModelFactory.CreateVerifyEmail(
+                registration, OpenUploadProfilePictureModal,
+                () => CurrentModal = registerModal, OpenLoginModal);
+            CurrentModal = verification;
+            verification.ResendCodeCommand.Execute(null);
         }
 
         private void OpenUploadProfilePictureModal()
         {
-            CurrentModal = _viewModelFactory.CreateUploadProfilePicture(OnLoginSuccess, CloseModal);
+            CurrentModal = _viewModelFactory.CreateUploadProfilePicture(
+                FinishRegistration, FinishRegistration);
             IsModalVisible = true;
+        }
+
+        private void FinishRegistration()
+        {
+            _dialogService.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Success,
+                TitleKey = "MessageAccount_msgAccountCreatedTitle",
+                MessageKey = "MessageAccount_msgAccountCreated",
+                OnAccept = OnLoginSuccess
+            });
         }
 
         private void OpenRecoverModal()

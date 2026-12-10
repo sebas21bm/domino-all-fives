@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="urn:domino-all-fives:services" elementFormDefault="qualified" targetNamespace="urn:domino-all-fives:services" xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:import schemaLocation="Schema2.xsd" namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain" />
+  <xs:import schemaLocation="Schema1.xsd" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:element name="LoginWithAccount">
     <xs:complexType>
       <xs:sequence>
@@ -15,10 +16,27 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="SendRegistrationCode">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain" minOccurs="0" name="registrationData" nillable="true" type="q3:AccountRegistration" />
+        <xs:element xmlns:q4="http://schemas.microsoft.com/2003/10/Serialization/" minOccurs="0" name="verificationContext" type="q4:guid" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SendRegistrationCodeResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="SendRegistrationCodeResult" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="Register">
     <xs:complexType>
       <xs:sequence>
         <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain" minOccurs="0" name="registrationData" nillable="true" type="q3:AccountRegistration" />
+        <xs:element xmlns:q4="http://schemas.microsoft.com/2003/10/Serialization/" minOccurs="0" name="verificationContext" type="q4:guid" />
+        <xs:element minOccurs="0" name="verificationCode" nillable="true" type="xs:string" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

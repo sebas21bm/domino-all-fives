@@ -19,16 +19,13 @@ namespace DominoAllFives.DataAccess.Models
         {
             this.GameInvitation = new HashSet<GameInvitation>();
             this.MatchParticipant = new HashSet<MatchParticipant>();
-            this.Report = new HashSet<Report>();
         }
     
         public int IdGame { get; set; }
         public byte MaxPlayers { get; set; }
-        public string RoomCode { get; set; }
         public short TargetPoints { get; set; }
         public System.DateTime MatchDate { get; set; }
         public string Status { get; set; }
-        public string MatchLog { get; set; }
         public int IdHost { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
@@ -36,7 +33,5 @@ namespace DominoAllFives.DataAccess.Models
         public virtual Player Player { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<MatchParticipant> MatchParticipant { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Report> Report { get; set; }
     }
 }

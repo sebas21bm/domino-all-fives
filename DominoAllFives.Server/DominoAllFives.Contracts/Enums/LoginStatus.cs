@@ -15,8 +15,6 @@ namespace DominoAllFives.Contracts.Enums
         [EnumMember]
         Banned = 2,
         [EnumMember]
-        Suspended = 3,
-        [EnumMember]
         ServiceUnavailable = 4
     }
 }

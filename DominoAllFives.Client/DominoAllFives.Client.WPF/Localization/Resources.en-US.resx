@@ -433,7 +433,7 @@
     <value>Code expired</value>
   </data>
   <data name="MessageVerification_msgExpiredCode" xml:space="preserve">
-    <value>The verification code has expired.</value>
+    <value>The verification code has expired. Request another code.</value>
   </data>
   <data name="MessageVerification_msgInvalidCodeTitle" xml:space="preserve">
     <value>Invalid code</value>
@@ -451,7 +451,40 @@
     <value>No attempts remaining</value>
   </data>
   <data name="MessageVerification_msgAttemptsExceeded" xml:space="preserve">
-    <value>The code has expired. You can request a new code to be sent to your email.</value>
+    <value>You have used all attempts. Request another code when the wait ends.</value>
+  </data>
+  <data name="MessageVerification_msgResendWaitTitle" xml:space="preserve">
+    <value>Wait before resending</value>
+  </data>
+  <data name="MessageVerification_msgResendWait" xml:space="preserve">
+    <value>You can request another code two minutes after the last send or send attempt.</value>
+  </data>
+  <data name="MessageVerification_msgVerificationRequiredTitle" xml:space="preserve">
+    <value>Request a code</value>
+  </data>
+  <data name="MessageVerification_msgVerificationRequired" xml:space="preserve">
+    <value>The code is no longer available for this registration. Request another code.</value>
+  </data>
+  <data name="MessageVerification_msgMailUncertainTitle" xml:space="preserve">
+    <value>Send not confirmed</value>
+  </data>
+  <data name="MessageVerification_msgMailUncertain" xml:space="preserve">
+    <value>The send could not be confirmed. If that code arrives, discard it and request another when the wait ends.</value>
+  </data>
+  <data name="MessageVerification_msgMailRejected" xml:space="preserve">
+    <value>The mail service rejected the message. Wait two minutes before requesting another code.</value>
+  </data>
+  <data name="MessageVerification_msgMailUnavailable" xml:space="preserve">
+    <value>Email verification is unavailable. Try again later.</value>
+  </data>
+  <data name="MessageVerification_msgSendOutcomeUnknown" xml:space="preserve">
+    <value>The connection was interrupted while requesting the code. If it arrives, enter it. Otherwise, request another when the wait ends.</value>
+  </data>
+  <data name="MessageAccount_msgRegistrationOutcomeUnknown" xml:space="preserve">
+    <value>Your account may have been created. Try signing in with your registration details. If the account does not exist, return to registration.</value>
+  </data>
+  <data name="MessageAccount_msgRegistrationPersistenceError" xml:space="preserve">
+    <value>The account could not be saved. Try again.</value>
   </data>
   <data name="MessageVerification_msgEmailServiceErrorTitle" xml:space="preserve">
     <value>Email sending error</value>

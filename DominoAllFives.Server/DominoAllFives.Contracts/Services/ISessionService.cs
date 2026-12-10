@@ -16,7 +16,7 @@ namespace DominoAllFives.Contracts.Services
         /// <param name = "credentials">The account identifier and password to validate.</param>
         /// <returns>The authenticated account and its session token.</returns>
         /// <exception cref="FaultException{AccountIssue}">
-        /// The credentials are invalid or the account is banned or suspended.
+        /// The credentials are invalid or the account is banned.
         /// </exception>
         /// <exception cref="FaultException">
         /// The server cannot authenticate the account because persistence failed.

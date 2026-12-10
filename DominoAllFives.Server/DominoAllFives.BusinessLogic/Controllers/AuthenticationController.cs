@@ -1,4 +1,3 @@
-using System;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Security;
 using DominoAllFives.Contracts.Domain;
@@ -26,44 +25,40 @@ namespace DominoAllFives.BusinessLogic.Controllers
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
                 IPlayerRepository playerRepository = new PlayerRepository(context);
-                Player player = FindAuthenticatedPlayer(credentials, playerRepository);
-                ValidateAccountCanLogin(player);
-                return CreatePlayerAccount(player);
+                Player player = playerRepository.GetByUsernameOrEmail(
+                    credentials.EmailOrUsername);
+                if (player == null)
+                {
+                    throw new AccountRuleException(AccountIssue.InvalidCredentials);
+                }
+
+                AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
+                    player.IsDeleted,
+                    player.IsBanned);
+                ValidateAccountCanLogin(player, credentials.Password, accessStatus);
+                return PlayerAccount.FromStoredAccount(
+                    player.IdPlayer,
+                    player.Username,
+                    player.PreferredLanguageId,
+                    accessStatus);
             }
         }
 
-
-        private static PlayerAccount CreatePlayerAccount(Player player)
+        private static void ValidateAccountCanLogin(
+            Player player,
+            string password,
+            AccountAccessStatus accessStatus)
         {
-            AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
-                player.IsDeleted,
-                player.IsBanned,
-                player.SuspensionUntil);
+            LoginStatus loginStatus = accessStatus.EnsureCanLogin();
+            if (loginStatus == LoginStatus.InvalidCredentials
+                || !PasswordHasher.VerifyPassword(password, player.PasswordHash))
+            {
+                throw new AccountRuleException(AccountIssue.InvalidCredentials);
+            }
 
-            return PlayerAccount.FromStoredAccount(
-                player.IdPlayer,
-                player.Username,
-                player.PreferredLanguageId,
-                accessStatus);
-        }
-
-        private static void ValidateAccountCanLogin(Player player)
-        {
-            if (player.IsBanned)
+            if (loginStatus == LoginStatus.Banned)
             {
                 throw new AccountRuleException(AccountIssue.Banned);
-            }
-
-            DateTime utcNow = DateTime.UtcNow;
-            DateTime evaluationTime =
-                player.SuspensionUntil.HasValue
-                && player.SuspensionUntil.Value.Kind != DateTimeKind.Utc
-                ? utcNow.ToLocalTime() : utcNow;
-
-            if (player.SuspensionUntil.HasValue
-                && player.SuspensionUntil.Value > evaluationTime)
-            {
-                throw new AccountRuleException(AccountIssue.Suspended);
             }
         }
 
@@ -75,22 +70,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
             {
                 throw new AccountRuleException(AccountIssue.InvalidCredentials);
             }
-        }
-
-        private static Player FindAuthenticatedPlayer(
-            Credentials credentials,
-            IPlayerRepository playerRepository)
-        {
-            Player player = playerRepository.GetByUsernameOrEmail(
-                credentials.EmailOrUsername);
-            if (player == null
-                || player.IsDeleted
-                || !PasswordHasher.VerifyPassword(credentials.Password,player.PasswordHash))
-            {
-                throw new AccountRuleException(AccountIssue.InvalidCredentials);
-            }
-
-            return player;
         }
     }
 }

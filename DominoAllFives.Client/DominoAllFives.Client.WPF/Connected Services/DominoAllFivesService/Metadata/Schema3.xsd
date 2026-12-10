@@ -1,15 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="Schema1.xsd" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:simpleType name="AccountIssue">
     <xs:restriction base="xs:string">
       <xs:enumeration value="InvalidCredentials" />
       <xs:enumeration value="Banned" />
-      <xs:enumeration value="Suspended" />
-      <xs:enumeration value="PlayerNotFound" />
-      <xs:enumeration value="IncorrectCurrentPassword" />
-      <xs:enumeration value="InvalidPassword" />
-      <xs:enumeration value="PasswordUnchanged" />
-      <xs:enumeration value="UnsupportedLanguage" />
+      <xs:enumeration value="PlayerNotFound">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">3</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="IncorrectCurrentPassword">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">4</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="InvalidPassword">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">5</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="PasswordUnchanged">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">6</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="UnsupportedLanguage">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">7</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="AccountIssue" nillable="true" type="tns:AccountIssue" />
@@ -21,6 +51,15 @@
       <xs:enumeration value="InvalidPassword" />
       <xs:enumeration value="UsernameAlreadyExists" />
       <xs:enumeration value="EmailAlreadyExists" />
+      <xs:enumeration value="VerificationRequired" />
+      <xs:enumeration value="VerificationIncorrect" />
+      <xs:enumeration value="VerificationExpired" />
+      <xs:enumeration value="VerificationAttemptsExhausted" />
+      <xs:enumeration value="VerificationUnavailable" />
+      <xs:enumeration value="VerificationWait" />
+      <xs:enumeration value="VerificationMailUnavailable" />
+      <xs:enumeration value="VerificationMailRejected" />
+      <xs:enumeration value="VerificationMailUncertain" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="RegistrationIssue" nillable="true" type="tns:RegistrationIssue" />

@@ -32,7 +32,6 @@ namespace DominoAllFives.DataAccess.Models
         public virtual DbSet<MatchParticipant> MatchParticipant { get; set; }
         public virtual DbSet<Player> Player { get; set; }
         public virtual DbSet<PlayerStats> PlayerStats { get; set; }
-        public virtual DbSet<Report> Report { get; set; }
         public virtual DbSet<VerificationCode> VerificationCode { get; set; }
     }
 }

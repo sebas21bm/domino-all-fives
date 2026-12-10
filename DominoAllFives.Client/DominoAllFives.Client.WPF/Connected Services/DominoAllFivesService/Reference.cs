@@ -172,8 +172,6 @@ namespace DominoAllFivesService
 
         private bool IsBannedField;
 
-        private System.Nullable<System.DateTime> SuspensionUntilField;
-
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -211,19 +209,6 @@ namespace DominoAllFivesService
                 this.IsBannedField = value;
             }
         }
-
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
-        public System.Nullable<System.DateTime> SuspensionUntil
-        {
-            get
-            {
-                return this.SuspensionUntilField;
-            }
-            set
-            {
-                this.SuspensionUntilField = value;
-            }
-        }
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
@@ -236,9 +221,6 @@ namespace DominoAllFivesService
 
         [System.Runtime.Serialization.EnumMemberAttribute()]
         Banned = 1,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Suspended = 2,
 
         [System.Runtime.Serialization.EnumMemberAttribute()]
         PlayerNotFound = 3,
@@ -359,6 +341,25 @@ namespace DominoAllFivesService
 
         [System.Runtime.Serialization.EnumMemberAttribute()]
         EmailAlreadyExists = 5,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VerificationRequired = 6,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VerificationIncorrect = 7,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VerificationExpired = 8,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VerificationAttemptsExhausted = 9,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VerificationUnavailable = 10,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VerificationWait = 11,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VerificationMailUnavailable = 12,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VerificationMailRejected = 13,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VerificationMailUncertain = 14,
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
@@ -721,11 +722,14 @@ namespace DominoAllFivesService
     [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.IRegistrationService")]
     public interface IRegistrationService
     {
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCode", ReplyAction="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCodeResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCodeRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        int SendRegistrationCode(DominoAllFivesService.AccountRegistration registrationData, System.Guid verificationContext);
 
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IRegistrationService/Register", ReplyAction="urn:domino-all-fives:services/IRegistrationService/RegisterResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IRegistrationService/RegisterRegistrationIssueFault" +
             "", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        DominoAllFivesService.PlayerAccount Register(DominoAllFivesService.AccountRegistration registrationData);
+        DominoAllFivesService.PlayerAccount Register(DominoAllFivesService.AccountRegistration registrationData, System.Guid verificationContext, string verificationCode);
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -762,9 +766,14 @@ namespace DominoAllFivesService
         {
         }
 
-        public DominoAllFivesService.PlayerAccount Register(DominoAllFivesService.AccountRegistration registrationData)
+        public int SendRegistrationCode(DominoAllFivesService.AccountRegistration registrationData, System.Guid verificationContext)
         {
-            return base.Channel.Register(registrationData);
+            return base.Channel.SendRegistrationCode(registrationData, verificationContext);
+        }
+
+        public DominoAllFivesService.PlayerAccount Register(DominoAllFivesService.AccountRegistration registrationData, System.Guid verificationContext, string verificationCode)
+        {
+            return base.Channel.Register(registrationData, verificationContext, verificationCode);
         }
     }
 

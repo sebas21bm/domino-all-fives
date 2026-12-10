@@ -21,7 +21,6 @@
     <xs:sequence>
       <xs:element name="IsDeleted" type="xs:boolean" />
       <xs:element name="IsBanned" type="xs:boolean" />
-      <xs:element name="SuspensionUntil" nillable="true" type="xs:dateTime" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="AccountAccessStatus" nillable="true" type="tns:AccountAccessStatus" />

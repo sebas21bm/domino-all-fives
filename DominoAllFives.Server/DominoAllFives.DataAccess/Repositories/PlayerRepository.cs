@@ -27,9 +27,12 @@ namespace DominoAllFives.DataAccess.Repositories
         /// <inheritdoc/>
         public Player GetByUsernameOrEmail(string identifier)
         {
-            return _context.Player.FirstOrDefault(
-                player => player.Username == identifier
-                || player.Email == identifier);
+            return _context.Player
+                .Where(player => player.Username == identifier
+                    || (!player.IsDeleted && player.Email == identifier))
+                .OrderBy(player => player.IsDeleted)
+                .ThenByDescending(player => player.Username == identifier)
+                .FirstOrDefault();
         }
 
         /// <inheritdoc/>
@@ -47,7 +50,7 @@ namespace DominoAllFives.DataAccess.Repositories
         /// <inheritdoc/>
         public bool EmailExists(string email)
         {
-            return _context.Player.Any(player => player.Email == email);
+            return _context.Player.Any(player => !player.IsDeleted && player.Email == email);
         }
 
         /// <inheritdoc/>

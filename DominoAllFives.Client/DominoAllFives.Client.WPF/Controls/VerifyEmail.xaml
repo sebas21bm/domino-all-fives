@@ -17,28 +17,32 @@
             <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_lblTitle]}" 
                        Style="{StaticResource PageTitleText}" 
                        HorizontalAlignment="Center" 
-                       Margin="0,0,0,45"/>
+                       Margin="0,0,0,15"/>
 
+            <TextBlock Text="{Binding Email}"
+                       Style="{StaticResource FieldLabelText}"
+                       TextWrapping="Wrap"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,25"/>
 
             <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_lblCode]}" 
                        Style="{StaticResource FieldLabelText}" 
                        HorizontalAlignment="Center" 
                        Margin="0,0,0,15"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
-                <TextBox x:Name="txtDigit1" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"/>
-                <TextBox x:Name="txtDigit2" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"/>
-                <TextBox x:Name="txtDigit3" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"/>
-                <TextBox x:Name="txtDigit4" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"/>
-                <TextBox x:Name="txtDigit5" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"/>
-                <TextBox x:Name="txtDigit6" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"/>
+                <TextBox x:Name="txtDigit1" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                         Text="{Binding Digits[0], UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox x:Name="txtDigit2" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                         Text="{Binding Digits[1], UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox x:Name="txtDigit3" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                         Text="{Binding Digits[2], UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox x:Name="txtDigit4" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                         Text="{Binding Digits[3], UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox x:Name="txtDigit5" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                         Text="{Binding Digits[4], UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox x:Name="txtDigit6" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                         Text="{Binding Digits[5], UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
-
-            <TextBlock x:Name="txbCodeError" 
-                       Style="{StaticResource ValidationText}" 
-                       Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[MessageVerification_msgInvalidCode]}" 
-                       Visibility="Hidden"
-                       HorizontalAlignment="Center"
-                       Margin="0,0,0,5"/>
 
             <Button x:Name="btnResendCode"
                     Style="{StaticResource IconButton}"
@@ -47,8 +51,7 @@
                     Margin="0,0,0,35">
                 <TextBlock Style="{StaticResource TextGray}" FontSize="12">
                     <Run Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_btnResend], Mode=OneWay}"/>
-                    <Run Text=": "/>
-                    <Run x:Name="runTimerDisplay" Text=""/>
+                    <Run Text="{Binding RemainingWait, Mode=OneWay}"/>
                 </TextBlock>
             </Button>
 
@@ -61,7 +64,7 @@
 
             <Button x:Name="btnCancel"
                     Style="{StaticResource OutlineButton}"
-                    Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_btnCancel]}"
+                    Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_btnBack]}"
                     Height="54"
                     Command="{Binding CancelCommand}"/>
 

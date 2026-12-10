@@ -17,6 +17,15 @@
   <wsdl:message name="ISessionAccount_LoginWithAccount_AccountIssueFault_FaultMessage">
     <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q1:AccountIssue" />
   </wsdl:message>
+  <wsdl:message name="IRegistrationService_SendRegistrationCode_InputMessage">
+    <wsdl:part name="parameters" element="tns:SendRegistrationCode" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_SendRegistrationCode_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SendRegistrationCodeResponse" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_SendRegistrationCode_RegistrationIssueFault_FaultMessage">
+    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q2:RegistrationIssue" />
+  </wsdl:message>
   <wsdl:message name="IRegistrationService_Register_InputMessage">
     <wsdl:part name="parameters" element="tns:Register" />
   </wsdl:message>
@@ -142,6 +151,11 @@
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:portType name="IRegistrationService">
+    <wsdl:operation name="SendRegistrationCode">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCode" message="tns:IRegistrationService_SendRegistrationCode_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCodeResponse" message="tns:IRegistrationService_SendRegistrationCode_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCodeRegistrationIssueFault" name="RegistrationIssueFault" message="tns:IRegistrationService_SendRegistrationCode_RegistrationIssueFault_FaultMessage" />
+    </wsdl:operation>
     <wsdl:operation name="Register">
       <wsdl:input wsaw:Action="urn:domino-all-fives:services/IRegistrationService/Register" message="tns:IRegistrationService_Register_InputMessage" />
       <wsdl:output wsaw:Action="urn:domino-all-fives:services/IRegistrationService/RegisterResponse" message="tns:IRegistrationService_Register_OutputMessage" />

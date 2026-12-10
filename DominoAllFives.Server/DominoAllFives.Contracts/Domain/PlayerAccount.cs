@@ -84,10 +84,7 @@ namespace DominoAllFives.Contracts.Domain
         /// <summary>
         /// Checks server-reconstructed restrictions without authenticating a client session.
         /// </summary>
-        /// <param name = "currentTime">
-        /// The comparison time in the timestamp convention of the stored restrictions.
-        /// </param>
-        public LoginStatus EnsureCanLogin(DateTime currentTime)
+        public LoginStatus EnsureCanLogin()
         {
             if (AccessStatus == null)
             {
@@ -95,7 +92,7 @@ namespace DominoAllFives.Contracts.Domain
                     "Account access restrictions are unavailable.");
             }
 
-            return AccessStatus.EnsureCanLogin(currentTime);
+            return AccessStatus.EnsureCanLogin();
         }
 
         public void SetSessionKey(string sessionKey)

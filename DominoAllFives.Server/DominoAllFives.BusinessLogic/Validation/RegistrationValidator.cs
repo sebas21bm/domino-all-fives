@@ -1,4 +1,5 @@
 using System;
+using System.Net.Mail;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
@@ -26,7 +27,7 @@ namespace DominoAllFives.BusinessLogic.Validation
                 throw new RegistrationRuleException(RegistrationIssue.InvalidUsername);
             }
 
-            if (!AccountValidator.IsEmailValid(registrationData.Email))
+            if (!IsDeliveryAddress(registrationData.Email))
             {
                 throw new RegistrationRuleException(RegistrationIssue.InvalidEmail);
             }
@@ -34,6 +35,36 @@ namespace DominoAllFives.BusinessLogic.Validation
             if (!AccountValidator.IsPasswordValid(registrationData.Password))
             {
                 throw new RegistrationRuleException(RegistrationIssue.InvalidPassword);
+            }
+
+            switch (registrationData.PreferredLanguageId)
+            {
+                case "es-MX":
+                case "en-US":
+                case "pt-BR":
+                    break;
+                default:
+                    throw new RegistrationRuleException(RegistrationIssue.InvalidRegistrationData);
+            }
+        }
+
+        private static bool IsDeliveryAddress(string email)
+        {
+            const int MaximumEmailLength = 254;
+            if (email == null || email.Length > MaximumEmailLength
+                || !AccountValidator.IsEmailValid(email))
+            {
+                return false;
+            }
+
+            try
+            {
+                MailAddress address = new MailAddress(email);
+                return string.Equals(address.Address, email, StringComparison.Ordinal);
+            }
+            catch (FormatException)
+            {
+                return false;
             }
         }
     }

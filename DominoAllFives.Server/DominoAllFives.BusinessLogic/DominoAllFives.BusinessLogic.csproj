@@ -77,6 +77,7 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
     <Reference Include="System.Net.Http" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
@@ -89,6 +90,8 @@
     <Compile Include="Controllers\ProfilePictureController.cs" />
     <Compile Include="Controllers\RankingController.cs" />
     <Compile Include="Controllers\RegistrationController.cs" />
+    <Compile Include="Email\GmailTransport.cs" />
+    <Compile Include="Security\EmailVerification.cs" />
     <Compile Include="Exceptions\AccountRuleException.cs" />
     <Compile Include="Exceptions\RegistrationRuleException.cs" />
     <Compile Include="Exceptions\ProfileRuleException.cs" />
