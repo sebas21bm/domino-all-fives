@@ -1367,4 +1367,16 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   <data name="MessageFriends_msgRequestRejected" xml:space="preserve">
     <value>The friend request was declined.</value>
   </data>
+  <data name="Lobby_msgConfirmKick" xml:space="preserve">
+    <value>Remove {0} from the lobby?</value>
+  </data>
+  <data name="Lobby_msgKickFailed" xml:space="preserve">
+    <value>The expulsion could not be confirmed. Check the player list before trying again.</value>
+  </data>
+  <data name="Lobby_msgExpelled" xml:space="preserve">
+    <value>You were removed from the lobby.</value>
+  </data>
+  <data name="Lobby_msgBanned" xml:space="preserve">
+    <value>Your account was permanently banned after five expulsions.</value>
+  </data>
 </root>

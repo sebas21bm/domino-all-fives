@@ -302,6 +302,11 @@ namespace DominoAllFives.Client.Tests
                 EmitMatchStarted(1);
             }
 
+            public void KickPlayer(int lobbyId, int targetPlayerId)
+            {
+                _callback.OnPlayerExpelled(false);
+            }
+
             public void CloseLobby()
             {
                 EmitLobbyClosed();

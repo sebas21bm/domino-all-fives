@@ -43,6 +43,26 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
             Publish(lobby, LobbyCallbackEvent.MatchStarted, matchId);
         }
 
+        public void PublishPlayerExpelled(
+            int playerId, SessionCallbackRegistration<ILobbyCallback> registration, bool banned)
+        {
+            if (registration == null)
+            {
+                return;
+            }
+
+            _callbacks.RemoveCallback(playerId, registration);
+            try
+            {
+                registration.Callback.OnPlayerExpelled(banned);
+            }
+            catch (Exception ex) when (ex is CommunicationException
+                || ex is TimeoutException || ex is ObjectDisposedException)
+            {
+                _logger.LogDebug(ex, "Expulsion callback failed for player {PlayerId}.", playerId);
+            }
+        }
+
         private void Publish(LobbyModel lobby, LobbyCallbackEvent callbackEvent, int matchId)
         {
             if (lobby == null)

@@ -279,6 +279,39 @@ namespace DominoAllFives.Server
             }
         }
 
+        public void KickPlayer(int lobbyId, int targetPlayerId)
+        {
+            int hostId = GetPlayer().PlayerId;
+            if (targetPlayerId <= 0)
+            {
+                throw new FaultException<LobbyIssue>(LobbyIssue.PlayerNotInLobby);
+            }
+
+            try
+            {
+                callbacks.TryGetRegistration(targetPlayerId, out var registration);
+                controller.KickPlayer(hostId, lobbyId, targetPlayerId, (lobby, banned) =>
+                {
+                    publisher.PublishPlayerExpelled(targetPlayerId, registration, banned);
+                    publisher.PublishLobbyChanged(lobby);
+                });
+            }
+            catch (LobbyRuleException ex)
+            {
+                throw new FaultException<LobbyIssue>(ex.Issue);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+            catch (Exception ex) when (ex is SqlException || ex is EntityException
+                || ex is DbUpdateException || ex is TimeoutException)
+            {
+                logger.LogError(ex, "The expulsion could not be confirmed.");
+                throw new FaultException("The service could not complete the operation.");
+            }
+        }
+
         public Lobby GetLobby(string lobbyCode)
         {
             GetPlayer();

@@ -1367,4 +1367,16 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   <data name="MessageFriends_msgRequestRejected" xml:space="preserve">
     <value>A solicitação de amizade foi recusada.</value>
   </data>
+  <data name="Lobby_msgConfirmKick" xml:space="preserve">
+    <value>Expulsar {0} da sala?</value>
+  </data>
+  <data name="Lobby_msgKickFailed" xml:space="preserve">
+    <value>Não foi possível confirmar a expulsão. Confira a lista de jogadores antes de tentar novamente.</value>
+  </data>
+  <data name="Lobby_msgExpelled" xml:space="preserve">
+    <value>Você foi expulso da sala.</value>
+  </data>
+  <data name="Lobby_msgBanned" xml:space="preserve">
+    <value>Sua conta foi banida permanentemente após cinco expulsões.</value>
+  </data>
 </root>

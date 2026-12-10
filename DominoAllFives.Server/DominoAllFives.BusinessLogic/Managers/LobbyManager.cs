@@ -17,6 +17,7 @@ namespace DominoAllFives.BusinessLogic.Managers
         private readonly Dictionary<string, Lobby> _lobbies =
             new Dictionary<string, Lobby>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<int, string> _playerLobbyCodes = new Dictionary<int, string>();
+        private readonly HashSet<int> _pendingExpulsions = new HashSet<int>();
         private int _nextLobbyId = 1;
 
         public static LobbyManager Instance
@@ -99,6 +100,55 @@ namespace DominoAllFives.BusinessLogic.Managers
                 lobby.Participants.Add(CopyPlayer(player));
                 _playerLobbyCodes.Add(player.PlayerId, lobby.LobbyCode);
                 return CreateSnapshot(lobby);
+            }
+        }
+
+        public Lobby KickPlayer(int hostId, int lobbyId, int targetId,
+            Action<Player> persist, Action<Lobby> publish = null)
+        {
+            Lobby lobby;
+            Player target;
+            lock (_syncRoot)
+            {
+                lobby = GetPlayerLobby(hostId);
+                ValidatePlayerIsHost(lobby, hostId);
+                ValidateLobbyIsWaiting(lobby);
+                if (lobby.LobbyId != lobbyId)
+                {
+                    throw new LobbyRuleException(LobbyIssue.Unavailable);
+                }
+
+                if (hostId == targetId)
+                {
+                    throw new LobbyRuleException(LobbyIssue.SelfExpulsionNotAllowed);
+                }
+
+                target = FindPlayer(lobby.Participants, targetId);
+                _pendingExpulsions.Add(lobbyId);
+            }
+
+            try
+            {
+                // Reserve this lobby's membership while persistence runs.
+                persist(target);
+                Lobby snapshot;
+                lock (_syncRoot)
+                {
+                    lobby.Participants.Remove(target);
+                    lobby.KickedPlayers.Add(target);
+                    _playerLobbyCodes.Remove(targetId);
+                    snapshot = CreateSnapshot(lobby);
+                }
+
+                publish?.Invoke(snapshot);
+                return snapshot;
+            }
+            finally
+            {
+                lock (_syncRoot)
+                {
+                    _pendingExpulsions.Remove(lobbyId);
+                }
             }
         }
 
@@ -269,9 +319,9 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
-        private static void ValidateLobbyIsWaiting(Lobby lobby)
+        private void ValidateLobbyIsWaiting(Lobby lobby)
         {
-            if (lobby.State != LobbyState.Waiting)
+            if (lobby.State != LobbyState.Waiting || _pendingExpulsions.Contains(lobby.LobbyId))
             {
                 throw new LobbyRuleException(LobbyIssue.Unavailable);
             }

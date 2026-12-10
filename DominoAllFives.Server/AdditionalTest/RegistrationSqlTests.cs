@@ -828,6 +828,116 @@ namespace DominoAllFives.Server.AdditionalTest
             }
         }
 
+        [Test]
+        public void KickPlayer_WithTwoRegisteredAccounts_PersistsOnceAndBansOnFifthExpulsion()
+        {
+            AccountRegistration hostRequest = NewRequest();
+            AccountRegistration peerRequest = NewRequest();
+            PlayerAccount hostAccount = CreateVerifiedAccount(hostRequest);
+            PlayerAccount peerAccount = CreateVerifiedAccount(peerRequest);
+            using (LobbyProbe host = new LobbyProbe())
+            {
+                ServiceHost service = CreateDuplexHost(typeof(LobbyService), typeof(ILobbyService));
+                DuplexChannelFactory<ILobbyService> hostFactory = CreateDuplexFactory<ILobbyService>(service, host);
+                ILobbyService hostChannel = hostFactory.CreateChannel();
+                try
+                {
+                    hostChannel.OpenLobbySession(hostAccount.SessionKey);
+                    for (int count = 1; count <= 5; count++)
+                    {
+                        using (LobbyProbe peer = new LobbyProbe())
+                        {
+                            DuplexChannelFactory<ILobbyService> peerFactory = CreateDuplexFactory<ILobbyService>(service, peer);
+                            ILobbyService peerChannel = peerFactory.CreateChannel();
+                            try
+                            {
+                                hostChannel.CreateLobby(new LobbySettings { MaxPlayers = 2, TargetPoints = 100 });
+                                string code = host.WaitForLobbyCode();
+                                peerChannel.OpenLobbySession(peerAccount.SessionKey);
+                                peerChannel.JoinLobby(code);
+                                Assert.That(peer.WaitForLobbyCode(), Is.EqualTo(code));
+                                Assert.That(host.WaitForLobbyCode(), Is.EqualTo(code));
+                                Lobby lobby = hostChannel.GetLobby(code);
+
+                                if (count == 1)
+                                {
+                                    AssertFailedExpulsionPreservesLobby(hostChannel, lobby, peerAccount.PlayerId);
+                                }
+
+                                hostChannel.KickPlayer(lobby.LobbyId, peerAccount.PlayerId);
+                                Assert.That(peer.Expulsions.TryTake(out bool banned, TimeSpan.FromSeconds(5)), Is.True);
+                                Assert.That(banned, Is.EqualTo(count == 5));
+                                Assert.That(host.WaitForLobbyCode(), Is.EqualTo(code));
+                                Assert.That(hostChannel.GetLobby(code).Participants.Count, Is.EqualTo(1));
+                                FaultException<LobbyIssue> duplicate = Assert.Throws<FaultException<LobbyIssue>>(
+                                    () => hostChannel.KickPlayer(lobby.LobbyId, peerAccount.PlayerId));
+                                Assert.That(duplicate.Detail, Is.EqualTo(LobbyIssue.PlayerNotInLobby));
+
+                                if (banned)
+                                {
+                                    Assert.That(ReadAccessIssue(() => peerChannel.GetLobby(code)),
+                                        Is.EqualTo(AccessIssue.SessionRequired));
+                                    Assert.That(SessionManager.GetPresence(peerAccount.PlayerId),
+                                        Is.EqualTo(PlayerPresence.Offline));
+                                    Assert.That(TryLogin(peerRequest.Email, peerRequest.Password),
+                                        Is.EqualTo(AccountIssue.Banned));
+                                }
+                                else
+                                {
+                                    FaultException<LobbyIssue> rejoin = Assert.Throws<FaultException<LobbyIssue>>(
+                                        () => peerChannel.JoinLobby(code));
+                                    Assert.That(rejoin.Detail, Is.EqualTo(LobbyIssue.PlayerExpelled));
+                                }
+
+                                using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+                                {
+                                    var stored = new PlayerRepository(context).GetById(peerAccount.PlayerId);
+                                    Assert.That((stored.ExpulsionCount, stored.IsBanned), Is.EqualTo((count, banned)));
+                                }
+
+                                hostChannel.CloseLobby();
+                            }
+                            finally
+                            {
+                                ((ICommunicationObject)peerChannel).Abort();
+                                peerFactory.Abort();
+                            }
+                        }
+                    }
+                }
+                finally
+                {
+                    ((ICommunicationObject)hostChannel).Abort();
+                    hostFactory.Abort();
+                    service.Abort();
+                    SessionManager.RemoveSession(hostAccount.SessionKey);
+                    SessionManager.RemoveSession(peerAccount.SessionKey);
+                }
+            }
+        }
+
+        private static void AssertFailedExpulsionPreservesLobby(ILobbyService host, Lobby lobby, int playerId)
+        {
+            const string Constraint = "CK_Phase4A_TestRejectExpulsion";
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                context.Database.ExecuteSqlCommand(
+                    $"ALTER TABLE dbo.Player ADD CONSTRAINT {Constraint} CHECK (IdPlayer <> {playerId} OR ExpulsionCount = 0)");
+                try
+                {
+                    Assert.Throws<FaultException>(() => host.KickPlayer(lobby.LobbyId, playerId));
+                    Lobby unchanged = host.GetLobby(lobby.LobbyCode);
+                    Assert.That(unchanged.Participants.Count, Is.EqualTo(2));
+                    Assert.That(unchanged.KickedPlayers, Is.Empty);
+                    Assert.That(new PlayerRepository(context).GetById(playerId).ExpulsionCount, Is.Zero);
+                }
+                finally
+                {
+                    context.Database.ExecuteSqlCommand($"ALTER TABLE dbo.Player DROP CONSTRAINT {Constraint}");
+                }
+            }
+        }
+
         private static ServiceHost CreateDuplexHost(Type serviceType, Type contractType)
         {
             Uri address = new Uri("net.pipe://localhost/session-revocation/" + Guid.NewGuid().ToString("N"));
@@ -862,6 +972,8 @@ namespace DominoAllFives.Server.AdditionalTest
         {
             private readonly System.Collections.Concurrent.BlockingCollection<string> _lobbyCodes =
                 new System.Collections.Concurrent.BlockingCollection<string>();
+            public System.Collections.Concurrent.BlockingCollection<bool> Expulsions { get; } =
+                new System.Collections.Concurrent.BlockingCollection<bool>();
             public ManualResetEventSlim Closed { get; } = new ManualResetEventSlim(false);
 
             public string WaitForLobbyCode()
@@ -879,6 +991,8 @@ namespace DominoAllFives.Server.AdditionalTest
 
             public void OnLobbyClosed() => Closed.Set();
 
+            public void OnPlayerExpelled(bool isBanned) => Expulsions.Add(isBanned);
+
             public void OnMatchStarted(int matchId)
             {
             }
@@ -890,6 +1004,7 @@ namespace DominoAllFives.Server.AdditionalTest
             public void Dispose()
             {
                 Closed.Dispose();
+                Expulsions.Dispose();
                 _lobbyCodes.Dispose();
             }
         }

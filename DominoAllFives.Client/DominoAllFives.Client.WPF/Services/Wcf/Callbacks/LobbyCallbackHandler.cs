@@ -7,6 +7,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Callbacks
     {
         public event Action<LobbyCallbackHandler, Lobby> LobbyChanged;
         public event Action<LobbyCallbackHandler> LobbyClosed;
+        public event Action<LobbyCallbackHandler, bool> PlayerExpelled;
         public event Action<LobbyCallbackHandler, int> MatchStarted;
 
         public void OnLobbyChanged(Lobby lobby)
@@ -17,6 +18,11 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Callbacks
         public void OnLobbyClosed()
         {
             LobbyClosed?.Invoke(this);
+        }
+
+        public void OnPlayerExpelled(bool isBanned)
+        {
+            PlayerExpelled?.Invoke(this, isBanned);
         }
 
         public void OnMatchStarted(int matchId)

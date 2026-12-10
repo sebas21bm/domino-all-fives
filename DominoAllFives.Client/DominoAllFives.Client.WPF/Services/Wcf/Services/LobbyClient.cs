@@ -42,6 +42,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
         public bool WasCreatedByThisClient { get; private set; }
         public bool WasClosed { get; private set; }
+        public bool? ExpulsionBan { get; private set; }
         public int ProvisionalMatchId { get; private set; }
         internal bool HasSession
         {
@@ -71,6 +72,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
         public event Action<Lobby> LobbyChanged;
         public event Action LobbyClosed;
+        public event Action<bool> PlayerExpelled;
         public event Action<int> MatchStarted;
         public void CreateLobby(LobbySettings settings)
         {
@@ -143,6 +145,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             lock (_operationLock)
             {
                 EnsureNotDisposed();
+                bool keepChannel = false;
                 try
                 {
                     if (IsActive)
@@ -150,10 +153,28 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                         _client.LeaveLobby();
                     }
                 }
+                catch (FaultException<LobbyIssue> ex) when (ex.Detail == LobbyIssue.LobbyUnavailable
+                    || ex.Detail == LobbyIssue.PlayerNotInLobby)
+                {
+                    keepChannel = true;
+                    throw;
+                }
                 finally
                 {
-                    Reset();
+                    if (!keepChannel)
+                    {
+                        Reset();
+                    }
                 }
+            }
+        }
+
+        public void KickPlayer(int lobbyId, int targetPlayerId)
+        {
+            lock (_operationLock)
+            {
+                EnsureActive();
+                _client.KickPlayer(lobbyId, targetPlayerId);
             }
         }
 
@@ -191,6 +212,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                 CurrentLobby = null;
                 WasCreatedByThisClient = false;
                 WasClosed = false;
+                ExpulsionBan = null;
                 ProvisionalMatchId = 0;
             }
         }
@@ -294,6 +316,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         {
             callback.LobbyChanged += OnLobbyChanged;
             callback.LobbyClosed += OnLobbyClosed;
+            callback.PlayerExpelled += OnPlayerExpelled;
             callback.MatchStarted += OnMatchStarted;
         }
 
@@ -308,6 +331,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
                 _callback.LobbyChanged -= OnLobbyChanged;
                 _callback.LobbyClosed -= OnLobbyClosed;
+                _callback.PlayerExpelled -= OnPlayerExpelled;
                 _callback.MatchStarted -= OnMatchStarted;
                 _callback = null;
             }
@@ -403,6 +427,22 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             }
 
             LobbyClosed?.Invoke();
+        }
+
+        private void OnPlayerExpelled(LobbyCallbackHandler callback, bool isBanned)
+        {
+            lock (_callbackLock)
+            {
+                if (!ReferenceEquals(_callback, callback))
+                {
+                    return;
+                }
+
+                ExpulsionBan = isBanned;
+                WasClosed = true;
+            }
+
+            PlayerExpelled?.Invoke(isBanned);
         }
 
         private void OnMatchStarted(LobbyCallbackHandler callback, int matchId)

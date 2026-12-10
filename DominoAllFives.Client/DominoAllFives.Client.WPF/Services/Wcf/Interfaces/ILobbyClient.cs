@@ -8,6 +8,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
     {
         event Action<Lobby> LobbyChanged;
         event Action LobbyClosed;
+        event Action<bool> PlayerExpelled;
         event Action<int> MatchStarted;
         CommunicationState State { get; }
 
@@ -19,6 +20,8 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
 
         bool WasClosed { get; }
 
+        bool? ExpulsionBan { get; }
+
         int ProvisionalMatchId { get; }
 
         void CreateLobby(LobbySettings settings);
@@ -26,6 +29,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
         void SendLobbyInvitation(string recipientEmail);
         Lobby GetLobby(string lobbyCode);
         void LeaveLobby();
+        void KickPlayer(int lobbyId, int targetPlayerId);
         void StartMatch();
         void CloseLobby();
         void Reset();

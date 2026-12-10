@@ -217,7 +217,7 @@ namespace DominoAllFives.Client.WPF.Services
             EndSession(sessionKey, "MessageAuthentication_msgLogoutUnconfirmed");
         }
 
-        private void EndSession(string sessionKey, string messageKey)
+        internal void EndSession(string sessionKey, string messageKey)
         {
             if (_stopped || _session.SessionKey != sessionKey)
             {

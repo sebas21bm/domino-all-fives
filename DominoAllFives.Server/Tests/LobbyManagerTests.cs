@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -167,6 +168,79 @@ namespace DominoAllFives.Server.Tests
             Lobby storedLobby = controller.GetLobby(lobby.LobbyCode);
             // Assert
             Assert.That(storedLobby.Participants.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void KickPlayer_InvalidRequests_DoNotPersist()
+        {
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            Action<Player> persist = player => Assert.Fail("Invalid expulsion reached persistence.");
+
+            Assert.Throws<UnauthorizedAccessException>(() => manager.KickPlayer(2, lobby.LobbyId, 1, persist));
+            Assert.That(Assert.Throws<LobbyRuleException>(() =>
+                manager.KickPlayer(1, lobby.LobbyId, 1, persist)).Issue,
+                Is.EqualTo(LobbyIssue.SelfExpulsionNotAllowed));
+
+            manager.LeavePlayer(2);
+            Assert.That(Assert.Throws<LobbyRuleException>(() =>
+                manager.KickPlayer(1, lobby.LobbyId, 2, persist)).Issue,
+                Is.EqualTo(LobbyIssue.PlayerNotInLobby));
+        }
+
+        [Test]
+        public void KickPlayer_PersistenceFails_RetainsMembershipAndAllowsStart()
+        {
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+
+            Assert.Throws<InvalidOperationException>(() => manager.KickPlayer(
+                1, lobby.LobbyId, 2,
+                player => throw new InvalidOperationException("Persistence failed."),
+                snapshot => Assert.Fail("Uncommitted expulsion was published.")));
+            Assert.That(manager.PrepareLobbyForMatch(1).Participants.Count, Is.EqualTo(2));
+            Assert.That(manager.GetLobby(lobby.LobbyCode).KickedPlayers, Is.Empty);
+            Assert.That(Assert.Throws<LobbyRuleException>(() =>
+                manager.KickPlayer(1, lobby.LobbyId, 2, player => Assert.Fail())).Issue,
+                Is.EqualTo(LobbyIssue.Unavailable));
+        }
+
+        [Test]
+        public void KickPlayer_WhilePersisting_ExcludesStartAndLeaveAndPersistsOnce()
+        {
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            int writes = 0;
+
+            Lobby updated = manager.KickPlayer(1, lobby.LobbyId, 2, player =>
+            {
+                writes++;
+                Task competingOperations = Task.Run(() =>
+                {
+                    Assert.That(Assert.Throws<LobbyRuleException>(() =>
+                        manager.PrepareLobbyForMatch(1)).Issue, Is.EqualTo(LobbyIssue.Unavailable));
+                    Assert.That(Assert.Throws<LobbyRuleException>(() =>
+                        manager.LeavePlayer(2)).Issue, Is.EqualTo(LobbyIssue.Unavailable));
+                    Assert.That(Assert.Throws<LobbyRuleException>(() =>
+                        manager.KickPlayer(1, lobby.LobbyId, 2, target => Assert.Fail())).Issue,
+                        Is.EqualTo(LobbyIssue.Unavailable));
+                    manager.CreateLobby(CreatePlayer(4), CreateSettings(2, 100));
+                });
+                Assert.That(competingOperations.Wait(TimeSpan.FromSeconds(5)), Is.True);
+            });
+
+            Assert.That(Assert.Throws<LobbyRuleException>(() =>
+                manager.KickPlayer(1, lobby.LobbyId, 2, target => writes++)).Issue,
+                Is.EqualTo(LobbyIssue.PlayerNotInLobby));
+            Assert.That(Assert.Throws<LobbyRuleException>(() =>
+                manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode)).Issue,
+                Is.EqualTo(LobbyIssue.PlayerExpelled));
+            Assert.That(manager.JoinPlayer(CreatePlayer(3), lobby.LobbyCode).Participants.Count, Is.EqualTo(2));
+            Assert.That((updated.Participants.Count, updated.KickedPlayers[0].PlayerId, writes),
+                Is.EqualTo((1, 2, 1)));
         }
 
         private static Lobby CreateLobbyWithTwoPlayers(LobbyController controller)

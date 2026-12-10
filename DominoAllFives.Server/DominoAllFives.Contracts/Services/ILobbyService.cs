@@ -74,6 +74,12 @@ namespace DominoAllFives.Contracts.Services
         [FaultContract(typeof(AccessIssue))]
         void LeaveLobby();
 
+        /// <summary>Expels a participant from the host's waiting lobby.</summary>
+        [OperationContract(IsInitiating = false)]
+        [FaultContract(typeof(LobbyIssue))]
+        [FaultContract(typeof(AccessIssue))]
+        void KickPlayer(int lobbyId, int targetPlayerId);
+
         /// <summary>
         /// Retrieves a lobby snapshot for an authenticated connection.
         /// </summary>

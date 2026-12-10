@@ -11,24 +11,17 @@ namespace DominoAllFives.Server.AdditionalTest
     public sealed class LobbyIntegrationTests
     {
         [Test]
-        public void MatchStart_CancelledTransition_PreservesLobbyAndMessages()
+        public void MatchStart_CancelledTransition_RestoresWaitingState()
         {
             // Arrange
             LobbyManager manager = new LobbyManager();
             LobbyController controller = new LobbyController(manager);
             Lobby lobby = CreateLobby(controller);
-            //manager.AddChatMessage(CreatePlayer(1), lobby.LobbyId, "Hello");
             controller.PrepareLobbyForMatch(1);
             // Act
             controller.RestoreLobbyAfterMatchStartFailure(1);
             // Assert
-            Assert.That(
-                new object[]
-                {
-                    controller.GetLobby(lobby.LobbyCode).State,
-                    //manager.GetChatMessages(lobby.LobbyId, 1).Count
-                },
-                Is.EqualTo(new object[] { LobbyState.Waiting, 1 }));
+            Assert.That(controller.GetLobby(lobby.LobbyCode).State, Is.EqualTo(LobbyState.Waiting));
         }
 
         [Test]

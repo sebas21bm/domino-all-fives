@@ -1366,4 +1366,16 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   <data name="MessageFriends_msgRequestRejected" xml:space="preserve">
     <value>Se rechazó la solicitud de amistad.</value>
   </data>
+  <data name="Lobby_msgConfirmKick" xml:space="preserve">
+    <value>¿Expulsar a {0} de la sala?</value>
+  </data>
+  <data name="Lobby_msgKickFailed" xml:space="preserve">
+    <value>No se pudo confirmar la expulsión. Revisa la lista de jugadores antes de volver a intentarlo.</value>
+  </data>
+  <data name="Lobby_msgExpelled" xml:space="preserve">
+    <value>Fuiste expulsado de la sala.</value>
+  </data>
+  <data name="Lobby_msgBanned" xml:space="preserve">
+    <value>Tu cuenta fue bloqueada de forma permanente por acumular cinco expulsiones.</value>
+  </data>
 </root>

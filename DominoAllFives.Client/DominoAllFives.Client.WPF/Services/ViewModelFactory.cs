@@ -266,6 +266,7 @@ namespace DominoAllFives.Client.WPF.Services
                 case nameof(LobbyViewModel):
                     LobbyViewModel lobby = new LobbyViewModel(_playerSession);
                     lobby.ConfigureLogger(LoggerFactoryProvider.CreateLogger<LobbyViewModel>());
+                    lobby.ConfigureSessionLifecycle(_sessionLifecycle);
                     lobby.Initialize(
                         _navigationService,
                         _lobbyService,
