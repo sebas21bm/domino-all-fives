@@ -10,7 +10,6 @@ namespace DominoAllFives.Server.Tests
     {
         [TestCase(AccountIssue.InvalidCredentials)]
         [TestCase(AccountIssue.Banned)]
-        [TestCase(AccountIssue.Suspended)]
         public void Constructor_DefinedIssue_PreservesIssue(AccountIssue issue)
         {
             // Arrange

@@ -2,9 +2,8 @@ using System.Threading;
 using System.Windows.Controls;
 using DominoAllFives.Client.WPF.Localization;
 using DominoAllFives.Client.WPF.Models;
-using DominoAllFives.Client.WPF.Services.Wcf.Services;
 using DominoAllFives.Client.WPF.ViewModels;
-using Microsoft.Extensions.Logging.Abstractions;
+using DominoAllFivesService;
 using NUnit.Framework;
 
 namespace DominoAllFives.Client.Tests
@@ -83,20 +82,33 @@ namespace DominoAllFives.Client.Tests
             Assert.That(_session.IsAuthenticated, Is.False);
         }
 
+        [Test]
+        public void Register_ConfirmedFields_OpensVerificationWithoutStartingSession()
+        {
+            RegisterAccountViewModel viewModel = CreateViewModel();
+            viewModel.Username = " phase-one ";
+            viewModel.Email = " test@example.invalid ";
+            string password = System.Guid.NewGuid().ToString("N") + "Aa1!";
+            PasswordBox[] passwords =
+            {
+                new PasswordBox { Password = password },
+                new PasswordBox { Password = password }
+            };
+
+            viewModel.RegisterCommand.Execute(passwords);
+
+            Assert.That(_successes, Is.EqualTo(1));
+            Assert.That(_session.IsAuthenticated, Is.False);
+        }
+
         private RegisterAccountViewModel CreateViewModel()
         {
-            RegisterAccountViewModel viewModel = new RegisterAccountViewModel(
-                _session,
-                OnSuccess,
-                OnCancel);
-            viewModel.Initialize(
-                _window.DialogService,
-                new RegistrationClient(),
-                NullLogger<RegisterAccountViewModel>.Instance);
+            RegisterAccountViewModel viewModel = new RegisterAccountViewModel(OnSuccess, OnCancel);
+            viewModel.Initialize(_window.DialogService);
             return viewModel;
         }
 
-        private void OnSuccess()
+        private void OnSuccess(AccountRegistration registration)
         {
             _successes++;
         }

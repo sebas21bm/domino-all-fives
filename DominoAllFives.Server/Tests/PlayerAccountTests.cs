@@ -14,8 +14,7 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
                 false,
-                false,
-                null);
+                false);
             // Act
             PlayerAccount account = PlayerAccount.FromStoredAccount(
                 7,
@@ -109,8 +108,7 @@ namespace DominoAllFives.Server.Tests
         {
             AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
                 false,
-                false,
-                null);
+                false);
             return PlayerAccount.FromStoredAccount(
                 7,
                 "player",

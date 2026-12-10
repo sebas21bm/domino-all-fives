@@ -1,5 +1,31 @@
 # Verificaciones auxiliares
 
+## Fase 1. Registro y verificación de correo
+
+Ejecutar `RegistrationSqlTests` con una instancia LocalDB desechable y una
+base de datos cuyos nombres comiencen por `DominoRegistrationPhase1_`.
+Inicializar el esquema base en esa instancia vacía, aplicar
+`Database/001_RegistrationEmailVerification.sql` y usar el archivo de
+configuración de una copia de `DominoAllFives.Server.AdditionalTest.dll`.
+Configurar la conexión `DominoAllFivesEntities` con autenticación integrada
+y definir `DOMINO_REGISTRATION_TEST_DATABASE` con el nombre de esa base.
+La suite crea datos de prueba y una restricción temporal para provocar un
+fallo en la última escritura del registro.
+
+| Escenario de extremo a extremo | Resultado esperado |
+| --- | --- |
+| SMTP aislado acepta un envío. Reiniciar el proceso WCF y verificar antes del vencimiento. | El mismo código y contexto funcionan tras el reinicio con la misma clave. |
+| Un envío de prueba es rechazado antes de la aceptación, o se corta la conexión después de recibir el mensaje. | El desafío nuevo queda inactivo. Se conserva el anterior y se respeta el plazo de reenvío, incluso después de reiniciar. |
+| Dos clientes solicitan simultáneamente un código para el mismo correo. Reenviar después del plazo y probar el anterior. | Sólo una solicitud obtiene la reserva. Tras el reenvío, sólo el código correspondiente al contexto nuevo permite el alta. |
+| Dos clientes completan el alta con la misma prueba. Repetir con pruebas válidas distintas para el mismo Username. | Se crea una sola cuenta. El otro cliente recibe el rechazo de código utilizado o de Username duplicado, respectivamente. |
+| Interrumpir la respuesta WCF después de confirmar el alta. | El cliente muestra la ruta de inicio de sesión y permite recuperar el acceso con las credenciales originales. |
+| Tras el alta provocar un error al guardar la foto. Reintentar y luego repetir el caso eligiendo Skip. | La sesión y la cuenta sobreviven al fallo. Reintentar guarda la foto. Skip abre el menú con la foto predeterminada. |
+| Enviar por el transporte compartido una invitación de lobby al capturador SMTP aislado. | Se conserva el remitente configurado y el mensaje contiene el código de lobby. |
+
+Los escenarios de correo requieren un capturador aislado que reproduzca el
+canal SMTP con TLS. Ejecutarlos con direcciones y credenciales de prueba,
+sin entregar mensajes a buzones reales.
+
 ## Separación documental (2026-11-16)
 
 Este archivo conserva verificaciones que no corresponden al catálogo de pruebas

@@ -145,7 +145,7 @@ namespace DominoAllFives.Server.Tests
 
             void RegisterAccount()
             {
-                controller.Register(registration);
+                controller.Register(registration, Guid.Empty, null);
             }
         }
 
@@ -161,7 +161,47 @@ namespace DominoAllFives.Server.Tests
 
             void RegisterAccount()
             {
-                controller.Register(null);
+                controller.Register(null, Guid.Empty, null);
+            }
+        }
+
+        [Test]
+        public void Register_MissingVerification_RejectsBeforePersistence()
+        {
+            RegistrationController controller = new RegistrationController();
+            AccountRegistration registration = AccountRegistration.Create(
+                ValidUsername, ValidEmail, ValidPassword, PreferredLanguage);
+
+            TestDelegate register = () => controller.Register(registration, Guid.Empty, null);
+
+            Assert.That(register, Throws.TypeOf<RegistrationRuleException>()
+                .With.Property("Issue").EqualTo(RegistrationIssue.VerificationRequired));
+        }
+
+        [Test]
+        [NonParallelizable]
+        public void SendRegistrationCode_MissingSmtpConfiguration_ReturnsMailUnavailable()
+        {
+            const string SenderVariable = "DOMINO_GMAIL_ADDRESS";
+            const string PasswordVariable = "DOMINO_GMAIL_APP_PASSWORD";
+            string originalSender = Environment.GetEnvironmentVariable(SenderVariable);
+            string originalPassword = Environment.GetEnvironmentVariable(PasswordVariable);
+            RegistrationController controller = new RegistrationController();
+            AccountRegistration registration = AccountRegistration.Create(
+                ValidUsername, ValidEmail, ValidPassword, PreferredLanguage);
+
+            try
+            {
+                Environment.SetEnvironmentVariable(SenderVariable, "unconfigured");
+                Environment.SetEnvironmentVariable(PasswordVariable, null);
+                TestDelegate send = () => controller.SendRegistrationCode(registration, Guid.NewGuid());
+                Assert.That(send, Throws.TypeOf<RegistrationRuleException>()
+                    .With.Property("Issue").EqualTo(RegistrationIssue.VerificationMailUnavailable));
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(SenderVariable, originalSender);
+                Environment.SetEnvironmentVariable(PasswordVariable, originalPassword);
             }
         }
     }

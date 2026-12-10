@@ -85,6 +85,7 @@
     <Compile Include="ProfileRuleTests.cs" />
     <Compile Include="RankingControllerTests.cs" />
     <Compile Include="RegistrationRuleTests.cs" />
+    <Compile Include="EmailVerificationTests.cs" />
     <Compile Include="SessionContractTests.cs" />
     <Compile Include="SessionManagerTests.cs" />
     <Compile Include="TileTests.cs" />

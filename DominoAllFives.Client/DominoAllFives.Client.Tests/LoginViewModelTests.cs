@@ -58,7 +58,6 @@ namespace DominoAllFives.Client.Tests
 
         [TestCase(AccountIssue.InvalidCredentials, "MessageAuthentication_msgInvalidCredentials")]
         [TestCase(AccountIssue.Banned, "MessageAuthentication_msgBannedAccount")]
-        [TestCase(AccountIssue.Suspended, "MessageAuthentication_msgSuspendedAccount")]
         public void Login_BusinessFault_ShowsLocalizedWarning(AccountIssue issue, string messageKey)
         {
             // Arrange
