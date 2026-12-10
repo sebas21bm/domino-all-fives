@@ -6,6 +6,8 @@ using System.Data.Entity.Validation;
 using System.Data.SqlClient;
 using System.IO;
 using System.ServiceModel;
+using System.Threading;
+using System.Threading.Tasks;
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -59,12 +61,7 @@ namespace DominoAllFives.Server
             try
             {
                 AuthenticationController controller = new AuthenticationController();
-                PlayerAccount authenticatedAccount = controller.LoginWithAccount(credentials);
-
-                string sessionKey = SessionManager.CreateSession(authenticatedAccount.PlayerId);
-                authenticatedAccount.SetSessionKey(sessionKey);
-
-                return authenticatedAccount;
+                return controller.LoginWithAccount(credentials);
             }
             catch (AccountRuleException ex)
             {
@@ -222,6 +219,130 @@ namespace DominoAllFives.Server
 
     public partial class DominoService : IAccountService
     {
+        private const int RecoveryResponseSeconds = 120;
+        private const int MaxRecoveryWorkers = 8;
+        private static readonly SemaphoreSlim recoveryWorkers = new SemaphoreSlim(MaxRecoveryWorkers);
+
+        /// <inheritdoc/>
+        public int RequestPasswordRecovery(string email, Guid verificationContext)
+        {
+            if (recoveryWorkers.Wait(0))
+            {
+                Task.Run(() => ProcessPasswordRecovery(email, verificationContext));
+            }
+
+            return RecoveryResponseSeconds;
+        }
+
+        private void ProcessPasswordRecovery(string email, Guid verificationContext)
+        {
+            try
+            {
+                CreateAccountController().SendRecoveryCode(email, verificationContext);
+            }
+            catch (RegistrationRuleException ex)
+            {
+                _logger.LogDebug("Recovery email was not issued. Issue: {RegistrationIssue}.", ex.Issue);
+            }
+            catch (SqlException ex)
+            {
+                LogAccountPersistenceFailure(ex);
+            }
+            catch (EntityException ex)
+            {
+                LogAccountPersistenceFailure(ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                LogAccountPersistenceFailure(ex);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                LogAccountPersistenceFailure(ex);
+            }
+            finally
+            {
+                recoveryWorkers.Release();
+            }
+        }
+
+        /// <inheritdoc/>
+        public void RecoverPassword(string email, Guid verificationContext, string code, string newPassword)
+        {
+            ExecuteAccountVerification(() =>
+            {
+                CreateAccountController().RecoverPassword(email, verificationContext, code, newPassword);
+                return true;
+            });
+        }
+
+        /// <inheritdoc/>
+        public int SendEmailChangeCode(string sessionKey, string email, string password, Guid verificationContext)
+        {
+            int playerId = GetSessionPlayerId(sessionKey);
+            return ExecuteAccountVerification(() =>
+                CreateAccountController().SendEmailChangeCode(playerId, email, password, verificationContext));
+        }
+
+        /// <inheritdoc/>
+        public void ChangeEmail(string sessionKey, string email, string password, Guid verificationContext, string code)
+        {
+            int playerId = GetSessionPlayerId(sessionKey);
+            ExecuteAccountVerification(() =>
+            {
+                CreateAccountController().ChangeEmail(playerId, email, password, verificationContext, code);
+                return true;
+            });
+        }
+
+        private static AccountController CreateAccountController()
+        {
+            return new AccountController(LoggerFactoryProvider.CreateLogger<AccountController>());
+        }
+
+        private T ExecuteAccountVerification<T>(Func<T> operation)
+        {
+            try
+            {
+                return operation();
+            }
+            catch (AccountRuleException ex)
+            {
+                throw new FaultException<AccountIssue>(ex.Issue);
+            }
+            catch (RegistrationRuleException ex)
+            {
+                throw new FaultException<RegistrationIssue>(ex.Issue);
+            }
+            catch (SqlException ex)
+            {
+                throw AccountPersistenceFault(ex);
+            }
+            catch (EntityException ex)
+            {
+                throw AccountPersistenceFault(ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw AccountPersistenceFault(ex);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                throw AccountPersistenceFault(ex);
+            }
+        }
+
+        private FaultException AccountPersistenceFault(Exception exception)
+        {
+            LogAccountPersistenceFailure(exception);
+            return new FaultException(ServiceFailureReason);
+        }
+
+        private void LogAccountPersistenceFailure(Exception exception)
+        {
+            _logger.LogError("Account persistence failed. Error type: {ErrorType}.", exception.GetType().Name);
+        }
+
         /// <inheritdoc/>
         public void ChangePreferredLanguage(string sessionKey, string preferredLanguageId)
         {

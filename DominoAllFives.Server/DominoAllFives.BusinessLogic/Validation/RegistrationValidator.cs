@@ -48,7 +48,7 @@ namespace DominoAllFives.BusinessLogic.Validation
             }
         }
 
-        private static bool IsDeliveryAddress(string email)
+        internal static bool IsDeliveryAddress(string email)
         {
             const int MaximumEmailLength = 254;
             if (email == null || email.Length > MaximumEmailLength

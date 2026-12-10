@@ -1238,4 +1238,31 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   <data name="InviteByEmail_msgInvalidAddress" xml:space="preserve">
     <value>Enter a valid email address.</value>
   </data>
+  <data name="MessageAccount_msgRecoveryAcknowledged" xml:space="preserve">
+    <value>If the email belongs to an eligible account, you’ll receive a code.</value>
+  </data>
+  <data name="MessageAccount_msgRecoveryComplete" xml:space="preserve">
+    <value>Password updated. Sign in with your new password.</value>
+  </data>
+  <data name="MessageAccount_msgEmailChangeComplete" xml:space="preserve">
+    <value>Email updated.</value>
+  </data>
+  <data name="MessageAccount_msgEmailUnchangedTitle" xml:space="preserve">
+    <value>Email unchanged</value>
+  </data>
+  <data name="MessageAccount_msgEmailUnchanged" xml:space="preserve">
+    <value>Enter an email address different from the current one.</value>
+  </data>
+  <data name="MessageAccount_msgRecoveryUnknown" xml:space="preserve">
+    <value>Your password may have changed. Try signing in with your new password.</value>
+  </data>
+  <data name="MessageAccount_msgEmailChangeUnknown" xml:space="preserve">
+    <value>Your email may have changed. Try signing in with the new email or use your username to sign in.</value>
+  </data>
+  <data name="MessageAccount_msgDeleteOutcomeUnknown" xml:space="preserve">
+    <value>Your account may have been deleted. Try signing in to check the result.</value>
+  </data>
+  <data name="MessageAccount_msgPasswordChangeOutcomeUnknown" xml:space="preserve">
+    <value>Your password may have changed. Use the new password the next time you sign in.</value>
+  </data>
 </root>

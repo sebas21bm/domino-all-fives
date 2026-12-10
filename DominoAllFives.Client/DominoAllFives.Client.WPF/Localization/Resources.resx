@@ -1237,4 +1237,31 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   <data name="InviteByEmail_msgInvalidAddress" xml:space="preserve">
     <value>Ingresa una dirección de correo válida.</value>
   </data>
+  <data name="MessageAccount_msgRecoveryAcknowledged" xml:space="preserve">
+    <value>Si el correo corresponde a una cuenta habilitada, recibirás un código.</value>
+  </data>
+  <data name="MessageAccount_msgRecoveryComplete" xml:space="preserve">
+    <value>Contraseña actualizada. Inicia sesión con tu nueva contraseña.</value>
+  </data>
+  <data name="MessageAccount_msgEmailChangeComplete" xml:space="preserve">
+    <value>Correo actualizado.</value>
+  </data>
+  <data name="MessageAccount_msgEmailUnchangedTitle" xml:space="preserve">
+    <value>El correo no cambió</value>
+  </data>
+  <data name="MessageAccount_msgEmailUnchanged" xml:space="preserve">
+    <value>Ingresa un correo distinto al actual.</value>
+  </data>
+  <data name="MessageAccount_msgRecoveryUnknown" xml:space="preserve">
+    <value>La contraseña pudo haberse actualizado. Intenta iniciar sesión con la nueva contraseña.</value>
+  </data>
+  <data name="MessageAccount_msgEmailChangeUnknown" xml:space="preserve">
+    <value>El correo pudo haberse actualizado. Intenta iniciar sesión con el correo nuevo o usa tu nombre de usuario para acceder.</value>
+  </data>
+  <data name="MessageAccount_msgDeleteOutcomeUnknown" xml:space="preserve">
+    <value>La cuenta pudo haberse eliminado. Intenta iniciar sesión para comprobar el resultado.</value>
+  </data>
+  <data name="MessageAccount_msgPasswordChangeOutcomeUnknown" xml:space="preserve">
+    <value>La contraseña pudo haberse actualizado. Usa la nueva contraseña la próxima vez que inicies sesión.</value>
+  </data>
 </root>

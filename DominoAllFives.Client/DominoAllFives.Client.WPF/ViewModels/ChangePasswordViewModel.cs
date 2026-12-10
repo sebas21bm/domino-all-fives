@@ -170,6 +170,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            if (FailureDialogs.IsConnectionFailure(error))
+            {
+                DialogRequest outcome = FailureDialogs.Create(DialogType.Warning,
+                    "Global_msgConnectionErrorTitle", "MessageAccount_msgPasswordChangeOutcomeUnknown");
+                outcome.OnAccept = _onCancel;
+                outcome.OnCancel = _onCancel;
+                _dialogService.ShowDialog(outcome);
+                return;
+            }
+
             DialogRequest dialog = AccountFailureDialogs.ForPasswordChange(error, _logger);
             _dialogService.ShowDialog(dialog);
         }

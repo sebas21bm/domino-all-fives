@@ -1238,4 +1238,31 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   <data name="InviteByEmail_msgInvalidAddress" xml:space="preserve">
     <value>Insira um endereço de e-mail válido.</value>
   </data>
+  <data name="MessageAccount_msgRecoveryAcknowledged" xml:space="preserve">
+    <value>Se o e-mail pertencer a uma conta habilitada, você receberá um código.</value>
+  </data>
+  <data name="MessageAccount_msgRecoveryComplete" xml:space="preserve">
+    <value>Senha atualizada. Entre com a nova senha.</value>
+  </data>
+  <data name="MessageAccount_msgEmailChangeComplete" xml:space="preserve">
+    <value>E-mail atualizado.</value>
+  </data>
+  <data name="MessageAccount_msgEmailUnchangedTitle" xml:space="preserve">
+    <value>E-mail inalterado</value>
+  </data>
+  <data name="MessageAccount_msgEmailUnchanged" xml:space="preserve">
+    <value>Digite um e-mail diferente do atual.</value>
+  </data>
+  <data name="MessageAccount_msgRecoveryUnknown" xml:space="preserve">
+    <value>Sua senha pode ter sido atualizada. Tente entrar com a nova senha.</value>
+  </data>
+  <data name="MessageAccount_msgEmailChangeUnknown" xml:space="preserve">
+    <value>Seu e-mail pode ter sido atualizado. Tente entrar com o novo e-mail ou use seu nome de usuário.</value>
+  </data>
+  <data name="MessageAccount_msgDeleteOutcomeUnknown" xml:space="preserve">
+    <value>Sua conta pode ter sido excluída. Tente entrar para verificar o resultado.</value>
+  </data>
+  <data name="MessageAccount_msgPasswordChangeOutcomeUnknown" xml:space="preserve">
+    <value>Sua senha pode ter sido atualizada. Use a nova senha na próxima vez que entrar.</value>
+  </data>
 </root>

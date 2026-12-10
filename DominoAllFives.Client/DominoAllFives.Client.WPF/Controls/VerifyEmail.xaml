@@ -4,9 +4,13 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:DominoAllFives.Client.WPF.Controls"
+             xmlns:converters="clr-namespace:DominoAllFives.Client.WPF.Converters"
              mc:Ignorable="d" 
              xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization;assembly=DominoAllFives.Client.WPF"
              Background="Transparent">
+    <UserControl.Resources>
+        <converters:PasswordBoxesConverter x:Key="PasswordBoxesConverter"/>
+    </UserControl.Resources>
     <Border Style="{StaticResource RoundedPanelStyle}" 
             Width="650" 
             Padding="30,50"
@@ -24,6 +28,16 @@
                        TextWrapping="Wrap"
                        HorizontalAlignment="Center"
                        Margin="0,0,0,25"/>
+
+            <StackPanel Visibility="{Binding IsEmailChange, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                <TextBlock Style="{StaticResource FieldLabelText}"
+                           Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[DeleteAccount_lblCurrentPassword]}"/>
+                <PasswordBox x:Name="pwdCurrentPassword" Style="{StaticResource CreamPasswordBox}" Height="42"/>
+            </StackPanel>
+
+            <TextBlock Visibility="{Binding IsRecovery, Converter={StaticResource BoolToVis}}"
+                       Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[MessageAccount_msgRecoveryAcknowledged]}"
+                       Style="{StaticResource FieldLabelText}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
             <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_lblCode]}" 
                        Style="{StaticResource FieldLabelText}" 
@@ -47,6 +61,7 @@
             <Button x:Name="btnResendCode"
                     Style="{StaticResource IconButton}"
                     Command="{Binding ResendCodeCommand}"
+                    CommandParameter="{Binding ElementName=pwdCurrentPassword}"
                     HorizontalAlignment="Center"
                     Margin="0,0,0,35">
                 <TextBlock Style="{StaticResource TextGray}" FontSize="12">
@@ -55,12 +70,29 @@
                 </TextBlock>
             </Button>
 
+            <StackPanel Visibility="{Binding IsRecovery, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                <TextBlock Style="{StaticResource FieldLabelText}"
+                           Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[ChangePassword_lblNewPassword]}"/>
+                <PasswordBox x:Name="pwdNewPassword" Style="{StaticResource CreamPasswordBox}" Height="42"/>
+                <TextBlock Style="{StaticResource FieldLabelText}"
+                           Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblConfirmPassword]}"/>
+                <PasswordBox x:Name="pwdConfirmPassword" Style="{StaticResource CreamPasswordBox}" Height="42"/>
+            </StackPanel>
+
             <Button x:Name="btnVerifyCode"
                     Style="{StaticResource PrimaryButton}"
                     Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_btnVerify]}"
                     Height="54"
                     Margin="0,0,0,15"
-                    Command="{Binding VerifyCodeCommand}"/>
+                    Command="{Binding VerifyCodeCommand}">
+                <Button.CommandParameter>
+                    <MultiBinding Converter="{StaticResource PasswordBoxesConverter}">
+                        <Binding ElementName="pwdCurrentPassword"/>
+                        <Binding ElementName="pwdNewPassword"/>
+                        <Binding ElementName="pwdConfirmPassword"/>
+                    </MultiBinding>
+                </Button.CommandParameter>
+            </Button>
 
             <Button x:Name="btnCancel"
                     Style="{StaticResource OutlineButton}"

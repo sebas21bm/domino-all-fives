@@ -215,6 +215,7 @@
                                            TextWrapping="NoWrap"/>
 
                                 <TextBox x:Name="txtEmail"
+                                         Text="{Binding NewEmail, UpdateSourceTrigger=PropertyChanged}"
                                          Grid.Row="2"
                                          Grid.Column="2"
                                          MinWidth="400"
@@ -224,6 +225,7 @@
                                          VerticalAlignment="Center"/>
 
                                 <Button x:Name="btnChangeEmail"
+                                        Command="{Binding GoToChangeEmail}"
                                         Grid.Row="2"
                                         Grid.Column="4"
                                         MinWidth="150"

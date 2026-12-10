@@ -35,6 +35,54 @@
   <wsdl:message name="IRegistrationService_Register_RegistrationIssueFault_FaultMessage">
     <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q2:RegistrationIssue" />
   </wsdl:message>
+  <wsdl:message name="IAccountService_RequestPasswordRecovery_InputMessage">
+    <wsdl:part name="parameters" element="tns:RequestPasswordRecovery" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_RequestPasswordRecovery_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RequestPasswordRecoveryResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_RecoverPassword_InputMessage">
+    <wsdl:part name="parameters" element="tns:RecoverPassword" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_RecoverPassword_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RecoverPasswordResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_RecoverPassword_RegistrationIssueFault_FaultMessage">
+    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:RegistrationIssue" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_RecoverPassword_AccountIssueFault_FaultMessage">
+    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccountIssue" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_SendEmailChangeCode_InputMessage">
+    <wsdl:part name="parameters" element="tns:SendEmailChangeCode" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_SendEmailChangeCode_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SendEmailChangeCodeResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_SendEmailChangeCode_AccessIssueFault_FaultMessage">
+    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_SendEmailChangeCode_RegistrationIssueFault_FaultMessage">
+    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:RegistrationIssue" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_SendEmailChangeCode_AccountIssueFault_FaultMessage">
+    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccountIssue" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_ChangeEmail_InputMessage">
+    <wsdl:part name="parameters" element="tns:ChangeEmail" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_ChangeEmail_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ChangeEmailResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_ChangeEmail_AccessIssueFault_FaultMessage">
+    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_ChangeEmail_RegistrationIssueFault_FaultMessage">
+    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:RegistrationIssue" />
+  </wsdl:message>
+  <wsdl:message name="IAccountService_ChangeEmail_AccountIssueFault_FaultMessage">
+    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccountIssue" />
+  </wsdl:message>
   <wsdl:message name="IAccountService_ChangePassword_InputMessage">
     <wsdl:part name="parameters" element="tns:ChangePassword" />
   </wsdl:message>
@@ -163,6 +211,30 @@
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:portType name="IAccountService">
+    <wsdl:operation name="RequestPasswordRecovery">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecovery" message="tns:IAccountService_RequestPasswordRecovery_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryResponse" message="tns:IAccountService_RequestPasswordRecovery_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="RecoverPassword">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IAccountService/RecoverPassword" message="tns:IAccountService_RecoverPassword_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordResponse" message="tns:IAccountService_RecoverPassword_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordRegistrationIssueFault" name="RegistrationIssueFault" message="tns:IAccountService_RecoverPassword_RegistrationIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordAccountIssueFault" name="AccountIssueFault" message="tns:IAccountService_RecoverPassword_AccountIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="SendEmailChangeCode">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCode" message="tns:IAccountService_SendEmailChangeCode_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeResponse" message="tns:IAccountService_SendEmailChangeCode_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeAccessIssueFault" name="AccessIssueFault" message="tns:IAccountService_SendEmailChangeCode_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeRegistrationIssueFault" name="RegistrationIssueFault" message="tns:IAccountService_SendEmailChangeCode_RegistrationIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeAccountIssueFault" name="AccountIssueFault" message="tns:IAccountService_SendEmailChangeCode_AccountIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ChangeEmail">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IAccountService/ChangeEmail" message="tns:IAccountService_ChangeEmail_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IAccountService/ChangeEmailResponse" message="tns:IAccountService_ChangeEmail_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IAccountService/ChangeEmailAccessIssueFault" name="AccessIssueFault" message="tns:IAccountService_ChangeEmail_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IAccountService/ChangeEmailRegistrationIssueFault" name="RegistrationIssueFault" message="tns:IAccountService_ChangeEmail_RegistrationIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IAccountService/ChangeEmailAccountIssueFault" name="AccountIssueFault" message="tns:IAccountService_ChangeEmail_AccountIssueFault_FaultMessage" />
+    </wsdl:operation>
     <wsdl:operation name="ChangePassword">
       <wsdl:input wsaw:Action="urn:domino-all-fives:services/IAccountService/ChangePassword" message="tns:IAccountService_ChangePassword_InputMessage" />
       <wsdl:output wsaw:Action="urn:domino-all-fives:services/IAccountService/ChangePasswordResponse" message="tns:IAccountService_ChangePassword_OutputMessage" />

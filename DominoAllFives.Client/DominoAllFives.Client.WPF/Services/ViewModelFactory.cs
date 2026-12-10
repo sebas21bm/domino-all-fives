@@ -136,9 +136,32 @@ namespace DominoAllFives.Client.WPF.Services
             return viewModel;
         }
 
-        public RecoverAccountViewModel CreateRecoverAccount(Action onCancel)
+        public RecoverAccountViewModel CreateRecoverAccount(Action<string> onSend, Action onCancel)
         {
-            return new RecoverAccountViewModel(onCancel);
+            return new RecoverAccountViewModel(onSend, onCancel);
+        }
+
+        public VerifyEmailViewModel CreateRecoveryVerification(string email, Action onLogin)
+        {
+            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(email, true,
+                (context, password) => _accountClient.RequestPasswordRecovery(email, context),
+                (context, code, password) => _accountClient.RecoverPassword(email, context, code, password),
+                onLogin, onLogin);
+            viewModel.Initialize(_registrationClient, _dialogService,
+                LoggerFactoryProvider.CreateLogger<VerifyEmailViewModel>());
+            return viewModel;
+        }
+
+        public VerifyEmailViewModel CreateEmailChangeVerification(string email, Action onComplete, Action onBack)
+        {
+            string sessionKey = _playerSession.SessionKey;
+            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(email, false,
+                (context, password) => _accountClient.SendEmailChangeCode(sessionKey, email, password, context),
+                (context, code, password) => _accountClient.ChangeEmail(sessionKey, email, password, context, code),
+                onComplete, onBack);
+            viewModel.Initialize(_registrationClient, _dialogService,
+                LoggerFactoryProvider.CreateLogger<VerifyEmailViewModel>());
+            return viewModel;
         }
 
         public TViewModel Create<TViewModel>()

@@ -31,5 +31,14 @@ namespace DominoAllFives.DataAccess.Repositories
         {
             _context.VerificationCode.Add(challenge);
         }
+
+        public void InvalidateAccountChallenges(int playerId)
+        {
+            _context.Database.ExecuteSqlCommand(
+                @"UPDATE dbo.VerificationCode SET IsUsed = 1, SendReservation = NULL
+                  WHERE IdPlayer = @id AND ResendAfter IS NOT NULL
+                    AND Purpose IN ('PasswordRecovery', 'EmailChange')",
+                new SqlParameter("@id", playerId));
+        }
     }
 }

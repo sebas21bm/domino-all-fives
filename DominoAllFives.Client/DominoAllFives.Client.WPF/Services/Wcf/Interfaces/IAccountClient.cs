@@ -1,3 +1,4 @@
+using System;
 using System.ServiceModel;
 using DominoAllFivesService;
 
@@ -7,6 +8,11 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
     /// <remarks>Communication and timeout failures propagate to the caller.</remarks>
     public interface IAccountClient
     {
+        int RequestPasswordRecovery(string email, Guid verificationContext);
+        void RecoverPassword(string email, Guid verificationContext, string code, string newPassword);
+        int SendEmailChangeCode(string sessionKey, string email, string password, Guid verificationContext);
+        void ChangeEmail(string sessionKey, string email, string password, Guid verificationContext, string code);
+
         /// <summary>Changes the password of the account identified by the session.</summary>
         /// <param name = "sessionKey">The server-issued account session.</param>
         /// <param name = "currentPassword">The password to verify.</param>

@@ -25,6 +25,7 @@
                        HorizontalAlignment="Center" 
                        Margin="0,0,0,10"/>
             <TextBox x:Name="txtEmail" 
+                     Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
                      Style="{StaticResource CreamTextBox}" 
                      Height="48"/>
             <TextBlock x:Name="txbEmailError" 

@@ -236,6 +236,9 @@ namespace DominoAllFivesService
 
         [System.Runtime.Serialization.EnumMemberAttribute()]
         UnsupportedLanguage = 7,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        EmailUnchanged = 8,
     }
 
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -781,6 +784,26 @@ namespace DominoAllFivesService
     [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.IAccountService")]
     public interface IAccountService
     {
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecovery", ReplyAction="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryResponse")]
+        int RequestPasswordRecovery(string email, System.Guid verificationContext);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RecoverPassword", ReplyAction="urn:domino-all-fives:services/IAccountService/RecoverPasswordResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void RecoverPassword(string email, System.Guid verificationContext, string code, string newPassword);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCode", ReplyAction="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        int SendEmailChangeCode(string sessionKey, string email, string password, System.Guid verificationContext);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/ChangeEmail", ReplyAction="urn:domino-all-fives:services/IAccountService/ChangeEmailResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/ChangeEmailAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/ChangeEmailRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/ChangeEmailAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void ChangeEmail(string sessionKey, string email, string password, System.Guid verificationContext, string code);
+
 
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/ChangePassword", ReplyAction="urn:domino-all-fives:services/IAccountService/ChangePasswordResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/ChangePasswordAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
@@ -832,6 +855,26 @@ namespace DominoAllFivesService
         public AccountServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
                 base(binding, remoteAddress)
         {
+        }
+
+        public int RequestPasswordRecovery(string email, System.Guid verificationContext)
+        {
+            return base.Channel.RequestPasswordRecovery(email, verificationContext);
+        }
+
+        public void RecoverPassword(string email, System.Guid verificationContext, string code, string newPassword)
+        {
+            base.Channel.RecoverPassword(email, verificationContext, code, newPassword);
+        }
+
+        public int SendEmailChangeCode(string sessionKey, string email, string password, System.Guid verificationContext)
+        {
+            return base.Channel.SendEmailChangeCode(sessionKey, email, password, verificationContext);
+        }
+
+        public void ChangeEmail(string sessionKey, string email, string password, System.Guid verificationContext, string code)
+        {
+            base.Channel.ChangeEmail(sessionKey, email, password, verificationContext, code);
         }
 
         public void ChangePassword(string sessionKey, string currentPassword, string newPassword)

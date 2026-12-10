@@ -4,20 +4,23 @@ using DominoAllFives.Client.WPF.ViewModels.Base;
 
 namespace DominoAllFives.Client.WPF.ViewModels
 {
-    /// <summary>Presentation retained for a future remote use case implementation.</summary>
+    /// <summary>Captures the address for password recovery.</summary>
     public class RecoverAccountViewModel : ViewModelBase
     {
         public string Email { get; set; } = string.Empty;
         public RelayCommand SendCodeCommand { get; }
         public RelayCommand CancelCommand { get; }
 
-        public RecoverAccountViewModel(Action onCancel = null)
+        public RecoverAccountViewModel(Action<string> onSend, Action onCancel)
         {
-            SendCodeCommand = new RelayCommand(IgnoreUnavailableCommand, () => false);
-            CancelCommand = new RelayCommand(() => onCancel?.Invoke());
-        }
-        private static void IgnoreUnavailableCommand()
-        {
+            SendCodeCommand = new RelayCommand(() =>
+            {
+                if (!string.IsNullOrWhiteSpace(Email))
+                {
+                    onSend(Email.Trim());
+                }
+            });
+            CancelCommand = new RelayCommand(onCancel);
         }
     }
 }

@@ -135,8 +135,24 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            if (FailureDialogs.IsConnectionFailure(error))
+            {
+                DialogRequest outcome = FailureDialogs.Create(DialogType.Warning,
+                    "Global_msgConnectionErrorTitle", "MessageAccount_msgDeleteOutcomeUnknown");
+                outcome.OnAccept = ReturnToHome;
+                outcome.OnCancel = ReturnToHome;
+                _dialogService.ShowDialog(outcome);
+                return;
+            }
+
             DialogRequest dialog = AccountFailureDialogs.ForAccountDeletion(error, _logger);
             _dialogService.ShowDialog(dialog);
+
+            void ReturnToHome()
+            {
+                _playerSession.Clear();
+                _onSuccess();
+            }
         }
 
         private void SetBusy(bool isBusy)

@@ -1,5 +1,10 @@
 using System;
 using System.Linq;
+using System.Data.Entity;
+using System.Net.Mail;
+using DominoAllFives.BusinessLogic.Email;
+using DominoAllFives.BusinessLogic.Exceptions;
+using DominoAllFives.DataAccess.Repositories;
 using System.Security.Cryptography;
 using System.Text;
 using DominoAllFives.Contracts.Enums;
@@ -16,6 +21,212 @@ namespace DominoAllFives.BusinessLogic.Security
         private const int UniformByteLimit = 250;
         private const int MinimumKeyBytes = 32;
         private const string KeyVariable = "DOMINO_VERIFICATION_HMAC_KEY";
+
+        internal static int Send(string email, string purpose, string language, Guid verificationContext,
+            Func<DominoAllFivesEntities, Player> validateOwner = null, Action beforeReserve = null)
+        {
+            ValidateContext(verificationContext);
+            GmailTransport transport = CreateMailTransport();
+            beforeReserve?.Invoke();
+            Guid reservation = Guid.NewGuid();
+            byte[] key = LoadVerificationKey();
+            string code;
+            string verifier;
+            try
+            {
+                VerificationCode previous = ReserveSend(email, purpose, verificationContext, reservation, validateOwner);
+                code = EmailVerification.GenerateReplacementCode(previous, key);
+                verifier = EmailVerification.ProtectCode(
+                    key, email, purpose, verificationContext, code);
+            }
+            finally
+            {
+                Array.Clear(key, 0, key.Length);
+            }
+
+            SendCode(transport, email, language, code);
+            ActivateCode(email, purpose, verificationContext, reservation, verifier, validateOwner);
+            return EmailVerification.LifetimeSeconds;
+        }
+
+        private static VerificationCode ReserveSend(
+            string email, string purpose, Guid verificationContext, Guid reservation,
+            Func<DominoAllFivesEntities, Player> validateOwner)
+        {
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                using (DbContextTransaction transaction = context.Database.BeginTransaction())
+                {
+                    Player owner = validateOwner?.Invoke(context);
+                    VerificationCodeRepository codes = new VerificationCodeRepository(context);
+                    VerificationCode challenge = codes.FindForUpdate(
+                        email, purpose);
+                    DateTime nowUtc = DateTime.UtcNow;
+                    if (!EmailVerification.CanSend(challenge, nowUtc))
+                    {
+                        throw new RegistrationRuleException(RegistrationIssue.VerificationWait);
+                    }
+
+                    if (challenge?.VerificationContext == verificationContext)
+                    {
+                        throw new RegistrationRuleException(RegistrationIssue.VerificationUnavailable);
+                    }
+
+                    if (challenge == null)
+                    {
+                        challenge = new VerificationCode
+                        {
+                            TargetEmail = email,
+                            Purpose = purpose,
+                            CodeHash = string.Empty,
+                            CreatedAt = nowUtc,
+                            ExpiresAt = nowUtc.AddSeconds(EmailVerification.LifetimeSeconds),
+                            IsUsed = true
+                        };
+                        codes.Add(challenge);
+                    }
+
+                    challenge.SendReservation = reservation;
+                    if (owner != null)
+                    {
+                        challenge.IdPlayer = owner.IdPlayer;
+                    }
+                    challenge.ResendAfter = nowUtc.AddSeconds(EmailVerification.LifetimeSeconds);
+                    context.SaveChanges();
+                    transaction.Commit();
+                    return challenge;
+                }
+            }
+        }
+
+        private static void ActivateCode(
+            string email, string purpose, Guid verificationContext, Guid reservation, string verifier,
+            Func<DominoAllFivesEntities, Player> validateOwner)
+        {
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            using (DbContextTransaction transaction = context.Database.BeginTransaction())
+            {
+                Player owner = validateOwner?.Invoke(context);
+                VerificationCode challenge = new VerificationCodeRepository(context)
+                    .FindForUpdate(email, purpose);
+                DateTime nowUtc = DateTime.UtcNow;
+                if (challenge == null || challenge.SendReservation != reservation
+                    || EmailVerification.CanSend(challenge, nowUtc))
+                {
+                    throw new RegistrationRuleException(RegistrationIssue.VerificationMailUncertain);
+                }
+
+                EmailVerification.Activate(challenge, email, verificationContext, verifier, nowUtc);
+                challenge.IdPlayer = owner?.IdPlayer;
+                context.SaveChanges();
+                transaction.Commit();
+            }
+        }
+
+        internal static void VerifyChallenge(
+            DominoAllFivesEntities context, DbContextTransaction transaction,
+            VerificationCode challenge, string email, string purpose, Guid verificationContext, string code)
+        {
+            RegistrationIssue? issue = EmailVerification.CheckState(
+                challenge, email, purpose, verificationContext, DateTime.UtcNow);
+            if (issue.HasValue)
+            {
+                throw new RegistrationRuleException(issue.Value);
+            }
+
+            byte[] key = LoadVerificationKey();
+            try
+            {
+                issue = EmailVerification.CheckCode(challenge, key, code);
+            }
+            finally
+            {
+                Array.Clear(key, 0, key.Length);
+            }
+
+            if (issue.HasValue)
+            {
+                context.SaveChanges();
+                transaction.Commit();
+                throw new RegistrationRuleException(issue.Value);
+            }
+        }
+
+        private static byte[] LoadVerificationKey()
+        {
+            try
+            {
+                return EmailVerification.LoadKey();
+            }
+            catch (InvalidOperationException)
+            {
+                throw new RegistrationRuleException(RegistrationIssue.VerificationMailUnavailable);
+            }
+            catch (FormatException)
+            {
+                throw new RegistrationRuleException(RegistrationIssue.VerificationMailUnavailable);
+            }
+        }
+
+        private static GmailTransport CreateMailTransport()
+        {
+            try
+            {
+                return new GmailTransport();
+            }
+            catch (InvalidOperationException)
+            {
+                throw new RegistrationRuleException(RegistrationIssue.VerificationMailUnavailable);
+            }
+            catch (FormatException)
+            {
+                throw new RegistrationRuleException(RegistrationIssue.VerificationMailUnavailable);
+            }
+        }
+
+        private static void SendCode(
+            GmailTransport transport, string email, string language, string code)
+        {
+            string subject;
+            switch (language)
+            {
+                case "es-MX":
+                    subject = "Domino All Fives - Código de verificación";
+                    break;
+                case "pt-BR":
+                    subject = "Domino All Fives - Código de verificação";
+                    break;
+                default:
+                    subject = "Domino All Fives - Verification code";
+                    break;
+            }
+
+            try
+            {
+                transport.Send(new MailAddress(email), subject, code);
+            }
+            catch (SmtpException ex) when (ex.StatusCode == SmtpStatusCode.GeneralFailure)
+            {
+                // The server may have accepted the message. Keep the resend cooldown.
+                throw new RegistrationRuleException(RegistrationIssue.VerificationMailUncertain);
+            }
+            catch (TimeoutException)
+            {
+                throw new RegistrationRuleException(RegistrationIssue.VerificationMailUncertain);
+            }
+            catch (SmtpException)
+            {
+                throw new RegistrationRuleException(RegistrationIssue.VerificationMailRejected);
+            }
+        }
+
+        internal static void ValidateContext(Guid verificationContext)
+        {
+            if (verificationContext == Guid.Empty)
+            {
+                throw new RegistrationRuleException(RegistrationIssue.VerificationRequired);
+            }
+        }
 
         internal static byte[] LoadKey()
         {

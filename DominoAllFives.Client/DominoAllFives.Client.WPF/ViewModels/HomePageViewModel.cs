@@ -161,8 +161,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void OpenRecoverModal()
         {
-            CurrentModal = _viewModelFactory.CreateRecoverAccount(CloseModal);
+            CurrentModal = _viewModelFactory.CreateRecoverAccount(OpenRecoveryVerification, OpenLoginModal);
             IsModalVisible = true;
+        }
+
+        private void OpenRecoveryVerification(string email)
+        {
+            VerifyEmailViewModel verification = _viewModelFactory.CreateRecoveryVerification(email, OpenLoginModal);
+            CurrentModal = verification;
+            verification.ResendCodeCommand.Execute(null);
         }
 
         private void ExitGame()

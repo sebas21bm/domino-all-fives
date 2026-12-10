@@ -40,6 +40,7 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="EmailUnchanged" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="AccountIssue" nillable="true" type="tns:AccountIssue" />

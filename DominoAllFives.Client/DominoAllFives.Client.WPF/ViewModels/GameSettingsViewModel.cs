@@ -144,6 +144,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
         public RelayCommand GoBackCommand { get; }
         public RelayCommand LogoutCommand { get; }
         public RelayCommand GoToChangePassword { get; }
+        public RelayCommand GoToChangeEmail { get; }
+        private string _newEmail;
+        public string NewEmail
+        {
+            get => _newEmail;
+            set => SetProperty(ref _newEmail, value);
+        }
         public RelayCommand GoToDeleteAccount { get; }
 
         public GameSettingsViewModel(PlayerSession playerSession)
@@ -157,6 +164,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             GoBackCommand = new RelayCommand(GoBack, CanUseSettings);
             LogoutCommand = new RelayCommand(IgnoreUnavailableCommand, CanLogout);
             GoToChangePassword = new RelayCommand(OpenChangePassword, CanOpenAccountAction);
+            GoToChangeEmail = new RelayCommand(OpenChangeEmail, CanOpenAccountAction);
             GoToDeleteAccount = new RelayCommand(ConfirmAccountDeletion, CanOpenAccountAction);
         }
 
@@ -439,6 +447,28 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 CurrentModal = _viewModelFactory.CreateChangePassword(CloseModal, CloseModal);
             }
+        }
+
+        private void OpenChangeEmail()
+        {
+            if (!CanOpenAccountAction())
+            {
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(NewEmail))
+            {
+                _dialogService.ShowDialog(RegistrationFailureDialogs.ForIssue(
+                    DominoAllFivesService.RegistrationIssue.InvalidEmail));
+                return;
+            }
+
+            string email = NewEmail.Trim();
+            CurrentModal = _viewModelFactory.CreateEmailChangeVerification(email, () =>
+            {
+                NewEmail = email;
+                CloseModal();
+            }, CloseModal);
         }
 
         private void ConfirmAccountDeletion()

@@ -27,6 +27,9 @@ namespace DominoAllFives.Contracts.Enums
         PasswordUnchanged,
 
         [EnumMember]
-        UnsupportedLanguage
+        UnsupportedLanguage,
+
+        [EnumMember]
+        EmailUnchanged
     }
 }

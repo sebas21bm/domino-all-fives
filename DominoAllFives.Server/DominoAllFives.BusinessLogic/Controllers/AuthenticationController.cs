@@ -1,8 +1,9 @@
+using System.Data.Entity;
 using DominoAllFives.BusinessLogic.Exceptions;
+using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.BusinessLogic.Security;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
-using DominoAllFives.DataAccess.Interfaces;
 using DominoAllFives.DataAccess.Models;
 using DominoAllFives.DataAccess.Repositories;
 using Player = DominoAllFives.DataAccess.Models.Player;
@@ -16,18 +17,20 @@ namespace DominoAllFives.BusinessLogic.Controllers
         /// Authenticates credentials and reconstructs the stored account.
         /// </summary>
         /// <param name = "credentials">The credentials supplied by the player.</param>
-        /// <returns>The authenticated account without a session key.</returns>
+        /// <returns>The authenticated account with its session key.</returns>
         /// <exception cref = "AccountRuleException">The account cannot sign in.</exception>
         public PlayerAccount LoginWithAccount(Credentials credentials)
         {
             ValidateCredentials(credentials);
 
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
-                IPlayerRepository playerRepository = new PlayerRepository(context);
-                Player player = playerRepository.GetByUsernameOrEmail(
+                PlayerRepository playerRepository = new PlayerRepository(context);
+                Player candidate = playerRepository.GetByUsernameOrEmail(
                     credentials.EmailOrUsername);
-                if (player == null)
+                Player player = candidate == null ? null : playerRepository.GetByIdForUpdate(candidate.IdPlayer);
+                if (player == null || candidate.Email != player.Email || candidate.Username != player.Username)
                 {
                     throw new AccountRuleException(AccountIssue.InvalidCredentials);
                 }
@@ -36,11 +39,13 @@ namespace DominoAllFives.BusinessLogic.Controllers
                     player.IsDeleted,
                     player.IsBanned);
                 ValidateAccountCanLogin(player, credentials.Password, accessStatus);
-                return PlayerAccount.FromStoredAccount(
+                PlayerAccount account = PlayerAccount.FromStoredAccount(
                     player.IdPlayer,
                     player.Username,
                     player.PreferredLanguageId,
                     accessStatus);
+                account.SetSessionKey(SessionManager.CreateSession(player.IdPlayer));
+                return account;
             }
         }
 
