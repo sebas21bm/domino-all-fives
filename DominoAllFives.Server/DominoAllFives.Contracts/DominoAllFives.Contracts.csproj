@@ -48,6 +48,13 @@
     <Compile Include="Services\ISessionService.cs" />
     <Compile Include="Services\IRegistrationService.cs" />
     <Compile Include="Services\IProfileService.cs" />
+    <Compile Include="Services\ISocialService.cs" />
+    <Compile Include="Services\ISocialCallback.cs" />
+    <Compile Include="Domain\SocialPlayer.cs" />
+    <Compile Include="Domain\SocialRequest.cs" />
+    <Compile Include="Domain\SocialSnapshot.cs" />
+    <Compile Include="Enums\SocialRelationship.cs" />
+    <Compile Include="Enums\SocialOutcome.cs" />
     <Compile Include="Enums\ProfileIssue.cs" />
     <Compile Include="Enums\RegistrationIssue.cs" />
     <Compile Include="Services\IAccountService.cs" />

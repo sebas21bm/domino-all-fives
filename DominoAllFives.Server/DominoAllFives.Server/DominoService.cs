@@ -15,6 +15,7 @@ using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Services;
+using DominoAllFives.Server.Infrastructure;
 using DominoAllFives.Server.Logging;
 using Microsoft.Extensions.Logging;
 
@@ -460,7 +461,11 @@ namespace DominoAllFives.Server
             {
                 AccountController controller = new AccountController(
                     LoggerFactoryProvider.CreateLogger<AccountController>());
-                controller.DeleteAccount(sessionKey, password);
+                int[] peers = controller.DeleteAccount(sessionKey, password);
+                foreach (int peer in peers)
+                {
+                    SocialSubscriptions.Invalidate(peer);
+                }
             }
             catch (AccountRuleException ex)
             {
@@ -496,9 +501,13 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public PlayerProfile GetMyProfile(string sessionKey)
         {
+            return GetPlayerProfile(GetSessionPlayerId(sessionKey));
+        }
+
+        private PlayerProfile GetPlayerProfile(int playerId)
+        {
             const string persistenceFailureMessage =
                 "Profile retrieval could not access persistence.";
-            int playerId = GetSessionPlayerId(sessionKey);
             try
             {
                 ProfilePictureStorage storage = new ProfilePictureStorage(

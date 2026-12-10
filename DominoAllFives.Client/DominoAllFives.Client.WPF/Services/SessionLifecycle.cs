@@ -30,6 +30,8 @@ namespace DominoAllFives.Client.WPF.Services
         private string _logoutSessionKey;
         private bool _stopped;
 
+        internal event Action<bool> HeartbeatCompleted;
+
         internal bool IsLoggingOut
         {
             get
@@ -151,6 +153,7 @@ namespace DominoAllFives.Client.WPF.Services
             {
                 _renewal = null;
                 _timeSinceRenewal.Restart();
+                HeartbeatCompleted?.Invoke(true);
             }
         }
 
@@ -169,6 +172,7 @@ namespace DominoAllFives.Client.WPF.Services
             }
 
             _logger.LogWarning(error, "The current session could not be renewed.");
+            HeartbeatCompleted?.Invoke(false);
             EndUnreachableSession(sessionKey);
         }
 

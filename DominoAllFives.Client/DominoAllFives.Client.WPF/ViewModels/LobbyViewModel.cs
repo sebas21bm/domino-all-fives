@@ -29,6 +29,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private ILogger<LobbyViewModel> _logger;
         private bool _isBusy;
         private bool _disposed;
+        private bool _viewingProfile;
         private string _roomCode = string.Empty;
         private bool _isHost;
         private bool _isModalVisible;
@@ -116,7 +117,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             GoBackCommand = new RelayCommand(Leave, CanLeave);
             InviteByEmailCommand = new RelayCommand(OpenInvitationDialog, CanInviteByEmail);
             StartGameCommand = new RelayCommand(StartGame, CanStartGame);
-            ViewProfileCommand = new RelayCommand(DoNothing, CannotExecute);
+            ViewProfileCommand = new RelayCommand(ViewPlayerProfile, CanViewPlayerProfile);
             KickPlayerCommand = new RelayCommand(DoNothing, CannotExecute);
         }
 
@@ -177,6 +178,28 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool CannotExecute()
         {
             return false;
+        }
+
+        internal void ReturnFromProfile()
+        {
+            _viewingProfile = false;
+            ViewProfileCommand.RaiseCanExecuteChanged();
+        }
+
+        private bool CanViewPlayerProfile(object parameter)
+        {
+            return !_disposed && !_isBusy && !_viewingProfile && _playerSession.HasAccountSession
+                && _playerSession.SessionKey == _sessionKey
+                && parameter is LobbyPlayerRecord player && !player.IsCurrentPlayer;
+        }
+
+        private void ViewPlayerProfile(object parameter)
+        {
+            if (CanViewPlayerProfile(parameter) && parameter is LobbyPlayerRecord player)
+            {
+                _viewingProfile = true;
+                _navigation.NavigateTo<PlayerProfileViewModel>(player.PlayerId);
+            }
         }
 
         private bool CanLeave()
@@ -440,7 +463,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void NavigateBackIfAvailable()
         {
-            if (!_disposed)
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (_viewingProfile)
+            {
+                _navigation.NavigateAsRoot<MainMenuViewModel>();
+            }
+            else
             {
                 _navigation.GoBack();
             }
@@ -497,6 +529,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             GoBackCommand.RaiseCanExecuteChanged();
             StartGameCommand.RaiseCanExecuteChanged();
             InviteByEmailCommand.RaiseCanExecuteChanged();
+            ViewProfileCommand.RaiseCanExecuteChanged();
         }
     }
 }

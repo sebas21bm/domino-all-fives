@@ -1,6 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain" xmlns:ser="http://schemas.microsoft.com/2003/10/Serialization/" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="Schema1.xsd" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:import namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" />
   <xs:complexType name="Credentials">
     <xs:sequence>
       <xs:element name="EmailOrUsername" nillable="true" type="xs:string" />
@@ -33,6 +34,28 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="GuestSession" nillable="true" type="tns:GuestSession" />
+  <xs:complexType name="ArrayOfRankingEntry">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="RankingEntry" nillable="true" type="tns:RankingEntry" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfRankingEntry" nillable="true" type="tns:ArrayOfRankingEntry" />
+  <xs:complexType name="RankingEntry">
+    <xs:sequence>
+      <xs:element name="Rank" type="xs:int" />
+      <xs:element name="Username" nillable="true" type="xs:string" />
+      <xs:element name="GamesWon" type="xs:int" />
+      <xs:element name="Picture" nillable="true" type="tns:ProfilePicture" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="RankingEntry" nillable="true" type="tns:RankingEntry" />
+  <xs:complexType name="ProfilePicture">
+    <xs:sequence>
+      <xs:element name="OriginalFileName" nillable="true" type="xs:string" />
+      <xs:element name="ImageData" nillable="true" type="xs:base64Binary" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ProfilePicture" nillable="true" type="tns:ProfilePicture" />
   <xs:complexType name="AccountRegistration">
     <xs:sequence>
       <xs:element minOccurs="0" name="Username" nillable="true" type="xs:string" />
@@ -58,26 +81,43 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="PlayerStatistics" nillable="true" type="tns:PlayerStatistics" />
-  <xs:complexType name="ProfilePicture">
+  <xs:complexType name="SocialSnapshot">
     <xs:sequence>
-      <xs:element name="OriginalFileName" nillable="true" type="xs:string" />
-      <xs:element name="ImageData" nillable="true" type="xs:base64Binary" />
+      <xs:element minOccurs="0" name="Friends" nillable="true" type="tns:ArrayOfSocialPlayer" />
+      <xs:element minOccurs="0" name="Received" nillable="true" type="tns:ArrayOfSocialRequest" />
+      <xs:element minOccurs="0" name="Sent" nillable="true" type="tns:ArrayOfSocialRequest" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="ProfilePicture" nillable="true" type="tns:ProfilePicture" />
-  <xs:complexType name="ArrayOfRankingEntry">
+  <xs:element name="SocialSnapshot" nillable="true" type="tns:SocialSnapshot" />
+  <xs:complexType name="ArrayOfSocialPlayer">
     <xs:sequence>
-      <xs:element minOccurs="0" maxOccurs="unbounded" name="RankingEntry" nillable="true" type="tns:RankingEntry" />
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="SocialPlayer" nillable="true" type="tns:SocialPlayer" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="ArrayOfRankingEntry" nillable="true" type="tns:ArrayOfRankingEntry" />
-  <xs:complexType name="RankingEntry">
+  <xs:element name="ArrayOfSocialPlayer" nillable="true" type="tns:ArrayOfSocialPlayer" />
+  <xs:complexType name="SocialPlayer">
     <xs:sequence>
-      <xs:element name="Rank" type="xs:int" />
-      <xs:element name="Username" nillable="true" type="xs:string" />
-      <xs:element name="GamesWon" type="xs:int" />
-      <xs:element name="Picture" nillable="true" type="tns:ProfilePicture" />
+      <xs:element minOccurs="0" name="IdPlayer" type="xs:int" />
+      <xs:element minOccurs="0" name="Username" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Picture" nillable="true" type="xs:base64Binary" />
+      <xs:element minOccurs="0" name="IsOnline" type="xs:boolean" />
+      <xs:element minOccurs="0" name="Relationship" xmlns:q1="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" type="q1:SocialRelationship" />
+      <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:int" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="RankingEntry" nillable="true" type="tns:RankingEntry" />
+  <xs:element name="SocialPlayer" nillable="true" type="tns:SocialPlayer" />
+  <xs:complexType name="ArrayOfSocialRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="SocialRequest" nillable="true" type="tns:SocialRequest" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfSocialRequest" nillable="true" type="tns:ArrayOfSocialRequest" />
+  <xs:complexType name="SocialRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="IdRequest" type="xs:int" />
+      <xs:element minOccurs="0" name="Player" nillable="true" type="tns:SocialPlayer" />
+      <xs:element minOccurs="0" name="Timestamp" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="SocialRequest" nillable="true" type="tns:SocialRequest" />
 </xs:schema>

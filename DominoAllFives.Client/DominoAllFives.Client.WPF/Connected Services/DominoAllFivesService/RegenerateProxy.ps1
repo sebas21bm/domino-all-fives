@@ -19,7 +19,8 @@ if ($ContractsAssembly) {
         'IRankingService',
         'IRegistrationService',
         'IProfileService',
-        'IAccountService'
+        'IAccountService',
+        'ISocialService'
     )) {
         $contract = [System.ServiceModel.Description.ContractDescription]::GetContract(
             $assembly.GetType(('DominoAllFives.Contracts.Services.' + $name), $true))

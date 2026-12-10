@@ -1283,4 +1283,88 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   <data name="JoinGame_msgGuestJoinPending" xml:space="preserve">
     <value>Guest access to games by code will be available when lobby integration is complete.</value>
   </data>
+  <data name="Friends_btnRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Friends_lblLoading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Friends_lblSearching" xml:space="preserve">
+    <value>Searching…</value>
+  </data>
+  <data name="Friends_lblSearchUsername" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Friends_lblInvalidSearch" xml:space="preserve">
+    <value>Enter a valid username to search.</value>
+  </data>
+  <data name="Friends_lblSearchFailure" xml:space="preserve">
+    <value>Could not complete the player search.</value>
+  </data>
+  <data name="Friends_lblUpdatesUnavailable" xml:space="preserve">
+    <value>Live updates are unavailable. You can refresh the list.</value>
+  </data>
+  <data name="Friends_lblRelationshipNone" xml:space="preserve">
+    <value>No relationship</value>
+  </data>
+  <data name="Friends_lblRelationshipFriends" xml:space="preserve">
+    <value>Friends</value>
+  </data>
+  <data name="Friends_lblRelationshipOutgoing" xml:space="preserve">
+    <value>Request sent</value>
+  </data>
+  <data name="Friends_lblRelationshipIncoming" xml:space="preserve">
+    <value>Request received</value>
+  </data>
+  <data name="MessageFriends_msgConfirmRejectionTitle" xml:space="preserve">
+    <value>Decline friend request</value>
+  </data>
+  <data name="MessageFriends_msgConfirmRejection" xml:space="preserve">
+    <value>Do you want to decline the friend request from {0}?</value>
+  </data>
+  <data name="MessageFriends_msgExistingFriendshipTitle" xml:space="preserve">
+    <value>Already friends</value>
+  </data>
+  <data name="MessageFriends_msgExistingFriendship" xml:space="preserve">
+    <value>You are already friends with this player.</value>
+  </data>
+  <data name="MessageFriends_msgEitherFriendLimitTitle" xml:space="preserve">
+    <value>Friend limit</value>
+  </data>
+  <data name="MessageFriends_msgEitherFriendLimit" xml:space="preserve">
+    <value>One of the players has reached the 99-friend limit.</value>
+  </data>
+  <data name="MessageFriends_msgOutgoingLimitTitle" xml:space="preserve">
+    <value>Outgoing request limit</value>
+  </data>
+  <data name="MessageFriends_msgOutgoingLimit" xml:space="preserve">
+    <value>You have 99 pending outgoing requests. Cancel one before sending another.</value>
+  </data>
+  <data name="MessageFriends_msgRequestUnavailableTitle" xml:space="preserve">
+    <value>Request unavailable</value>
+  </data>
+  <data name="MessageFriends_msgRequestUnavailable" xml:space="preserve">
+    <value>The request is no longer available for this action.</value>
+  </data>
+  <data name="MessageFriends_msgFriendshipUnavailableTitle" xml:space="preserve">
+    <value>Friendship unavailable</value>
+  </data>
+  <data name="MessageFriends_msgFriendshipUnavailable" xml:space="preserve">
+    <value>The friendship is no longer available for this action.</value>
+  </data>
+  <data name="MessageFriends_msgOutcomeUnknown" xml:space="preserve">
+    <value>The result could not be confirmed. Check the refreshed list before trying again.</value>
+  </data>
+  <data name="MessageFriends_msgRequestSentTitle" xml:space="preserve">
+    <value>Request sent</value>
+  </data>
+  <data name="MessageFriends_msgRequestSent" xml:space="preserve">
+    <value>The friend request was sent.</value>
+  </data>
+  <data name="MessageFriends_msgRequestRejectedTitle" xml:space="preserve">
+    <value>Request declined</value>
+  </data>
+  <data name="MessageFriends_msgRequestRejected" xml:space="preserve">
+    <value>The friend request was declined.</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using DominoAllFives.Client.WPF.Localization;
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.ViewModels;
@@ -39,6 +40,11 @@ namespace DominoAllFives.Client.WPF.Services
 
             string title = LanguageManager.Instance[request.TitleKey] ?? request.TitleKey;
             string message = LanguageManager.Instance[request.MessageKey] ?? request.MessageKey;
+            if (request.MessageArguments != null)
+            {
+                message = string.Format(CultureInfo.CurrentCulture, message, request.MessageArguments);
+            }
+
             string acceptText = LanguageManager.Instance["Global_btnAccept"] ?? "Accept";
             string cancelText = LanguageManager.Instance["Global_btnCancel"] ?? "Cancel";
             string iconPath = GetIconPath(request.Type);

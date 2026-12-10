@@ -1283,4 +1283,88 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   <data name="JoinGame_msgGuestJoinPending" xml:space="preserve">
     <value>O acesso de convidados a partidas por código estará disponível quando a integração das salas for concluída.</value>
   </data>
+  <data name="Friends_btnRefresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="Friends_lblLoading" xml:space="preserve">
+    <value>Carregando…</value>
+  </data>
+  <data name="Friends_lblSearching" xml:space="preserve">
+    <value>Buscando…</value>
+  </data>
+  <data name="Friends_lblSearchUsername" xml:space="preserve">
+    <value>Nome de usuário</value>
+  </data>
+  <data name="Friends_lblInvalidSearch" xml:space="preserve">
+    <value>Digite um nome de usuário válido para buscar.</value>
+  </data>
+  <data name="Friends_lblSearchFailure" xml:space="preserve">
+    <value>Não foi possível concluir a busca de jogadores.</value>
+  </data>
+  <data name="Friends_lblUpdatesUnavailable" xml:space="preserve">
+    <value>As atualizações automáticas estão indisponíveis. Você pode atualizar a lista.</value>
+  </data>
+  <data name="Friends_lblRelationshipNone" xml:space="preserve">
+    <value>Sem vínculo</value>
+  </data>
+  <data name="Friends_lblRelationshipFriends" xml:space="preserve">
+    <value>Amigos</value>
+  </data>
+  <data name="Friends_lblRelationshipOutgoing" xml:space="preserve">
+    <value>Solicitação enviada</value>
+  </data>
+  <data name="Friends_lblRelationshipIncoming" xml:space="preserve">
+    <value>Solicitação recebida</value>
+  </data>
+  <data name="MessageFriends_msgConfirmRejectionTitle" xml:space="preserve">
+    <value>Recusar solicitação de amizade</value>
+  </data>
+  <data name="MessageFriends_msgConfirmRejection" xml:space="preserve">
+    <value>Você quer recusar a solicitação de amizade de {0}?</value>
+  </data>
+  <data name="MessageFriends_msgExistingFriendshipTitle" xml:space="preserve">
+    <value>Amizade existente</value>
+  </data>
+  <data name="MessageFriends_msgExistingFriendship" xml:space="preserve">
+    <value>Você já é amigo deste jogador.</value>
+  </data>
+  <data name="MessageFriends_msgEitherFriendLimitTitle" xml:space="preserve">
+    <value>Limite de amigos</value>
+  </data>
+  <data name="MessageFriends_msgEitherFriendLimit" xml:space="preserve">
+    <value>Um dos jogadores atingiu o limite de 99 amigos.</value>
+  </data>
+  <data name="MessageFriends_msgOutgoingLimitTitle" xml:space="preserve">
+    <value>Limite de solicitações enviadas</value>
+  </data>
+  <data name="MessageFriends_msgOutgoingLimit" xml:space="preserve">
+    <value>Você tem 99 solicitações enviadas pendentes. Cancele uma antes de enviar outra.</value>
+  </data>
+  <data name="MessageFriends_msgRequestUnavailableTitle" xml:space="preserve">
+    <value>Solicitação indisponível</value>
+  </data>
+  <data name="MessageFriends_msgRequestUnavailable" xml:space="preserve">
+    <value>A solicitação não está mais disponível para esta ação.</value>
+  </data>
+  <data name="MessageFriends_msgFriendshipUnavailableTitle" xml:space="preserve">
+    <value>Amizade indisponível</value>
+  </data>
+  <data name="MessageFriends_msgFriendshipUnavailable" xml:space="preserve">
+    <value>A amizade não está mais disponível para esta ação.</value>
+  </data>
+  <data name="MessageFriends_msgOutcomeUnknown" xml:space="preserve">
+    <value>Não foi possível confirmar o resultado. Consulte a lista atualizada antes de tentar novamente.</value>
+  </data>
+  <data name="MessageFriends_msgRequestSentTitle" xml:space="preserve">
+    <value>Solicitação enviada</value>
+  </data>
+  <data name="MessageFriends_msgRequestSent" xml:space="preserve">
+    <value>A solicitação de amizade foi enviada.</value>
+  </data>
+  <data name="MessageFriends_msgRequestRejectedTitle" xml:space="preserve">
+    <value>Solicitação recusada</value>
+  </data>
+  <data name="MessageFriends_msgRequestRejected" xml:space="preserve">
+    <value>A solicitação de amizade foi recusada.</value>
+  </data>
 </root>

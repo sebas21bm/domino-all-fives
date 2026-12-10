@@ -52,6 +52,9 @@ namespace DominoAllFives.Client.WPF.Models
         /// confirms or accepts the dialog.
         /// </summary>
         public Action OnAccept { get; set; }
+
+        /// <summary>Optional arguments for a localized message with placeholders.</summary>
+        public object[] MessageArguments { get; set; }
         /// <summary>
         /// Gets or sets the optional callback action executed when the user
         /// cancels or dismisses the dialog.

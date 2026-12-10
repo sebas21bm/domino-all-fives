@@ -27,6 +27,7 @@ namespace DominoAllFives.Client.WPF.Services
         private readonly PlayerSession _playerSession;
         private readonly ProfilePictureImageService _profilePictureImageService;
         private readonly SessionLifecycle _sessionLifecycle;
+        private readonly SocialClient _socialClient = new SocialClient();
         private LobbyClient _lobbyService;
 
         public ViewModelFactory(
@@ -213,6 +214,12 @@ namespace DominoAllFives.Client.WPF.Services
             return viewModel;
         }
 
+        internal PlayerProfileViewModel CreatePlayerProfile(int playerId)
+        {
+            return new PlayerProfileViewModel(playerId, _playerSession, _navigationService,
+                _socialClient, _dialogService, _profilePictureImageService);
+        }
+
         public TViewModel Create<TViewModel>()
             where TViewModel : ViewModelBase
         {
@@ -293,9 +300,8 @@ namespace DominoAllFives.Client.WPF.Services
                     viewModel = editProfile;
                     break;
                 case nameof(FriendsViewModel):
-                    FriendsViewModel friends = new FriendsViewModel();
-                    friends.Initialize(_navigationService);
-                    viewModel = friends;
+                    viewModel = new FriendsViewModel(_playerSession, _navigationService,
+                        _sessionLifecycle, _socialClient, _dialogService, _profilePictureImageService);
                     break;
                 case nameof(GameSettingsViewModel):
                     GameSettingsViewModel gameSettings = new GameSettingsViewModel(_playerSession);

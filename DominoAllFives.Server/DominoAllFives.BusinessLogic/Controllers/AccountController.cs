@@ -211,8 +211,9 @@ namespace DominoAllFives.BusinessLogic.Controllers
         /// </summary>
         /// <param name = "sessionKey">The current account session key.</param>
         /// <param name = "password">The current password to verify.</param>
+        /// <returns>Players whose friendships or pending requests changed after deletion.</returns>
         /// <exception cref = "AccountRuleException">The account or password was rejected.</exception>
-        public void DeleteAccount(string sessionKey, string password)
+        public int[] DeleteAccount(string sessionKey, string password)
         {
             int playerId = SessionManager.GetPlayerId(sessionKey);
 
@@ -221,6 +222,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 throw new AccountRuleException(AccountIssue.IncorrectCurrentPassword);
             }
 
+            int[] changedPeers;
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
@@ -235,15 +237,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
                     throw new AccountRuleException(AccountIssue.PlayerNotFound);
                 }
 
-                context.Database.ExecuteSqlCommand(
-                    "DELETE FROM dbo.Friendship WHERE IdPlayer1 = @id OR IdPlayer2 = @id",
-                    new SqlParameter("@id", playerId));
-                foreach (FriendRequest request in context.FriendRequest.Where(request =>
-                    (request.IdSender == playerId || request.IdReceiver == playerId)
-                    && request.State == "Pending"))
-                {
-                    request.State = "Cancelled";
-                }
+                var socialRepository = new SocialRepository(context);
+                int[] friendIds = socialRepository.GetFriendIds(playerId);
+                int[] requestPeerIds = socialRepository.GetPendingPeerIds(playerId);
+                changedPeers = friendIds.Union(requestPeerIds).ToArray();
+                socialRepository.RemoveAllFriendships(playerId);
+                socialRepository.CancelAllPendingRequests(playerId);
 
                 new VerificationCodeRepository(context).InvalidateAccountChallenges(playerId);
                 context.SaveChanges();
@@ -253,6 +252,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
             SessionManager.RemoveSession(sessionKey);
             LoginAttempts.ResetAccount(playerId);
+            return changedPeers;
         }
 
         /// <summary>

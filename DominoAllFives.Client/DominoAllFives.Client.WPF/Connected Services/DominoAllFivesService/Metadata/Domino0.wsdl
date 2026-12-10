@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="urn:domino-all-fives:services" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:domino-all-fives:services" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+<wsdl:definitions xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:domino-all-fives:services" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" targetNamespace="urn:domino-all-fives:services" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
   <wsdl:types>
     <xsd:schema targetNamespace="urn:domino-all-fives:services/Imports">
-      <xsd:import schemaLocation="Schema0.xsd" namespace="urn:domino-all-fives:services" />
-      <xsd:import schemaLocation="Schema3.xsd" namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" />
-      <xsd:import schemaLocation="Schema1.xsd" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
-      <xsd:import schemaLocation="Schema2.xsd" namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain" />
+      <xsd:import namespace="urn:domino-all-fives:services" />
+      <xsd:import namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" />
+      <xsd:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="ISessionAccount_LoginWithAccount_InputMessage">
@@ -15,7 +15,7 @@
     <wsdl:part name="parameters" element="tns:LoginWithAccountResponse" />
   </wsdl:message>
   <wsdl:message name="ISessionAccount_LoginWithAccount_AccountIssueFault_FaultMessage">
-    <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q1:AccountIssue" />
+    <wsdl:part name="detail" xmlns:q1="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q1:AccountIssue" />
   </wsdl:message>
   <wsdl:message name="ISessionAccount_LoginAsGuest_InputMessage">
     <wsdl:part name="parameters" element="tns:LoginAsGuest" />
@@ -44,6 +44,18 @@
   <wsdl:message name="ISessionAccount_Logout_AccountIssueFault_FaultMessage">
     <wsdl:part name="detail" xmlns:q4="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q4:AccountIssue" />
   </wsdl:message>
+  <wsdl:message name="IRankingRemoteService_GetTopWinsRanking_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetTopWinsRanking" />
+  </wsdl:message>
+  <wsdl:message name="IRankingRemoteService_GetTopWinsRanking_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetTopWinsRankingResponse" />
+  </wsdl:message>
+  <wsdl:message name="IRankingRemoteService_GetWinsRankingPositionById_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetWinsRankingPositionById" />
+  </wsdl:message>
+  <wsdl:message name="IRankingRemoteService_GetWinsRankingPositionById_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetWinsRankingPositionByIdResponse" />
+  </wsdl:message>
   <wsdl:message name="IRegistrationService_SendRegistrationCode_InputMessage">
     <wsdl:part name="parameters" element="tns:SendRegistrationCode" />
   </wsdl:message>
@@ -51,7 +63,7 @@
     <wsdl:part name="parameters" element="tns:SendRegistrationCodeResponse" />
   </wsdl:message>
   <wsdl:message name="IRegistrationService_SendRegistrationCode_RegistrationIssueFault_FaultMessage">
-    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q2:RegistrationIssue" />
+    <wsdl:part name="detail" xmlns:q5="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q5:RegistrationIssue" />
   </wsdl:message>
   <wsdl:message name="IRegistrationService_Register_InputMessage">
     <wsdl:part name="parameters" element="tns:Register" />
@@ -60,7 +72,67 @@
     <wsdl:part name="parameters" element="tns:RegisterResponse" />
   </wsdl:message>
   <wsdl:message name="IRegistrationService_Register_RegistrationIssueFault_FaultMessage">
-    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q2:RegistrationIssue" />
+    <wsdl:part name="detail" xmlns:q6="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q6:RegistrationIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_GetMyProfile_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetMyProfile" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_GetMyProfile_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetMyProfileResponse" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_GetMyProfile_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q7="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q7:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_GetMyProfile_ProfileIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q8="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q8:ProfileIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_UpdateProfileName_InputMessage">
+    <wsdl:part name="parameters" element="tns:UpdateProfileName" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_UpdateProfileName_OutputMessage">
+    <wsdl:part name="parameters" element="tns:UpdateProfileNameResponse" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_UpdateProfileName_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q9="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q9:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_UpdateProfileName_ProfileIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q10="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q10:ProfileIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_UpdateProfileWithPicture_InputMessage">
+    <wsdl:part name="parameters" element="tns:UpdateProfileWithPicture" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_UpdateProfileWithPicture_OutputMessage">
+    <wsdl:part name="parameters" element="tns:UpdateProfileWithPictureResponse" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_UpdateProfileWithPicture_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q11="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q11:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_UpdateProfileWithPicture_ProfileIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q12="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q12:ProfileIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_SetProfilePicture_InputMessage">
+    <wsdl:part name="parameters" element="tns:SetProfilePicture" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_SetProfilePicture_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SetProfilePictureResponse" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_SetProfilePicture_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q13="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q13:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_SetProfilePicture_ProfileIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q14="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q14:ProfileIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_RemoveProfilePicture_InputMessage">
+    <wsdl:part name="parameters" element="tns:RemoveProfilePicture" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_RemoveProfilePicture_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RemoveProfilePictureResponse" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_RemoveProfilePicture_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q15="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q15:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_RemoveProfilePicture_ProfileIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q16="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q16:ProfileIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_RequestPasswordRecovery_InputMessage">
     <wsdl:part name="parameters" element="tns:RequestPasswordRecovery" />
@@ -75,10 +147,10 @@
     <wsdl:part name="parameters" element="tns:RecoverPasswordResponse" />
   </wsdl:message>
   <wsdl:message name="IAccountService_RecoverPassword_RegistrationIssueFault_FaultMessage">
-    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:RegistrationIssue" />
+    <wsdl:part name="detail" xmlns:q17="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q17:RegistrationIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_RecoverPassword_AccountIssueFault_FaultMessage">
-    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccountIssue" />
+    <wsdl:part name="detail" xmlns:q18="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q18:AccountIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_SendEmailChangeCode_InputMessage">
     <wsdl:part name="parameters" element="tns:SendEmailChangeCode" />
@@ -87,13 +159,13 @@
     <wsdl:part name="parameters" element="tns:SendEmailChangeCodeResponse" />
   </wsdl:message>
   <wsdl:message name="IAccountService_SendEmailChangeCode_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccessIssue" />
+    <wsdl:part name="detail" xmlns:q19="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q19:AccessIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_SendEmailChangeCode_RegistrationIssueFault_FaultMessage">
-    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:RegistrationIssue" />
+    <wsdl:part name="detail" xmlns:q20="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q20:RegistrationIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_SendEmailChangeCode_AccountIssueFault_FaultMessage">
-    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccountIssue" />
+    <wsdl:part name="detail" xmlns:q21="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q21:AccountIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangeEmail_InputMessage">
     <wsdl:part name="parameters" element="tns:ChangeEmail" />
@@ -102,13 +174,13 @@
     <wsdl:part name="parameters" element="tns:ChangeEmailResponse" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangeEmail_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccessIssue" />
+    <wsdl:part name="detail" xmlns:q22="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q22:AccessIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangeEmail_RegistrationIssueFault_FaultMessage">
-    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:RegistrationIssue" />
+    <wsdl:part name="detail" xmlns:q23="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q23:RegistrationIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangeEmail_AccountIssueFault_FaultMessage">
-    <wsdl:part xmlns:qe="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="qe:AccountIssue" />
+    <wsdl:part name="detail" xmlns:q24="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q24:AccountIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangePassword_InputMessage">
     <wsdl:part name="parameters" element="tns:ChangePassword" />
@@ -117,10 +189,10 @@
     <wsdl:part name="parameters" element="tns:ChangePasswordResponse" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangePassword_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q3:AccessIssue" />
+    <wsdl:part name="detail" xmlns:q25="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q25:AccessIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangePassword_AccountIssueFault_FaultMessage">
-    <wsdl:part xmlns:q4="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q4:AccountIssue" />
+    <wsdl:part name="detail" xmlns:q26="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q26:AccountIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_DeleteAccount_InputMessage">
     <wsdl:part name="parameters" element="tns:DeleteAccount" />
@@ -129,10 +201,10 @@
     <wsdl:part name="parameters" element="tns:DeleteAccountResponse" />
   </wsdl:message>
   <wsdl:message name="IAccountService_DeleteAccount_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:q5="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q5:AccessIssue" />
+    <wsdl:part name="detail" xmlns:q27="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q27:AccessIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_DeleteAccount_AccountIssueFault_FaultMessage">
-    <wsdl:part xmlns:q6="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q6:AccountIssue" />
+    <wsdl:part name="detail" xmlns:q28="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q28:AccountIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangePreferredLanguage_InputMessage">
     <wsdl:part name="parameters" element="tns:ChangePreferredLanguage" />
@@ -141,82 +213,100 @@
     <wsdl:part name="parameters" element="tns:ChangePreferredLanguageResponse" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangePreferredLanguage_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:q7="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q7:AccessIssue" />
+    <wsdl:part name="detail" xmlns:q29="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q29:AccessIssue" />
   </wsdl:message>
   <wsdl:message name="IAccountService_ChangePreferredLanguage_AccountIssueFault_FaultMessage">
-    <wsdl:part xmlns:q8="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q8:AccountIssue" />
+    <wsdl:part name="detail" xmlns:q30="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q30:AccountIssue" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_GetMyProfile_InputMessage">
-    <wsdl:part name="parameters" element="tns:GetMyProfile" />
+  <wsdl:message name="ISocialService_OpenSocialSession_InputMessage">
+    <wsdl:part name="parameters" element="tns:OpenSocialSession" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_GetMyProfile_OutputMessage">
-    <wsdl:part name="parameters" element="tns:GetMyProfileResponse" />
+  <wsdl:message name="ISocialService_OpenSocialSession_OutputMessage">
+    <wsdl:part name="parameters" element="tns:OpenSocialSessionResponse" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_GetMyProfile_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:q9="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q9:AccessIssue" />
+  <wsdl:message name="ISocialService_OpenSocialSession_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q31="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q31:AccessIssue" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_GetMyProfile_ProfileIssueFault_FaultMessage">
-    <wsdl:part xmlns:q10="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q10:ProfileIssue" />
+  <wsdl:message name="ISocialService_GetSocialSnapshot_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetSocialSnapshot" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateProfileName_InputMessage">
-    <wsdl:part name="parameters" element="tns:UpdateProfileName" />
+  <wsdl:message name="ISocialService_GetSocialSnapshot_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetSocialSnapshotResponse" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateProfileName_OutputMessage">
-    <wsdl:part name="parameters" element="tns:UpdateProfileNameResponse" />
+  <wsdl:message name="ISocialService_GetSocialSnapshot_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q32="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q32:AccessIssue" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateProfileName_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:q11="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q11:AccessIssue" />
+  <wsdl:message name="ISocialService_SearchPlayers_InputMessage">
+    <wsdl:part name="parameters" element="tns:SearchPlayers" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateProfileName_ProfileIssueFault_FaultMessage">
-    <wsdl:part xmlns:q12="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q12:ProfileIssue" />
+  <wsdl:message name="ISocialService_SearchPlayers_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SearchPlayersResponse" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateProfileWithPicture_InputMessage">
-    <wsdl:part name="parameters" element="tns:UpdateProfileWithPicture" />
+  <wsdl:message name="ISocialService_SearchPlayers_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q33="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q33:AccessIssue" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateProfileWithPicture_OutputMessage">
-    <wsdl:part name="parameters" element="tns:UpdateProfileWithPictureResponse" />
+  <wsdl:message name="ISocialService_SearchPlayers_SocialOutcomeFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q34="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q34:SocialOutcome" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateProfileWithPicture_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:q13="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q13:AccessIssue" />
+  <wsdl:message name="ISocialService_GetPublicProfile_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetPublicProfile" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateProfileWithPicture_ProfileIssueFault_FaultMessage">
-    <wsdl:part xmlns:q14="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q14:ProfileIssue" />
+  <wsdl:message name="ISocialService_GetPublicProfile_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetPublicProfileResponse" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_SetProfilePicture_InputMessage">
-    <wsdl:part name="parameters" element="tns:SetProfilePicture" />
+  <wsdl:message name="ISocialService_GetPublicProfile_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q35="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q35:AccessIssue" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_SetProfilePicture_OutputMessage">
-    <wsdl:part name="parameters" element="tns:SetProfilePictureResponse" />
+  <wsdl:message name="ISocialService_GetPublicProfile_ProfileIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q36="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q36:ProfileIssue" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_SetProfilePicture_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:q15="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q15:AccessIssue" />
+  <wsdl:message name="ISocialService_SendFriendRequest_InputMessage">
+    <wsdl:part name="parameters" element="tns:SendFriendRequest" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_SetProfilePicture_ProfileIssueFault_FaultMessage">
-    <wsdl:part xmlns:q16="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q16:ProfileIssue" />
+  <wsdl:message name="ISocialService_SendFriendRequest_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SendFriendRequestResponse" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_RemoveProfilePicture_InputMessage">
-    <wsdl:part name="parameters" element="tns:RemoveProfilePicture" />
+  <wsdl:message name="ISocialService_SendFriendRequest_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q37="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q37:AccessIssue" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_RemoveProfilePicture_OutputMessage">
-    <wsdl:part name="parameters" element="tns:RemoveProfilePictureResponse" />
+  <wsdl:message name="ISocialService_AcceptFriendRequest_InputMessage">
+    <wsdl:part name="parameters" element="tns:AcceptFriendRequest" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_RemoveProfilePicture_AccessIssueFault_FaultMessage">
-    <wsdl:part xmlns:q17="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q17:AccessIssue" />
+  <wsdl:message name="ISocialService_AcceptFriendRequest_OutputMessage">
+    <wsdl:part name="parameters" element="tns:AcceptFriendRequestResponse" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_RemoveProfilePicture_ProfileIssueFault_FaultMessage">
-    <wsdl:part xmlns:q18="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q18:ProfileIssue" />
+  <wsdl:message name="ISocialService_AcceptFriendRequest_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q38="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q38:AccessIssue" />
   </wsdl:message>
-  <wsdl:message name="IRankingRemoteService_GetTopWinsRanking_InputMessage">
-    <wsdl:part name="parameters" element="tns:GetTopWinsRanking" />
+  <wsdl:message name="ISocialService_RejectFriendRequest_InputMessage">
+    <wsdl:part name="parameters" element="tns:RejectFriendRequest" />
   </wsdl:message>
-  <wsdl:message name="IRankingRemoteService_GetTopWinsRanking_OutputMessage">
-    <wsdl:part name="parameters" element="tns:GetTopWinsRankingResponse" />
+  <wsdl:message name="ISocialService_RejectFriendRequest_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RejectFriendRequestResponse" />
   </wsdl:message>
-  <wsdl:message name="IRankingRemoteService_GetWinsRankingPositionById_InputMessage">
-    <wsdl:part name="parameters" element="tns:GetWinsRankingPositionById" />
+  <wsdl:message name="ISocialService_RejectFriendRequest_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q39="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q39:AccessIssue" />
   </wsdl:message>
-  <wsdl:message name="IRankingRemoteService_GetWinsRankingPositionById_OutputMessage">
-    <wsdl:part name="parameters" element="tns:GetWinsRankingPositionByIdResponse" />
+  <wsdl:message name="ISocialService_CancelFriendRequest_InputMessage">
+    <wsdl:part name="parameters" element="tns:CancelFriendRequest" />
+  </wsdl:message>
+  <wsdl:message name="ISocialService_CancelFriendRequest_OutputMessage">
+    <wsdl:part name="parameters" element="tns:CancelFriendRequestResponse" />
+  </wsdl:message>
+  <wsdl:message name="ISocialService_CancelFriendRequest_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q40="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q40:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="ISocialService_RemoveFriend_InputMessage">
+    <wsdl:part name="parameters" element="tns:RemoveFriend" />
+  </wsdl:message>
+  <wsdl:message name="ISocialService_RemoveFriend_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RemoveFriendResponse" />
+  </wsdl:message>
+  <wsdl:message name="ISocialService_RemoveFriend_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q41="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q41:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="ISocialService_OnSocialChanged_OutputCallbackMessage">
+    <wsdl:part name="parameters" element="tns:OnSocialChanged" />
   </wsdl:message>
   <wsdl:portType name="ISessionAccount">
     <wsdl:operation name="LoginWithAccount">
@@ -240,6 +330,16 @@
       <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISessionAccount/LogoutAccountIssueFault" name="AccountIssueFault" message="tns:ISessionAccount_Logout_AccountIssueFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
+  <wsdl:portType name="IRankingRemoteService">
+    <wsdl:operation name="GetTopWinsRanking">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IRankingRemoteService/GetTopWinsRanking" message="tns:IRankingRemoteService_GetTopWinsRanking_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IRankingRemoteService/GetTopWinsRankingResponse" message="tns:IRankingRemoteService_GetTopWinsRanking_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetWinsRankingPositionById">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IRankingRemoteService/GetWinsRankingPositionById" message="tns:IRankingRemoteService_GetWinsRankingPositionById_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IRankingRemoteService/GetWinsRankingPositionByIdResponse" message="tns:IRankingRemoteService_GetWinsRankingPositionById_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
   <wsdl:portType name="IRegistrationService">
     <wsdl:operation name="SendRegistrationCode">
       <wsdl:input wsaw:Action="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCode" message="tns:IRegistrationService_SendRegistrationCode_InputMessage" />
@@ -250,6 +350,38 @@
       <wsdl:input wsaw:Action="urn:domino-all-fives:services/IRegistrationService/Register" message="tns:IRegistrationService_Register_InputMessage" />
       <wsdl:output wsaw:Action="urn:domino-all-fives:services/IRegistrationService/RegisterResponse" message="tns:IRegistrationService_Register_OutputMessage" />
       <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IRegistrationService/RegisterRegistrationIssueFault" name="RegistrationIssueFault" message="tns:IRegistrationService_Register_RegistrationIssueFault_FaultMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="IProfileService">
+    <wsdl:operation name="GetMyProfile">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/GetMyProfile" message="tns:IProfileService_GetMyProfile_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/GetMyProfileResponse" message="tns:IProfileService_GetMyProfile_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/GetMyProfileAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_GetMyProfile_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/GetMyProfileProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_GetMyProfile_ProfileIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="UpdateProfileName">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileName" message="tns:IProfileService_UpdateProfileName_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileNameResponse" message="tns:IProfileService_UpdateProfileName_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileNameAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_UpdateProfileName_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileNameProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_UpdateProfileName_ProfileIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="UpdateProfileWithPicture">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileWithPicture" message="tns:IProfileService_UpdateProfileWithPicture_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileWithPictureResponse" message="tns:IProfileService_UpdateProfileWithPicture_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileWithPictureAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_UpdateProfileWithPicture_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileWithPictureProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_UpdateProfileWithPicture_ProfileIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="SetProfilePicture">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/SetProfilePicture" message="tns:IProfileService_SetProfilePicture_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/SetProfilePictureResponse" message="tns:IProfileService_SetProfilePicture_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/SetProfilePictureAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_SetProfilePicture_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/SetProfilePictureProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_SetProfilePicture_ProfileIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="RemoveProfilePicture">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/RemoveProfilePicture" message="tns:IProfileService_RemoveProfilePicture_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/RemoveProfilePictureResponse" message="tns:IProfileService_RemoveProfilePicture_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/RemoveProfilePictureAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_RemoveProfilePicture_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/RemoveProfilePictureProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_RemoveProfilePicture_ProfileIssueFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:portType name="IAccountService">
@@ -296,46 +428,56 @@
       <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IAccountService/ChangePreferredLanguageAccountIssueFault" name="AccountIssueFault" message="tns:IAccountService_ChangePreferredLanguage_AccountIssueFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
-  <wsdl:portType name="IProfileService">
-    <wsdl:operation name="GetMyProfile">
-      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/GetMyProfile" message="tns:IProfileService_GetMyProfile_InputMessage" />
-      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/GetMyProfileResponse" message="tns:IProfileService_GetMyProfile_OutputMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/GetMyProfileAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_GetMyProfile_AccessIssueFault_FaultMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/GetMyProfileProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_GetMyProfile_ProfileIssueFault_FaultMessage" />
+  <wsdl:portType msc:usingSession="true" name="ISocialService">
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="OpenSocialSession">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISocialService/OpenSocialSession" message="tns:ISocialService_OpenSocialSession_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/OpenSocialSessionResponse" message="tns:ISocialService_OpenSocialSession_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/OpenSocialSessionAccessIssueFault" name="AccessIssueFault" message="tns:ISocialService_OpenSocialSession_AccessIssueFault_FaultMessage" />
     </wsdl:operation>
-    <wsdl:operation name="UpdateProfileName">
-      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileName" message="tns:IProfileService_UpdateProfileName_InputMessage" />
-      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileNameResponse" message="tns:IProfileService_UpdateProfileName_OutputMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileNameAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_UpdateProfileName_AccessIssueFault_FaultMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileNameProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_UpdateProfileName_ProfileIssueFault_FaultMessage" />
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="GetSocialSnapshot">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISocialService/GetSocialSnapshot" message="tns:ISocialService_GetSocialSnapshot_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/GetSocialSnapshotResponse" message="tns:ISocialService_GetSocialSnapshot_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/GetSocialSnapshotAccessIssueFault" name="AccessIssueFault" message="tns:ISocialService_GetSocialSnapshot_AccessIssueFault_FaultMessage" />
     </wsdl:operation>
-    <wsdl:operation name="UpdateProfileWithPicture">
-      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileWithPicture" message="tns:IProfileService_UpdateProfileWithPicture_InputMessage" />
-      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileWithPictureResponse" message="tns:IProfileService_UpdateProfileWithPicture_OutputMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileWithPictureAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_UpdateProfileWithPicture_AccessIssueFault_FaultMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/UpdateProfileWithPictureProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_UpdateProfileWithPicture_ProfileIssueFault_FaultMessage" />
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="SearchPlayers">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISocialService/SearchPlayers" message="tns:ISocialService_SearchPlayers_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/SearchPlayersResponse" message="tns:ISocialService_SearchPlayers_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/SearchPlayersAccessIssueFault" name="AccessIssueFault" message="tns:ISocialService_SearchPlayers_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/SearchPlayersSocialOutcomeFault" name="SocialOutcomeFault" message="tns:ISocialService_SearchPlayers_SocialOutcomeFault_FaultMessage" />
     </wsdl:operation>
-    <wsdl:operation name="SetProfilePicture">
-      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/SetProfilePicture" message="tns:IProfileService_SetProfilePicture_InputMessage" />
-      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/SetProfilePictureResponse" message="tns:IProfileService_SetProfilePicture_OutputMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/SetProfilePictureAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_SetProfilePicture_AccessIssueFault_FaultMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/SetProfilePictureProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_SetProfilePicture_ProfileIssueFault_FaultMessage" />
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="GetPublicProfile">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISocialService/GetPublicProfile" message="tns:ISocialService_GetPublicProfile_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/GetPublicProfileResponse" message="tns:ISocialService_GetPublicProfile_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/GetPublicProfileAccessIssueFault" name="AccessIssueFault" message="tns:ISocialService_GetPublicProfile_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/GetPublicProfileProfileIssueFault" name="ProfileIssueFault" message="tns:ISocialService_GetPublicProfile_ProfileIssueFault_FaultMessage" />
     </wsdl:operation>
-    <wsdl:operation name="RemoveProfilePicture">
-      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IProfileService/RemoveProfilePicture" message="tns:IProfileService_RemoveProfilePicture_InputMessage" />
-      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IProfileService/RemoveProfilePictureResponse" message="tns:IProfileService_RemoveProfilePicture_OutputMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/RemoveProfilePictureAccessIssueFault" name="AccessIssueFault" message="tns:IProfileService_RemoveProfilePicture_AccessIssueFault_FaultMessage" />
-      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IProfileService/RemoveProfilePictureProfileIssueFault" name="ProfileIssueFault" message="tns:IProfileService_RemoveProfilePicture_ProfileIssueFault_FaultMessage" />
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="SendFriendRequest">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISocialService/SendFriendRequest" message="tns:ISocialService_SendFriendRequest_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/SendFriendRequestResponse" message="tns:ISocialService_SendFriendRequest_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/SendFriendRequestAccessIssueFault" name="AccessIssueFault" message="tns:ISocialService_SendFriendRequest_AccessIssueFault_FaultMessage" />
     </wsdl:operation>
-  </wsdl:portType>
-  <wsdl:portType name="IRankingRemoteService">
-    <wsdl:operation name="GetTopWinsRanking">
-      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IRankingRemoteService/GetTopWinsRanking" message="tns:IRankingRemoteService_GetTopWinsRanking_InputMessage" />
-      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IRankingRemoteService/GetTopWinsRankingResponse" message="tns:IRankingRemoteService_GetTopWinsRanking_OutputMessage" />
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="AcceptFriendRequest">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISocialService/AcceptFriendRequest" message="tns:ISocialService_AcceptFriendRequest_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/AcceptFriendRequestResponse" message="tns:ISocialService_AcceptFriendRequest_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/AcceptFriendRequestAccessIssueFault" name="AccessIssueFault" message="tns:ISocialService_AcceptFriendRequest_AccessIssueFault_FaultMessage" />
     </wsdl:operation>
-    <wsdl:operation name="GetWinsRankingPositionById">
-      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IRankingRemoteService/GetWinsRankingPositionById" message="tns:IRankingRemoteService_GetWinsRankingPositionById_InputMessage" />
-      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IRankingRemoteService/GetWinsRankingPositionByIdResponse" message="tns:IRankingRemoteService_GetWinsRankingPositionById_OutputMessage" />
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="RejectFriendRequest">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISocialService/RejectFriendRequest" message="tns:ISocialService_RejectFriendRequest_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/RejectFriendRequestResponse" message="tns:ISocialService_RejectFriendRequest_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/RejectFriendRequestAccessIssueFault" name="AccessIssueFault" message="tns:ISocialService_RejectFriendRequest_AccessIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="CancelFriendRequest">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISocialService/CancelFriendRequest" message="tns:ISocialService_CancelFriendRequest_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/CancelFriendRequestResponse" message="tns:ISocialService_CancelFriendRequest_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/CancelFriendRequestAccessIssueFault" name="AccessIssueFault" message="tns:ISocialService_CancelFriendRequest_AccessIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="RemoveFriend">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISocialService/RemoveFriend" message="tns:ISocialService_RemoveFriend_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/RemoveFriendResponse" message="tns:ISocialService_RemoveFriend_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISocialService/RemoveFriendAccessIssueFault" name="AccessIssueFault" message="tns:ISocialService_RemoveFriend_AccessIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="OnSocialChanged">
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISocialService/OnSocialChanged" message="tns:ISocialService_OnSocialChanged_OutputCallbackMessage" />
     </wsdl:operation>
   </wsdl:portType>
 </wsdl:definitions>

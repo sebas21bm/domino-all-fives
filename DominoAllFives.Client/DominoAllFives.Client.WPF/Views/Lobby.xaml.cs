@@ -8,6 +8,7 @@ namespace DominoAllFives.Client.WPF.Views
     public partial class Lobby : Page
     {
         private NavigationService _navigation;
+        private bool _showingProfile;
         public Lobby()
         {
             InitializeComponent();
@@ -32,7 +33,21 @@ namespace DominoAllFives.Client.WPF.Views
         {
             if (ReferenceEquals(e.Content, this))
             {
+                _showingProfile = false;
+                (DataContext as LobbyViewModel)?.ReturnFromProfile();
                 return;
+            }
+
+            if (e.Content is PlayerProfile)
+            {
+                // The lobby remains active while a participant's public profile is open.
+                _showingProfile = true;
+                return;
+            }
+
+            if (_showingProfile && e.Content is Match && _navigation.CanGoBack)
+            {
+                _navigation.RemoveBackEntry();
             }
 
             _navigation.Navigated -= OnNavigated;

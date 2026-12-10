@@ -85,7 +85,11 @@ namespace DominoAllFives.Client.WPF.Services
             ViewModelBase viewModelInstance;
             try
             {
-                if (parameter != null)
+                if (viewModelType == typeof(PlayerProfileViewModel) && parameter is int playerId)
+                {
+                    viewModelInstance = _viewModelFactory.CreatePlayerProfile(playerId);
+                }
+                else if (parameter != null)
                 {
                     viewModelInstance = (ViewModelBase)Activator.CreateInstance(
                         viewModelType,
@@ -137,6 +141,7 @@ namespace DominoAllFives.Client.WPF.Services
             _viewModelToPageMap.Add(typeof(MainMenuViewModel), typeof(MainMenu));
             _viewModelToPageMap.Add(typeof(GameSettingsViewModel), typeof(GameSettings));
             _viewModelToPageMap.Add(typeof(ProfileViewModel), typeof(Profile));
+            _viewModelToPageMap.Add(typeof(PlayerProfileViewModel), typeof(PlayerProfile));
             _viewModelToPageMap.Add(typeof(FriendsViewModel), typeof(Friends));
             _viewModelToPageMap.Add(typeof(HowToPlayViewModel), typeof(HowToPlay));
             _viewModelToPageMap.Add(typeof(RankingsViewModel), typeof(Rankings));

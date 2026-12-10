@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="Schema1.xsd" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:simpleType name="AccountIssue">
     <xs:restriction base="xs:string">
       <xs:enumeration value="InvalidCredentials" />
@@ -118,4 +118,29 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="ProfileIssue" nillable="true" type="tns:ProfileIssue" />
+  <xs:simpleType name="SocialRelationship">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None" />
+      <xs:enumeration value="Friends" />
+      <xs:enumeration value="Outgoing" />
+      <xs:enumeration value="Incoming" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="SocialRelationship" nillable="true" type="tns:SocialRelationship" />
+  <xs:simpleType name="SocialOutcome">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Success" />
+      <xs:enumeration value="PlayerUnavailable" />
+      <xs:enumeration value="CannotAddSelf" />
+      <xs:enumeration value="AlreadyFriends" />
+      <xs:enumeration value="RequestAlreadyPending" />
+      <xs:enumeration value="IncomingRequestPending" />
+      <xs:enumeration value="FriendLimitReached" />
+      <xs:enumeration value="OutgoingRequestLimitReached" />
+      <xs:enumeration value="RequestUnavailable" />
+      <xs:enumeration value="FriendshipUnavailable" />
+      <xs:enumeration value="InvalidSearch" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="SocialOutcome" nillable="true" type="tns:SocialOutcome" />
 </xs:schema>

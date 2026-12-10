@@ -36,6 +36,9 @@ namespace DominoAllFives.BusinessLogic.Managers
         /// <summary>Notifies local callback registries after a key is removed.</summary>
         public static event Action<string> SessionEnded;
 
+        /// <summary>Signals a change to the presence of a registered player.</summary>
+        public static event Action<int> RegisteredPresenceChanged;
+
         public static string CreateSession(int playerId)
         {
             if (playerId <= 0)
@@ -68,6 +71,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                 SessionEnded?.Invoke(expiredSession.Key);
             }
 
+            RegisteredPresenceChanged?.Invoke(playerId);
             return sessionKey;
         }
 
@@ -169,9 +173,10 @@ namespace DominoAllFives.BusinessLogic.Managers
         public static bool RemoveSession(string sessionKey)
         {
             ValidateSessionKey(sessionKey);
+            Session session;
             lock (sessionLock)
             {
-                if (!sessions.TryGetValue(sessionKey, out Session session))
+                if (!sessions.TryGetValue(sessionKey, out session))
                 {
                     return false;
                 }
@@ -179,7 +184,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                 RemoveSessionInternal(session);
             }
 
-            SessionEnded?.Invoke(sessionKey);
+            PublishSessionEnded(session);
             return true;
         }
 
@@ -252,7 +257,16 @@ namespace DominoAllFives.BusinessLogic.Managers
 
             foreach (Session session in expired)
             {
-                SessionEnded?.Invoke(session.Key);
+                PublishSessionEnded(session);
+            }
+        }
+
+        private static void PublishSessionEnded(Session session)
+        {
+            SessionEnded?.Invoke(session.Key);
+            if (session.PlayerId.HasValue)
+            {
+                RegisteredPresenceChanged?.Invoke(session.PlayerId.Value);
             }
         }
 

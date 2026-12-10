@@ -56,6 +56,7 @@
     </Reference>
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Diagnostics.DiagnosticSource, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Diagnostics.DiagnosticSource.8.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
     </Reference>
@@ -89,6 +90,7 @@
     <Compile Include="Controllers\ProfileController.cs" />
     <Compile Include="Controllers\ProfilePictureController.cs" />
     <Compile Include="Controllers\RankingController.cs" />
+    <Compile Include="Controllers\SocialController.cs" />
     <Compile Include="Controllers\RegistrationController.cs" />
     <Compile Include="Email\GmailTransport.cs" />
     <Compile Include="Security\EmailVerification.cs" />

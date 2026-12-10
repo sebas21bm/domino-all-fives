@@ -321,6 +321,138 @@ namespace DominoAllFivesService
 
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RankingEntry", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
+    public partial class RankingEntry : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private int RankField;
+
+        private string UsernameField;
+
+        private int GamesWonField;
+
+        private DominoAllFivesService.ProfilePicture PictureField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public int Rank
+        {
+            get
+            {
+                return this.RankField;
+            }
+            set
+            {
+                this.RankField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public string Username
+        {
+            get
+            {
+                return this.UsernameField;
+            }
+            set
+            {
+                this.UsernameField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
+        public int GamesWon
+        {
+            get
+            {
+                return this.GamesWonField;
+            }
+            set
+            {
+                this.GamesWonField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
+        public DominoAllFivesService.ProfilePicture Picture
+        {
+            get
+            {
+                return this.PictureField;
+            }
+            set
+            {
+                this.PictureField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ProfilePicture", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
+    public partial class ProfilePicture : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private string OriginalFileNameField;
+
+        private byte[] ImageDataField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public string OriginalFileName
+        {
+            get
+            {
+                return this.OriginalFileNameField;
+            }
+            set
+            {
+                this.OriginalFileNameField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
+        public byte[] ImageData
+        {
+            get
+            {
+                return this.ImageDataField;
+            }
+            set
+            {
+                this.ImageDataField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="AccountRegistration", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
     public partial class AccountRegistration : object, System.Runtime.Serialization.IExtensibleDataObject
     {
@@ -425,37 +557,30 @@ namespace DominoAllFivesService
 
         [System.Runtime.Serialization.EnumMemberAttribute()]
         VerificationRequired = 6,
+
         [System.Runtime.Serialization.EnumMemberAttribute()]
         VerificationIncorrect = 7,
+
         [System.Runtime.Serialization.EnumMemberAttribute()]
         VerificationExpired = 8,
+
         [System.Runtime.Serialization.EnumMemberAttribute()]
         VerificationAttemptsExhausted = 9,
+
         [System.Runtime.Serialization.EnumMemberAttribute()]
         VerificationUnavailable = 10,
+
         [System.Runtime.Serialization.EnumMemberAttribute()]
         VerificationWait = 11,
+
         [System.Runtime.Serialization.EnumMemberAttribute()]
         VerificationMailUnavailable = 12,
+
         [System.Runtime.Serialization.EnumMemberAttribute()]
         VerificationMailRejected = 13,
+
         [System.Runtime.Serialization.EnumMemberAttribute()]
         VerificationMailUncertain = 14,
-    }
-
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-    public enum AccessIssue : int
-    {
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        SessionRequired = 0,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        RegisteredAccountRequired = 1,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        PermissionDenied = 2,
     }
 
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -590,55 +715,19 @@ namespace DominoAllFivesService
         }
     }
 
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ProfilePicture", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
-    public partial class ProfilePicture : object, System.Runtime.Serialization.IExtensibleDataObject
+    [System.Runtime.Serialization.DataContractAttribute(Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+    public enum AccessIssue : int
     {
 
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        SessionRequired = 0,
 
-        private string OriginalFileNameField;
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RegisteredAccountRequired = 1,
 
-        private byte[] ImageDataField;
-
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public string OriginalFileName
-        {
-            get
-            {
-                return this.OriginalFileNameField;
-            }
-            set
-            {
-                this.OriginalFileNameField = value;
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
-        public byte[] ImageData
-        {
-            get
-            {
-                return this.ImageDataField;
-            }
-            set
-            {
-                this.ImageDataField = value;
-            }
-        }
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PermissionDenied = 2,
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
@@ -670,19 +759,17 @@ namespace DominoAllFivesService
 
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RankingEntry", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
-    public partial class RankingEntry : object, System.Runtime.Serialization.IExtensibleDataObject
+    [System.Runtime.Serialization.DataContractAttribute(Name="SocialSnapshot", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
+    public partial class SocialSnapshot : object, System.Runtime.Serialization.IExtensibleDataObject
     {
 
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
 
-        private int RankField;
+        private System.Collections.Generic.List<DominoAllFivesService.SocialPlayer> FriendsField;
 
-        private string UsernameField;
+        private System.Collections.Generic.List<DominoAllFivesService.SocialRequest> ReceivedField;
 
-        private int GamesWonField;
-
-        private DominoAllFivesService.ProfilePicture PictureField;
+        private System.Collections.Generic.List<DominoAllFivesService.SocialRequest> SentField;
 
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
@@ -696,20 +783,92 @@ namespace DominoAllFivesService
             }
         }
 
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public int Rank
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.Collections.Generic.List<DominoAllFivesService.SocialPlayer> Friends
         {
             get
             {
-                return this.RankField;
+                return this.FriendsField;
             }
             set
             {
-                this.RankField = value;
+                this.FriendsField = value;
             }
         }
 
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.Collections.Generic.List<DominoAllFivesService.SocialRequest> Received
+        {
+            get
+            {
+                return this.ReceivedField;
+            }
+            set
+            {
+                this.ReceivedField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.Collections.Generic.List<DominoAllFivesService.SocialRequest> Sent
+        {
+            get
+            {
+                return this.SentField;
+            }
+            set
+            {
+                this.SentField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SocialPlayer", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
+    public partial class SocialPlayer : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private int IdPlayerField;
+
+        private string UsernameField;
+
+        private byte[] PictureField;
+
+        private bool IsOnlineField;
+
+        private DominoAllFivesService.SocialRelationship RelationshipField;
+
+        private System.Nullable<int> RequestIdField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int IdPlayer
+        {
+            get
+            {
+                return this.IdPlayerField;
+            }
+            set
+            {
+                this.IdPlayerField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
         public string Username
         {
             get
@@ -722,21 +881,8 @@ namespace DominoAllFivesService
             }
         }
 
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
-        public int GamesWon
-        {
-            get
-            {
-                return this.GamesWonField;
-            }
-            set
-            {
-                this.GamesWonField = value;
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
-        public DominoAllFivesService.ProfilePicture Picture
+        [System.Runtime.Serialization.DataMemberAttribute(Order=2)]
+        public byte[] Picture
         {
             get
             {
@@ -747,6 +893,168 @@ namespace DominoAllFivesService
                 this.PictureField = value;
             }
         }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=3)]
+        public bool IsOnline
+        {
+            get
+            {
+                return this.IsOnlineField;
+            }
+            set
+            {
+                this.IsOnlineField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=4)]
+        public DominoAllFivesService.SocialRelationship Relationship
+        {
+            get
+            {
+                return this.RelationshipField;
+            }
+            set
+            {
+                this.RelationshipField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=5)]
+        public System.Nullable<int> RequestId
+        {
+            get
+            {
+                return this.RequestIdField;
+            }
+            set
+            {
+                this.RequestIdField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SocialRequest", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
+    public partial class SocialRequest : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private int IdRequestField;
+
+        private DominoAllFivesService.SocialPlayer PlayerField;
+
+        private System.DateTime TimestampField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int IdRequest
+        {
+            get
+            {
+                return this.IdRequestField;
+            }
+            set
+            {
+                this.IdRequestField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public DominoAllFivesService.SocialPlayer Player
+        {
+            get
+            {
+                return this.PlayerField;
+            }
+            set
+            {
+                this.PlayerField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.DateTime Timestamp
+        {
+            get
+            {
+                return this.TimestampField;
+            }
+            set
+            {
+                this.TimestampField = value;
+            }
+        }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SocialRelationship", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+    public enum SocialRelationship : int
+    {
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        None = 0,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Friends = 1,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Outgoing = 2,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Incoming = 3,
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SocialOutcome", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+    public enum SocialOutcome : int
+    {
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Success = 0,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PlayerUnavailable = 1,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CannotAddSelf = 2,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AlreadyFriends = 3,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RequestAlreadyPending = 4,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        IncomingRequestPending = 5,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        FriendLimitReached = 6,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        OutgoingRequestLimitReached = 7,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RequestUnavailable = 8,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        FriendshipUnavailable = 9,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidSearch = 10,
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -827,11 +1135,71 @@ namespace DominoAllFivesService
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.IRankingRemoteService")]
+    public interface IRankingRemoteService
+    {
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IRankingRemoteService/GetTopWinsRanking", ReplyAction="urn:domino-all-fives:services/IRankingRemoteService/GetTopWinsRankingResponse")]
+        System.Collections.Generic.List<DominoAllFivesService.RankingEntry> GetTopWinsRanking();
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IRankingRemoteService/GetWinsRankingPositionById", ReplyAction="urn:domino-all-fives:services/IRankingRemoteService/GetWinsRankingPositionByIdRes" +
+            "ponse")]
+        int GetWinsRankingPositionById(int playerId);
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IRankingRemoteServiceChannel : DominoAllFivesService.IRankingRemoteService, System.ServiceModel.IClientChannel
+    {
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class RankingRemoteServiceClient : System.ServiceModel.ClientBase<DominoAllFivesService.IRankingRemoteService>, DominoAllFivesService.IRankingRemoteService
+    {
+
+        public RankingRemoteServiceClient()
+        {
+        }
+
+        public RankingRemoteServiceClient(string endpointConfigurationName) :
+                base(endpointConfigurationName)
+        {
+        }
+
+        public RankingRemoteServiceClient(string endpointConfigurationName, string remoteAddress) :
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+
+        public RankingRemoteServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+
+        public RankingRemoteServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
+                base(binding, remoteAddress)
+        {
+        }
+
+        public System.Collections.Generic.List<DominoAllFivesService.RankingEntry> GetTopWinsRanking()
+        {
+            return base.Channel.GetTopWinsRanking();
+        }
+
+        public int GetWinsRankingPositionById(int playerId)
+        {
+            return base.Channel.GetWinsRankingPositionById(playerId);
+        }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.IRegistrationService")]
     public interface IRegistrationService
     {
+
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCode", ReplyAction="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCodeResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCodeRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IRegistrationService/SendRegistrationCodeRegistrati" +
+            "onIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
         int SendRegistrationCode(DominoAllFivesService.AccountRegistration registrationData, System.Guid verificationContext);
 
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IRegistrationService/Register", ReplyAction="urn:domino-all-fives:services/IRegistrationService/RegisterResponse")]
@@ -882,119 +1250,6 @@ namespace DominoAllFivesService
         public DominoAllFivesService.PlayerAccount Register(DominoAllFivesService.AccountRegistration registrationData, System.Guid verificationContext, string verificationCode)
         {
             return base.Channel.Register(registrationData, verificationContext, verificationCode);
-        }
-    }
-
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.IAccountService")]
-    public interface IAccountService
-    {
-        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecovery", ReplyAction="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryResponse")]
-        int RequestPasswordRecovery(string email, System.Guid verificationContext);
-
-        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RecoverPassword", ReplyAction="urn:domino-all-fives:services/IAccountService/RecoverPasswordResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        void RecoverPassword(string email, System.Guid verificationContext, string code, string newPassword);
-
-        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCode", ReplyAction="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        int SendEmailChangeCode(string sessionKey, string email, string password, System.Guid verificationContext);
-
-        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/ChangeEmail", ReplyAction="urn:domino-all-fives:services/IAccountService/ChangeEmailResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/ChangeEmailAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/ChangeEmailRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/ChangeEmailAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        void ChangeEmail(string sessionKey, string email, string password, System.Guid verificationContext, string code);
-
-
-        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/ChangePassword", ReplyAction="urn:domino-all-fives:services/IAccountService/ChangePasswordResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/ChangePasswordAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/ChangePasswordAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        void ChangePassword(string sessionKey, string currentPassword, string newPassword);
-
-        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/DeleteAccount", ReplyAction="urn:domino-all-fives:services/IAccountService/DeleteAccountResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/DeleteAccountAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/DeleteAccountAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        void DeleteAccount(string sessionKey, string password);
-
-        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/ChangePreferredLanguage", ReplyAction="urn:domino-all-fives:services/IAccountService/ChangePreferredLanguageResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/ChangePreferredLanguageAccessIssueF" +
-            "ault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/ChangePreferredLanguageAccountIssue" +
-            "Fault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        void ChangePreferredLanguage(string sessionKey, string preferredLanguageId);
-    }
-
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface IAccountServiceChannel : DominoAllFivesService.IAccountService, System.ServiceModel.IClientChannel
-    {
-    }
-
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public partial class AccountServiceClient : System.ServiceModel.ClientBase<DominoAllFivesService.IAccountService>, DominoAllFivesService.IAccountService
-    {
-
-        public AccountServiceClient()
-        {
-        }
-
-        public AccountServiceClient(string endpointConfigurationName) :
-                base(endpointConfigurationName)
-        {
-        }
-
-        public AccountServiceClient(string endpointConfigurationName, string remoteAddress) :
-                base(endpointConfigurationName, remoteAddress)
-        {
-        }
-
-        public AccountServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-                base(endpointConfigurationName, remoteAddress)
-        {
-        }
-
-        public AccountServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
-                base(binding, remoteAddress)
-        {
-        }
-
-        public int RequestPasswordRecovery(string email, System.Guid verificationContext)
-        {
-            return base.Channel.RequestPasswordRecovery(email, verificationContext);
-        }
-
-        public void RecoverPassword(string email, System.Guid verificationContext, string code, string newPassword)
-        {
-            base.Channel.RecoverPassword(email, verificationContext, code, newPassword);
-        }
-
-        public int SendEmailChangeCode(string sessionKey, string email, string password, System.Guid verificationContext)
-        {
-            return base.Channel.SendEmailChangeCode(sessionKey, email, password, verificationContext);
-        }
-
-        public void ChangeEmail(string sessionKey, string email, string password, System.Guid verificationContext, string code)
-        {
-            base.Channel.ChangeEmail(sessionKey, email, password, verificationContext, code);
-        }
-
-        public void ChangePassword(string sessionKey, string currentPassword, string newPassword)
-        {
-            base.Channel.ChangePassword(sessionKey, currentPassword, newPassword);
-        }
-
-        public void DeleteAccount(string sessionKey, string password)
-        {
-            base.Channel.DeleteAccount(sessionKey, password);
-        }
-
-        public void ChangePreferredLanguage(string sessionKey, string preferredLanguageId)
-        {
-            base.Channel.ChangePreferredLanguage(sessionKey, preferredLanguageId);
         }
     }
 
@@ -1094,60 +1349,252 @@ namespace DominoAllFivesService
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.IRankingRemoteService")]
-    public interface IRankingRemoteService
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.IAccountService")]
+    public interface IAccountService
     {
 
-        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IRankingRemoteService/GetTopWinsRanking", ReplyAction="urn:domino-all-fives:services/IRankingRemoteService/GetTopWinsRankingResponse")]
-        System.Collections.Generic.List<DominoAllFivesService.RankingEntry> GetTopWinsRanking();
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecovery", ReplyAction="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryResponse")]
+        int RequestPasswordRecovery(string email, System.Guid verificationContext);
 
-        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IRankingRemoteService/GetWinsRankingPositionById", ReplyAction="urn:domino-all-fives:services/IRankingRemoteService/GetWinsRankingPositionByIdRes" +
-            "ponse")]
-        int GetWinsRankingPositionById(int playerId);
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RecoverPassword", ReplyAction="urn:domino-all-fives:services/IAccountService/RecoverPasswordResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordRegistrationIssueFau" +
+            "lt", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void RecoverPassword(string email, System.Guid verificationContext, string code, string newPassword);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCode", ReplyAction="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeAccessIssueFault" +
+            "", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeRegistrationIssu" +
+            "eFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/SendEmailChangeCodeAccountIssueFaul" +
+            "t", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        int SendEmailChangeCode(string sessionKey, string email, string password, System.Guid verificationContext);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/ChangeEmail", ReplyAction="urn:domino-all-fives:services/IAccountService/ChangeEmailResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/ChangeEmailAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/ChangeEmailRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/ChangeEmailAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void ChangeEmail(string sessionKey, string email, string password, System.Guid verificationContext, string code);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/ChangePassword", ReplyAction="urn:domino-all-fives:services/IAccountService/ChangePasswordResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/ChangePasswordAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/ChangePasswordAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void ChangePassword(string sessionKey, string currentPassword, string newPassword);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/DeleteAccount", ReplyAction="urn:domino-all-fives:services/IAccountService/DeleteAccountResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/DeleteAccountAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/DeleteAccountAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void DeleteAccount(string sessionKey, string password);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/ChangePreferredLanguage", ReplyAction="urn:domino-all-fives:services/IAccountService/ChangePreferredLanguageResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IAccountService/ChangePreferredLanguageAccessIssueF" +
+            "ault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/ChangePreferredLanguageAccountIssue" +
+            "Fault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void ChangePreferredLanguage(string sessionKey, string preferredLanguageId);
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface IRankingRemoteServiceChannel : DominoAllFivesService.IRankingRemoteService, System.ServiceModel.IClientChannel
+    public interface IAccountServiceChannel : DominoAllFivesService.IAccountService, System.ServiceModel.IClientChannel
     {
     }
 
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public partial class RankingRemoteServiceClient : System.ServiceModel.ClientBase<DominoAllFivesService.IRankingRemoteService>, DominoAllFivesService.IRankingRemoteService
+    public partial class AccountServiceClient : System.ServiceModel.ClientBase<DominoAllFivesService.IAccountService>, DominoAllFivesService.IAccountService
     {
 
-        public RankingRemoteServiceClient()
+        public AccountServiceClient()
         {
         }
 
-        public RankingRemoteServiceClient(string endpointConfigurationName) :
+        public AccountServiceClient(string endpointConfigurationName) :
                 base(endpointConfigurationName)
         {
         }
 
-        public RankingRemoteServiceClient(string endpointConfigurationName, string remoteAddress) :
+        public AccountServiceClient(string endpointConfigurationName, string remoteAddress) :
                 base(endpointConfigurationName, remoteAddress)
         {
         }
 
-        public RankingRemoteServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
+        public AccountServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
                 base(endpointConfigurationName, remoteAddress)
         {
         }
 
-        public RankingRemoteServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
+        public AccountServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
                 base(binding, remoteAddress)
         {
         }
 
-        public System.Collections.Generic.List<DominoAllFivesService.RankingEntry> GetTopWinsRanking()
+        public int RequestPasswordRecovery(string email, System.Guid verificationContext)
         {
-            return base.Channel.GetTopWinsRanking();
+            return base.Channel.RequestPasswordRecovery(email, verificationContext);
         }
 
-        public int GetWinsRankingPositionById(int playerId)
+        public void RecoverPassword(string email, System.Guid verificationContext, string code, string newPassword)
         {
-            return base.Channel.GetWinsRankingPositionById(playerId);
+            base.Channel.RecoverPassword(email, verificationContext, code, newPassword);
+        }
+
+        public int SendEmailChangeCode(string sessionKey, string email, string password, System.Guid verificationContext)
+        {
+            return base.Channel.SendEmailChangeCode(sessionKey, email, password, verificationContext);
+        }
+
+        public void ChangeEmail(string sessionKey, string email, string password, System.Guid verificationContext, string code)
+        {
+            base.Channel.ChangeEmail(sessionKey, email, password, verificationContext, code);
+        }
+
+        public void ChangePassword(string sessionKey, string currentPassword, string newPassword)
+        {
+            base.Channel.ChangePassword(sessionKey, currentPassword, newPassword);
+        }
+
+        public void DeleteAccount(string sessionKey, string password)
+        {
+            base.Channel.DeleteAccount(sessionKey, password);
+        }
+
+        public void ChangePreferredLanguage(string sessionKey, string preferredLanguageId)
+        {
+            base.Channel.ChangePreferredLanguage(sessionKey, preferredLanguageId);
+        }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.ISocialService", CallbackContract=typeof(DominoAllFivesService.ISocialServiceCallback), SessionMode=System.ServiceModel.SessionMode.Required)]
+    public interface ISocialService
+    {
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISocialService/OpenSocialSession", ReplyAction="urn:domino-all-fives:services/ISocialService/OpenSocialSessionResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/ISocialService/OpenSocialSessionAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void OpenSocialSession(string sessionKey);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISocialService/GetSocialSnapshot", ReplyAction="urn:domino-all-fives:services/ISocialService/GetSocialSnapshotResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/ISocialService/GetSocialSnapshotAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        DominoAllFivesService.SocialSnapshot GetSocialSnapshot(string sessionKey);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISocialService/SearchPlayers", ReplyAction="urn:domino-all-fives:services/ISocialService/SearchPlayersResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/ISocialService/SearchPlayersAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.SocialOutcome), Action="urn:domino-all-fives:services/ISocialService/SearchPlayersSocialOutcomeFault", Name="SocialOutcome", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        System.Collections.Generic.List<DominoAllFivesService.SocialPlayer> SearchPlayers(string sessionKey, string username);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISocialService/GetPublicProfile", ReplyAction="urn:domino-all-fives:services/ISocialService/GetPublicProfileResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/ISocialService/GetPublicProfileAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.ProfileIssue), Action="urn:domino-all-fives:services/ISocialService/GetPublicProfileProfileIssueFault", Name="ProfileIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        DominoAllFivesService.PlayerProfile GetPublicProfile(string sessionKey, int playerId);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISocialService/SendFriendRequest", ReplyAction="urn:domino-all-fives:services/ISocialService/SendFriendRequestResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/ISocialService/SendFriendRequestAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        DominoAllFivesService.SocialOutcome SendFriendRequest(string sessionKey, int playerId);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISocialService/AcceptFriendRequest", ReplyAction="urn:domino-all-fives:services/ISocialService/AcceptFriendRequestResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/ISocialService/AcceptFriendRequestAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        DominoAllFivesService.SocialOutcome AcceptFriendRequest(string sessionKey, int requestId);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISocialService/RejectFriendRequest", ReplyAction="urn:domino-all-fives:services/ISocialService/RejectFriendRequestResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/ISocialService/RejectFriendRequestAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        DominoAllFivesService.SocialOutcome RejectFriendRequest(string sessionKey, int requestId);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISocialService/CancelFriendRequest", ReplyAction="urn:domino-all-fives:services/ISocialService/CancelFriendRequestResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/ISocialService/CancelFriendRequestAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        DominoAllFivesService.SocialOutcome CancelFriendRequest(string sessionKey, int requestId);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISocialService/RemoveFriend", ReplyAction="urn:domino-all-fives:services/ISocialService/RemoveFriendResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/ISocialService/RemoveFriendAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        DominoAllFivesService.SocialOutcome RemoveFriend(string sessionKey, int playerId);
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface ISocialServiceCallback
+    {
+
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:domino-all-fives:services/ISocialService/OnSocialChanged")]
+        void OnSocialChanged();
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface ISocialServiceChannel : DominoAllFivesService.ISocialService, System.ServiceModel.IClientChannel
+    {
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class SocialServiceClient : System.ServiceModel.DuplexClientBase<DominoAllFivesService.ISocialService>, DominoAllFivesService.ISocialService
+    {
+
+        public SocialServiceClient(System.ServiceModel.InstanceContext callbackInstance) :
+                base(callbackInstance)
+        {
+        }
+
+        public SocialServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName) :
+                base(callbackInstance, endpointConfigurationName)
+        {
+        }
+
+        public SocialServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, string remoteAddress) :
+                base(callbackInstance, endpointConfigurationName, remoteAddress)
+        {
+        }
+
+        public SocialServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
+                base(callbackInstance, endpointConfigurationName, remoteAddress)
+        {
+        }
+
+        public SocialServiceClient(System.ServiceModel.InstanceContext callbackInstance, System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
+                base(callbackInstance, binding, remoteAddress)
+        {
+        }
+
+        public void OpenSocialSession(string sessionKey)
+        {
+            base.Channel.OpenSocialSession(sessionKey);
+        }
+
+        public DominoAllFivesService.SocialSnapshot GetSocialSnapshot(string sessionKey)
+        {
+            return base.Channel.GetSocialSnapshot(sessionKey);
+        }
+
+        public System.Collections.Generic.List<DominoAllFivesService.SocialPlayer> SearchPlayers(string sessionKey, string username)
+        {
+            return base.Channel.SearchPlayers(sessionKey, username);
+        }
+
+        public DominoAllFivesService.PlayerProfile GetPublicProfile(string sessionKey, int playerId)
+        {
+            return base.Channel.GetPublicProfile(sessionKey, playerId);
+        }
+
+        public DominoAllFivesService.SocialOutcome SendFriendRequest(string sessionKey, int playerId)
+        {
+            return base.Channel.SendFriendRequest(sessionKey, playerId);
+        }
+
+        public DominoAllFivesService.SocialOutcome AcceptFriendRequest(string sessionKey, int requestId)
+        {
+            return base.Channel.AcceptFriendRequest(sessionKey, requestId);
+        }
+
+        public DominoAllFivesService.SocialOutcome RejectFriendRequest(string sessionKey, int requestId)
+        {
+            return base.Channel.RejectFriendRequest(sessionKey, requestId);
+        }
+
+        public DominoAllFivesService.SocialOutcome CancelFriendRequest(string sessionKey, int requestId)
+        {
+            return base.Channel.CancelFriendRequest(sessionKey, requestId);
+        }
+
+        public DominoAllFivesService.SocialOutcome RemoveFriend(string sessionKey, int playerId)
+        {
+            return base.Channel.RemoveFriend(sessionKey, playerId);
         }
     }
 }

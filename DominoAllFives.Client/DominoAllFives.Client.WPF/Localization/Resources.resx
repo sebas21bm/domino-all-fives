@@ -1282,4 +1282,88 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   <data name="JoinGame_msgGuestJoinPending" xml:space="preserve">
     <value>El acceso a partidas por código para invitados estará disponible al completarse la integración de salas.</value>
   </data>
+  <data name="Friends_btnRefresh" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="Friends_lblLoading" xml:space="preserve">
+    <value>Cargando…</value>
+  </data>
+  <data name="Friends_lblSearching" xml:space="preserve">
+    <value>Buscando…</value>
+  </data>
+  <data name="Friends_lblSearchUsername" xml:space="preserve">
+    <value>Nombre de usuario</value>
+  </data>
+  <data name="Friends_lblInvalidSearch" xml:space="preserve">
+    <value>Introduce un nombre de usuario válido para buscar.</value>
+  </data>
+  <data name="Friends_lblSearchFailure" xml:space="preserve">
+    <value>No se pudo completar la búsqueda de jugadores.</value>
+  </data>
+  <data name="Friends_lblUpdatesUnavailable" xml:space="preserve">
+    <value>Las actualizaciones automáticas están interrumpidas. Puedes actualizar la lista.</value>
+  </data>
+  <data name="Friends_lblRelationshipNone" xml:space="preserve">
+    <value>Sin relación</value>
+  </data>
+  <data name="Friends_lblRelationshipFriends" xml:space="preserve">
+    <value>Amigos</value>
+  </data>
+  <data name="Friends_lblRelationshipOutgoing" xml:space="preserve">
+    <value>Solicitud enviada</value>
+  </data>
+  <data name="Friends_lblRelationshipIncoming" xml:space="preserve">
+    <value>Solicitud recibida</value>
+  </data>
+  <data name="MessageFriends_msgConfirmRejectionTitle" xml:space="preserve">
+    <value>Rechazar solicitud de amistad</value>
+  </data>
+  <data name="MessageFriends_msgConfirmRejection" xml:space="preserve">
+    <value>¿Quieres rechazar la solicitud de amistad de {0}?</value>
+  </data>
+  <data name="MessageFriends_msgExistingFriendshipTitle" xml:space="preserve">
+    <value>Amistad existente</value>
+  </data>
+  <data name="MessageFriends_msgExistingFriendship" xml:space="preserve">
+    <value>Ya eres amigo de este jugador.</value>
+  </data>
+  <data name="MessageFriends_msgEitherFriendLimitTitle" xml:space="preserve">
+    <value>Límite de amigos</value>
+  </data>
+  <data name="MessageFriends_msgEitherFriendLimit" xml:space="preserve">
+    <value>Uno de los jugadores alcanzó el máximo de 99 amigos.</value>
+  </data>
+  <data name="MessageFriends_msgOutgoingLimitTitle" xml:space="preserve">
+    <value>Límite de solicitudes</value>
+  </data>
+  <data name="MessageFriends_msgOutgoingLimit" xml:space="preserve">
+    <value>Ya tienes 99 solicitudes enviadas pendientes. Cancela una para enviar otra.</value>
+  </data>
+  <data name="MessageFriends_msgRequestUnavailableTitle" xml:space="preserve">
+    <value>Solicitud no disponible</value>
+  </data>
+  <data name="MessageFriends_msgRequestUnavailable" xml:space="preserve">
+    <value>La solicitud ya no está disponible para esta acción.</value>
+  </data>
+  <data name="MessageFriends_msgFriendshipUnavailableTitle" xml:space="preserve">
+    <value>Amistad no disponible</value>
+  </data>
+  <data name="MessageFriends_msgFriendshipUnavailable" xml:space="preserve">
+    <value>La amistad ya no está disponible para esta acción.</value>
+  </data>
+  <data name="MessageFriends_msgOutcomeUnknown" xml:space="preserve">
+    <value>No se pudo confirmar el resultado. Consulta la lista actualizada antes de repetir la acción.</value>
+  </data>
+  <data name="MessageFriends_msgRequestSentTitle" xml:space="preserve">
+    <value>Solicitud enviada</value>
+  </data>
+  <data name="MessageFriends_msgRequestSent" xml:space="preserve">
+    <value>Se envió la solicitud de amistad.</value>
+  </data>
+  <data name="MessageFriends_msgRequestRejectedTitle" xml:space="preserve">
+    <value>Solicitud rechazada</value>
+  </data>
+  <data name="MessageFriends_msgRequestRejected" xml:space="preserve">
+    <value>Se rechazó la solicitud de amistad.</value>
+  </data>
 </root>

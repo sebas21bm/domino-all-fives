@@ -109,6 +109,8 @@
     <Compile Include="Program.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="DominoService.cs" />
+    <Compile Include="SocialService.cs" />
+    <Compile Include="Infrastructure\SocialSubscriptions.cs" />
     <Compile Include="LobbyService.cs" />
     <Compile Include="Infrastructure\Lobby\LobbyCallbackRegistry.cs" />
     <Compile Include="Infrastructure\Lobby\LobbyEventPublisher.cs" />

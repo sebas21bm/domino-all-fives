@@ -1,0 +1,175 @@
+using System;
+using System.ServiceModel;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using DominoAllFives.Client.WPF.Localization;
+using DominoAllFives.Client.WPF.Models;
+using DominoAllFives.Client.WPF.Services;
+using DominoAllFives.Client.WPF.Services.ProfilePicture;
+using DominoAllFives.Client.WPF.Services.Wcf.Services;
+using DominoAllFives.Client.WPF.ViewModels;
+using DominoAllFivesService;
+using NUnit.Framework;
+using FriendsPage = DominoAllFives.Client.WPF.Views.Friends;
+using PublicProfilePage = DominoAllFives.Client.WPF.Views.PlayerProfile;
+
+namespace DominoAllFives.Client.Tests
+{
+    [TestFixture]
+    [NonParallelizable]
+    [Apartment(ApartmentState.STA)]
+    public sealed class SocialPresentationTests
+    {
+        [Test]
+        public void SocialPages_UseTheLiveCollectionsAndCommands()
+        {
+            WpfTestHost.Invoke(VerifyPageBindings);
+        }
+
+        [Test]
+        public void FriendsCommand_GuestAndRegisteredSession_RequiresRegisteredSession()
+        {
+            var session = new PlayerSession();
+            var navigation = new MatchWorkerNavigation();
+            var dialogs = new MainWindowViewModel().DialogService;
+            var lifecycle = new SessionLifecycle(session, new SessionClient(), navigation, dialogs);
+            var menu = new MainMenuViewModel(session);
+            menu.Initialize(navigation, lifecycle);
+
+            try
+            {
+                session.StartGuest(Guid.NewGuid(), "Guest", "guest-session");
+                Assert.That(menu.ShowHowToPlayCommand.CanExecute(null), Is.True);
+                Assert.That(menu.GoToFriendsCommand.CanExecute(null), Is.False);
+
+                session.Start(1, "Player", null, "registered-session");
+                Assert.That(menu.GoToFriendsCommand.CanExecute(null), Is.True);
+            }
+            finally
+            {
+                lifecycle.StopMonitoring();
+            }
+        }
+
+        [TestCase(SocialRelationship.None, "Friends_lblRelationshipNone", "Global_btnSendFriendRequest")]
+        [TestCase(SocialRelationship.Friends, "Friends_lblRelationshipFriends", "Friends_lblRelationshipFriends")]
+        [TestCase(SocialRelationship.Outgoing, "Friends_lblRelationshipOutgoing", "Friends_lblRelationshipOutgoing")]
+        [TestCase(SocialRelationship.Incoming, "Friends_lblRelationshipIncoming", "Global_btnAccept")]
+        public void SearchRow_Relationship_UsesTheCorrespondingLabel(
+            SocialRelationship relationship, string statusKey, string actionKey)
+        {
+            var row = new SocialPlayerRow(new SocialPlayer
+            {
+                IdPlayer = 1,
+                Username = "Player",
+                Relationship = relationship
+            }, null);
+
+            Assert.That(row.RelationshipText, Is.EqualTo(LanguageManager.Instance[statusKey]));
+            Assert.That(SocialRelationshipLabels.RequestAction(relationship), Is.EqualTo(actionKey));
+        }
+
+        [TestCase(true, "Global_lblOnline")]
+        [TestCase(false, "Global_lblOffline")]
+        public void FriendRow_ServerPresence_UsesLocalizedOnlineOrOffline(bool online, string statusKey)
+        {
+            var row = new SocialPlayerRow(new SocialPlayer
+            {
+                IdPlayer = 1,
+                Username = "Friend",
+                IsOnline = online
+            }, null);
+
+            Assert.That(row.PresenceText, Is.EqualTo(LanguageManager.Instance[statusKey]));
+        }
+
+        [Test]
+        public void DestructiveSocialActions_CancelledConfirmation_DoesNotRunTheAction()
+        {
+            var window = new MainWindowViewModel();
+            const string Username = "TestFriend";
+            SocialAction[] actions = { SocialAction.Reject, SocialAction.Cancel, SocialAction.Remove };
+            foreach (SocialAction action in actions)
+            {
+                int confirmations = 0;
+                DialogRequest request = SocialActionFeedback.Confirmation(action, Username);
+                request.OnAccept = () => confirmations++;
+
+                window.DialogService.ShowDialog(request);
+
+                Assert.That(window.CurrentDialogViewModel.Message, Does.Contain(Username));
+                Assert.That(window.CurrentDialogViewModel.CancelCommand.CanExecute(null), Is.True);
+                window.CurrentDialogViewModel.CancelCommand.Execute(null);
+                Assert.That(window.IsDialogVisible, Is.False);
+                Assert.That(confirmations, Is.Zero);
+            }
+        }
+
+        [Test]
+        public void MutationFeedback_TimeoutAndKnownStaleRequest_UsesDistinctMessages()
+        {
+            DialogRequest uncertain = SocialActionFeedback.Failure(new TimeoutException());
+            DialogRequest stale = SocialActionFeedback.Result(
+                SocialAction.Accept, SocialOutcome.RequestUnavailable);
+            DialogRequest guest = SocialActionFeedback.Failure(
+                new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired));
+
+            Assert.That(uncertain.MessageKey, Is.EqualTo("MessageFriends_msgOutcomeUnknown"));
+            Assert.That(stale.MessageKey, Is.EqualTo("MessageFriends_msgRequestUnavailable"));
+            Assert.That(guest.MessageKey, Is.EqualTo("MessageAuthentication_msgSessionExpired"));
+        }
+
+        private static void VerifyPageBindings()
+        {
+            var styles = new ResourceDictionary
+            {
+                Source = new Uri(
+                    "/DominoAllFives.Client.WPF;component/Styles/GlobalStyles.xaml", UriKind.Relative)
+            };
+            var dictionaries = Application.Current.Resources.MergedDictionaries;
+            dictionaries.Add(styles);
+            var session = new PlayerSession();
+            var navigation = new MatchWorkerNavigation();
+            var dialogs = new MainWindowViewModel().DialogService;
+            var lifecycle = new SessionLifecycle(session, new SessionClient(), navigation, dialogs);
+            try
+            {
+                var service = new SocialClient();
+                var pictures = new ProfilePictureImageService(new TestLogger<ProfilePictureImageService>());
+                var friends = new FriendsViewModel(session, navigation, lifecycle, service, dialogs, pictures);
+                var friendsPage = new FriendsPage { DataContext = friends };
+                PreparePage(friendsPage);
+                Assert.That(((ListBox)friendsPage.FindName("lstFriends")).ItemsSource,
+                    Is.SameAs(friends.Friends));
+                Assert.That(((ListBox)friendsPage.FindName("lstSentRequests")).ItemsSource,
+                    Is.SameAs(friends.SentRequests));
+                Assert.That(((ListBox)friendsPage.FindName("lstReceivedRequests")).ItemsSource,
+                    Is.SameAs(friends.ReceivedRequests));
+                Assert.That(((Button)friendsPage.FindName("btnSearch")).Command,
+                    Is.SameAs(friends.SearchCommand));
+
+                var profile = new PlayerProfileViewModel(2, session, navigation, service, dialogs, pictures);
+                var profilePage = new PublicProfilePage { DataContext = profile };
+                PreparePage(profilePage);
+                Assert.That(((Button)profilePage.FindName("btnFriendshipAction")).Command,
+                    Is.SameAs(profile.FriendshipActionCommand));
+            }
+            finally
+            {
+                lifecycle.StopMonitoring();
+                dictionaries.Remove(styles);
+            }
+        }
+
+        private static void PreparePage(Page page)
+        {
+            var size = new Size(1600, 900);
+            page.Measure(size);
+            page.Arrange(new Rect(size));
+            page.UpdateLayout();
+            page.Dispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
+        }
+    }
+}

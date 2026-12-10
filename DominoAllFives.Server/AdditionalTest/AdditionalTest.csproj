@@ -47,6 +47,7 @@
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Microsoft.Extensions.Logging.Abstractions">
@@ -70,6 +71,8 @@
     <Compile Include="RegistrationServiceWcfTests.cs" />
     <Compile Include="RegistrationSqlTests.cs" />
     <Compile Include="SessionServiceTests.cs" />
+    <Compile Include="SocialServiceWcfTests.cs" />
+    <Compile Include="SocialSqlTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\DominoAllFives.Client\DominoAllFives.Client.WPF\Connected Services\DominoAllFivesService\Reference.cs">
