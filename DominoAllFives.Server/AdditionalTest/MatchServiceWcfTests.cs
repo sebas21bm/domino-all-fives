@@ -290,6 +290,38 @@ namespace DominoAllFives.Server.AdditionalTest
             }
         }
 
+        [Test]
+        public void Close_OldMatchChannel_PreservesReplacementSessionAndPrivateCallback()
+        {
+            using (CommandSession oldSession = new CommandSession(false))
+            {
+                SessionManager.RemoveSession(oldSession.Key);
+                string currentKey = SessionManager.CreateSession(oldSession.PlayerId);
+                MatchProxyCallback callback = new MatchProxyCallback();
+                Proxy.MatchServiceClient currentClient = new Proxy.MatchServiceClient(
+                    new InstanceContext(callback), CreateBinding(), oldSession.Client.Endpoint.Address);
+                try
+                {
+                    currentClient.OpenMatchSession(currentKey, oldSession.MatchId);
+                    oldSession.Client.Close();
+                    Proxy.PlayerHand hand = currentClient.GetHand(oldSession.MatchId);
+                    currentClient.LeaveMatch(oldSession.MatchId);
+
+                    bool delivered = SpinWait.SpinUntil(() => !callback.Hands.IsEmpty, 5000);
+                    Proxy.PlayerHand updatedHand;
+                    callback.Hands.TryPeek(out updatedHand);
+                    Assert.That((hand.PlayerId, delivered, updatedHand?.PlayerId,
+                        SessionManager.GetPresence(oldSession.PlayerId)),
+                        Is.EqualTo((oldSession.PlayerId, true, (int?)oldSession.PlayerId, PlayerPresence.Online)));
+                }
+                finally
+                {
+                    currentClient.Abort();
+                    SessionManager.RemoveSession(currentKey);
+                }
+            }
+        }
+
         private static void InvokeCommand(
             Proxy.MatchServiceClient client,
             string operation,

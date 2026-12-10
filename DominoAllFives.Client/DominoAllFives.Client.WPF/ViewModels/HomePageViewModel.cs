@@ -1,21 +1,30 @@
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using DominoAllFives.Client.WPF.Commands;
 using DominoAllFives.Client.WPF.Localization;
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.Services;
+using DominoAllFives.Client.WPF.Services.Threading;
+using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFives.Client.WPF.ViewModels.Base;
 using DominoAllFivesService;
+using Microsoft.Extensions.Logging;
 
 namespace DominoAllFives.Client.WPF.ViewModels
 {
     public class HomePageViewModel : ViewModelBase
     {
+        private readonly PlayerSession _playerSession;
+        private readonly ILogger<HomePageViewModel> _logger =
+            LoggerFactoryProvider.CreateLogger<HomePageViewModel>();
+        private ISessionClient _sessionClient;
         private IFrameNavigationService _navigationService;
         private ViewModelFactory _viewModelFactory;
         private IDialogService _dialogService;
         private ViewModelBase _currentModal;
         private bool _isModalVisible;
+        private bool _isSigningInAsGuest;
         private string _selectedLanguage;
         public ViewModelBase CurrentModal
         {
@@ -36,7 +45,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
             private set
             {
-                SetProperty(ref _isModalVisible, value);
+                if (SetProperty(ref _isModalVisible, value))
+                {
+                    ShowLoginCommand.RaiseCanExecuteChanged();
+                    PlayAsGuestCommand.RaiseCanExecuteChanged();
+                }
             }
         }
 
@@ -62,6 +75,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public HomePageViewModel(PlayerSession playerSession)
         {
+            _playerSession = playerSession;
             AvailableLanguages = new List<LanguageOption>
             {
                 new LanguageOption
@@ -81,19 +95,76 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 }
             };
             _selectedLanguage = LanguageManager.Instance.CurrentLanguageCode;
-            ShowLoginCommand = new RelayCommand(OpenLoginModal);
-            PlayAsGuestCommand = new RelayCommand(IgnoreUnavailableCommand, () => false);
+            ShowLoginCommand = new RelayCommand(OpenLoginModal, CanStartAuthentication);
+            PlayAsGuestCommand = new RelayCommand(PlayAsGuest, CanStartAuthentication);
             ExitGameCommand = new RelayCommand(ExitGame);
         }
 
         public void Initialize(
             IFrameNavigationService navigationService,
             ViewModelFactory viewModelFactory,
-            IDialogService dialogService)
+            IDialogService dialogService,
+            ISessionClient sessionClient)
         {
             _navigationService = navigationService;
             _viewModelFactory = viewModelFactory;
             _dialogService = dialogService;
+            _sessionClient = sessionClient;
+        }
+
+        private bool CanStartAuthentication()
+        {
+            return !_isSigningInAsGuest && !IsModalVisible && !_playerSession.HasServerSession;
+        }
+
+        private void PlayAsGuest()
+        {
+            if (!CanStartAuthentication())
+            {
+                return;
+            }
+
+            SetGuestSignInInProgress(true);
+            BackgroundJob<ISessionClient, GuestSession> job =
+                new BackgroundJob<ISessionClient, GuestSession>(
+                    LoginAsGuestOnWorker, _sessionClient, CompleteGuestSignIn, HandleGuestSignInFailure);
+            BackgroundWork.Start(job);
+        }
+
+        private static GuestSession LoginAsGuestOnWorker(ISessionClient client)
+        {
+            return client.LoginAsGuest();
+        }
+
+        private void CompleteGuestSignIn(GuestSession guest, ISessionClient client)
+        {
+            SetGuestSignInInProgress(false);
+            if (guest == null || guest.GuestId == Guid.Empty
+                || string.IsNullOrWhiteSpace(guest.Username)
+                || string.IsNullOrWhiteSpace(guest.SessionKey))
+            {
+                _logger.LogError("Authentication service returned an invalid guest session.");
+                _dialogService.ShowDialog(FailureDialogs.ForTechnicalFailure(false));
+                return;
+            }
+
+            _playerSession.StartGuest(guest.GuestId, guest.Username, guest.SessionKey);
+            OnLoginSuccess();
+        }
+
+        private void HandleGuestSignInFailure(Exception error, ISessionClient client)
+        {
+            SetGuestSignInInProgress(false);
+            _logger.LogWarning(error, "The authentication service could not start a guest session.");
+            _dialogService.ShowDialog(FailureDialogs.ForTechnicalFailure(
+                FailureDialogs.IsConnectionFailure(error)));
+        }
+
+        private void SetGuestSignInInProgress(bool value)
+        {
+            _isSigningInAsGuest = value;
+            ShowLoginCommand.RaiseCanExecuteChanged();
+            PlayAsGuestCommand.RaiseCanExecuteChanged();
         }
 
         private void OnLanguageChanged(string cultureCode)
@@ -119,8 +190,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void OnLoginSuccess()
         {
+            if (!_playerSession.HasServerSession)
+            {
+                return;
+            }
+
             CloseModal();
-            _navigationService.NavigateTo<MainMenuViewModel>();
+            _navigationService.NavigateAsRoot<MainMenuViewModel>();
         }
 
         private void OpenRegisterModal()
@@ -143,6 +219,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void OpenUploadProfilePictureModal()
         {
+            if (!_playerSession.HasAccountSession)
+            {
+                return;
+            }
+
             CurrentModal = _viewModelFactory.CreateUploadProfilePicture(
                 FinishRegistration, FinishRegistration);
             IsModalVisible = true;
@@ -177,8 +258,5 @@ namespace DominoAllFives.Client.WPF.ViewModels
             Application.Current.Shutdown();
         }
 
-        private static void IgnoreUnavailableCommand()
-        {
-        }
     }
 }

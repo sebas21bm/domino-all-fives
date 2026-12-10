@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using DominoAllFives.BusinessLogic.Controllers;
+using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Gameplay;
@@ -26,13 +27,12 @@ namespace DominoAllFives.Server
         private string _sessionKey;
         private int _playerId;
         private int _matchId;
-        private IMatchCallback _callback;
-        private ICommunicationObject _callbackChannel;
 
         static MatchService()
         {
             controller = new MatchController(MatchManager.Instance);
             callbacks = new MatchCallbackRegistry();
+            SessionManager.SessionEnded += callbacks.RemoveSession;
             ILogger<MatchEventPublisher> publisherLogger =
                 LoggerFactoryProvider.CreateLogger<MatchEventPublisher>();
             publisher = new MatchEventPublisher(callbacks, publisherLogger);
@@ -49,25 +49,56 @@ namespace DominoAllFives.Server
 
             int playerId = GetAuthenticatedPlayerId(sessionKey);
             GetMatchView(matchId, playerId);
-            _sessionKey = sessionKey;
-            _playerId = playerId;
-            _matchId = matchId;
-            _callback = OperationContext.Current.GetCallbackChannel<IMatchCallback>();
-            _callbackChannel = _callback as ICommunicationObject;
-            publisher.Register(matchId, playerId, _callback, sessionKey);
-            if (_callbackChannel != null)
+            IMatchCallback callback = OperationContext.Current.GetCallbackChannel<IMatchCallback>();
+            MatchCallbackRegistration registration =
+                new MatchCallbackRegistration(matchId, playerId, callback, sessionKey);
+            if (!callbacks.Register(registration))
             {
-                _callbackChannel.Closed += OnChannelEnded;
-                _callbackChannel.Faulted += OnChannelEnded;
+                GetAuthenticatedPlayerId(sessionKey);
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
 
-            MatchView current = GetMatchView(matchId, playerId);
-            if (current.Phase != MatchStatus.InProgress)
+            ICommunicationObject channel = callback as ICommunicationObject;
+            bool keepCallback = false;
+            try
             {
-                publisher.Remove(matchId, playerId, _callback);
+                if (channel != null)
+                {
+                    channel.Closed += OnChannelEnded;
+                    channel.Faulted += OnChannelEnded;
+                    if (channel.State == CommunicationState.Closed
+                        || channel.State == CommunicationState.Faulted)
+                    {
+                        throw new CommunicationException(
+                            "The match callback channel is unavailable.");
+                    }
+                }
+
+                MatchView current = GetMatchView(matchId, playerId);
+                GetAuthenticatedPlayerId(sessionKey);
+                _playerId = playerId;
+                _matchId = matchId;
+                _sessionKey = sessionKey;
+                keepCallback = current.Phase == MatchStatus.InProgress;
+                return current;
+            }
+            finally
+            {
+                if (!keepCallback)
+                {
+                    OnChannelEnded(channel, EventArgs.Empty);
+                }
             }
 
-            return current;
+            void OnChannelEnded(object sender, EventArgs eventArgs)
+            {
+                callbacks.Remove(registration);
+                if (channel != null)
+                {
+                    channel.Closed -= OnChannelEnded;
+                    channel.Faulted -= OnChannelEnded;
+                }
+            }
         }
 
         public MatchView GetMatch(int matchId)
@@ -168,6 +199,10 @@ namespace DominoAllFives.Server
                 logger.LogDebug(ex, "The match session could not resolve the player.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
+            catch (AccountRuleException ex) when (ex.Issue == AccountIssue.GuestNotAllowed)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
         }
 
         private static MatchView GetMatchView(int matchId, int playerId)
@@ -191,16 +226,6 @@ namespace DominoAllFives.Server
             catch (Domain.MatchRuleException ex)
             {
                 throw new FaultException<MatchIssue>((MatchIssue)ex.Issue);
-            }
-        }
-
-        private void OnChannelEnded(object sender, EventArgs eventArgs)
-        {
-            publisher.Remove(_matchId, _playerId, _callback);
-            if (_callbackChannel != null)
-            {
-                _callbackChannel.Closed -= OnChannelEnded;
-                _callbackChannel.Faulted -= OnChannelEnded;
             }
         }
     }

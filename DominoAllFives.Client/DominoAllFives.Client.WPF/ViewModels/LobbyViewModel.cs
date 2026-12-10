@@ -21,6 +21,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
     {
         private const int MinimumPlayersToStart = 2;
         private readonly PlayerSession _playerSession;
+        private readonly string _sessionKey;
         private IFrameNavigationService _navigation;
         private ILobbyClient _client;
         private ProfilePictureImageService _pictureService;
@@ -111,6 +112,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             _logger = LoggerFactoryProvider.CreateLogger<LobbyViewModel>();
             _playerSession = playerSession;
+            _sessionKey = playerSession.SessionKey;
             GoBackCommand = new RelayCommand(Leave, CanLeave);
             InviteByEmailCommand = new RelayCommand(OpenInvitationDialog, CanInviteByEmail);
             StartGameCommand = new RelayCommand(StartGame, CanStartGame);
@@ -189,7 +191,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanInviteByEmail()
         {
-            return !_isBusy && !_disposed && IsHost && _client?.CurrentLobby?.State == LobbyState.Waiting;
+            return !_isBusy && !_disposed && _playerSession.IsAuthenticated
+                && IsHost && _client?.CurrentLobby?.State == LobbyState.Waiting;
         }
 
         private void OpenInvitationDialog()
@@ -339,13 +342,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void OnMatchReady(bool result, MatchNavigation context)
         {
-            _navigation.NavigateTo<MatchViewModel>(context);
+            if (_playerSession.SessionKey == _sessionKey)
+            {
+                _navigation.NavigateTo<MatchViewModel>(context);
+            }
         }
 
         private void OnMatchResetFailed(Exception ex, MatchNavigation context)
         {
             _logger.LogError(ex, "The lobby channel could not be reset before the match.");
-            _navigation.NavigateTo<MatchViewModel>(context);
+            OnMatchReady(false, context);
         }
 
         private void ApplyLobby(Lobby lobby)
@@ -442,6 +448,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void HandleOperationFailure(Exception error)
         {
+            if (_disposed)
+            {
+                return;
+            }
+
             _logger.LogError(error, "Lobby operation failed.");
             string key = error is FaultException<LobbyIssue>
                 ? "Lobby_msgCannotStart" : "Lobby_msgOperationFailed";

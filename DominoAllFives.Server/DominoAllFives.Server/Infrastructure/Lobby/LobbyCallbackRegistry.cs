@@ -1,44 +1,93 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.Contracts.Services;
 
 namespace DominoAllFives.Server.Infrastructure.Lobby
 {
     internal sealed class LobbyCallbackRegistry
     {
-        private readonly ConcurrentDictionary<int, ILobbyCallback> _callbacks =
-            new ConcurrentDictionary<int, ILobbyCallback>();
+        private readonly ConcurrentDictionary<int, SessionCallbackRegistration<ILobbyCallback>>
+            _callbacks =
+            new ConcurrentDictionary<int, SessionCallbackRegistration<ILobbyCallback>>();
 
-        public bool RegisterCallback(int playerId, ILobbyCallback callback)
+        public bool RegisterCallback(
+            int playerId,
+            SessionCallbackRegistration<ILobbyCallback> registration)
         {
             if (playerId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(playerId));
             }
 
-            if (callback == null)
+            while (SessionManager.IsActive(registration.SessionKey))
             {
-                throw new ArgumentNullException(nameof(callback));
+                if (!_callbacks.TryGetValue(playerId,
+                    out SessionCallbackRegistration<ILobbyCallback> current))
+                {
+                    if (_callbacks.TryAdd(playerId, registration))
+                    {
+                        return true;
+                    }
+                }
+                else if (SessionManager.IsActive(current.SessionKey))
+                {
+                    return false;
+                }
+                else if (_callbacks.TryUpdate(playerId, registration, current))
+                {
+                    return true;
+                }
             }
 
-            return _callbacks.TryAdd(playerId, callback);
+            return false;
         }
 
-        public bool TryGetCallback(int playerId, out ILobbyCallback callback)
+        public bool TryGetRegistration(
+            int playerId,
+            out SessionCallbackRegistration<ILobbyCallback> registration)
         {
             if (playerId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(playerId));
             }
 
-            return _callbacks.TryGetValue(playerId, out callback);
+            if (_callbacks.TryGetValue(playerId,
+                out SessionCallbackRegistration<ILobbyCallback> current)
+                && SessionManager.IsActive(current.SessionKey)
+                && _callbacks.TryGetValue(playerId,
+                    out SessionCallbackRegistration<ILobbyCallback> latest)
+                && ReferenceEquals(current, latest))
+            {
+                registration = current;
+                return true;
+            }
+
+            registration = null;
+            return false;
         }
 
-        public bool RemoveCallback(int playerId, ILobbyCallback callback)
+        public void RemoveSession(string sessionKey)
         {
-            ICollection<KeyValuePair<int, ILobbyCallback>> entries = _callbacks;
-            return entries.Remove(new KeyValuePair<int, ILobbyCallback>(playerId, callback));
+            foreach (KeyValuePair<int, SessionCallbackRegistration<ILobbyCallback>> entry
+                in _callbacks)
+            {
+                if (string.Equals(entry.Value.SessionKey, sessionKey, StringComparison.Ordinal))
+                {
+                    RemoveCallback(entry.Key, entry.Value);
+                }
+            }
+        }
+
+        public void RemoveCallback(
+            int playerId,
+            SessionCallbackRegistration<ILobbyCallback> registration)
+        {
+            ICollection<KeyValuePair<int, SessionCallbackRegistration<ILobbyCallback>>> entries =
+                _callbacks;
+            entries.Remove(new KeyValuePair<int, SessionCallbackRegistration<ILobbyCallback>>(
+                playerId, registration));
         }
     }
 }

@@ -134,7 +134,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void LoadProfile()
         {
-            if (!_playerSession.HasServerSession)
+            if (!_playerSession.HasAccountSession)
             {
                 ShowFailure(ProfileIssue.PlayerNotFound);
                 return;

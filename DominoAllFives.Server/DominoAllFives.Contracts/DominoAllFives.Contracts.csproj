@@ -64,6 +64,7 @@
     <Compile Include="Domain\AccountRules.cs" />
     <Compile Include="Enums\LanguagePreferenceStatus.cs" />
     <Compile Include="Domain\PlayerAccount.cs" />
+    <Compile Include="Domain\GuestSession.cs" />
     <Compile Include="Domain\Player.cs" />
     <Compile Include="Domain\Lobby.cs" />
     <Compile Include="Domain\LobbySettings.cs" />

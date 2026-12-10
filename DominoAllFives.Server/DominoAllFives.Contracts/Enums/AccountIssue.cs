@@ -30,6 +30,18 @@ namespace DominoAllFives.Contracts.Enums
         UnsupportedLanguage,
 
         [EnumMember]
-        EmailUnchanged
+        EmailUnchanged,
+
+        [EnumMember]
+        ActiveSession = 9,
+
+        [EnumMember]
+        LoginTemporarilyBlocked = 10,
+
+        [EnumMember]
+        InvalidSession = 11,
+
+        [EnumMember]
+        GuestNotAllowed = 12
     }
 }

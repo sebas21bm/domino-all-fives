@@ -6,6 +6,7 @@ using System.Threading;
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Gameplay;
 using DominoAllFives.BusinessLogic.Managers;
+using DominoAllFives.Contracts.Gameplay;
 using DominoAllFives.Contracts.Services;
 using Microsoft.Extensions.Logging;
 
@@ -25,16 +26,6 @@ namespace DominoAllFives.Server.Infrastructure
         }
 
         public event Action<int> MatchEnded;
-
-        public void Register(int matchId, int playerId, IMatchCallback callback, string sessionKey)
-        {
-            _callbacks.Register(matchId, playerId, callback, sessionKey);
-        }
-
-        public void Remove(int matchId, int playerId, IMatchCallback callback)
-        {
-            _callbacks.Remove(matchId, playerId, callback);
-        }
 
         public void PublishPending(MatchUpdate notification)
         {
@@ -87,9 +78,9 @@ namespace DominoAllFives.Server.Infrastructure
 
             foreach (MatchCallbackRegistration recipient in recipients)
             {
-                if (!IsAuthenticated(recipient))
+                if (!CanNotify(recipient))
                 {
-                    Remove(recipient.MatchId, recipient.PlayerId, recipient.Callback);
+                    _callbacks.Remove(recipient);
                     continue;
                 }
 
@@ -97,14 +88,19 @@ namespace DominoAllFives.Server.Infrastructure
                 {
                     IMatchCallback callback = recipient.Callback;
                     callback.OnMatchChanged(notification.View);
-                    callback.OnPrivateHandChanged(
-                        notification.Hands.Single(hand => hand.PlayerId == recipient.PlayerId));
-                    if (notification.Round != null)
+                    PlayerHand hand = notification.Hands.Single(
+                        current => current.PlayerId == recipient.PlayerId);
+                    if (CanNotify(recipient))
+                    {
+                        callback.OnPrivateHandChanged(hand);
+                    }
+
+                    if (notification.Round != null && CanNotify(recipient))
                     {
                         callback.OnRoundFinished(notification.Round);
                     }
 
-                    if (notification.Result != null)
+                    if (notification.Result != null && CanNotify(recipient))
                     {
                         callback.OnMatchFinished(notification.Result);
                     }
@@ -124,20 +120,10 @@ namespace DominoAllFives.Server.Infrastructure
             }
         }
 
-        private bool IsAuthenticated(MatchCallbackRegistration registration)
+        private bool CanNotify(MatchCallbackRegistration registration)
         {
-            try
-            {
-                return SessionManager.GetPlayerId(registration.SessionKey) == registration.PlayerId;
-            }
-            catch (KeyNotFoundException ex)
-            {
-                _logger.LogDebug(
-                    ex,
-                    "Match callback for player {PlayerId} has no active session.",
-                    registration.PlayerId);
-                return false;
-            }
+            return _callbacks.IsRegistered(registration)
+                && SessionManager.IsActive(registration.SessionKey);
         }
 
         private void Release(int matchId)
@@ -146,13 +132,13 @@ namespace DominoAllFives.Server.Infrastructure
 
             foreach (MatchCallbackRegistration callback in callbacks)
             {
-                Remove(matchId, callback.PlayerId, callback.Callback);
+                _callbacks.Remove(callback);
             }
         }
 
         private void RemoveFailed(MatchCallbackRegistration recipient, Exception ex)
         {
-            Remove(recipient.MatchId, recipient.PlayerId, recipient.Callback);
+            _callbacks.Remove(recipient);
             _logger.LogDebug(
                 ex,
                 "Match callback failed for player {PlayerId}.",

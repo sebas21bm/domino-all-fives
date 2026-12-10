@@ -92,6 +92,7 @@
     <Compile Include="Controllers\RegistrationController.cs" />
     <Compile Include="Email\GmailTransport.cs" />
     <Compile Include="Security\EmailVerification.cs" />
+    <Compile Include="Security\LoginAttempts.cs" />
     <Compile Include="Exceptions\AccountRuleException.cs" />
     <Compile Include="Exceptions\RegistrationRuleException.cs" />
     <Compile Include="Exceptions\ProfileRuleException.cs" />

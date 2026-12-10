@@ -40,7 +40,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 Player player = new PlayerRepository(context).GetByEmail(email);
                 if (CanVerify(player))
                 {
-                    SendAccountCode(player.Email, RecoveryPurpose, verificationContext, player);
+                    SendAccountCode(player.Email, verificationContext, player);
                 }
             }
         }
@@ -72,32 +72,42 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 challenge.IsUsed = true;
                 codes.InvalidateAccountChallenges(player.IdPlayer);
                 context.SaveChanges();
+                string previousSessionKey = SessionManager.FindPlayerSessionKey(player.IdPlayer);
                 transaction.Commit();
-                SessionManager.RemovePlayerSession(player.IdPlayer);
+                if (previousSessionKey != null)
+                {
+                    SessionManager.RemoveSession(previousSessionKey);
+                }
             }
         }
 
-        public int SendEmailChangeCode(int playerId, string email, string password, Guid verificationContext)
+        public int SendEmailChangeCode(string sessionKey, string email, string password, Guid verificationContext)
         {
+            int playerId = SessionManager.GetPlayerId(sessionKey);
             ValidateEmail(email);
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
                 PlayerRepository players = new PlayerRepository(context);
-                Player player = RequireCurrentPassword(players.GetById(playerId), password);
+                Player player = players.GetById(playerId);
+                ValidateCurrentPassword(player, password);
                 ValidateNewEmail(players, player, email);
-                return SendAccountCode(email, ChangeEmailPurpose, verificationContext, player);
+                return SendAccountCode(email, verificationContext, player, sessionKey);
             }
         }
 
-        public void ChangeEmail(int playerId, string email, string password, Guid verificationContext, string code)
+        public void ChangeEmail(
+            string sessionKey, string email, string password, Guid verificationContext, string code)
         {
+            int playerId = SessionManager.GetPlayerId(sessionKey);
             ValidateEmail(email);
             EmailVerification.ValidateContext(verificationContext);
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
                 PlayerRepository players = new PlayerRepository(context);
-                Player player = RequireCurrentPassword(players.GetByIdForUpdate(playerId), password);
+                Player player = players.GetByIdForUpdate(playerId);
+                SessionManager.GetPlayerId(sessionKey);
+                ValidateCurrentPassword(player, password);
                 VerificationCodeRepository codes = new VerificationCodeRepository(context);
                 VerificationCode challenge = VerifyAccountCode(context, transaction, codes,
                     playerId, email, ChangeEmailPurpose, verificationContext, code);
@@ -108,6 +118,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 try
                 {
                     context.SaveChanges();
+                    SessionManager.GetPlayerId(sessionKey);
                     transaction.Commit();
                 }
                 catch (DbUpdateException ex) when (ex.GetBaseException() is SqlException sql
@@ -119,12 +130,19 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
         }
 
-        private static int SendAccountCode(string email, string purpose, Guid verificationContext, Player snapshot)
+        private static int SendAccountCode(
+            string email, Guid verificationContext, Player snapshot, string sessionKey = null)
         {
+            string purpose = sessionKey == null ? RecoveryPurpose : ChangeEmailPurpose;
             return EmailVerification.Send(email, purpose, snapshot.PreferredLanguageId, verificationContext,
                 context =>
                 {
                     Player current = new PlayerRepository(context).GetByIdForUpdate(snapshot.IdPlayer);
+                    if (sessionKey != null)
+                    {
+                        SessionManager.GetPlayerId(sessionKey);
+                    }
+
                     if (!CanVerify(current) || current.Email != snapshot.Email
                         || current.PasswordHash != snapshot.PasswordHash)
                     {
@@ -149,7 +167,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
             return challenge;
         }
 
-        private static Player RequireCurrentPassword(Player player, string password)
+        private static void ValidateCurrentPassword(Player player, string password)
         {
             if (!CanVerify(player))
             {
@@ -160,8 +178,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
             {
                 throw new AccountRuleException(AccountIssue.IncorrectCurrentPassword);
             }
-
-            return player;
         }
 
         private static bool CanVerify(Player player)
@@ -193,16 +209,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
         /// <summary>
         /// Logically deletes a player account after verifying its password.
         /// </summary>
-        /// <param name = "playerId">The account identifier.</param>
+        /// <param name = "sessionKey">The current account session key.</param>
         /// <param name = "password">The current password to verify.</param>
-        /// <exception cref = "ArgumentOutOfRangeException">The player identifier is invalid.</exception>
         /// <exception cref = "AccountRuleException">The account or password was rejected.</exception>
-        public void DeleteAccount(int playerId, string password)
+        public void DeleteAccount(string sessionKey, string password)
         {
-            if (playerId <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(playerId));
-            }
+            int playerId = SessionManager.GetPlayerId(sessionKey);
 
             if (string.IsNullOrWhiteSpace(password))
             {
@@ -214,15 +226,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
             {
                 PlayerRepository playerRepository = new PlayerRepository(context);
                 Player player = playerRepository.GetByIdForUpdate(playerId);
-                if (player == null || player.IsDeleted)
-                {
-                    throw new AccountRuleException(AccountIssue.PlayerNotFound);
-                }
-
-                if (!PasswordHasher.VerifyPassword(password, player.PasswordHash))
-                {
-                    throw new AccountRuleException(AccountIssue.IncorrectCurrentPassword);
-                }
+                SessionManager.GetPlayerId(sessionKey);
+                ValidateCurrentPassword(player, password);
 
                 bool wasDeleted = playerRepository.SoftDelete(playerId);
                 if (!wasDeleted)
@@ -242,42 +247,37 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
                 new VerificationCodeRepository(context).InvalidateAccountChallenges(playerId);
                 context.SaveChanges();
+                SessionManager.GetPlayerId(sessionKey);
                 transaction.Commit();
             }
 
-            SessionManager.RemovePlayerSession(playerId);
+            SessionManager.RemoveSession(sessionKey);
+            LoginAttempts.ResetAccount(playerId);
         }
 
         /// <summary>
         /// Changes a player account password after verifying
         /// the current password and validating the new password.
         /// </summary>
-        /// <param name = "playerId">The account identifier.</param>
+        /// <param name = "sessionKey">The current account session key.</param>
         /// <param name = "currentPassword">The current password to verify.</param>
         /// <param name = "newPassword">The new password subject to the creation policy.</param>
-        /// <exception cref = "ArgumentOutOfRangeException">The player identifier is invalid.</exception>
         /// <exception cref = "AccountRuleException">The account or password was rejected.</exception>
         public void ChangePassword(
-            int playerId,
+            string sessionKey,
             string currentPassword,
             string newPassword)
         {
-            ValidatePasswordChange(playerId, currentPassword, newPassword);
+            int playerId = SessionManager.GetPlayerId(sessionKey);
+            ValidatePasswordChange(currentPassword, newPassword);
 
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
                 PlayerRepository playerRepository = new PlayerRepository(context);
                 Player player = playerRepository.GetByIdForUpdate(playerId);
-                if (player == null || player.IsDeleted)
-                {
-                    throw new AccountRuleException(AccountIssue.PlayerNotFound);
-                }
-
-                if (!PasswordHasher.VerifyPassword(currentPassword, player.PasswordHash))
-                {
-                    throw new AccountRuleException(AccountIssue.IncorrectCurrentPassword);
-                }
+                SessionManager.GetPlayerId(sessionKey);
+                ValidateCurrentPassword(player, currentPassword);
 
                 if (PasswordHasher.VerifyPassword(newPassword, player.PasswordHash))
                 {
@@ -293,16 +293,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
                 new VerificationCodeRepository(context).InvalidateAccountChallenges(playerId);
                 context.SaveChanges();
+                SessionManager.GetPlayerId(sessionKey);
                 transaction.Commit();
             }
         }
-        private static void ValidatePasswordChange(
-            int playerId, string currentPassword, string newPassword)
+        private static void ValidatePasswordChange(string currentPassword, string newPassword)
         {
-            if (playerId <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(playerId));
-            }
             if (string.IsNullOrWhiteSpace(currentPassword))
             {
                 throw new AccountRuleException(AccountIssue.IncorrectCurrentPassword);

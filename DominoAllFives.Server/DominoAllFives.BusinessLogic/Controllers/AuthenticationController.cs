@@ -1,3 +1,4 @@
+using System;
 using System.Data.Entity;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -13,6 +14,9 @@ namespace DominoAllFives.BusinessLogic.Controllers
     /// <summary>Authenticates accounts and enforces their access restrictions.</summary>
     public class AuthenticationController
     {
+        private static readonly string unknownPasswordHash =
+            PasswordHasher.HashPassword(Guid.NewGuid().ToString());
+
         /// <summary>
         /// Authenticates credentials and reconstructs the stored account.
         /// </summary>
@@ -22,17 +26,30 @@ namespace DominoAllFives.BusinessLogic.Controllers
         public PlayerAccount LoginWithAccount(Credentials credentials)
         {
             ValidateCredentials(credentials);
+            string identifier = credentials.EmailOrUsername.Trim();
+            if (identifier.Length > LoginAttempts.MaximumIdentifierLength)
+            {
+                throw RejectUnknownCredentials(identifier, credentials.Password);
+            }
 
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
                 PlayerRepository playerRepository = new PlayerRepository(context);
-                Player candidate = playerRepository.GetByUsernameOrEmail(
-                    credentials.EmailOrUsername);
-                Player player = candidate == null ? null : playerRepository.GetByIdForUpdate(candidate.IdPlayer);
-                if (player == null || candidate.Email != player.Email || candidate.Username != player.Username)
+                Player candidate = playerRepository.GetByUsernameOrEmail(identifier);
+                Player player = null;
+                if (candidate != null)
                 {
-                    throw new AccountRuleException(AccountIssue.InvalidCredentials);
+                    player = playerRepository.GetByIdForUpdate(candidate.IdPlayer);
+                }
+
+                if (player == null
+                    || player.IsDeleted
+                    || player.IsGuest
+                    || candidate.Email != player.Email
+                    || candidate.Username != player.Username)
+                {
+                    throw RejectUnknownCredentials(identifier, credentials.Password);
                 }
 
                 AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
@@ -54,17 +71,28 @@ namespace DominoAllFives.BusinessLogic.Controllers
             string password,
             AccountAccessStatus accessStatus)
         {
+            LoginAttempts.ValidateAccountAttempt(player.IdPlayer);
             LoginStatus loginStatus = accessStatus.EnsureCanLogin();
-            if (loginStatus == LoginStatus.InvalidCredentials
-                || !PasswordHasher.VerifyPassword(password, player.PasswordHash))
+            if (!PasswordHasher.VerifyPassword(password, player.PasswordHash))
             {
-                throw new AccountRuleException(AccountIssue.InvalidCredentials);
+                throw new AccountRuleException(LoginAttempts.RecordAccountFailure(player.IdPlayer));
             }
 
+            LoginAttempts.ResetAccount(player.IdPlayer);
             if (loginStatus == LoginStatus.Banned)
             {
                 throw new AccountRuleException(AccountIssue.Banned);
             }
+        }
+
+        private static AccountRuleException RejectUnknownCredentials(string identifier, string password)
+        {
+            if (LoginAttempts.TryRecordUnknownFailure(identifier, out AccountIssue issue))
+            {
+                PasswordHasher.VerifyPassword(password, unknownPasswordHash);
+            }
+
+            return new AccountRuleException(issue);
         }
 
         private static void ValidateCredentials(Credentials credentials)

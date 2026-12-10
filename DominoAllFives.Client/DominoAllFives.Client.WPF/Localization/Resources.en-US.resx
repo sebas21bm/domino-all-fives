@@ -1265,4 +1265,22 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   <data name="MessageAccount_msgPasswordChangeOutcomeUnknown" xml:space="preserve">
     <value>Your password may have changed. Use the new password the next time you sign in.</value>
   </data>
+  <data name="MessageAuthentication_msgSessionActive" xml:space="preserve">
+    <value>You already have an active session on another client.</value>
+  </data>
+  <data name="MessageAuthentication_msgLoginTemporarilyBlocked" xml:space="preserve">
+    <value>Too many failed sign-in attempts. Wait one minute before trying again.</value>
+  </data>
+  <data name="MessageAuthentication_msgSessionExpired" xml:space="preserve">
+    <value>Your session has ended. Sign in again to continue.</value>
+  </data>
+  <data name="MessageAuthentication_msgLogoutUnconfirmed" xml:space="preserve">
+    <value>You signed out on this device. The server could not confirm sign-out.</value>
+  </data>
+  <data name="MessageAuthentication_msgHeartbeatLost" xml:space="preserve">
+    <value>The server connection was lost and you were signed out on this device.</value>
+  </data>
+  <data name="JoinGame_msgGuestJoinPending" xml:space="preserve">
+    <value>Guest access to games by code will be available when lobby integration is complete.</value>
+  </data>
 </root>

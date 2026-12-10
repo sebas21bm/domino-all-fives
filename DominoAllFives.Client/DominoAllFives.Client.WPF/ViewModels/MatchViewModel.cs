@@ -628,7 +628,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void OpenAndSynchronize(long minimumVersion)
         {
-            _client.Open(_context.PlayerSession.SessionKey, _context.MatchId);
+            _client.Open(_context.SessionKey, _context.MatchId);
             _opened = true;
             Synchronize(minimumVersion);
         }

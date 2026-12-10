@@ -2,8 +2,12 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
+using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
+using DominoAllFives.Contracts.Domain;
+using DominoAllFives.Contracts.Enums;
 using NUnit.Framework;
 
 namespace DominoAllFives.Server.Tests
@@ -46,24 +50,23 @@ namespace DominoAllFives.Server.Tests
         }
 
         [Test]
-        public void CreateSession_SamePlayerTwice_InvalidatesPreviousKey()
+        public void CreateSession_SamePlayerTwice_RejectsWithoutReplacingFirstKey()
         {
             // Arrange
             const int PlayerId = 91002;
             string firstKey = SessionManager.CreateSession(PlayerId);
-            string secondKey = null;
             try
             {
                 // Act
-                secondKey = SessionManager.CreateSession(PlayerId);
-                TestDelegate resolveFirstKey = () => SessionManager.GetPlayerId(firstKey);
+                AccountIssue? duplicate = TryCreateSession(PlayerId);
+                int resolvedPlayerId = SessionManager.GetPlayerId(firstKey);
                 // Assert
-                Assert.Throws<KeyNotFoundException>(resolveFirstKey);
+                Assert.That((duplicate, resolvedPlayerId),
+                    Is.EqualTo(((AccountIssue?)AccountIssue.ActiveSession, PlayerId)));
             }
             finally
             {
-                RemoveSessionWhenPresent(firstKey);
-                RemoveSessionWhenPresent(secondKey);
+                SessionManager.RemovePlayerSession(PlayerId);
             }
         }
 
@@ -148,6 +151,165 @@ namespace DominoAllFives.Server.Tests
                 {
                     RemoveSessionWhenPresent(sessionKey);
                 }
+            }
+        }
+
+        [Test]
+        public async Task CreateSession_ConcurrentSamePlayer_OnlyOneSucceeds()
+        {
+            // Arrange
+            const int PlayerId = 91007;
+            using (ManualResetEventSlim start = new ManualResetEventSlim(false))
+            {
+                Task<AccountIssue?> first = Task.Run(CreateAfterSignal);
+                Task<AccountIssue?> second = Task.Run(CreateAfterSignal);
+                try
+                {
+                    // Act
+                    start.Set();
+                    AccountIssue?[] results = await Task.WhenAll(first, second);
+                    // Assert
+                    Assert.That(results, Is.EquivalentTo(new AccountIssue?[] { null, AccountIssue.ActiveSession }));
+                }
+                finally
+                {
+                    SessionManager.RemovePlayerSession(PlayerId);
+                }
+
+                AccountIssue? CreateAfterSignal()
+                {
+                    start.Wait();
+                    return TryCreateSession(PlayerId);
+                }
+            }
+        }
+
+        [Test]
+        public void RemoveSession_LateLogoutOfOldKey_LeavesReplacementOnline()
+        {
+            // Arrange
+            const int PlayerId = 91008;
+            string oldKey = SessionManager.CreateSession(PlayerId);
+            SessionManager.RemoveSession(oldKey);
+            string currentKey = SessionManager.CreateSession(PlayerId);
+            try
+            {
+                // Act
+                bool removedOldKey = SessionManager.RemoveSession(oldKey);
+                int currentPlayerId = SessionManager.GetPlayerId(currentKey);
+                // Assert
+                Assert.That((removedOldKey, currentPlayerId, SessionManager.GetPresence(PlayerId)),
+                    Is.EqualTo((false, PlayerId, PlayerPresence.Online)));
+            }
+            finally
+            {
+                SessionManager.RemoveSession(currentKey);
+            }
+        }
+
+        [Test]
+        public void GetPresence_SessionCreatedAndRemoved_TransitionsOnlineThenOffline()
+        {
+            // Arrange
+            const int PlayerId = 91009;
+            PlayerPresence before = SessionManager.GetPresence(PlayerId);
+            // Act
+            string sessionKey = SessionManager.CreateSession(PlayerId);
+            PlayerPresence during = SessionManager.GetPresence(PlayerId);
+            SessionManager.RemoveSession(sessionKey);
+            PlayerPresence after = SessionManager.GetPresence(PlayerId);
+            // Assert
+            Assert.That((before, during, after),
+                Is.EqualTo((PlayerPresence.Offline, PlayerPresence.Online, PlayerPresence.Offline)));
+        }
+
+        [Test]
+        public void RemovePlayerSession_ExistingKey_EndsSessionAndPublishesExactKey()
+        {
+            // Arrange
+            const int PlayerId = 91010;
+            string sessionKey = SessionManager.CreateSession(PlayerId);
+            bool receivedEndedSession = false;
+            SessionManager.SessionEnded += OnSessionEnded;
+            try
+            {
+                // Act
+                bool revoked = SessionManager.RemovePlayerSession(PlayerId);
+                // Assert
+                Assert.That((revoked, receivedEndedSession, SessionManager.RenewSession(sessionKey)),
+                    Is.EqualTo((true, true, false)));
+            }
+            finally
+            {
+                SessionManager.SessionEnded -= OnSessionEnded;
+                SessionManager.RemoveSession(sessionKey);
+            }
+
+            void OnSessionEnded(string endedKey)
+            {
+                if (endedKey == sessionKey)
+                {
+                    receivedEndedSession = true;
+                }
+            }
+        }
+
+        [Test]
+        public void CreateGuestSession_ConcurrentInvitations_ProduceDistinctTemporaryIdentities()
+        {
+            // Arrange
+            const int GuestCount = 8;
+            ConcurrentBag<GuestSession> guests = new ConcurrentBag<GuestSession>();
+            try
+            {
+                // Act
+                Parallel.For(0, GuestCount, guestIndex => guests.Add(SessionManager.CreateGuestSession()));
+                int distinctIds = guests.Select(guest => guest.GuestId).Distinct().Count();
+                int distinctNames = guests.Select(guest => guest.Username).Distinct().Count();
+                bool allValid = guests.All(guest => guest.GuestId != Guid.Empty
+                    && guest.Username.StartsWith("GUEST_", StringComparison.Ordinal)
+                    && SessionManager.IsGuest(guest.SessionKey));
+                // Assert
+                Assert.That((distinctIds, distinctNames, allValid), Is.EqualTo((GuestCount, GuestCount, true)));
+            }
+            finally
+            {
+                foreach (GuestSession guest in guests)
+                {
+                    SessionManager.RemoveSession(guest.SessionKey);
+                }
+            }
+        }
+
+        [Test]
+        public void GetPlayerId_GuestSession_ThrowsGuestNotAllowed()
+        {
+            // Arrange
+            GuestSession guest = SessionManager.CreateGuestSession();
+            try
+            {
+                // Act
+                TestDelegate getPlayerId = () => SessionManager.GetPlayerId(guest.SessionKey);
+                // Assert
+                Assert.That(getPlayerId,
+                    Throws.TypeOf<AccountRuleException>().With.Property("Issue").EqualTo(AccountIssue.GuestNotAllowed));
+            }
+            finally
+            {
+                SessionManager.RemoveSession(guest.SessionKey);
+            }
+        }
+
+        private static AccountIssue? TryCreateSession(int playerId)
+        {
+            try
+            {
+                SessionManager.CreateSession(playerId);
+                return null;
+            }
+            catch (AccountRuleException ex)
+            {
+                return ex.Issue;
             }
         }
 

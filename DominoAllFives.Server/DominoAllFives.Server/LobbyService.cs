@@ -12,6 +12,7 @@ using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Services;
+using DominoAllFives.Server.Infrastructure;
 using DominoAllFives.Server.Infrastructure.Lobby;
 using DominoAllFives.Server.Logging;
 using Microsoft.Extensions.Logging;
@@ -32,9 +33,8 @@ namespace DominoAllFives.Server
         private static readonly LobbyEventPublisher publisher;
         private static readonly ILogger<LobbyService> logger;
         private static readonly ProfilePictureStorage pictureStorage;
+        private string _sessionKey;
         private Player _player;
-        private ILobbyCallback _callback;
-        private ICommunicationObject _callbackChannel;
         private int _invitationLobbyId;
         private readonly HashSet<string> _invitedAddresses =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -46,6 +46,7 @@ namespace DominoAllFives.Server
             controller = new LobbyController(lobbyManager);
             matchController = new MatchController(MatchManager.Instance);
             callbacks = new LobbyCallbackRegistry();
+            SessionManager.SessionEnded += callbacks.RemoveSession;
             publisher = new LobbyEventPublisher(
                 callbacks,
                 LoggerFactoryProvider.CreateLogger<LobbyEventPublisher>());
@@ -56,7 +57,7 @@ namespace DominoAllFives.Server
 
         public void OpenLobbySession(string sessionKey)
         {
-            if (_player != null)
+            if (_sessionKey != null)
             {
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
@@ -66,14 +67,19 @@ namespace DominoAllFives.Server
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
 
+            Player player;
             try
             {
-                _player = controller.GetAuthenticatedPlayer(sessionKey, pictureStorage);
+                player = controller.GetAuthenticatedPlayer(sessionKey, pictureStorage);
             }
             catch (KeyNotFoundException ex)
             {
                 logger.LogDebug(ex, "The lobby session could not resolve the player.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+            catch (AccountRuleException ex) when (ex.Issue == AccountIssue.GuestNotAllowed)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
             }
             catch (SqlException ex)
             {
@@ -93,19 +99,53 @@ namespace DominoAllFives.Server
 
             OperationContext operationContext = OperationContext.Current;
             ILobbyCallback callback = operationContext.GetCallbackChannel<ILobbyCallback>();
-            bool callbackRegistered = callbacks.RegisterCallback(_player.PlayerId, callback);
+            int playerId = player.PlayerId;
+            SessionCallbackRegistration<ILobbyCallback> registration =
+                new SessionCallbackRegistration<ILobbyCallback>(callback, sessionKey);
+            bool callbackRegistered = callbacks.RegisterCallback(playerId, registration);
             if (!callbackRegistered)
             {
-                _player = null;
+                ValidateSession(sessionKey);
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
 
-            _callback = callback;
-            _callbackChannel = callback as ICommunicationObject;
-            if (_callbackChannel != null)
+            ICommunicationObject channel = callback as ICommunicationObject;
+            bool opened = false;
+            try
             {
-                _callbackChannel.Closed += OnCallbackEnded;
-                _callbackChannel.Faulted += OnCallbackEnded;
+                if (channel != null)
+                {
+                    channel.Closed += OnCallbackEnded;
+                    channel.Faulted += OnCallbackEnded;
+                    if (channel.State == CommunicationState.Closed
+                        || channel.State == CommunicationState.Faulted)
+                    {
+                        throw new CommunicationException(
+                            "The lobby callback channel is unavailable.");
+                    }
+                }
+
+                ValidateSession(sessionKey);
+                _player = player;
+                _sessionKey = sessionKey;
+                opened = true;
+            }
+            finally
+            {
+                if (!opened)
+                {
+                    OnCallbackEnded(channel, EventArgs.Empty);
+                }
+            }
+
+            void OnCallbackEnded(object sender, EventArgs eventArgs)
+            {
+                callbacks.RemoveCallback(playerId, registration);
+                if (channel != null)
+                {
+                    channel.Closed -= OnCallbackEnded;
+                    channel.Faulted -= OnCallbackEnded;
+                }
             }
         }
 
@@ -175,6 +215,7 @@ namespace DominoAllFives.Server
             _lastInvitationAttemptUtc = nowUtc;
             try
             {
+                ValidateSession(_sessionKey);
                 LobbyInvitationEmail.Send(recipient, lobby.LobbyCode);
                 _invitedAddresses.Add(recipient.Address);
             }
@@ -314,29 +355,16 @@ namespace DominoAllFives.Server
 
         private Player GetPlayer()
         {
-            if (_player == null)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-
+            ValidateSession(_sessionKey);
             return _player;
         }
 
-        private void OnCallbackEnded(object sender, EventArgs eventArgs)
+        private static void ValidateSession(string sessionKey)
         {
-            if (_player != null && _callback != null)
+            if (!SessionManager.IsActive(sessionKey))
             {
-                callbacks.RemoveCallback(_player.PlayerId, _callback);
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
-
-            if (_callbackChannel != null)
-            {
-                _callbackChannel.Closed -= OnCallbackEnded;
-                _callbackChannel.Faulted -= OnCallbackEnded;
-            }
-
-            _callback = null;
-            _callbackChannel = null;
         }
     }
 }

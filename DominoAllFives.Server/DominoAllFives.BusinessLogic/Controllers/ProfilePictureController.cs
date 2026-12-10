@@ -1,10 +1,10 @@
 using System;
+using System.Data.Entity;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.BusinessLogic.Validation;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
-using DominoAllFives.DataAccess.Interfaces;
 using DominoAllFives.DataAccess.Models;
 using DominoAllFives.DataAccess.Repositories;
 using Player = DominoAllFives.DataAccess.Models.Player;
@@ -53,9 +53,10 @@ namespace DominoAllFives.BusinessLogic.Controllers
             try
             {
                 using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+                using (DbContextTransaction transaction = context.Database.BeginTransaction())
                 {
-                    IPlayerRepository playerRepository = new PlayerRepository(context);
-                    Player player = playerRepository.GetById(playerId);
+                    PlayerRepository playerRepository = new PlayerRepository(context);
+                    Player player = playerRepository.GetByIdForUpdate(playerId);
                     if (player == null || player.IsDeleted)
                     {
                         throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
@@ -74,6 +75,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                     }
 
                     context.SaveChanges();
+                    transaction.Commit();
                     changesCommitted = true;
                 }
             }
@@ -108,9 +110,10 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
             string previousProfilePicture = string.Empty;
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
-                IPlayerRepository playerRepository = new PlayerRepository(context);
-                Player player = playerRepository.GetById(playerId);
+                PlayerRepository playerRepository = new PlayerRepository(context);
+                Player player = playerRepository.GetByIdForUpdate(playerId);
                 if (player == null || player.IsDeleted)
                 {
                     throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
@@ -129,6 +132,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 }
 
                 context.SaveChanges();
+                transaction.Commit();
             }
 
             _profilePictureStorage.TryDeleteProfilePicture(previousProfilePicture);

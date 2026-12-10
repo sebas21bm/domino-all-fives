@@ -53,7 +53,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanSubmit()
         {
-            return _accountClient != null && !_isBusy && _playerSession.HasServerSession;
+            return _accountClient != null && !_isBusy && _playerSession.HasAccountSession;
         }
 
         private void Cancel()
@@ -108,6 +108,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             passwordBox.Clear();
+            _playerSession.Clear();
             _dialogService.ShowDialog(new DialogRequest
             {
                 Type = DialogType.Success,
@@ -116,12 +117,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 OnAccept = () =>
                 {
                     SetBusy(false);
-                    if (_playerSession.SessionKey != sessionKey)
+                    if (_playerSession.HasServerSession)
                     {
                         return;
                     }
 
-                    _playerSession.Clear();
                     _onSuccess();
                 }
             });
@@ -150,8 +150,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             void ReturnToHome()
             {
-                _playerSession.Clear();
-                _onSuccess();
+                if (_playerSession.SessionKey == sessionKey)
+                {
+                    _playerSession.Clear();
+                    _onSuccess();
+                }
             }
         }
 

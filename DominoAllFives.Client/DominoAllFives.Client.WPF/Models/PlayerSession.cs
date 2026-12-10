@@ -5,6 +5,7 @@ namespace DominoAllFives.Client.WPF.Models
     public class PlayerSession
     {
         public int? PlayerId { get; private set; }
+        public Guid? GuestId { get; private set; }
         public string Username { get; private set; }
         public string PreferredLanguageId { get; private set; }
         public string SessionKey { get; private set; }
@@ -21,9 +22,27 @@ namespace DominoAllFives.Client.WPF.Models
         {
             get
             {
-                return IsAuthenticated && !string.IsNullOrWhiteSpace(SessionKey);
+                return !string.IsNullOrWhiteSpace(SessionKey);
             }
         }
+
+        public bool HasAccountSession
+        {
+            get
+            {
+                return IsAuthenticated && HasServerSession;
+            }
+        }
+
+        public bool IsGuest
+        {
+            get
+            {
+                return GuestId.HasValue;
+            }
+        }
+
+        internal event Action SessionChanged;
 
         public void Start(int playerId, string username)
         {
@@ -43,9 +62,11 @@ namespace DominoAllFives.Client.WPF.Models
             }
 
             PlayerId = playerId;
+            GuestId = null;
             Username = username;
             PreferredLanguageId = preferredLanguageId;
             SessionKey = null;
+            SessionChanged?.Invoke();
         }
 
         public void Start(
@@ -70,9 +91,36 @@ namespace DominoAllFives.Client.WPF.Models
             }
 
             PlayerId = playerId;
+            GuestId = null;
             Username = username;
             PreferredLanguageId = preferredLanguageId;
             SessionKey = sessionKey;
+            SessionChanged?.Invoke();
+        }
+
+        public void StartGuest(Guid guestId, string username, string sessionKey)
+        {
+            if (guestId == Guid.Empty)
+            {
+                throw new ArgumentException(null, nameof(guestId));
+            }
+
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                throw new ArgumentException(null, nameof(username));
+            }
+
+            if (string.IsNullOrWhiteSpace(sessionKey))
+            {
+                throw new ArgumentException(null, nameof(sessionKey));
+            }
+
+            PlayerId = null;
+            GuestId = guestId;
+            Username = username;
+            PreferredLanguageId = null;
+            SessionKey = sessionKey;
+            SessionChanged?.Invoke();
         }
 
         public void UpdatePreferredLanguage(string preferredLanguageId)
@@ -93,9 +141,11 @@ namespace DominoAllFives.Client.WPF.Models
         public void Clear()
         {
             PlayerId = null;
+            GuestId = null;
             Username = null;
             PreferredLanguageId = null;
             SessionKey = null;
+            SessionChanged?.Invoke();
         }
     }
 }

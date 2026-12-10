@@ -162,7 +162,7 @@ namespace DominoAllFives.Client.Tests
                 Position = 7
             };
             using (ViewModelFactory factory = new ViewModelFactory(navigation,
-                new DialogService(), new SessionClient(),
+                new DialogService(), new WPF.Services.Wcf.Services.SessionClient(),
                 new WPF.Services.Wcf.Services.RegistrationClient(), client,
                 new WPF.Services.Wcf.Services.ProfileClient(),
                 new WPF.Services.Wcf.Services.AccountClient(), session,
@@ -191,9 +191,9 @@ namespace DominoAllFives.Client.Tests
                 // Act
                 registration.CancelCommand.Execute(null);
                 // Assert
-                Assert.That(home.IsModalVisible, Is.False);
+                Assert.That(home.CurrentModal, Is.TypeOf<LoginViewModel>());
                 // Act
-                login.CancelCommand.Execute(null);
+                ((LoginViewModel)home.CurrentModal).CancelCommand.Execute(null);
                 // Assert
                 Assert.That(home.CurrentModal, Is.Null);
                 Assert.That(home.IsModalVisible, Is.False);
@@ -233,14 +233,6 @@ namespace DominoAllFives.Client.Tests
             // Assert
             Assert.That(shell.Navigation, Is.SameAs(navigation));
             Assert.That(shell.DialogService, Is.Not.Null);
-        }
-
-        private sealed class SessionClient : ISessionClient
-        {
-            public PlayerAccount LoginWithAccount(Credentials credentials)
-            {
-                return null;
-            }
         }
 
         private static RankingsViewModel CreateViewModel(RankingClient client,

@@ -17,6 +17,33 @@
   <wsdl:message name="ISessionAccount_LoginWithAccount_AccountIssueFault_FaultMessage">
     <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" name="detail" element="q1:AccountIssue" />
   </wsdl:message>
+  <wsdl:message name="ISessionAccount_LoginAsGuest_InputMessage">
+    <wsdl:part name="parameters" element="tns:LoginAsGuest" />
+  </wsdl:message>
+  <wsdl:message name="ISessionAccount_LoginAsGuest_OutputMessage">
+    <wsdl:part name="parameters" element="tns:LoginAsGuestResponse" />
+  </wsdl:message>
+  <wsdl:message name="ISessionAccount_LoginAsGuest_AccountIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q2="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q2:AccountIssue" />
+  </wsdl:message>
+  <wsdl:message name="ISessionAccount_RenewSession_InputMessage">
+    <wsdl:part name="parameters" element="tns:RenewSession" />
+  </wsdl:message>
+  <wsdl:message name="ISessionAccount_RenewSession_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RenewSessionResponse" />
+  </wsdl:message>
+  <wsdl:message name="ISessionAccount_RenewSession_AccountIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q3="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q3:AccountIssue" />
+  </wsdl:message>
+  <wsdl:message name="ISessionAccount_Logout_InputMessage">
+    <wsdl:part name="parameters" element="tns:Logout" />
+  </wsdl:message>
+  <wsdl:message name="ISessionAccount_Logout_OutputMessage">
+    <wsdl:part name="parameters" element="tns:LogoutResponse" />
+  </wsdl:message>
+  <wsdl:message name="ISessionAccount_Logout_AccountIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q4="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q4:AccountIssue" />
+  </wsdl:message>
   <wsdl:message name="IRegistrationService_SendRegistrationCode_InputMessage">
     <wsdl:part name="parameters" element="tns:SendRegistrationCode" />
   </wsdl:message>
@@ -196,6 +223,21 @@
       <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISessionAccount/LoginWithAccount" message="tns:ISessionAccount_LoginWithAccount_InputMessage" />
       <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISessionAccount/LoginWithAccountResponse" message="tns:ISessionAccount_LoginWithAccount_OutputMessage" />
       <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISessionAccount/LoginWithAccountAccountIssueFault" name="AccountIssueFault" message="tns:ISessionAccount_LoginWithAccount_AccountIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="LoginAsGuest">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISessionAccount/LoginAsGuest" message="tns:ISessionAccount_LoginAsGuest_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISessionAccount/LoginAsGuestResponse" message="tns:ISessionAccount_LoginAsGuest_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISessionAccount/LoginAsGuestAccountIssueFault" name="AccountIssueFault" message="tns:ISessionAccount_LoginAsGuest_AccountIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="RenewSession">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISessionAccount/RenewSession" message="tns:ISessionAccount_RenewSession_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISessionAccount/RenewSessionResponse" message="tns:ISessionAccount_RenewSession_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISessionAccount/RenewSessionAccountIssueFault" name="AccountIssueFault" message="tns:ISessionAccount_RenewSession_AccountIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="Logout">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/ISessionAccount/Logout" message="tns:ISessionAccount_Logout_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/ISessionAccount/LogoutResponse" message="tns:ISessionAccount_Logout_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/ISessionAccount/LogoutAccountIssueFault" name="AccountIssueFault" message="tns:ISessionAccount_Logout_AccountIssueFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:portType name="IRegistrationService">

@@ -1,6 +1,5 @@
 using System.Windows;
 using DominoAllFives.Client.WPF.Commands;
-using DominoAllFives.Client.WPF.Localization;
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.Services;
 using DominoAllFives.Client.WPF.ViewModels.Base;
@@ -10,6 +9,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
     public class MainMenuViewModel : ViewModelBase
     {
         private IFrameNavigationService _navigationService;
+        private SessionLifecycle _sessionLifecycle;
         private readonly PlayerSession _playerSession;
         public string Username
         {
@@ -22,14 +22,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             get
             {
-                return !_playerSession.IsAuthenticated;
+                return _playerSession.IsGuest;
             }
         }
         public Visibility AccountFeaturesVisibility
         {
             get
             {
-                return IsGuest ? Visibility.Collapsed : Visibility.Visible;
+                return _playerSession.IsAuthenticated ? Visibility.Visible : Visibility.Collapsed;
             }
         }
         public RelayCommand GoToProfileCommand { get; }
@@ -45,32 +45,47 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             _playerSession = playerSession;
             GoToProfileCommand = new RelayCommand(
-                unusedParameter => _navigationService.NavigateTo<ProfileViewModel>());
+                () => _navigationService.NavigateTo<ProfileViewModel>(), CanUseAccountFeatures);
             GoToFriendsCommand = new RelayCommand(
-                unusedParameter => _navigationService.NavigateTo<FriendsViewModel>());
+                () => _navigationService.NavigateTo<FriendsViewModel>(), CanUseAccountFeatures);
             GoToSettingsCommand = new RelayCommand(
-                unusedParameter => _navigationService.NavigateTo<GameSettingsViewModel>());
+                () => _navigationService.NavigateTo<GameSettingsViewModel>(), CanUseMenu);
             ShowHowToPlayCommand = new RelayCommand(
-                unusedParameter => _navigationService.NavigateTo<HowToPlayViewModel>());
+                () => _navigationService.NavigateTo<HowToPlayViewModel>(), CanUseMenu);
             ShowLeaderboardCommand = new RelayCommand(
-                unusedParameter => _navigationService.NavigateTo<RankingsViewModel>());
+                () => _navigationService.NavigateTo<RankingsViewModel>(), CanUseAccountFeatures);
             GoToCreateGameCommand = new RelayCommand(
-                unusedParameter => _navigationService.NavigateTo<CreateGameViewModel>());
+                () => _navigationService.NavigateTo<CreateGameViewModel>(), CanUseAccountFeatures);
             GoToJoinRoomCommand = new RelayCommand(
-                unusedParameter => _navigationService.NavigateTo<JoinGameViewModel>());
-            LogoutCommand = new RelayCommand(unusedParameter => ExecuteLogout());
+                () => _navigationService.NavigateTo<JoinGameViewModel>(), CanUseMenu);
+            LogoutCommand = new RelayCommand(Logout, CanLogout);
         }
 
-        public void Initialize(IFrameNavigationService navigationService)
+        internal void Initialize(IFrameNavigationService navigationService, SessionLifecycle sessionLifecycle)
         {
             _navigationService = navigationService;
+            _sessionLifecycle = sessionLifecycle;
         }
 
-        private void ExecuteLogout()
+        private bool CanUseMenu()
         {
-            _playerSession.Clear();
-            LanguageManager.Instance.RestoreDeviceLanguage();
-            _navigationService.NavigateAsRoot<HomePageViewModel>();
+            return _sessionLifecycle != null && _playerSession.HasServerSession
+                && !_sessionLifecycle.IsLoggingOut;
+        }
+
+        private bool CanUseAccountFeatures()
+        {
+            return CanUseMenu() && _playerSession.IsAuthenticated;
+        }
+
+        private bool CanLogout()
+        {
+            return _sessionLifecycle != null && _sessionLifecycle.CanLogout();
+        }
+
+        private void Logout()
+        {
+            _sessionLifecycle?.Logout();
         }
     }
 }

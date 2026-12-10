@@ -1264,4 +1264,22 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   <data name="MessageAccount_msgPasswordChangeOutcomeUnknown" xml:space="preserve">
     <value>La contraseña pudo haberse actualizado. Usa la nueva contraseña la próxima vez que inicies sesión.</value>
   </data>
+  <data name="MessageAuthentication_msgSessionActive" xml:space="preserve">
+    <value>Ya tienes una sesión activa en otro cliente.</value>
+  </data>
+  <data name="MessageAuthentication_msgLoginTemporarilyBlocked" xml:space="preserve">
+    <value>Demasiados intentos fallidos. Espera un minuto antes de volver a intentar.</value>
+  </data>
+  <data name="MessageAuthentication_msgSessionExpired" xml:space="preserve">
+    <value>Tu sesión terminó. Vuelve a iniciar sesión para continuar.</value>
+  </data>
+  <data name="MessageAuthentication_msgLogoutUnconfirmed" xml:space="preserve">
+    <value>Se cerró la sesión en este dispositivo. No se pudo confirmar el cierre en el servidor.</value>
+  </data>
+  <data name="MessageAuthentication_msgHeartbeatLost" xml:space="preserve">
+    <value>Se perdió la conexión con el servidor y se cerró la sesión en este dispositivo.</value>
+  </data>
+  <data name="JoinGame_msgGuestJoinPending" xml:space="preserve">
+    <value>El acceso a partidas por código para invitados estará disponible al completarse la integración de salas.</value>
+  </data>
 </root>

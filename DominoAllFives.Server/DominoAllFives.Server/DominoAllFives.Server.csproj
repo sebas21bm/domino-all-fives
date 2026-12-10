@@ -113,6 +113,7 @@
     <Compile Include="Infrastructure\Lobby\LobbyCallbackRegistry.cs" />
     <Compile Include="Infrastructure\Lobby\LobbyEventPublisher.cs" />
     <Compile Include="Infrastructure\Lobby\LobbyInvitationEmail.cs" />
+    <Compile Include="Infrastructure\SessionCallbackRegistration.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DominoAllFives.Contracts\DominoAllFives.Contracts.csproj">

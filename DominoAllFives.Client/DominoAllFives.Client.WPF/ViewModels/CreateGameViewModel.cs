@@ -14,6 +14,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
     public sealed class CreateGameViewModel : ViewModelBase
     {
         private readonly PlayerSession _playerSession;
+        private readonly string _sessionKey;
         private IFrameNavigationService _navigation;
         private ILobbyClient _lobbyService;
         private IDialogService _dialogService;
@@ -123,6 +124,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         public CreateGameViewModel(PlayerSession playerSession)
         {
             _playerSession = playerSession;
+            _sessionKey = playerSession.SessionKey;
             GoBackCommand = new RelayCommand(GoBack, CanInteract);
             CreateGameCommand = new RelayCommand(CreateGame, CanCreateGame);
         }
@@ -152,7 +154,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanCreateGame()
         {
-            return CanInteract() && _playerSession.HasServerSession;
+            return CanInteract() && _playerSession.HasAccountSession
+                && _playerSession.SessionKey == _sessionKey;
         }
 
         private void CreateGame()
@@ -233,13 +236,19 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void OnLobbyReady(bool wasCreated, LobbySettings state)
         {
             SetBusy(false);
-            _navigation.NavigateTo<LobbyViewModel>();
+            if (_playerSession.SessionKey == _sessionKey)
+            {
+                _navigation.NavigateTo<LobbyViewModel>();
+            }
         }
 
         private void OnLobbyFailed(Exception error, LobbySettings state)
         {
             SetBusy(false);
-            HandleFailure(error);
+            if (_playerSession.SessionKey == _sessionKey)
+            {
+                HandleFailure(error);
+            }
         }
 
         private int GetMaximumPlayers()

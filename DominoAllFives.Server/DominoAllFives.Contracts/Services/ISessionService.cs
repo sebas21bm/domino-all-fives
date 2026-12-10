@@ -24,5 +24,20 @@ namespace DominoAllFives.Contracts.Services
         [OperationContract]
         [FaultContract(typeof(AccountIssue))]
         PlayerAccount LoginWithAccount(Credentials credentials);
+
+        /// <summary>Creates a temporary guest identity and its session.</summary>
+        [OperationContract]
+        [FaultContract(typeof(AccountIssue))]
+        GuestSession LoginAsGuest();
+
+        /// <summary>Extends the lease for a currently active session.</summary>
+        [OperationContract]
+        [FaultContract(typeof(AccountIssue))]
+        void RenewSession(string sessionKey);
+
+        /// <summary>Ends the session identified by the supplied key.</summary>
+        [OperationContract]
+        [FaultContract(typeof(AccountIssue))]
+        void Logout(string sessionKey);
     }
 }

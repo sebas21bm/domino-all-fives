@@ -11,6 +11,7 @@ using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Services;
+using DominoAllFives.Server.Infrastructure;
 using DominoAllFives.Server.Infrastructure.Chat;
 using DominoAllFives.Server.Logging;
 using Microsoft.Extensions.Logging;
@@ -32,13 +33,12 @@ namespace DominoAllFives.Server
         private static readonly ILogger<ChatService> logger;
         private static readonly ProfilePictureStorage pictureStorage =
             new ProfilePictureStorage(LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
-        private Player _player;
-        private IChatCallback _callback;
-        private ICommunicationObject _callbackChannel;
+        private string _sessionKey;
         static ChatService()
         {
             controller = new ChatController(LobbyManager.Instance);
             callbacks = new ChatCallbackRegistry();
+            SessionManager.SessionEnded += callbacks.RemoveSession;
             publisher = new ChatEventPublisher(
                 callbacks,
                 LoggerFactoryProvider.CreateLogger<ChatEventPublisher>());
@@ -56,10 +56,10 @@ namespace DominoAllFives.Server
         /// </exception>
         /// <exception cref="FaultException">
         /// The server cannot resolve the player session because persistence failed.
-        /// </exception
+        /// </exception>
         public void OpenChatSession(string sessionKey)
         {
-            if (_player != null)
+            if (_sessionKey != null)
             {
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
@@ -69,13 +69,18 @@ namespace DominoAllFives.Server
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
 
+            Player player;
             try
             {
-                _player = SessionManager.GetPlayer(sessionKey, pictureStorage);
+                player = SessionManager.GetPlayer(sessionKey, pictureStorage);
             }
             catch (KeyNotFoundException)
             {
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+            catch (AccountRuleException ex) when (ex.Issue == AccountIssue.GuestNotAllowed)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
             }
             catch (SqlException ex)
             {
@@ -93,26 +98,64 @@ namespace DominoAllFives.Server
                 throw new FaultException("The service could not complete the operation.");
             }
 
+            if (player.IsGuest)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+
             IChatCallback callback = OperationContext.Current.GetCallbackChannel<IChatCallback>();
-            bool callbackRegistered = callbacks.RegisterCallback(_player.PlayerId, callback);
+            int playerId = player.PlayerId;
+            SessionCallbackRegistration<IChatCallback> registration =
+                new SessionCallbackRegistration<IChatCallback>(callback, sessionKey);
+            bool callbackRegistered = callbacks.RegisterCallback(playerId, registration);
             if (!callbackRegistered)
             {
-                _player = null;
+                ValidateSession(sessionKey);
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
 
-            _callback = callback;
-            _callbackChannel = callback as ICommunicationObject;
-            if (_callbackChannel != null)
+            ICommunicationObject channel = callback as ICommunicationObject;
+            bool opened = false;
+            try
             {
-                _callbackChannel.Closed += OnCallbackEnded;
-                _callbackChannel.Faulted += OnCallbackEnded;
+                if (channel != null)
+                {
+                    channel.Closed += OnCallbackEnded;
+                    channel.Faulted += OnCallbackEnded;
+                    if (channel.State == CommunicationState.Closed
+                        || channel.State == CommunicationState.Faulted)
+                    {
+                        throw new CommunicationException(
+                            "The chat callback channel is unavailable.");
+                    }
+                }
+
+                ValidateSession(sessionKey);
+                _sessionKey = sessionKey;
+                opened = true;
+            }
+            finally
+            {
+                if (!opened)
+                {
+                    OnCallbackEnded(channel, EventArgs.Empty);
+                }
+            }
+
+            void OnCallbackEnded(object sender, EventArgs eventArgs)
+            {
+                callbacks.RemoveCallback(playerId, registration);
+                if (channel != null)
+                {
+                    channel.Closed -= OnCallbackEnded;
+                    channel.Faulted -= OnCallbackEnded;
+                }
             }
         }
 
         public void SendMessage(ChatMessage message)
         {
-
+            ValidateSession(_sessionKey);
         }
 
         /*
@@ -160,21 +203,12 @@ namespace DominoAllFives.Server
         */
 
 
-        private void OnCallbackEnded(object sender, EventArgs eventArgs)
+        private static void ValidateSession(string sessionKey)
         {
-            if (_player != null && _callback != null)
+            if (!SessionManager.IsActive(sessionKey))
             {
-                callbacks.RemoveCallback(_player.PlayerId, _callback);
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
-
-            if (_callbackChannel != null)
-            {
-                _callbackChannel.Closed -= OnCallbackEnded;
-                _callbackChannel.Faulted -= OnCallbackEnded;
-            }
-
-            _callback = null;
-            _callbackChannel = null;
         }
     }
 }

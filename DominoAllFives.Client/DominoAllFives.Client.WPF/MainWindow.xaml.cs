@@ -93,21 +93,27 @@ namespace DominoAllFives.Client.WPF
 
             _closingStarted = true;
 
+            string sessionKey = _viewModelFactory.StopSessionMonitoring();
             BackgroundWork.Start(
-                new BackgroundJob<object, bool>(
+                new BackgroundJob<string, bool>(
                     DisposeServices,
-                    null,
-                    CompleteClose,
+                    sessionKey,
+                    OnServicesDisposed,
                     OnDisposeFailed));
         }
 
-        private bool DisposeServices(object state)
+        private bool DisposeServices(string sessionKey)
         {
             _viewModelFactory.Dispose();
             return true;
         }
 
-        private void CompleteClose(bool result, object state)
+        private void OnServicesDisposed(bool result, string sessionKey)
+        {
+            StartShutdownLogout(sessionKey);
+        }
+
+        private void CompleteClose(bool result, string sessionKey)
         {
             _closingCompleted = true;
             Close();
@@ -115,13 +121,37 @@ namespace DominoAllFives.Client.WPF
 
         private void OnDisposeFailed(
             Exception error,
-            object state)
+            string sessionKey)
         {
             _logger.LogError(
                 error,
                 "An error occurred while disposing application services.");
 
-            CompleteClose(false, state);
+            StartShutdownLogout(sessionKey);
+        }
+
+        private void StartShutdownLogout(string sessionKey)
+        {
+            if (sessionKey == null)
+            {
+                CompleteClose(true, null);
+                return;
+            }
+
+            BackgroundWork.Start(new BackgroundJob<string, bool>(
+                LogoutOnWorker, sessionKey, CompleteClose, OnShutdownLogoutFailed));
+        }
+
+        private bool LogoutOnWorker(string sessionKey)
+        {
+            _viewModelFactory.LogoutOnShutdown(sessionKey);
+            return true;
+        }
+
+        private void OnShutdownLogoutFailed(Exception error, string sessionKey)
+        {
+            _logger.LogWarning(error, "An error occurred while ending the session at shutdown.");
+            CompleteClose(false, sessionKey);
         }
     }
 }

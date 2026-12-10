@@ -211,6 +211,72 @@ namespace DominoAllFivesService
         }
     }
 
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="GuestSession", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
+    public partial class GuestSession : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private System.Guid GuestIdField;
+
+        private string UsernameField;
+
+        private string SessionKeyField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.Guid GuestId
+        {
+            get
+            {
+                return this.GuestIdField;
+            }
+            set
+            {
+                this.GuestIdField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Username
+        {
+            get
+            {
+                return this.UsernameField;
+            }
+            set
+            {
+                this.UsernameField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=2)]
+        public string SessionKey
+        {
+            get
+            {
+                return this.SessionKeyField;
+            }
+            set
+            {
+                this.SessionKeyField = value;
+            }
+        }
+    }
+
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
     public enum AccountIssue : int
@@ -239,6 +305,18 @@ namespace DominoAllFivesService
 
         [System.Runtime.Serialization.EnumMemberAttribute()]
         EmailUnchanged = 8,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ActiveSession = 9,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        LoginTemporarilyBlocked = 10,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidSession = 11,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        GuestNotAllowed = 12,
     }
 
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -679,6 +757,18 @@ namespace DominoAllFivesService
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISessionAccount/LoginWithAccount", ReplyAction="urn:domino-all-fives:services/ISessionAccount/LoginWithAccountResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/ISessionAccount/LoginWithAccountAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
         DominoAllFivesService.PlayerAccount LoginWithAccount(DominoAllFivesService.Credentials credentials);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISessionAccount/LoginAsGuest", ReplyAction="urn:domino-all-fives:services/ISessionAccount/LoginAsGuestResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/ISessionAccount/LoginAsGuestAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        DominoAllFivesService.GuestSession LoginAsGuest();
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISessionAccount/RenewSession", ReplyAction="urn:domino-all-fives:services/ISessionAccount/RenewSessionResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/ISessionAccount/RenewSessionAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void RenewSession(string sessionKey);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ISessionAccount/Logout", ReplyAction="urn:domino-all-fives:services/ISessionAccount/LogoutResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/ISessionAccount/LogoutAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void Logout(string sessionKey);
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -718,6 +808,21 @@ namespace DominoAllFivesService
         public DominoAllFivesService.PlayerAccount LoginWithAccount(DominoAllFivesService.Credentials credentials)
         {
             return base.Channel.LoginWithAccount(credentials);
+        }
+
+        public DominoAllFivesService.GuestSession LoginAsGuest()
+        {
+            return base.Channel.LoginAsGuest();
+        }
+
+        public void RenewSession(string sessionKey)
+        {
+            base.Channel.RenewSession(sessionKey);
+        }
+
+        public void Logout(string sessionKey)
+        {
+            base.Channel.Logout(sessionKey);
         }
     }
 

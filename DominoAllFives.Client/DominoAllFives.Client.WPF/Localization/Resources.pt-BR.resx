@@ -1265,4 +1265,22 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   <data name="MessageAccount_msgPasswordChangeOutcomeUnknown" xml:space="preserve">
     <value>Sua senha pode ter sido atualizada. Use a nova senha na próxima vez que entrar.</value>
   </data>
+  <data name="MessageAuthentication_msgSessionActive" xml:space="preserve">
+    <value>Você já tem uma sessão ativa em outro dispositivo.</value>
+  </data>
+  <data name="MessageAuthentication_msgLoginTemporarilyBlocked" xml:space="preserve">
+    <value>Muitas tentativas de entrar falharam. Aguarde um minuto antes de tentar novamente.</value>
+  </data>
+  <data name="MessageAuthentication_msgSessionExpired" xml:space="preserve">
+    <value>Sua sessão terminou. Entre novamente para continuar.</value>
+  </data>
+  <data name="MessageAuthentication_msgLogoutUnconfirmed" xml:space="preserve">
+    <value>Você saiu neste dispositivo. Não foi possível confirmar o encerramento da sessão no servidor.</value>
+  </data>
+  <data name="MessageAuthentication_msgHeartbeatLost" xml:space="preserve">
+    <value>A conexão com o servidor foi perdida e a sessão foi encerrada neste dispositivo.</value>
+  </data>
+  <data name="JoinGame_msgGuestJoinPending" xml:space="preserve">
+    <value>O acesso de convidados a partidas por código estará disponível quando a integração das salas for concluída.</value>
+  </data>
 </root>

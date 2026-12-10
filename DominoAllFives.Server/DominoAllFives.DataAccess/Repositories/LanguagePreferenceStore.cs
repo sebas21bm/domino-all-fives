@@ -1,3 +1,4 @@
+using System.Data.Entity;
 using System.Linq;
 using DominoAllFives.DataAccess.Interfaces;
 using DominoAllFives.DataAccess.Models;
@@ -10,6 +11,7 @@ namespace DominoAllFives.DataAccess.Repositories
     public sealed class LanguagePreferenceStore : ILanguagePreferenceStore
     {
         private readonly DominoAllFivesEntities _context = new DominoAllFivesEntities();
+        private DbContextTransaction _transaction;
         /// <inheritdoc/>
         public bool LanguageExists(string languageId)
         {
@@ -19,12 +21,13 @@ namespace DominoAllFives.DataAccess.Repositories
         /// <inheritdoc/>
         public bool UpdatePreferredLanguage(int playerId, string languageId)
         {
-            Player player =
-                _context.Player.FirstOrDefault(
-                account => account.IdPlayer == playerId
-                && !account.IsDeleted
-                && !account.IsGuest);
-            if (player == null)
+            if (_transaction == null)
+            {
+                _transaction = _context.Database.BeginTransaction();
+            }
+
+            Player player = new PlayerRepository(_context).GetByIdForUpdate(playerId);
+            if (player == null || player.IsDeleted || player.IsGuest)
             {
                 return false;
             }
@@ -37,12 +40,25 @@ namespace DominoAllFives.DataAccess.Repositories
         public void SaveChanges()
         {
             _context.SaveChanges();
+            if (_transaction != null)
+            {
+                _transaction.Commit();
+                _transaction.Dispose();
+                _transaction = null;
+            }
         }
 
         /// <inheritdoc/>
         public void Dispose()
         {
-            _context.Dispose();
+            try
+            {
+                _transaction?.Dispose();
+            }
+            finally
+            {
+                _context.Dispose();
+            }
         }
     }
 }

@@ -70,7 +70,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanSubmit()
         {
-            return _accountClient != null && !_isBusy && _playerSession.HasServerSession;
+            return _accountClient != null && !_isBusy && _playerSession.HasAccountSession;
         }
 
         private void Cancel()

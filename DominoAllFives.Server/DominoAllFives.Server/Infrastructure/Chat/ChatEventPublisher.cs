@@ -42,23 +42,19 @@ namespace DominoAllFives.Server.Infrastructure.Chat
 
             foreach (Player player in recipients)
             {
-                IChatCallback callback;
-                try
-                {
-                    callback = _callbacks.GetCallback(player.PlayerId);
-                }
-                catch (KeyNotFoundException)
+                SessionCallbackRegistration<IChatCallback> registration;
+                if (!_callbacks.TryGetRegistration(player.PlayerId, out registration))
                 {
                     continue;
                 }
 
                 try
                 {
-                    notification(callback);
+                    notification(registration.Callback);
                 }
                 catch (CommunicationException ex)
                 {
-                    _callbacks.RemoveCallback(player.PlayerId, callback);
+                    _callbacks.RemoveCallback(player.PlayerId, registration);
                     _logger.LogDebug(
                         ex,
                         "Chat callback failed for player {PlayerId}.",
@@ -66,7 +62,7 @@ namespace DominoAllFives.Server.Infrastructure.Chat
                 }
                 catch (TimeoutException ex)
                 {
-                    _callbacks.RemoveCallback(player.PlayerId, callback);
+                    _callbacks.RemoveCallback(player.PlayerId, registration);
                     _logger.LogDebug(
                         ex,
                         "Chat callback failed for player {PlayerId}.",
@@ -74,7 +70,7 @@ namespace DominoAllFives.Server.Infrastructure.Chat
                 }
                 catch (ObjectDisposedException ex)
                 {
-                    _callbacks.RemoveCallback(player.PlayerId, callback);
+                    _callbacks.RemoveCallback(player.PlayerId, registration);
                     _logger.LogDebug(
                         ex,
                         "Chat callback failed for player {PlayerId}.",

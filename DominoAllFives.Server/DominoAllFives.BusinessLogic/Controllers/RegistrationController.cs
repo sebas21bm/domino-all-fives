@@ -3,6 +3,7 @@ using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using DominoAllFives.BusinessLogic.Exceptions;
+using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.BusinessLogic.Security;
 using DominoAllFives.BusinessLogic.Validation;
 using DominoAllFives.Contracts.Domain;
@@ -36,12 +37,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
         }
 
         /// <summary>
-        /// Validates registration and persists the account and statistics together.
+        /// Validates registration, persists the account and statistics and opens the session.
         /// </summary>
         /// <param name = "registrationData">The information required to create the account.</param>
         /// <param name = "verificationContext">The identifier used to request the code.</param>
         /// <param name = "verificationCode">The code received by the player.</param>
-        /// <returns>The created account without a session key.</returns>
+        /// <returns>The created account with its server session key.</returns>
         /// <exception cref = "System.ArgumentNullException">
         /// The registration data is null.
         /// </exception>
@@ -80,16 +81,32 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 challenge.IsUsed = true;
                 challenge.Player = player;
                 SaveRegistration(context);
-                transaction.Commit();
 
                 AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
                     player.IsDeleted,
                     player.IsBanned);
-                return PlayerAccount.FromStoredAccount(
+                PlayerAccount account = PlayerAccount.FromStoredAccount(
                     player.IdPlayer,
                     player.Username,
                     player.PreferredLanguageId,
                     accessStatus);
+                // Reserve the session while the new account is still locked by the insert.
+                string sessionKey = SessionManager.CreateSession(player.IdPlayer);
+                bool committed = false;
+                try
+                {
+                    account.SetSessionKey(sessionKey);
+                    transaction.Commit();
+                    committed = true;
+                    return account;
+                }
+                finally
+                {
+                    if (!committed)
+                    {
+                        SessionManager.RemoveSession(sessionKey);
+                    }
+                }
             }
         }
 
