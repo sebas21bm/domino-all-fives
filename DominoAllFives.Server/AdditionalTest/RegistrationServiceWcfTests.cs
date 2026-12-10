@@ -60,6 +60,38 @@ namespace DominoAllFives.Server.AdditionalTest
                 Is.EquivalentTo(server.Operations.Select(DescribeOperation)));
         }
 
+        [Test]
+        public void AccountProxy_OperationsMatchServerWireContract()
+        {
+            var server = System.ServiceModel.Description.ContractDescription.GetContract(typeof(IAccountService));
+            var proxy = System.ServiceModel.Description.ContractDescription.GetContract(typeof(Proxy.IAccountService));
+
+            Assert.That(proxy.Operations.Select(DescribeOperation),
+                Is.EquivalentTo(server.Operations.Select(DescribeOperation)));
+        }
+
+        [Test]
+        public void RequestPasswordRecovery_ReturnsSameAcknowledgementThroughProxy()
+        {
+            Uri address = new Uri("net.pipe://localhost/account/" + Guid.NewGuid().ToString("N"));
+            NetNamedPipeBinding binding = new NetNamedPipeBinding(NetNamedPipeSecurityMode.None);
+            ServiceHost host = new ServiceHost(typeof(DominoService), address);
+            host.AddServiceEndpoint(typeof(IAccountService), binding, string.Empty);
+            Proxy.AccountServiceClient client = new Proxy.AccountServiceClient(binding, new EndpointAddress(address));
+            try
+            {
+                host.Open();
+                int withAddress = client.RequestPasswordRecovery("account@gmail.com", Guid.Empty);
+                int withoutAddress = client.RequestPasswordRecovery(null, Guid.Empty);
+                Assert.That((withAddress, withoutAddress), Is.EqualTo((120, 120)));
+            }
+            finally
+            {
+                client.Abort();
+                host.Abort();
+            }
+        }
+
         [TestCase(null, "player@gmail.com", "StrongPass1!",
             Proxy.RegistrationIssue.InvalidUsername)]
         [TestCase("   ", "invalid-email", "weak", Proxy.RegistrationIssue.InvalidUsername)]

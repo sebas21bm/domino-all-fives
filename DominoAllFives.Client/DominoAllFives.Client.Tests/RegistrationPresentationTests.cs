@@ -101,6 +101,21 @@ namespace DominoAllFives.Client.Tests
             Assert.That(_session.IsAuthenticated, Is.False);
         }
 
+        [Test]
+        public void RecoverAccount_SendCode_PassesTrimmedAddressWithoutStartingSession()
+        {
+            string requestedAddress = null;
+            RecoverAccountViewModel viewModel = new RecoverAccountViewModel(
+                email => requestedAddress = email, OnCancel)
+            {
+                Email = " account@example.invalid "
+            };
+
+            viewModel.SendCodeCommand.Execute(null);
+
+            Assert.That((requestedAddress, _session.IsAuthenticated), Is.EqualTo(("account@example.invalid", false)));
+        }
+
         private RegisterAccountViewModel CreateViewModel()
         {
             RegisterAccountViewModel viewModel = new RegisterAccountViewModel(OnSuccess, OnCancel);

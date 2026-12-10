@@ -9,10 +9,12 @@ using System.Text;
 using System.Threading.Tasks;
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
+using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.DataAccess.Models;
 using DominoAllFives.DataAccess.Repositories;
+using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 
 namespace DominoAllFives.Server.AdditionalTest
@@ -217,7 +219,236 @@ namespace DominoAllFives.Server.AdditionalTest
             Assert.That(TryRegister(request, challenge.Context, challenge.Code), Is.Null);
         }
 
-        private (Guid Context, string Code) PrepareChallenge(AccountRegistration account)
+        [Test]
+        public void RecoverPassword_ValidCode_ChangesPasswordAndRevokesSession()
+        {
+            AccountRegistration request = NewRequest();
+            PlayerAccount account = CreateVerifiedAccount(request);
+            var proof = PrepareChallenge(request, "PasswordRecovery", account.PlayerId);
+            string password = Guid.NewGuid().ToString("N") + "Aa1!";
+            AccountController controller = CreateAccountController();
+
+            controller.RecoverPassword(request.Email, proof.Context, proof.Code, password);
+
+            Assert.That(() => SessionManager.GetPlayerId(account.SessionKey),
+                Throws.TypeOf<System.Collections.Generic.KeyNotFoundException>());
+            PlayerAccount login = new DominoService().LoginWithAccount(Credentials.ForLogin(request.Email, password));
+            Assert.That(login.PlayerId, Is.EqualTo(account.PlayerId));
+        }
+
+        [Test]
+        public void RecoverPassword_FailedWrite_KeepsSessionAndProof()
+        {
+            AccountRegistration request = NewRequest();
+            PlayerAccount account = CreateVerifiedAccount(request);
+            var proof = PrepareChallenge(request, "PasswordRecovery", account.PlayerId);
+            string password = Guid.NewGuid().ToString("N") + "Aa1!";
+            AccountController controller = CreateAccountController();
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                context.Database.ExecuteSqlCommand(
+                    "ALTER TABLE dbo.Player WITH NOCHECK ADD CONSTRAINT CK_Phase2A_RejectPassword CHECK (PasswordHash = '')");
+                try
+                {
+                    Assert.Throws<DbUpdateException>(() =>
+                        controller.RecoverPassword(request.Email, proof.Context, proof.Code, password));
+                }
+                finally
+                {
+                    context.Database.ExecuteSqlCommand("ALTER TABLE dbo.Player DROP CONSTRAINT CK_Phase2A_RejectPassword");
+                }
+            }
+
+            Assert.That(SessionManager.GetPlayerId(account.SessionKey), Is.EqualTo(account.PlayerId));
+            Assert.DoesNotThrow(() => controller.RecoverPassword(request.Email, proof.Context, proof.Code, password));
+        }
+
+        [Test]
+        public void ChangeEmail_ValidCode_ChangesAddressAndInvalidatesPriorRecovery()
+        {
+            AccountRegistration request = NewRequest();
+            PlayerAccount account = CreateVerifiedAccount(request);
+            AccountRegistration target = NewRequest();
+            var proof = PrepareChallenge(target, "EmailChange", account.PlayerId);
+            var stale = PrepareChallenge(request, "PasswordRecovery", account.PlayerId);
+            AccountController controller = CreateAccountController();
+
+            controller.ChangeEmail(account.PlayerId, target.Email, request.Password, proof.Context, proof.Code);
+
+            Assert.That(SessionManager.GetPlayerId(account.SessionKey), Is.EqualTo(account.PlayerId));
+            Assert.That(() => controller.RecoverPassword(request.Email, stale.Context, stale.Code, target.Password),
+                Throws.TypeOf<RegistrationRuleException>().With.Property("Issue")
+                    .EqualTo(RegistrationIssue.VerificationRequired));
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                Assert.That(new PlayerRepository(context).GetByEmail(target.Email).IdPlayer,
+                    Is.EqualTo(account.PlayerId));
+            }
+        }
+
+        [Test]
+        public void ChangePassword_FromSettings_PreservesSessionAndInvalidatesRecovery()
+        {
+            AccountRegistration request = NewRequest();
+            PlayerAccount account = CreateVerifiedAccount(request);
+            var stale = PrepareChallenge(request, "PasswordRecovery", account.PlayerId);
+            string password = Guid.NewGuid().ToString("N") + "Aa1!";
+            AccountController controller = CreateAccountController();
+
+            controller.ChangePassword(account.PlayerId, request.Password, password);
+
+            Assert.That(SessionManager.GetPlayerId(account.SessionKey), Is.EqualTo(account.PlayerId));
+            Assert.That(() => controller.RecoverPassword(request.Email, stale.Context, stale.Code, request.Password),
+                Throws.TypeOf<RegistrationRuleException>().With.Property("Issue")
+                    .EqualTo(RegistrationIssue.VerificationUnavailable));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void RecoverPassword_IneligibleAccount_RejectsEvenCorrectCode(bool banned)
+        {
+            AccountRegistration request = NewRequest();
+            PlayerAccount account = CreateVerifiedAccount(request);
+            var proof = PrepareChallenge(request, "PasswordRecovery", account.PlayerId);
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                var player = context.Player.Single(row => row.IdPlayer == account.PlayerId);
+                player.IsBanned = banned;
+                player.IsDeleted = !banned;
+                player.DeletedAt = banned ? (DateTime?)null : DateTime.UtcNow;
+                context.SaveChanges();
+            }
+
+            Assert.That(() => CreateAccountController()
+                .RecoverPassword(request.Email, proof.Context, proof.Code, request.Password),
+                Throws.TypeOf<RegistrationRuleException>().With.Property("Issue")
+                    .EqualTo(RegistrationIssue.VerificationRequired));
+        }
+
+        [Test]
+        public void ChangeEmail_RejectsWrongPasswordAndProofFromAnotherPlayer()
+        {
+            AccountRegistration request = NewRequest();
+            PlayerAccount account = CreateVerifiedAccount(request);
+            PlayerAccount another = CreateVerifiedAccount(NewRequest());
+            AccountRegistration target = NewRequest();
+            var proof = PrepareChallenge(target, "EmailChange", another.PlayerId);
+
+            Assert.That(() => CreateAccountController().SendEmailChangeCode(
+                account.PlayerId, target.Email, Guid.NewGuid().ToString("N"), proof.Context),
+                Throws.TypeOf<AccountRuleException>().With.Property("Issue")
+                    .EqualTo(AccountIssue.IncorrectCurrentPassword));
+            Assert.That(() => CreateAccountController()
+                .ChangeEmail(account.PlayerId, target.Email, request.Password, proof.Context, proof.Code),
+                Throws.TypeOf<RegistrationRuleException>().With.Property("Issue")
+                    .EqualTo(RegistrationIssue.VerificationRequired));
+        }
+
+        [Test]
+        public void ChangeEmail_CompetingRegistration_OnlyOneAccountAcquiresTheAddress()
+        {
+            AccountRegistration request = NewRequest();
+            PlayerAccount account = CreateVerifiedAccount(request);
+            AccountRegistration target = NewRequest();
+            var changeProof = PrepareChallenge(target, "EmailChange", account.PlayerId);
+            var registrationProof = PrepareChallenge(target);
+
+            RegistrationIssue?[] results = Task.WhenAll(
+                Task.Run(ChangeEmail),
+                Task.Run(() => TryRegister(target, registrationProof.Context, registrationProof.Code)))
+                .GetAwaiter().GetResult();
+
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                PlayerRepository players = new PlayerRepository(context);
+                bool originalPreserved = players.GetByEmail(request.Email)?.IdPlayer == account.PlayerId;
+                Assert.That((results.Count(result => result == null),
+                    results.Count(result => result == RegistrationIssue.EmailAlreadyExists),
+                    originalPreserved), Is.EqualTo((1, 1, results[0].HasValue)));
+            }
+
+            RegistrationIssue? ChangeEmail()
+            {
+                try
+                {
+                    CreateAccountController().ChangeEmail(account.PlayerId, target.Email,
+                        request.Password, changeProof.Context, changeProof.Code);
+                    return null;
+                }
+                catch (RegistrationRuleException ex)
+                {
+                    return ex.Issue;
+                }
+            }
+        }
+
+        [Test]
+        public void RequestPasswordRecovery_ExistingAndAbsentAccount_ReturnSameAcknowledgement()
+        {
+            if (Environment.GetEnvironmentVariable("DOMINO_GMAIL_ADDRESS") != "unconfigured"
+                || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOMINO_GMAIL_APP_PASSWORD")))
+            {
+                Assert.Ignore("Run this test with SMTP explicitly unconfigured in the disposable host.");
+            }
+
+            AccountRegistration existing = NewRequest();
+            CreateVerifiedAccount(existing);
+            DominoService service = new DominoService();
+
+            int eligible = service.RequestPasswordRecovery(existing.Email, Guid.NewGuid());
+            int unknown = service.RequestPasswordRecovery(NewRequest().Email, Guid.NewGuid());
+
+            Assert.That((eligible, unknown), Is.EqualTo((120, 120)));
+        }
+
+        [Test]
+        public void DeleteAccount_ClearsSocialLinksAndPreservesPlayerStats()
+        {
+            AccountRegistration request = NewRequest();
+            PlayerAccount account = CreateVerifiedAccount(request);
+            PlayerAccount peer = CreateVerifiedAccount(NewRequest());
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                context.Database.ExecuteSqlCommand(
+                    "INSERT dbo.Friendship (IdPlayer1, IdPlayer2) VALUES (@p0, @p1)",
+                    account.PlayerId, peer.PlayerId);
+                context.FriendRequest.Add(new FriendRequest
+                {
+                    IdSender = peer.PlayerId,
+                    IdReceiver = account.PlayerId,
+                    State = "Pending",
+                    Timestamp = DateTime.UtcNow
+                });
+                context.SaveChanges();
+            }
+
+            CreateAccountController().DeleteAccount(account.PlayerId, request.Password);
+
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                bool deleted = context.Player.Single(row => row.IdPlayer == account.PlayerId).IsDeleted;
+                bool stats = context.PlayerStats.Any(row => row.IdPlayer == account.PlayerId);
+                int friends = context.Database.SqlQuery<int>(
+                    "SELECT COUNT(*) FROM dbo.Friendship WHERE IdPlayer1 = @p0 OR IdPlayer2 = @p0",
+                    account.PlayerId).Single();
+                string requestState = context.FriendRequest.Single(row => row.IdReceiver == account.PlayerId).State;
+                Assert.That((deleted, stats, friends, requestState), Is.EqualTo((true, true, 0, "Cancelled")));
+            }
+        }
+
+        private PlayerAccount CreateVerifiedAccount(AccountRegistration request)
+        {
+            var proof = PrepareChallenge(request);
+            return new DominoService().Register(request, proof.Context, proof.Code);
+        }
+
+        private static AccountController CreateAccountController()
+        {
+            return new AccountController(NullLogger<AccountController>.Instance);
+        }
+
+        private (Guid Context, string Code) PrepareChallenge(AccountRegistration account,
+            string purpose = RegistrationPurpose, int? playerId = null)
         {
             Guid context = Guid.NewGuid();
             RandomNumberGenerator generator = RandomNumberGenerator.Create();
@@ -229,18 +460,18 @@ namespace DominoAllFives.Server.AdditionalTest
                 code = new string(digits.Select(digit => (char)('0' + digit % 10)).ToArray());
             }
 
-            string verifierInput = string.Join("\n", RegistrationPurpose, account.Email, context.ToString("N"), code);
+            string verifierInput = string.Join("\n", purpose, account.Email, context.ToString("N"), code);
             using (HMACSHA256 hmac = new HMACSHA256(_key))
             using (DominoAllFivesEntities db = new DominoAllFivesEntities())
             {
                 VerificationCode row = db.VerificationCode.SingleOrDefault(
-                    stored => stored.TargetEmail == account.Email && stored.Purpose == RegistrationPurpose);
+                    stored => stored.TargetEmail == account.Email && stored.Purpose == purpose);
                 if (row == null)
                 {
                     row = db.VerificationCode.Add(new VerificationCode
                     {
                         TargetEmail = account.Email,
-                        Purpose = RegistrationPurpose
+                        Purpose = purpose
                     });
                 }
 
@@ -251,7 +482,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 row.ResendAfter = row.ExpiresAt;
                 row.IsUsed = false;
                 row.AttemptCount = 0;
-                row.IdPlayer = null;
+                row.IdPlayer = playerId;
                 db.SaveChanges();
             }
 
