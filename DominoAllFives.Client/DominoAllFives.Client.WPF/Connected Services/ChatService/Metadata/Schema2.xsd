@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="AccessIssue">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="SessionRequired" />
+      <xs:enumeration value="RegisteredAccountRequired" />
+      <xs:enumeration value="PermissionDenied" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="AccessIssue" nillable="true" type="tns:AccessIssue" />
+  <xs:simpleType name="ChatScope">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Lobby" />
+      <xs:enumeration value="Match" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="ChatScope" nillable="true" type="tns:ChatScope" />
+  <xs:simpleType name="ChatIssue">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="EmptyMessage" />
+      <xs:enumeration value="MessageTooLong" />
+      <xs:enumeration value="PlayerNotInChat" />
+      <xs:enumeration value="ContentNotAllowed" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="ChatIssue" nillable="true" type="tns:ChatIssue" />
+</xs:schema>
