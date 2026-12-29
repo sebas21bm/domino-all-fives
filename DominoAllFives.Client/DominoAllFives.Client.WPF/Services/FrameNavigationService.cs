@@ -89,6 +89,10 @@ namespace DominoAllFives.Client.WPF.Services
                 {
                     viewModelInstance = _viewModelFactory.CreatePlayerProfile(playerId);
                 }
+                else if (viewModelType == typeof(MatchViewModel) && parameter is Models.MatchNavigation match)
+                {
+                    viewModelInstance = _viewModelFactory.CreateMatch(match);
+                }
                 else if (parameter != null)
                 {
                     viewModelInstance = (ViewModelBase)Activator.CreateInstance(

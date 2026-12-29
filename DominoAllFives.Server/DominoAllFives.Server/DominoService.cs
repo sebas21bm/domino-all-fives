@@ -108,6 +108,24 @@ namespace DominoAllFives.Server
         }
     }
 
+    public partial class DominoService : IMatchHistoryService
+    {
+        /// <inheritdoc/>
+        public MatchHistory GetMatchHistory(string sessionKey)
+        {
+            int playerId = GetSessionPlayerId(sessionKey);
+            try
+            {
+                return MatchHistoryController.GetHistory(playerId);
+            }
+            catch (Exception ex) when (MatchHistoryController.IsPersistenceFailure(ex))
+            {
+                _logger.LogError(ex, "Match history could not be retrieved.");
+                throw new FaultException(ServiceFailureReason);
+            }
+        }
+    }
+
     public partial class DominoService : IRankingService
     {
         /// <summary>Gets the accounts with the most wins.</summary>

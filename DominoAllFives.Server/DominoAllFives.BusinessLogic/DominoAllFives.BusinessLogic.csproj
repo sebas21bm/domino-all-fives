@@ -90,6 +90,7 @@
     <Compile Include="Controllers\ProfileController.cs" />
     <Compile Include="Controllers\ProfilePictureController.cs" />
     <Compile Include="Controllers\RankingController.cs" />
+    <Compile Include="Controllers\MatchHistoryController.cs" />
     <Compile Include="Controllers\SocialController.cs" />
     <Compile Include="Controllers\RegistrationController.cs" />
     <Compile Include="Email\GmailTransport.cs" />

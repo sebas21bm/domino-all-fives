@@ -117,6 +117,8 @@
     <Compile Include="RegistrationRuleTests.cs" />
     <Compile Include="EmailVerificationTests.cs" />
     <Compile Include="SessionContractTests.cs" />
+    <Compile Include="MatchHistoryContractTests.cs" />
+    <Compile Include="MatchHistoryControllerTests.cs" />
     <Compile Include="SessionManagerTests.cs" />
     <Compile Include="TileTests.cs" />
   </ItemGroup>

@@ -16,9 +16,10 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 ?? throw new ArgumentNullException(nameof(matchManager));
         }
 
-        public void CreateMatch(int matchId, IEnumerable<int> players, int targetPoints)
+        public void CreateMatch(int matchId, IEnumerable<int> players, int targetPoints,
+            MatchHistoryController history = null)
         {
-            _matchManager.CreateMatch(matchId, players, targetPoints);
+            _matchManager.CreateMatch(matchId, players, targetPoints, history);
         }
 
         public GameplayContracts.MatchView GetMatch(int matchId, int playerId)

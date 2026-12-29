@@ -28,7 +28,6 @@ namespace DominoAllFives.Server
         private const int MaximumEmailLength = 254;
         private static readonly TimeSpan invitationInterval = TimeSpan.FromSeconds(5);
         private static readonly LobbyController controller;
-        private static readonly MatchController matchController;
         private static readonly LobbyCallbackRegistry callbacks;
         private static readonly LobbyEventPublisher publisher;
         private static readonly ILogger<LobbyService> logger;
@@ -44,7 +43,6 @@ namespace DominoAllFives.Server
         {
             LobbyManager lobbyManager = LobbyManager.Instance;
             controller = new LobbyController(lobbyManager);
-            matchController = new MatchController(MatchManager.Instance);
             callbacks = new LobbyCallbackRegistry();
             SessionManager.SessionEnded += callbacks.RemoveSession;
             publisher = new LobbyEventPublisher(
@@ -330,6 +328,7 @@ namespace DominoAllFives.Server
             Player player = GetPlayer();
             Lobby startingLobby = null;
             bool matchCreated = false;
+            MatchHistoryController history = null;
             try
             {
                 startingLobby = controller.PrepareLobbyForMatch(player.PlayerId);
@@ -339,15 +338,20 @@ namespace DominoAllFives.Server
                     playerIds.Add(participant.PlayerId);
                 }
 
-                matchController.CreateMatch(
+                history = MatchHistoryController.Start(startingLobby, logger);
+                MatchService.CreateMatch(
                     startingLobby.LobbyId,
                     playerIds,
-                    startingLobby.Settings.TargetPoints);
-                matchCreated = true;
-
+                    startingLobby.Settings.TargetPoints, history);
                 Lobby lobby = controller.ConfirmMatchStarted(player.PlayerId);
+                matchCreated = true;
                 publisher.PublishLobbyChanged(lobby);
                 publisher.PublishMatchStarted(lobby, lobby.LobbyId);
+            }
+            catch (Exception ex) when (!matchCreated && MatchHistoryController.IsPersistenceFailure(ex))
+            {
+                logger.LogError(ex, "Match initialization failed for lobby {LobbyId}.", startingLobby?.LobbyId);
+                throw new FaultException("The service could not start the match.");
             }
             catch (LobbyRuleException ex)
             {
@@ -362,6 +366,11 @@ namespace DominoAllFives.Server
             {
                 if (startingLobby != null && !matchCreated)
                 {
+                    if (history != null)
+                    {
+                        MatchManager.Instance.RemoveMatch(startingLobby.LobbyId);
+                        history.Cancel();
+                    }
                     controller.RestoreLobbyAfterMatchStartFailure(player.PlayerId);
                 }
             }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ServiceModel;
+using System.Threading;
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -24,6 +25,7 @@ namespace DominoAllFives.Server
         private static readonly MatchCallbackRegistry callbacks;
         private static readonly MatchEventPublisher publisher;
         private static readonly ILogger<MatchService> logger;
+        private static readonly Timer connectionTimer;
         private string _sessionKey;
         private int _playerId;
         private int _matchId;
@@ -38,6 +40,22 @@ namespace DominoAllFives.Server
             publisher = new MatchEventPublisher(callbacks, publisherLogger);
             logger = LoggerFactoryProvider.CreateLogger<MatchService>();
             publisher.MatchEnded += LobbyManager.Instance.ReleaseMatch;
+            TimeSpan interval = TimeSpan.FromSeconds(1);
+            connectionTimer = new Timer(CheckConnections, null, interval, interval);
+        }
+
+        internal static void CreateMatch(int matchId, List<int> players, int target,
+            MatchHistoryController history)
+        {
+            controller.CreateMatch(matchId, players, target, history);
+        }
+
+        private static void CheckConnections(object state)
+        {
+            foreach (MatchUpdate cancellation in MatchManager.Instance.CancelExpiredMatches())
+            {
+                publisher.PublishPending(cancellation);
+            }
         }
 
         public MatchView OpenMatchSession(string sessionKey, int matchId)
@@ -79,7 +97,8 @@ namespace DominoAllFives.Server
                 _playerId = playerId;
                 _matchId = matchId;
                 _sessionKey = sessionKey;
-                keepCallback = current.Phase == MatchStatus.InProgress;
+                keepCallback = current.Phase == MatchStatus.InProgress
+                    || current.Result?.SaveStatus == MatchSaveStatus.Pending;
                 return current;
             }
             finally

@@ -214,6 +214,11 @@ namespace DominoAllFives.Client.WPF.Services
             return viewModel;
         }
 
+        internal MatchViewModel CreateMatch(MatchNavigation context)
+        {
+            return new MatchViewModel(_navigationService, context, new MatchClient(), _dialogService);
+        }
+
         internal PlayerProfileViewModel CreatePlayerProfile(int playerId)
         {
             return new PlayerProfileViewModel(playerId, _playerSession, _navigationService,
@@ -319,9 +324,9 @@ namespace DominoAllFives.Client.WPF.Services
                     viewModel = howToPlay;
                     break;
                 case nameof(MatchHistoryViewModel):
-                    MatchHistoryViewModel matchHistory = new MatchHistoryViewModel();
-                    matchHistory.Initialize(_navigationService);
-                    viewModel = matchHistory;
+                    viewModel = new MatchHistoryViewModel(
+                        _playerSession, new MatchHistoryClient(), _navigationService,
+                        _sessionLifecycle.EndSession);
                     break;
                 case nameof(ProfileViewModel):
                     ProfileViewModel profile = new ProfileViewModel(_playerSession);

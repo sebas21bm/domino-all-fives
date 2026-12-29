@@ -12,5 +12,17 @@ namespace DominoAllFives.BusinessLogic.Controllers
         public GameplayContracts.MatchResult Result { get; internal set; }
         public bool HasStateChange { get; internal set; }
         public MatchUpdateQueue PendingUpdates { get; internal set; }
+        internal ActiveMatch FinishedMatch { get; set; }
+
+        /// <summary>Persists the terminal snapshot outside the match manager lock.</summary>
+        public void SaveResult()
+        {
+            if (FinishedMatch?.History == null || Result == null)
+            {
+                return;
+            }
+            Result.SaveStatus = FinishedMatch.History.Finish(Result, FinishedMatch.FinishedAt.Value);
+            FinishedMatch.SaveStatus = Result.SaveStatus;
+        }
     }
 }

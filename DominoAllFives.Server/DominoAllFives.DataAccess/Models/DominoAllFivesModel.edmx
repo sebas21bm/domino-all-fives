@@ -51,6 +51,7 @@
           <Property Name="MatchDate" Type="datetime2" Precision="7" Nullable="false" />
           <Property Name="Status" Type="varchar" MaxLength="20" Nullable="false" />
           <Property Name="IdHost" Type="int" Nullable="false" />
+          <Property Name="GuestWon" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="MatchParticipant">
           <Key>
@@ -96,15 +97,15 @@
           <Property Name="IdVerificationCode" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="TargetEmail" Type="nvarchar" MaxLength="254" Nullable="false" />
           <Property Name="CodeHash" Type="varchar" MaxLength="255" Nullable="false" />
-          <Property Name="VerificationContext" Type="uniqueidentifier" />
-          <Property Name="SendReservation" Type="uniqueidentifier" />
-          <Property Name="ResendAfter" Type="datetime2" Precision="7" />
           <Property Name="Purpose" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
           <Property Name="ExpiresAt" Type="datetime2" Precision="7" Nullable="false" />
           <Property Name="IsUsed" Type="bit" Nullable="false" />
           <Property Name="AttemptCount" Type="int" Nullable="false" />
           <Property Name="IdPlayer" Type="int" />
+          <Property Name="VerificationContext" Type="uniqueidentifier" />
+          <Property Name="SendReservation" Type="uniqueidentifier" />
+          <Property Name="ResendAfter" Type="datetime2" Precision="7" />
         </EntityType>
         <Association Name="FK_FriendRequest_Receiver">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
@@ -434,6 +435,7 @@
           <NavigationProperty Name="GameInvitation" Relationship="DominoAllFivesModel.FK_GameInvitation_MatchHistory1" FromRole="MatchHistory" ToRole="GameInvitation" />
           <NavigationProperty Name="Player" Relationship="DominoAllFivesModel.FK_MatchHistory_Player" FromRole="MatchHistory" ToRole="Player" />
           <NavigationProperty Name="MatchParticipant" Relationship="DominoAllFivesModel.FK_MatchParticipant_MatchHistory1" FromRole="MatchHistory" ToRole="MatchParticipant" />
+          <Property Name="GuestWon" Type="Boolean" Nullable="false" />
         </EntityType>
         <EntityType Name="MatchParticipant">
           <Key>
@@ -680,6 +682,7 @@
           <EntitySetMapping Name="MatchHistory">
             <EntityTypeMapping TypeName="DominoAllFivesModel.MatchHistory">
               <MappingFragment StoreEntitySet="MatchHistory">
+                <ScalarProperty Name="GuestWon" ColumnName="GuestWon" />
                 <ScalarProperty Name="IdHost" ColumnName="IdHost" />
                 <ScalarProperty Name="Status" ColumnName="Status" />
                 <ScalarProperty Name="MatchDate" ColumnName="MatchDate" />

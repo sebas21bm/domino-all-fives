@@ -27,6 +27,7 @@ namespace DominoAllFives.DataAccess.Models
         public System.DateTime MatchDate { get; set; }
         public string Status { get; set; }
         public int IdHost { get; set; }
+        public bool GuestWon { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<GameInvitation> GameInvitation { get; set; }

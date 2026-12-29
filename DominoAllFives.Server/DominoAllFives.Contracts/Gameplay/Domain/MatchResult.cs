@@ -20,5 +20,8 @@ namespace DominoAllFives.Contracts.Gameplay
 
         [DataMember]
         public long Version { get; set; }
+
+        [DataMember]
+        public MatchSaveStatus SaveStatus { get; set; }
     }
 }

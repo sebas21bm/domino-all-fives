@@ -1379,4 +1379,34 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   <data name="Lobby_msgBanned" xml:space="preserve">
     <value>Your account was permanently banned after five expulsions.</value>
   </data>
+  <data name="Match_btnContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Match_msgSaving" xml:space="preserve">
+    <value>Saving result…</value>
+  </data>
+  <data name="Match_msgSaveFailed" xml:space="preserve">
+    <value>The match ended, but a server problem prevented the result from being saved.</value>
+  </data>
+  <data name="Match_msgSaveUnconfirmed" xml:space="preserve">
+    <value>The server could not confirm the save. Check your match history later.</value>
+  </data>
+  <data name="Match_msgInvalidResult" xml:space="preserve">
+    <value>The server could not verify the result. The match was not saved.</value>
+  </data>
+  <data name="Lobby_msgStartServerFailure" xml:space="preserve">
+    <value>A server problem prevented the match from starting. Please try again.</value>
+  </data>
+  <data name="Match_msgUnavailable" xml:space="preserve">
+    <value>This match is no longer available. If it finished, check your history for the result.</value>
+  </data>
+  <data name="History_msgEmpty" xml:space="preserve">
+    <value>You have no completed matches yet.</value>
+  </data>
+  <data name="History_msgError" xml:space="preserve">
+    <value>A server error prevented us from loading your match history.</value>
+  </data>
+  <data name="History_btnRetry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
 </root>

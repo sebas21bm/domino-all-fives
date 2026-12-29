@@ -179,6 +179,12 @@
                     <controls:RoundSummary
                         Visibility="{Binding IsRoundSummaryVisible,
                             Converter={StaticResource BoolToVis}}"/>
+                    <Border Background="{StaticResource DarkBgBrush}"
+                            Visibility="{Binding IsSaving, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource TextCream}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" FontSize="20"
+                                   Text="{Binding Source={x:Static strings:LanguageManager.Instance}, Path=[Match_msgSaving]}"/>
+                    </Border>
                     <controls:StartingGame
                         Visibility="{Binding IsStarting, Converter={StaticResource BoolToVis}}"/>
                     <Border VerticalAlignment="Top" Margin="16" Padding="18,10"

@@ -1378,4 +1378,34 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   <data name="Lobby_msgBanned" xml:space="preserve">
     <value>Tu cuenta fue bloqueada de forma permanente por acumular cinco expulsiones.</value>
   </data>
+  <data name="Match_btnContinue" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="Match_msgSaving" xml:space="preserve">
+    <value>Guardando resultado…</value>
+  </data>
+  <data name="Match_msgSaveFailed" xml:space="preserve">
+    <value>La partida terminó, pero un problema del servidor impidió guardar el resultado.</value>
+  </data>
+  <data name="Match_msgSaveUnconfirmed" xml:space="preserve">
+    <value>El servidor no pudo confirmar el guardado. Consulta tu historial más tarde.</value>
+  </data>
+  <data name="Match_msgInvalidResult" xml:space="preserve">
+    <value>El servidor no pudo validar el resultado. La partida no se guardó.</value>
+  </data>
+  <data name="Lobby_msgStartServerFailure" xml:space="preserve">
+    <value>No se pudo iniciar la partida por un problema con el servidor. Inténtalo de nuevo.</value>
+  </data>
+  <data name="Match_msgUnavailable" xml:space="preserve">
+    <value>La partida ya no está disponible. Si terminó, consulta el resultado en tu historial.</value>
+  </data>
+  <data name="History_msgEmpty" xml:space="preserve">
+    <value>Todavía no tienes partidas finalizadas.</value>
+  </data>
+  <data name="History_msgError" xml:space="preserve">
+    <value>No se pudo consultar el historial por un problema del servidor.</value>
+  </data>
+  <data name="History_btnRetry" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
 </root>

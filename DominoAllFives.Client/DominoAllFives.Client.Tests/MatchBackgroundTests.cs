@@ -209,7 +209,69 @@ namespace DominoAllFives.Client.Tests
         }
 
         [Test]
-        public void Reconnect_DuringRoundSummary_DoesNotReplayTheSameClosure()
+        public void Reconnect_ExpiredMatch_ReturnsToMenuWithoutReplaying()
+        {
+            MatchWorkerClient client = new MatchWorkerClient();
+            MatchWorkerNavigation navigation = new MatchWorkerNavigation();
+            MatchViewModel model = CreateModel(client, navigation);
+            try
+            {
+                InitializeModel(model);
+                client.Disconnect();
+                WaitUntil(() => WpfTestHost.Invoke(() => model.ShowConnectionAlert));
+                client.OpenError = new FaultException<MatchIssue>(MatchIssue.MatchNotFound);
+
+                WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+
+                WaitUntil(() => WpfTestHost.Invoke(() => navigation.RootNavigations == 1));
+                Assert.That(client.PlayCalls, Is.Zero);
+                Assert.That(client.LeaveCalls, Is.Zero);
+            }
+            finally
+            {
+                DisposeModel(model, client);
+            }
+        }
+
+        [Test]
+        public void Continue_AfterSavedMatchAndConnectionLoss_ReturnsLocally()
+        {
+            MatchWorkerClient client = new MatchWorkerClient();
+            MatchWorkerNavigation navigation = new MatchWorkerNavigation();
+            MatchViewModel model = CreateModel(client, navigation);
+            try
+            {
+                InitializeModel(model);
+                MatchView final = MatchWorkerClient.CreateView(2);
+                final.Phase = MatchStatus.Completed;
+                final.Result = new MatchResult
+                {
+                    Phase = final.Phase,
+                    Version = final.Version,
+                    Scores = final.Scores,
+                    WinnerIds = new List<int> { 1 },
+                    SaveStatus = MatchSaveStatus.Saved
+                };
+                client.Emit(final, MatchWorkerClient.CreateHand(2));
+                WaitUntil(() => WpfTestHost.Invoke(() => model.IsMatchResultVisible));
+
+                client.Disconnect();
+                WpfTestHost.Invoke(() => model.LeaveCommand.Execute(null));
+
+                Assert.That(WpfTestHost.Invoke(() => navigation.RootNavigations), Is.EqualTo(1));
+                Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.False);
+                Assert.That(client.LeaveCalls, Is.Zero);
+                Assert.That(client.OpenCalls, Is.EqualTo(1));
+            }
+            finally
+            {
+                DisposeModel(model, client);
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Reconnect_DuringRoundSummary_DoesNotReplayTheSameClosure(bool manual)
         {
             MatchWorkerClient client = new MatchWorkerClient();
             MatchViewModel model = CreateModel(client);
@@ -234,8 +296,19 @@ namespace DominoAllFives.Client.Tests
 
                 client.Disconnect();
                 WaitUntil(() => WpfTestHost.Invoke(() => model.ShowConnectionAlert));
-                WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                Assert.That(WpfTestHost.Invoke(() => model.ContinueRoundCommand.CanExecute(null)), Is.False);
+                if (manual)
+                {
+                    WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                }
+                else
+                {
+                    Assert.That(SpinWait.SpinUntil(() => client.OpenCalls == 2,
+                        TimeSpan.FromSeconds(9)), Is.True);
+                }
                 WaitUntilReady(model);
+                Assert.That(WpfTestHost.Invoke(() => model.IsRoundSummaryVisible), Is.True);
+                WpfTestHost.Invoke(() => model.ContinueRoundCommand.Execute(null));
                 WaitUntil(() => WpfTestHost.Invoke(() => model.Hand[0].TileId == 8));
 
                 Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.False);

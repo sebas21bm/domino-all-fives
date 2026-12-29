@@ -54,6 +54,7 @@ namespace DominoAllFives.Server.Infrastructure
             {
                 if (notification.Result != null)
                 {
+                    notification.SaveResult();
                     MatchEnded?.Invoke(notification.View.MatchId);
                 }
 
@@ -113,7 +114,7 @@ namespace DominoAllFives.Server.Infrastructure
                 {
                     RemoveFailed(recipient, ex);
                 }
-                catch (ObjectDisposedException ex)
+                catch (InvalidOperationException ex)
                 {
                     RemoveFailed(recipient, ex);
                 }

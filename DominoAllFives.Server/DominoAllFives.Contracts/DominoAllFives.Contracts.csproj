@@ -59,6 +59,10 @@
     <Compile Include="Enums\RegistrationIssue.cs" />
     <Compile Include="Services\IAccountService.cs" />
     <Compile Include="Services\IRankingService.cs" />
+    <Compile Include="Services\IMatchHistoryService.cs" />
+    <Compile Include="Domain\MatchHistory.cs" />
+    <Compile Include="Domain\MatchRecord.cs" />
+    <Compile Include="Domain\MatchParticipantRecord.cs" />
     <Compile Include="Domain\RegistrationResult.cs" />
     <Compile Include="Domain\ProfilePicture.cs" />
     <Compile Include="Domain\PlayerStatistics.cs" />
@@ -130,6 +134,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Gameplay\Enum\MatchStatus.cs" />
+    <Compile Include="Gameplay\Enum\MatchSaveStatus.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Gameplay\Enum\SpecialPower.cs" />

@@ -1379,4 +1379,34 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   <data name="Lobby_msgBanned" xml:space="preserve">
     <value>Sua conta foi banida permanentemente após cinco expulsões.</value>
   </data>
+  <data name="Match_btnContinue" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="Match_msgSaving" xml:space="preserve">
+    <value>Salvando resultado…</value>
+  </data>
+  <data name="Match_msgSaveFailed" xml:space="preserve">
+    <value>A partida terminou, mas um problema no servidor impediu que o resultado fosse salvo.</value>
+  </data>
+  <data name="Match_msgSaveUnconfirmed" xml:space="preserve">
+    <value>O servidor não conseguiu confirmar o salvamento. Consulte seu histórico mais tarde.</value>
+  </data>
+  <data name="Match_msgInvalidResult" xml:space="preserve">
+    <value>O servidor não conseguiu validar o resultado. A partida não foi salva.</value>
+  </data>
+  <data name="Lobby_msgStartServerFailure" xml:space="preserve">
+    <value>Um problema com o servidor impediu o início da partida. Tente novamente.</value>
+  </data>
+  <data name="Match_msgUnavailable" xml:space="preserve">
+    <value>A partida não está mais disponível. Se ela terminou, consulte o resultado no histórico.</value>
+  </data>
+  <data name="History_msgEmpty" xml:space="preserve">
+    <value>Você ainda não tem partidas concluídas.</value>
+  </data>
+  <data name="History_msgError" xml:space="preserve">
+    <value>Não foi possível consultar o histórico devido a um problema no servidor.</value>
+  </data>
+  <data name="History_btnRetry" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
 </root>

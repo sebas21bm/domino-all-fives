@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using DominoAllFives.BusinessLogic.Controllers;
@@ -12,6 +13,72 @@ namespace DominoAllFives.Server.Tests
     [TestFixture]
     public sealed class GameplayTests
     {
+        [TestCase(44, 0, false)]
+        [TestCase(45, 0, true)]
+        [TestCase(46, 44, false)]
+        [TestCase(46, 45, true)]
+        public void GetExpiredPlayer_LostChannel_RespectsReconnectWindow(
+            int seconds, int reconnectAt, bool expired)
+        {
+            // Arrange
+            const int First = 90321;
+            const int Second = 90322;
+            string firstKey = SessionManager.CreateSession(First);
+            string secondKey = SessionManager.CreateSession(Second);
+            try
+            {
+                Match match = new Match(1, new[] { First, Second }, 100, MatchTestDeck.Ordered());
+                ActiveMatch active = new ActiveMatch(match, null);
+                long now = Stopwatch.GetTimestamp();
+                active.SetConnected(First, true, now);
+                active.SetConnected(Second, true, now);
+                active.SetConnected(First, false, now);
+                if (reconnectAt > 0)
+                {
+                    active.SetConnected(First, true, now + reconnectAt * Stopwatch.Frequency);
+                }
+
+                // Act
+                int? player = active.GetExpiredPlayer(now + seconds * Stopwatch.Frequency);
+
+                // Assert
+                Assert.That(player, Is.EqualTo(expired ? (int?)First : null));
+            }
+            finally
+            {
+                SessionManager.RemoveSession(firstKey);
+                SessionManager.RemoveSession(secondKey);
+            }
+        }
+
+        [Test]
+        public void GetExpiredPlayer_NewSession_DoesNotResumePreviousMatch()
+        {
+            // Arrange
+            const int First = 90323;
+            const int Second = 90324;
+            string firstKey = SessionManager.CreateSession(First);
+            string secondKey = SessionManager.CreateSession(Second);
+            try
+            {
+                Match match = new Match(1, new[] { First, Second }, 100, MatchTestDeck.Ordered());
+                ActiveMatch active = new ActiveMatch(match, null);
+                SessionManager.RemoveSession(firstKey);
+                firstKey = SessionManager.CreateSession(First);
+
+                // Act
+                int? player = active.GetExpiredPlayer(Stopwatch.GetTimestamp());
+
+                // Assert
+                Assert.That(player, Is.EqualTo(First));
+            }
+            finally
+            {
+                SessionManager.RemoveSession(firstKey);
+                SessionManager.RemoveSession(secondKey);
+            }
+        }
+
         [TestCase(0, 1, 2)]
         [TestCase(1, -1, 2)]
         [TestCase(1, 7, 2)]

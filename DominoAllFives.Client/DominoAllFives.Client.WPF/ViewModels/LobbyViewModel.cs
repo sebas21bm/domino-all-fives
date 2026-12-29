@@ -539,7 +539,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void OnStartMatchFailed(Exception error, object state)
         {
             SetBusy(false);
-            HandleOperationFailure(error);
+            HandleOperationFailure(error, error is FaultException<LobbyIssue>
+                ? "Lobby_msgCannotStart" : "Lobby_msgStartServerFailure");
         }
 
         private bool LeaveLobbyOnWorker(object state)

@@ -101,6 +101,7 @@
     <Compile Include="Repositories\SocialRepository.cs" />
     <Compile Include="Repositories\VerificationCodeRepository.cs" />
     <Compile Include="Repositories\PlayerStatsRepository.cs" />
+    <Compile Include="Repositories\MatchHistoryRepository.cs" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>

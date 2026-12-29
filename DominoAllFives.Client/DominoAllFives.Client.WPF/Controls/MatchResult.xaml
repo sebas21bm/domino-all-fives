@@ -105,7 +105,7 @@
             Command="{Binding LeaveCommand}"
             Style="{StaticResource PrimaryButton}"
                 Content="{Binding Source={x:Static strings:LanguageManager.Instance},
-                    Path=[Match_btnLeave]}"
-                MinWidth="180" Height="48" HorizontalAlignment="Center"/>
+                    Path=[Match_btnContinue]}"
+                MinWidth="240" Height="48" HorizontalAlignment="Center"/>
     </Grid>
 </UserControl>

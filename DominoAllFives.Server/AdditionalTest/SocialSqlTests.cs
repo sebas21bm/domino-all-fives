@@ -618,9 +618,9 @@ namespace DominoAllFives.Server.AdditionalTest
             using (SocialCallbackProbe unrelatedProbe = new SocialCallbackProbe())
             using (SocialWcfHost host = new SocialWcfHost())
             {
-                Proxy.SocialServiceClient senderClient = host.CreateClient(senderProbe);
-                Proxy.SocialServiceClient receiverClient = host.CreateClient(receiverProbe);
-                Proxy.SocialServiceClient unrelatedClient = host.CreateClient(unrelatedProbe);
+                Proxy.SocialServiceClientBase senderClient = host.CreateClient(senderProbe);
+                Proxy.SocialServiceClientBase receiverClient = host.CreateClient(receiverProbe);
+                Proxy.SocialServiceClientBase unrelatedClient = host.CreateClient(unrelatedProbe);
                 try
                 {
                     senderClient.OpenSocialSession(senderKey);
@@ -661,8 +661,8 @@ namespace DominoAllFives.Server.AdditionalTest
             using (SocialCallbackProbe replacementProbe = new SocialCallbackProbe())
             using (SocialWcfHost host = new SocialWcfHost())
             {
-                Proxy.SocialServiceClient oldClient = host.CreateClient(oldProbe);
-                Proxy.SocialServiceClient replacement = host.CreateClient(replacementProbe);
+                Proxy.SocialServiceClientBase oldClient = host.CreateClient(oldProbe);
+                Proxy.SocialServiceClientBase replacement = host.CreateClient(replacementProbe);
                 try
                 {
                     oldClient.OpenSocialSession(receiverKey);
@@ -695,8 +695,8 @@ namespace DominoAllFives.Server.AdditionalTest
             using (SocialCallbackProbe freshProbe = new SocialCallbackProbe())
             using (SocialWcfHost host = new SocialWcfHost())
             {
-                Proxy.SocialServiceClient faulting = host.CreateClient(faultingProbe);
-                Proxy.SocialServiceClient replacement = host.CreateClient(freshProbe);
+                Proxy.SocialServiceClientBase faulting = host.CreateClient(faultingProbe);
+                Proxy.SocialServiceClientBase replacement = host.CreateClient(freshProbe);
                 try
                 {
                     faulting.OpenSocialSession(receiverKey);
@@ -729,8 +729,8 @@ namespace DominoAllFives.Server.AdditionalTest
             using (SocialCallbackProbe strangerProbe = new SocialCallbackProbe())
             using (SocialWcfHost host = new SocialWcfHost())
             {
-                Proxy.SocialServiceClient observer = host.CreateClient(friendProbe);
-                Proxy.SocialServiceClient outsider = host.CreateClient(strangerProbe);
+                Proxy.SocialServiceClientBase observer = host.CreateClient(friendProbe);
+                Proxy.SocialServiceClientBase outsider = host.CreateClient(strangerProbe);
                 try
                 {
                     observer.OpenSocialSession(observingKey);
@@ -795,7 +795,7 @@ namespace DominoAllFives.Server.AdditionalTest
             using (SocialCallbackProbe probe = new SocialCallbackProbe())
             using (SocialWcfHost host = new SocialWcfHost())
             {
-                Proxy.SocialServiceClient observer = host.CreateClient(probe);
+                Proxy.SocialServiceClientBase observer = host.CreateClient(probe);
                 try
                 {
                     observer.OpenSocialSession(viewerKey);

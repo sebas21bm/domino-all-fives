@@ -18,7 +18,7 @@ namespace DominoAllFives.Server.AdditionalTest
             using (SocialCallbackProbe probe = new SocialCallbackProbe())
             using (SocialWcfHost host = new SocialWcfHost())
             {
-                Proxy.SocialServiceClient client = host.CreateClient(probe);
+                Proxy.SocialServiceClientBase client = host.CreateClient(probe);
                 try
                 {
                     Action[] operations =
@@ -77,9 +77,9 @@ namespace DominoAllFives.Server.AdditionalTest
             _host.Open();
         }
 
-        public Proxy.SocialServiceClient CreateClient(SocialCallbackProbe probe)
+        public Proxy.SocialServiceClientBase CreateClient(SocialCallbackProbe probe)
         {
-            return new Proxy.SocialServiceClient(new InstanceContext(probe), CreateBinding(), _address);
+            return new Proxy.SocialServiceClientBase(new InstanceContext(probe), CreateBinding(), _address);
         }
 
         public void Dispose()
