@@ -60,6 +60,10 @@ namespace DominoAllFives.Server.AdditionalTest
             {
             }
 
+            public void OnPlayerExpelled(bool isBanned)
+            {
+            }
+
             public void OnMatchStarted(int matchId)
             {
             }

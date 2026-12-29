@@ -29,7 +29,7 @@ namespace DominoAllFives.Server.AdditionalTest
             int[] players = Enumerable.Range(matchId * 10, count).ToArray();
             CreateMatch(matchId, players, 100);
             string[] keys = players.Select(SessionManager.CreateSession).ToArray();
-            Proxy.MatchServiceClient[] clients = new Proxy.MatchServiceClient[count];
+            Proxy.MatchServiceClientBase[] clients = new Proxy.MatchServiceClientBase[count];
             using (ServiceHost host = CreateHost())
             {
                 try
@@ -94,7 +94,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 }
                 finally
                 {
-                    foreach (Proxy.MatchServiceClient client in clients)
+                    foreach (Proxy.MatchServiceClientBase client in clients)
                     {
                         client?.Abort();
                     }
@@ -110,10 +110,10 @@ namespace DominoAllFives.Server.AdditionalTest
             }
         }
 
-        private static Proxy.MatchServiceClient OpenGeneratedClient(
+        private static Proxy.MatchServiceClientBase OpenGeneratedClient(
             EndpointAddress address, string key, int matchId)
         {
-            Proxy.MatchServiceClient client = new Proxy.MatchServiceClient(
+            Proxy.MatchServiceClientBase client = new Proxy.MatchServiceClientBase(
                 new InstanceContext(new MatchProxyCallback()), CreateBinding(), address);
             try
             {
@@ -128,7 +128,7 @@ namespace DominoAllFives.Server.AdditionalTest
         }
 
         private static void PlayLegalAction(
-            Proxy.MatchServiceClient client, Proxy.MatchView view, int playerId)
+            Proxy.MatchServiceClientBase client, Proxy.MatchView view, int playerId)
         {
             Proxy.PlayerHand hand = client.GetHand(view.MatchId);
             Assert.That(hand.PlayerId, Is.EqualTo(playerId));
@@ -290,8 +290,40 @@ namespace DominoAllFives.Server.AdditionalTest
             }
         }
 
+        [Test]
+        public void Close_OldMatchChannel_PreservesReplacementSessionAndPrivateCallback()
+        {
+            using (CommandSession oldSession = new CommandSession(false))
+            {
+                SessionManager.RemoveSession(oldSession.Key);
+                string currentKey = SessionManager.CreateSession(oldSession.PlayerId);
+                MatchProxyCallback callback = new MatchProxyCallback();
+                Proxy.MatchServiceClientBase currentClient = new Proxy.MatchServiceClientBase(
+                    new InstanceContext(callback), CreateBinding(), oldSession.Client.Endpoint.Address);
+                try
+                {
+                    currentClient.OpenMatchSession(currentKey, oldSession.MatchId);
+                    oldSession.Client.Close();
+                    Proxy.PlayerHand hand = currentClient.GetHand(oldSession.MatchId);
+                    currentClient.LeaveMatch(oldSession.MatchId);
+
+                    bool delivered = SpinWait.SpinUntil(() => !callback.Hands.IsEmpty, 5000);
+                    Proxy.PlayerHand updatedHand;
+                    callback.Hands.TryPeek(out updatedHand);
+                    Assert.That((hand.PlayerId, delivered, updatedHand?.PlayerId,
+                        SessionManager.GetPresence(oldSession.PlayerId)),
+                        Is.EqualTo((oldSession.PlayerId, true, (int?)oldSession.PlayerId, PlayerPresence.Online)));
+                }
+                finally
+                {
+                    currentClient.Abort();
+                    SessionManager.RemoveSession(currentKey);
+                }
+            }
+        }
+
         private static void InvokeCommand(
-            Proxy.MatchServiceClient client,
+            Proxy.MatchServiceClientBase client,
             string operation,
             Proxy.MatchView request)
         {
@@ -326,7 +358,7 @@ namespace DominoAllFives.Server.AdditionalTest
             public int MatchId { get; }
             public int PlayerId { get; }
             public string Key { get; }
-            public Proxy.MatchServiceClient Client { get; }
+            public Proxy.MatchServiceClientBase Client { get; }
             public MatchProxyCallback Callback { get; } = new MatchProxyCallback();
 
             public CommandSession(bool otherPlayer)
@@ -349,7 +381,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 Key = SessionManager.CreateSession(PlayerId);
                 _host = CreateHost();
                 _host.Open();
-                Client = new Proxy.MatchServiceClient(
+                Client = new Proxy.MatchServiceClientBase(
                     new InstanceContext(Callback),
                     CreateBinding(),
                     _host.Description.Endpoints[0].Address);
@@ -397,11 +429,11 @@ namespace DominoAllFives.Server.AdditionalTest
             using (ServiceHost host = CreateHost())
             {
                 host.Open();
-                Proxy.MatchServiceClient[] clients =
-                    new Proxy.MatchServiceClient[callbacks.Length];
+                Proxy.MatchServiceClientBase[] clients =
+                    new Proxy.MatchServiceClientBase[callbacks.Length];
                 for (int index = 0; index < callbacks.Length; index++)
                 {
-                    clients[index] = new Proxy.MatchServiceClient(
+                    clients[index] = new Proxy.MatchServiceClientBase(
                         new InstanceContext(callbacks[index]),
                         CreateBinding(),
                         host.Description.Endpoints[0].Address);
@@ -472,7 +504,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 }
                 finally
                 {
-                    foreach (Proxy.MatchServiceClient client in clients)
+                    foreach (Proxy.MatchServiceClientBase client in clients)
                     {
                         client.Abort();
                     }

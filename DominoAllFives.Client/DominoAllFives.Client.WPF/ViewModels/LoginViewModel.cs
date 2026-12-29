@@ -97,7 +97,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             LoginCommand = new RelayCommand(ExecuteLogin, CanExecuteLogin);
             CancelCommand = new RelayCommand(CancelLogin, CanCancelLogin);
             GoToRegisterCommand = new RelayCommand(_onGoToRegister, CanCancelLogin);
-            GoToRecoverCommand = new RelayCommand(_onGoToRecover, () => false);
+            GoToRecoverCommand = new RelayCommand(_onGoToRecover, CanCancelLogin);
         }
 
         public void Initialize(
@@ -219,6 +219,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             LoginCommand.RaiseCanExecuteChanged();
             CancelCommand.RaiseCanExecuteChanged();
             GoToRegisterCommand.RaiseCanExecuteChanged();
+            GoToRecoverCommand.RaiseCanExecuteChanged();
         }
 
         private bool ValidateInput()
@@ -239,19 +240,20 @@ namespace DominoAllFives.Client.WPF.ViewModels
                             TitleKey = "MessageAuthentication_msgBannedAccountTitle",
                             MessageKey = "MessageAuthentication_msgBannedAccount" });
                     break;
-                case AccountIssue.Suspended:
-                    _dialogService.ShowDialog(
-                        new DialogRequest {
-                            Type = DialogType.Warning,
-                            TitleKey = "MessageAuthentication_msgSuspendedAccountTitle",
-                            MessageKey = "MessageAuthentication_msgSuspendedAccount" });
-                    break;
                 case AccountIssue.InvalidCredentials:
                     _dialogService.ShowDialog(
                         new DialogRequest {
                             Type = DialogType.Warning,
                             TitleKey = "MessageAuthentication_msgInvalidCredentialsTitle",
                             MessageKey = "MessageAuthentication_msgInvalidCredentials" });
+                    break;
+                case AccountIssue.ActiveSession:
+                    _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,
+                        "Global_msgDefaultErrorTitle", "MessageAuthentication_msgSessionActive"));
+                    break;
+                case AccountIssue.LoginTemporarilyBlocked:
+                    _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,
+                        "Global_msgDefaultErrorTitle", "MessageAuthentication_msgLoginTemporarilyBlocked"));
                     break;
                 case null when connectionFailure:
                     _dialogService.ShowDialog(

@@ -118,7 +118,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void LoadProfile()
         {
-            if (!_playerSession.HasServerSession)
+            if (!_playerSession.HasAccountSession)
             {
                 ShowFailure(ProfileIssue.PlayerNotFound);
                 return;
@@ -335,7 +335,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool CanEdit()
         {
             return _profileClient != null && !_isBusy && _isLoaded
-                && _playerSession.HasServerSession;
+                && _playerSession.HasAccountSession;
         }
 
         private bool CanSave()

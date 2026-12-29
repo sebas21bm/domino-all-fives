@@ -21,6 +21,10 @@ namespace DominoAllFives.Contracts.Services
         [OperationContract(IsOneWay = true)]
         void OnLobbyClosed();
 
+        /// <summary>Notifies the expelled client whether its account was permanently banned.</summary>
+        [OperationContract(IsOneWay = true)]
+        void OnPlayerExpelled(bool isBanned);
+
         /// <summary>
         /// Notifies the client that the lobby has entered a match.
         /// </summary>

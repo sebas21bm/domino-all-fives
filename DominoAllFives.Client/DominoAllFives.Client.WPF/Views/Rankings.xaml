@@ -50,7 +50,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="80"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="110"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="55,25,85,0">
@@ -129,7 +129,9 @@
                         </ListBox>
                     </Grid>
 
-                    <Grid Grid.Row="2" Margin="0,0,85,30" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                    <Grid Grid.Row="2" Margin="0,0,85,30" MinHeight="80"
+                          HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                          Visibility="{Binding ShowPersonalRank, Converter={StaticResource BoolToVis}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="150"/>

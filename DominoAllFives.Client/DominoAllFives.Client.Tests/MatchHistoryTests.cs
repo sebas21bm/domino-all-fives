@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Threading;
+using DominoAllFives.Client.WPF.Localization;
+using DominoAllFives.Client.WPF.Models;
+using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
+using DominoAllFives.Client.WPF.ViewModels;
+using DominoAllFivesService;
+using NUnit.Framework;
+
+namespace DominoAllFives.Client.Tests
+{
+    [TestFixture]
+    public sealed class MatchHistoryTests
+    {
+        [Test]
+        public void Retry_AfterInvalidResponse_ShowsEmptyHistoryForSameAccount()
+        {
+            // Arrange
+            PlayerSession session = new PlayerSession();
+            session.Start(1, "Orange", "es-MX", "test-session");
+            HistoryClient client = new HistoryClient();
+            MatchHistoryViewModel model = WpfTestHost.Invoke(() =>
+                new MatchHistoryViewModel(session, client, new MatchWorkerNavigation(),
+                    (key, message) => session.Clear()));
+            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() => model.CanRetry),
+                TimeSpan.FromSeconds(5)), Is.True);
+            string failure = WpfTestHost.Invoke(() => model.Status);
+
+            // Act
+            WpfTestHost.Invoke(() => model.RetryCommand.Execute(null));
+
+            // Assert
+            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
+                model.Status == LanguageManager.Instance["History_msgEmpty"]),
+                TimeSpan.FromSeconds(5)), Is.True);
+            Assert.That(model.Status, Is.Not.EqualTo(failure));
+            Assert.That(model.CanRetry, Is.False);
+            Assert.That(model.MatchHistoryEntries, Is.Empty);
+            Assert.That(client.SessionKeys, Is.EqualTo(new[] { "test-session", "test-session" }));
+        }
+
+        [Test]
+        public void OpenHistory_GuestSession_DoesNotSendRequest()
+        {
+            // Arrange
+            PlayerSession session = new PlayerSession();
+            session.StartGuest(Guid.NewGuid(), "GUEST", "guest-session");
+            HistoryClient client = new HistoryClient();
+
+            // Act
+            MatchHistoryViewModel model = WpfTestHost.Invoke(() =>
+                new MatchHistoryViewModel(session, client, new MatchWorkerNavigation(),
+                    (key, message) => session.Clear()));
+
+            // Assert
+            Assert.That(model.MatchHistoryEntries, Is.Empty);
+            Assert.That(model.CanRetry, Is.False);
+            Assert.That(client.SessionKeys, Is.Empty);
+        }
+
+        [TestCase(false, "Pineapple")]
+        [TestCase(true, "GUEST")]
+        public void DisplayHistory_UsesConfirmedWinnerAndOnlyAccountScores(
+            bool guestWon, string winner)
+        {
+            // Arrange
+            MatchRecord record = new MatchRecord
+            {
+                GuestWon = guestWon,
+                Participants = new List<MatchParticipantRecord>
+                {
+                    new MatchParticipantRecord { Position = 2, Username = "Orange", Score = 60 },
+                    new MatchParticipantRecord
+                    {
+                        Position = guestWon ? 2 : 1,
+                        Username = "Pineapple",
+                        Score = guestWon ? 60 : 105
+                    }
+                }
+            };
+
+            // Act
+            MatchHistoryEntry entry = new MatchHistoryEntry(record, CultureInfo.InvariantCulture);
+
+            // Assert
+            Assert.That(entry.WinnerName, Is.EqualTo(winner));
+            Assert.That(entry.Participants.Count, Is.EqualTo(2));
+            Assert.That(entry.Participants[1].Score, Is.EqualTo(guestWon ? 60 : 105));
+        }
+
+        [TestCase("es-MX")]
+        [TestCase("pt-BR")]
+        [TestCase("en-US")]
+        public void DisplayHistory_UsesLocalCompletionDateWithoutSeconds(string language)
+        {
+            // Arrange
+            CultureInfo culture = CultureInfo.GetCultureInfo(language);
+            DateTime local = new DateTime(2026, 12, 29, 17, 4, 51, DateTimeKind.Local);
+            MatchRecord record = new MatchRecord
+            {
+                PlayedAt = local.ToUniversalTime(),
+                GuestWon = true,
+                Participants = new List<MatchParticipantRecord>()
+            };
+
+            // Act
+            MatchHistoryEntry entry = new MatchHistoryEntry(record, culture);
+
+            // Assert
+            Assert.That(entry.MatchDate, Is.EqualTo(
+                local.ToString("d", culture) + Environment.NewLine + "17:04"));
+        }
+
+        private sealed class HistoryClient : IMatchHistoryClient
+        {
+            public List<string> SessionKeys { get; } = new List<string>();
+
+            public MatchHistory GetMatchHistory(string sessionKey)
+            {
+                SessionKeys.Add(sessionKey);
+                return new MatchHistory
+                {
+                    Matches = SessionKeys.Count == 1 ? null : new List<MatchRecord>()
+                };
+            }
+        }
+    }
+}

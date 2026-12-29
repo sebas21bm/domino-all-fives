@@ -9,6 +9,7 @@ namespace DominoAllFives.Client.WPF.Models
         public int MatchId { get; }
         public int TargetPoints { get; }
         public PlayerSession PlayerSession { get; }
+        public string SessionKey { get; }
         public IReadOnlyDictionary<int, string> PlayerNames { get; }
         public IReadOnlyDictionary<int, ImageSource> PlayerAvatars { get; }
 
@@ -26,6 +27,7 @@ namespace DominoAllFives.Client.WPF.Models
             MatchId = matchId;
             TargetPoints = targetPoints;
             PlayerSession = playerSession ?? throw new ArgumentNullException(nameof(playerSession));
+            SessionKey = PlayerSession.SessionKey;
             PlayerNames = players.Names;
             PlayerAvatars = players.Avatars;
         }

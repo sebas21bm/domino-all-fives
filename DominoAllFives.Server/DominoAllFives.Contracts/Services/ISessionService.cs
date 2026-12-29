@@ -16,7 +16,7 @@ namespace DominoAllFives.Contracts.Services
         /// <param name = "credentials">The account identifier and password to validate.</param>
         /// <returns>The authenticated account and its session token.</returns>
         /// <exception cref="FaultException{AccountIssue}">
-        /// The credentials are invalid or the account is banned or suspended.
+        /// The credentials are invalid or the account is banned.
         /// </exception>
         /// <exception cref="FaultException">
         /// The server cannot authenticate the account because persistence failed.
@@ -24,5 +24,20 @@ namespace DominoAllFives.Contracts.Services
         [OperationContract]
         [FaultContract(typeof(AccountIssue))]
         PlayerAccount LoginWithAccount(Credentials credentials);
+
+        /// <summary>Creates a temporary guest identity and its session.</summary>
+        [OperationContract]
+        [FaultContract(typeof(AccountIssue))]
+        GuestSession LoginAsGuest();
+
+        /// <summary>Extends the lease for a currently active session.</summary>
+        [OperationContract]
+        [FaultContract(typeof(AccountIssue))]
+        void RenewSession(string sessionKey);
+
+        /// <summary>Ends the session identified by the supplied key.</summary>
+        [OperationContract]
+        [FaultContract(typeof(AccountIssue))]
+        void Logout(string sessionKey);
     }
 }

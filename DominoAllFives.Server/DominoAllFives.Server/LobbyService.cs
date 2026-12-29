@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
+using System.Net.Mail;
 using System.ServiceModel;
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
@@ -11,6 +12,7 @@ using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Services;
+using DominoAllFives.Server.Infrastructure;
 using DominoAllFives.Server.Infrastructure.Lobby;
 using DominoAllFives.Server.Logging;
 using Microsoft.Extensions.Logging;
@@ -23,22 +25,26 @@ namespace DominoAllFives.Server
         IncludeExceptionDetailInFaults = false)]
     public sealed class LobbyService : ILobbyService
     {
+        private const int MaximumEmailLength = 254;
+        private static readonly TimeSpan invitationInterval = TimeSpan.FromSeconds(5);
         private static readonly LobbyController controller;
-        private static readonly MatchController matchController;
         private static readonly LobbyCallbackRegistry callbacks;
         private static readonly LobbyEventPublisher publisher;
         private static readonly ILogger<LobbyService> logger;
         private static readonly ProfilePictureStorage pictureStorage;
+        private string _sessionKey;
         private Player _player;
-        private ILobbyCallback _callback;
-        private ICommunicationObject _callbackChannel;
+        private int _invitationLobbyId;
+        private readonly HashSet<string> _invitedAddresses =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private DateTime _lastInvitationAttemptUtc;
 
         static LobbyService()
         {
             LobbyManager lobbyManager = LobbyManager.Instance;
             controller = new LobbyController(lobbyManager);
-            matchController = new MatchController(MatchManager.Instance);
             callbacks = new LobbyCallbackRegistry();
+            SessionManager.SessionEnded += callbacks.RemoveSession;
             publisher = new LobbyEventPublisher(
                 callbacks,
                 LoggerFactoryProvider.CreateLogger<LobbyEventPublisher>());
@@ -49,7 +55,7 @@ namespace DominoAllFives.Server
 
         public void OpenLobbySession(string sessionKey)
         {
-            if (_player != null)
+            if (_sessionKey != null)
             {
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
@@ -59,14 +65,19 @@ namespace DominoAllFives.Server
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
 
+            Player player;
             try
             {
-                _player = controller.GetAuthenticatedPlayer(sessionKey, pictureStorage);
+                player = controller.GetAuthenticatedPlayer(sessionKey, pictureStorage);
             }
             catch (KeyNotFoundException ex)
             {
                 logger.LogDebug(ex, "The lobby session could not resolve the player.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+            catch (AccountRuleException ex) when (ex.Issue == AccountIssue.GuestNotAllowed)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
             }
             catch (SqlException ex)
             {
@@ -86,19 +97,53 @@ namespace DominoAllFives.Server
 
             OperationContext operationContext = OperationContext.Current;
             ILobbyCallback callback = operationContext.GetCallbackChannel<ILobbyCallback>();
-            bool callbackRegistered = callbacks.RegisterCallback(_player.PlayerId, callback);
+            int playerId = player.PlayerId;
+            SessionCallbackRegistration<ILobbyCallback> registration =
+                new SessionCallbackRegistration<ILobbyCallback>(callback, sessionKey);
+            bool callbackRegistered = callbacks.RegisterCallback(playerId, registration);
             if (!callbackRegistered)
             {
-                _player = null;
+                ValidateSession(sessionKey);
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
 
-            _callback = callback;
-            _callbackChannel = callback as ICommunicationObject;
-            if (_callbackChannel != null)
+            ICommunicationObject channel = callback as ICommunicationObject;
+            bool opened = false;
+            try
             {
-                _callbackChannel.Closed += OnCallbackEnded;
-                _callbackChannel.Faulted += OnCallbackEnded;
+                if (channel != null)
+                {
+                    channel.Closed += OnCallbackEnded;
+                    channel.Faulted += OnCallbackEnded;
+                    if (channel.State == CommunicationState.Closed
+                        || channel.State == CommunicationState.Faulted)
+                    {
+                        throw new CommunicationException(
+                            "The lobby callback channel is unavailable.");
+                    }
+                }
+
+                ValidateSession(sessionKey);
+                _player = player;
+                _sessionKey = sessionKey;
+                opened = true;
+            }
+            finally
+            {
+                if (!opened)
+                {
+                    OnCallbackEnded(channel, EventArgs.Empty);
+                }
+            }
+
+            void OnCallbackEnded(object sender, EventArgs eventArgs)
+            {
+                callbacks.RemoveCallback(playerId, registration);
+                if (channel != null)
+                {
+                    channel.Closed -= OnCallbackEnded;
+                    channel.Faulted -= OnCallbackEnded;
+                }
             }
         }
 
@@ -130,6 +175,87 @@ namespace DominoAllFives.Server
             }
         }
 
+        public void SendLobbyInvitation(string recipientEmail)
+        {
+            int playerId = GetPlayer().PlayerId;
+            Lobby lobby;
+            try
+            {
+                lobby = controller.GetLobbyForInvitation(playerId);
+            }
+            catch (LobbyRuleException ex)
+            {
+                throw new FaultException<LobbyIssue>(ex.Issue);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+
+            MailAddress recipient = ParseInvitationAddress(recipientEmail);
+            if (_invitationLobbyId != lobby.LobbyId)
+            {
+                _invitationLobbyId = lobby.LobbyId;
+                _invitedAddresses.Clear();
+            }
+
+            if (_invitedAddresses.Contains(recipient.Address))
+            {
+                return;
+            }
+
+            DateTime nowUtc = DateTime.UtcNow;
+            if (nowUtc - _lastInvitationAttemptUtc < invitationInterval)
+            {
+                throw new FaultException("Please wait before sending another invitation.");
+            }
+
+            _lastInvitationAttemptUtc = nowUtc;
+            try
+            {
+                ValidateSession(_sessionKey);
+                LobbyInvitationEmail.Send(recipient, lobby.LobbyCode);
+                _invitedAddresses.Add(recipient.Address);
+            }
+            catch (SmtpException ex)
+            {
+                logger.LogWarning("Gmail rejected a lobby invitation. SMTP status: {Status}.", ex.StatusCode);
+                throw new FaultException("The invitation email could not be sent.");
+            }
+            catch (FormatException)
+            {
+                logger.LogWarning("The Gmail sender address is invalid.");
+                throw new FaultException("The invitation email could not be sent.");
+            }
+            catch (InvalidOperationException)
+            {
+                logger.LogWarning("The Gmail sender could not be configured for lobby invitations.");
+                throw new FaultException("The invitation email could not be sent.");
+            }
+        }
+
+        private static MailAddress ParseInvitationAddress(string recipientEmail)
+        {
+            string address = recipientEmail?.Trim();
+            if (!string.IsNullOrEmpty(address) && address.Length <= MaximumEmailLength)
+            {
+                try
+                {
+                    MailAddress recipient = new MailAddress(address);
+                    if (string.Equals(recipient.Address, address, StringComparison.Ordinal))
+                    {
+                        return recipient;
+                    }
+                }
+                catch (FormatException)
+                {
+                    throw new FaultException("Enter a valid recipient email address.");
+                }
+            }
+
+            throw new FaultException("Enter a valid recipient email address.");
+        }
+
         public void LeaveLobby()
         {
             try
@@ -151,6 +277,39 @@ namespace DominoAllFives.Server
             }
         }
 
+        public void KickPlayer(int lobbyId, int targetPlayerId)
+        {
+            int hostId = GetPlayer().PlayerId;
+            if (targetPlayerId <= 0)
+            {
+                throw new FaultException<LobbyIssue>(LobbyIssue.PlayerNotInLobby);
+            }
+
+            try
+            {
+                callbacks.TryGetRegistration(targetPlayerId, out var registration);
+                controller.KickPlayer(hostId, lobbyId, targetPlayerId, (lobby, banned) =>
+                {
+                    publisher.PublishPlayerExpelled(targetPlayerId, registration, banned);
+                    publisher.PublishLobbyChanged(lobby);
+                });
+            }
+            catch (LobbyRuleException ex)
+            {
+                throw new FaultException<LobbyIssue>(ex.Issue);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+            catch (Exception ex) when (ex is SqlException || ex is EntityException
+                || ex is DbUpdateException || ex is TimeoutException)
+            {
+                logger.LogError(ex, "The expulsion could not be confirmed.");
+                throw new FaultException("The service could not complete the operation.");
+            }
+        }
+
         public Lobby GetLobby(string lobbyCode)
         {
             GetPlayer();
@@ -169,6 +328,7 @@ namespace DominoAllFives.Server
             Player player = GetPlayer();
             Lobby startingLobby = null;
             bool matchCreated = false;
+            MatchHistoryController history = null;
             try
             {
                 startingLobby = controller.PrepareLobbyForMatch(player.PlayerId);
@@ -178,15 +338,20 @@ namespace DominoAllFives.Server
                     playerIds.Add(participant.PlayerId);
                 }
 
-                matchController.CreateMatch(
+                history = MatchHistoryController.Start(startingLobby, logger);
+                MatchService.CreateMatch(
                     startingLobby.LobbyId,
                     playerIds,
-                    startingLobby.Settings.TargetPoints);
-                matchCreated = true;
-
+                    startingLobby.Settings.TargetPoints, history);
                 Lobby lobby = controller.ConfirmMatchStarted(player.PlayerId);
+                matchCreated = true;
                 publisher.PublishLobbyChanged(lobby);
                 publisher.PublishMatchStarted(lobby, lobby.LobbyId);
+            }
+            catch (Exception ex) when (!matchCreated && MatchHistoryController.IsPersistenceFailure(ex))
+            {
+                logger.LogError(ex, "Match initialization failed for lobby {LobbyId}.", startingLobby?.LobbyId);
+                throw new FaultException("The service could not start the match.");
             }
             catch (LobbyRuleException ex)
             {
@@ -201,6 +366,11 @@ namespace DominoAllFives.Server
             {
                 if (startingLobby != null && !matchCreated)
                 {
+                    if (history != null)
+                    {
+                        MatchManager.Instance.RemoveMatch(startingLobby.LobbyId);
+                        history.Cancel();
+                    }
                     controller.RestoreLobbyAfterMatchStartFailure(player.PlayerId);
                 }
             }
@@ -227,29 +397,16 @@ namespace DominoAllFives.Server
 
         private Player GetPlayer()
         {
-            if (_player == null)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-
+            ValidateSession(_sessionKey);
             return _player;
         }
 
-        private void OnCallbackEnded(object sender, EventArgs eventArgs)
+        private static void ValidateSession(string sessionKey)
         {
-            if (_player != null && _callback != null)
+            if (!SessionManager.IsActive(sessionKey))
             {
-                callbacks.RemoveCallback(_player.PlayerId, _callback);
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
-
-            if (_callbackChannel != null)
-            {
-                _callbackChannel.Closed -= OnCallbackEnded;
-                _callbackChannel.Faulted -= OnCallbackEnded;
-            }
-
-            _callback = null;
-            _callbackChannel = null;
         }
     }
 }

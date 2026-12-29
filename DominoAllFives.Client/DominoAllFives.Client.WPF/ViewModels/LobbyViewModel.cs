@@ -15,19 +15,26 @@ using DominoAllFives.Client.WPF.ViewModels.Base;
 using LobbyService;
 using Microsoft.Extensions.Logging;
 
+using ChatScope = ChatService.ChatScope;
+using DominoAllFives.Client.WPF.Services.Wcf.Services;
+
 namespace DominoAllFives.Client.WPF.ViewModels
 {
     public sealed class LobbyViewModel : ViewModelBase, IDisposable
     {
         private const int MinimumPlayersToStart = 2;
         private readonly PlayerSession _playerSession;
+        private readonly string _sessionKey;
         private IFrameNavigationService _navigation;
         private ILobbyClient _client;
         private ProfilePictureImageService _pictureService;
         private IDialogService _dialogService;
         private ILogger<LobbyViewModel> _logger;
+        private SessionLifecycle _sessionLifecycle;
         private bool _isBusy;
+        private bool _expelled;
         private bool _disposed;
+        private bool _viewingProfile;
         private string _roomCode = string.Empty;
         private bool _isHost;
         private bool _isModalVisible;
@@ -101,8 +108,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public ObservableCollection<LobbyPlayerRecord> Players { get; } =
             new ObservableCollection<LobbyPlayerRecord>();
+
+        public ChatViewModel Chat { get; private set; }
+
         public RelayCommand GoBackCommand { get; }
-        public RelayCommand InviteFriendsCommand { get; }
+        public RelayCommand InviteByEmailCommand { get; }
         public RelayCommand StartGameCommand { get; }
         public RelayCommand ViewProfileCommand { get; }
         public RelayCommand KickPlayerCommand { get; }
@@ -111,11 +121,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             _logger = LoggerFactoryProvider.CreateLogger<LobbyViewModel>();
             _playerSession = playerSession;
+            _sessionKey = playerSession.SessionKey;
             GoBackCommand = new RelayCommand(Leave, CanLeave);
-            InviteFriendsCommand = new RelayCommand(DoNothing, CannotExecute);
+            InviteByEmailCommand = new RelayCommand(OpenInvitationDialog, CanInviteByEmail);
             StartGameCommand = new RelayCommand(StartGame, CanStartGame);
-            ViewProfileCommand = new RelayCommand(DoNothing, CannotExecute);
-            KickPlayerCommand = new RelayCommand(DoNothing, CannotExecute);
+            ViewProfileCommand = new RelayCommand(ViewPlayerProfile, CanViewPlayerProfile);
+            KickPlayerCommand = new RelayCommand(ConfirmKick, CanKick);
         }
 
         public void Initialize(
@@ -128,16 +139,30 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client = lobbyService;
             _pictureService = pictureService;
             _dialogService = dialogService;
-            if (!_client.IsActive)
+            if (_client.CurrentLobby == null)
             {
                 throw new InvalidOperationException("No active lobby session.");
             }
 
             _client.LobbyChanged += OnLobbyChanged;
             _client.LobbyClosed += OnLobbyClosed;
+            _client.PlayerExpelled += OnPlayerExpelled;
             _client.MatchStarted += OnMatchStarted;
             ApplyLobby(_client.CurrentLobby);
-            if (_client.WasClosed)
+
+            Chat = new ChatViewModel(
+                ChatScope.Lobby,
+                _client.CurrentLobby.LobbyId,
+                _playerSession,
+                new ChatClient());
+            OnPropertyChanged(nameof(Chat));
+            Chat.Initialize();
+
+            if (_client.ExpulsionBan is bool banned)
+            {
+                Application.Current.Dispatcher.BeginInvoke(new Action(() => HandleExpulsion(banned)));
+            }
+            else if (_client.WasClosed)
             {
                 OnLobbyClosed();
             }
@@ -159,8 +184,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 _client.LobbyChanged -= OnLobbyChanged;
                 _client.LobbyClosed -= OnLobbyClosed;
+                _client.PlayerExpelled -= OnPlayerExpelled;
                 _client.MatchStarted -= OnMatchStarted;
             }
+
+            Chat?.Dispose();
+
         }
 
         public void ConfigureLogger(ILogger<LobbyViewModel> logger)
@@ -168,13 +197,126 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _logger = logger;
         }
 
-        private void DoNothing()
+        internal void ConfigureSessionLifecycle(SessionLifecycle sessionLifecycle)
         {
+            _sessionLifecycle = sessionLifecycle;
         }
 
-        private bool CannotExecute()
+        private bool CanKick(object parameter)
         {
-            return false;
+            return CanInviteByEmail()
+                && parameter is LobbyPlayerRecord player && !player.IsCurrentPlayer
+                && Players.Contains(player);
+        }
+
+        private void ConfirmKick(object parameter)
+        {
+            if (!CanKick(parameter) || !(parameter is LobbyPlayerRecord player))
+            {
+                return;
+            }
+
+            int lobbyId = _client.CurrentLobby.LobbyId;
+            SetBusy(true);
+            _dialogService.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Confirmation,
+                TitleKey = "Lobby_btnKick",
+                MessageKey = "Lobby_msgConfirmKick",
+                MessageArguments = new object[] { player.Username },
+                OnAccept = () => BeginKick(lobbyId, player.PlayerId),
+                OnCancel = () => SetBusy(false)
+            });
+        }
+
+        private void BeginKick(int lobbyId, int playerId)
+        {
+            if (_disposed || _expelled)
+            {
+                return;
+            }
+
+            BackgroundWork.Start(new BackgroundJob<int, bool>(
+                targetId =>
+                {
+                    _client.KickPlayer(lobbyId, targetId);
+                    return true;
+                },
+                playerId,
+                (result, targetId) => SetBusy(false),
+                (error, targetId) =>
+                {
+                    SetBusy(false);
+                    HandleOperationFailure(error, "Lobby_msgKickFailed");
+                }));
+        }
+
+        private void OnPlayerExpelled(bool banned)
+        {
+            Dispatch(HandleExpulsion, banned);
+        }
+
+        private void HandleExpulsion(bool banned)
+        {
+            if (_disposed || _expelled || _playerSession.SessionKey != _sessionKey)
+            {
+                return;
+            }
+
+            _expelled = true;
+            if (banned)
+            {
+                _sessionLifecycle.EndSession(_sessionKey, "Lobby_msgBanned");
+                return;
+            }
+
+            SetBusy(true);
+            BackgroundWork.Start(new BackgroundJob<object, bool>(
+                ResetLobbyOnWorker, null,
+                (result, state) => ReturnAfterExpulsion(),
+                (error, state) =>
+                {
+                    _logger.LogWarning(error, "The lobby channel could not be reset after expulsion.");
+                    ReturnAfterExpulsion();
+                }));
+        }
+
+        private void ReturnAfterExpulsion()
+        {
+            if (_disposed || _playerSession.SessionKey != _sessionKey)
+            {
+                return;
+            }
+
+            _navigation.NavigateAsRoot<MainMenuViewModel>();
+            _dialogService.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Warning,
+                TitleKey = "Lobby_btnKick",
+                MessageKey = "Lobby_msgExpelled"
+            });
+        }
+
+        internal void ReturnFromProfile()
+        {
+            _viewingProfile = false;
+            ViewProfileCommand.RaiseCanExecuteChanged();
+        }
+
+        private bool CanViewPlayerProfile(object parameter)
+        {
+            return !_disposed && !_isBusy && !_viewingProfile && _playerSession.HasAccountSession
+                && _playerSession.SessionKey == _sessionKey
+                && parameter is LobbyPlayerRecord player && !player.IsCurrentPlayer;
+        }
+
+        private void ViewPlayerProfile(object parameter)
+        {
+            if (CanViewPlayerProfile(parameter) && parameter is LobbyPlayerRecord player)
+            {
+                _viewingProfile = true;
+                _navigation.NavigateTo<PlayerProfileViewModel>(player.PlayerId);
+            }
         }
 
         private bool CanLeave()
@@ -184,7 +326,67 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanStartGame()
         {
-            return !_isBusy && !_disposed && IsHost && Players.Count >= MinimumPlayersToStart;
+            return !_isBusy && !_disposed && IsHost && Players.Count >= MinimumPlayersToStart
+                && _client?.CurrentLobby?.State == LobbyState.Waiting;
+        }
+
+        private bool CanInviteByEmail()
+        {
+            return !_isBusy && !_disposed && _playerSession.IsAuthenticated
+                && IsHost && _client?.CurrentLobby?.State == LobbyState.Waiting;
+        }
+
+        private void OpenInvitationDialog()
+        {
+            if (!CanInviteByEmail())
+            {
+                return;
+            }
+
+            CurrentModal = new InviteByEmailViewModel(CloseInvitationDialog, SendInvitation);
+            IsModalVisible = true;
+        }
+
+        private void CloseInvitationDialog()
+        {
+            CurrentModal = null;
+            IsModalVisible = false;
+        }
+
+        private void SendInvitation(string recipientEmail)
+        {
+            SetBusy(true);
+            InviteByEmailViewModel modal = (InviteByEmailViewModel)CurrentModal;
+            modal.SetStatus("InviteByEmail_msgSending");
+            BackgroundJob<string, bool> job = new BackgroundJob<string, bool>(SendInvitationOnWorker,
+                recipientEmail, OnInvitationSent, OnInvitationSendFailed);
+            BackgroundWork.Start(job);
+        }
+
+        private bool SendInvitationOnWorker(string recipientEmail)
+        {
+            _client.SendLobbyInvitation(recipientEmail);
+            return true;
+        }
+
+        private void OnInvitationSent(bool sent, string recipientEmail)
+        {
+            if (!_disposed && CurrentModal is InviteByEmailViewModel modal)
+            {
+                modal.RecipientEmail = string.Empty;
+                modal.SetStatus("InviteByEmail_msgSent");
+                SetBusy(false);
+            }
+        }
+
+        private void OnInvitationSendFailed(Exception error, string recipientEmail)
+        {
+            _logger.LogWarning("The lobby invitation operation failed ({ErrorType}).", error.GetType().Name);
+            if (!_disposed && CurrentModal is InviteByEmailViewModel modal)
+            {
+                modal.SetStatus("InviteByEmail_msgSendFailed");
+                SetBusy(false);
+            }
         }
 
         private void OnLobbyChanged(Lobby lobby)
@@ -281,13 +483,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void OnMatchReady(bool result, MatchNavigation context)
         {
-            _navigation.NavigateTo<MatchViewModel>(context);
+            if (_playerSession.SessionKey == _sessionKey)
+            {
+                _navigation.NavigateTo<MatchViewModel>(context);
+            }
         }
 
         private void OnMatchResetFailed(Exception ex, MatchNavigation context)
         {
             _logger.LogError(ex, "The lobby channel could not be reset before the match.");
-            _navigation.NavigateTo<MatchViewModel>(context);
+            OnMatchReady(false, context);
         }
 
         private void ApplyLobby(Lobby lobby)
@@ -352,7 +557,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void OnStartMatchFailed(Exception error, object state)
         {
             SetBusy(false);
-            HandleOperationFailure(error);
+            HandleOperationFailure(error, error is FaultException<LobbyIssue>
+                ? "Lobby_msgCannotStart" : "Lobby_msgStartServerFailure");
         }
 
         private bool LeaveLobbyOnWorker(object state)
@@ -371,22 +577,47 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             SetBusy(false);
             _logger.LogError(error, "Lobby could not be left cleanly.");
+            if (error is FaultException<LobbyIssue> fault
+                && (fault.Detail == LobbyIssue.LobbyUnavailable || fault.Detail == LobbyIssue.PlayerNotInLobby))
+            {
+                if (!_client.WasClosed)
+                {
+                    HandleOperationFailure(error, "Lobby_msgOperationFailed");
+                }
+
+                return;
+            }
+
             NavigateBackIfAvailable();
         }
 
         private void NavigateBackIfAvailable()
         {
-            if (!_disposed)
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (_viewingProfile)
+            {
+                _navigation.NavigateAsRoot<MainMenuViewModel>();
+            }
+            else
             {
                 _navigation.GoBack();
             }
         }
 
-        private void HandleOperationFailure(Exception error)
+        private void HandleOperationFailure(Exception error, string messageKey = null)
         {
+            if (_disposed)
+            {
+                return;
+            }
+
             _logger.LogError(error, "Lobby operation failed.");
-            string key = error is FaultException<LobbyIssue>
-                ? "Lobby_msgCannotStart" : "Lobby_msgOperationFailed";
+            string key = messageKey ?? (error is FaultException<LobbyIssue>
+                ? "Lobby_msgCannotStart" : "Lobby_msgOperationFailed");
             _dialogService.ShowDialog(new DialogRequest { Type = DialogType.Warning, TitleKey =
                 "Global_msgDefaultErrorTitle", MessageKey = key });
         }
@@ -419,6 +650,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void SetBusy(bool value)
         {
             _isBusy = value;
+            (CurrentModal as InviteByEmailViewModel)?.SetBusy(value);
             RaiseCommands();
         }
 
@@ -426,6 +658,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             GoBackCommand.RaiseCanExecuteChanged();
             StartGameCommand.RaiseCanExecuteChanged();
+            InviteByEmailCommand.RaiseCanExecuteChanged();
+            ViewProfileCommand.RaiseCanExecuteChanged();
+            KickPlayerCommand.RaiseCanExecuteChanged();
         }
     }
 }

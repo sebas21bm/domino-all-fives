@@ -362,11 +362,9 @@ namespace DominoAllFives.Client.Tests
                     Assert.That(model.Hand[0].TileId, Is.EqualTo(1));
                 }
 
-                Assert.That(SpinWait.SpinUntil(() =>
-                {
-                    Pump();
-                    return !model.IsRoundSummaryVisible;
-                }, TimeSpan.FromSeconds(8)), Is.True);
+                Assert.That(model.ContinueRoundCommand.CanExecute(null), Is.True);
+                model.ContinueRoundCommand.Execute(null);
+                Assert.That(model.IsRoundSummaryVisible, Is.False);
                 Assert.That(model.IsMatchResultVisible, Is.EqualTo(winsMatch));
                 Assert.That(model.BoardTiles, Is.Empty);
                 if (winsMatch)
@@ -408,6 +406,51 @@ namespace DominoAllFives.Client.Tests
             }
         }
 
+        [TestCase(MatchSaveStatus.Saved, null)]
+        [TestCase(MatchSaveStatus.Failed, "Match_msgSaveFailed")]
+        [TestCase(MatchSaveStatus.Unconfirmed, "Match_msgSaveUnconfirmed")]
+        [TestCase(MatchSaveStatus.InvalidResult, "Match_msgInvalidResult")]
+        public void FinalSave_SameVersion_ShowsResolvedResultOnce(MatchSaveStatus status, string key)
+        {
+            Client client = new Client();
+            SaveDialogs dialogs = new SaveDialogs();
+            using (MatchViewModel model = CreateModel(client, dialogs))
+            {
+                MatchView pending = View(2);
+                pending.Phase = MatchStatus.Completed;
+                pending.Result = FinalResult(2, pending.Phase);
+                pending.Result.SaveStatus = MatchSaveStatus.Pending;
+                client.Emit(pending, Hand(2));
+                Pump();
+                Assert.That(model.IsSaving, Is.True);
+                Assert.That(model.IsMatchResultVisible, Is.False);
+                Assert.That(dialogs.Messages, Is.Empty);
+
+                MatchView final = View(2);
+                final.Phase = MatchStatus.Completed;
+                final.Result = FinalResult(2, final.Phase);
+                final.Result.SaveStatus = status;
+                client.Emit(final, Hand(2));
+                client.Emit(final, Hand(2));
+                Pump();
+
+                Assert.That(model.IsSaving, Is.False);
+                Assert.That(model.IsMatchResultVisible, Is.True);
+                Assert.That(dialogs.Messages.Count, Is.EqualTo(key == null ? 0 : 1));
+                Assert.That(dialogs.Messages.SingleOrDefault(), Is.EqualTo(key));
+            }
+        }
+
+        private sealed class SaveDialogs : IDialogService
+        {
+            public List<string> Messages { get; } = new List<string>();
+
+            public void ShowDialog(DialogRequest request)
+            {
+                Messages.Add(request.MessageKey);
+            }
+        }
+
         private static RoundResult ClosedRound(long version, int? winnerId)
         {
             return new RoundResult
@@ -438,7 +481,7 @@ namespace DominoAllFives.Client.Tests
             return DominoAllFives.Client.WPF.Localization.Resources.ResourceManager.GetString(key);
         }
 
-        private static MatchViewModel CreateModel(Client client)
+        private static MatchViewModel CreateModel(Client client, IDialogService dialogs = null)
         {
             PlayerSession session = new PlayerSession();
             session.Start(1, "Alice", "es-MX", "test-session");
@@ -451,7 +494,7 @@ namespace DominoAllFives.Client.Tests
                 playerNames,
                 new Dictionary<int, ImageSource>());
             MatchNavigation context = new MatchNavigation(1, 150, session, players);
-            return new MatchViewModel(new Navigation(), context, client);
+            return new MatchViewModel(new Navigation(), context, client, dialogs);
         }
 
         private static MatchView View(long version)

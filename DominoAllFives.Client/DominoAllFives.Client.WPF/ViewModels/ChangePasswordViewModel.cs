@@ -70,7 +70,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanSubmit()
         {
-            return _accountClient != null && !_isBusy && _playerSession.HasServerSession;
+            return _accountClient != null && !_isBusy && _playerSession.HasAccountSession;
         }
 
         private void Cancel()
@@ -167,6 +167,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
             SetBusy(false);
             if (_playerSession.SessionKey != sessionKey)
             {
+                return;
+            }
+
+            if (FailureDialogs.IsConnectionFailure(error))
+            {
+                DialogRequest outcome = FailureDialogs.Create(DialogType.Warning,
+                    "Global_msgConnectionErrorTitle", "MessageAccount_msgPasswordChangeOutcomeUnknown");
+                outcome.OnAccept = _onCancel;
+                outcome.OnCancel = _onCancel;
+                _dialogService.ShowDialog(outcome);
                 return;
             }
 

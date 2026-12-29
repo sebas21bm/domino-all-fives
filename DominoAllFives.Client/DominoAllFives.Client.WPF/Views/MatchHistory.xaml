@@ -60,16 +60,16 @@
                     <Border Grid.Row="1" BorderBrush="{StaticResource CreamLightBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,15" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="300"/>
-                                <ColumnDefinition Width="480"/>
-                                <ColumnDefinition Width="400"/>
+                                <ColumnDefinition Width="280"/>
+                                <ColumnDefinition Width="380"/>
+                                <ColumnDefinition Width="370"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Column="0" Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblDate]}" Style="{StaticResource SectionTitleText}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="20" HorizontalAlignment="Left"/>
-                            <TextBlock Grid.Column="1" Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblPlayers]}" Style="{StaticResource SectionTitleText}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="20" HorizontalAlignment="Left"/>
-                            <TextBlock Grid.Column="2" Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblFinalScores]}" Style="{StaticResource SectionTitleText}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="20" HorizontalAlignment="Left"/>
-                            <TextBlock Grid.Column="3" Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblWinner]}" Style="{StaticResource SectionTitleText}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="20" HorizontalAlignment="Left"/>
+                            <TextBlock Grid.Column="0" Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblDate]}" Style="{StaticResource SectionTitleText}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="17" HorizontalAlignment="Left"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblPlayers]}" Style="{StaticResource SectionTitleText}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="17" HorizontalAlignment="Left"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblFinalScores]}" Style="{StaticResource SectionTitleText}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="17" HorizontalAlignment="Left"/>
+                            <TextBlock Grid.Column="3" Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblWinner]}" Style="{StaticResource SectionTitleText}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="17" HorizontalAlignment="Left"/>
                         </Grid>
                     </Border>
 
@@ -80,37 +80,48 @@
                                     <Border BorderBrush="{StaticResource CreamLightBrush}" BorderThickness="0,0,0,1" Padding="0,22,0,22" Opacity="0.9">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="300"/>
-                                                <ColumnDefinition Width="480"/>
-                                                <ColumnDefinition Width="400"/>
+                                                <ColumnDefinition Width="280"/>
+                                                <ColumnDefinition Width="380"/>
+                                                <ColumnDefinition Width="370"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
                                             <TextBlock Grid.Column="0" Text="{Binding MatchDate}" VerticalAlignment="Center" FontSize="22" Foreground="{StaticResource CreamLightBrush}" HorizontalAlignment="Left"/>
 
-                                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Participants}" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                            <ItemsControl Grid.Column="1" Grid.ColumnSpan="2"
+                                                          ItemsSource="{Binding Participants}">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <TextBlock Text="{Binding}" FontSize="20" Foreground="{StaticResource CreamLightBrush}" Margin="0,3,0,3"/>
+                                                        <Grid Margin="0,5" TextElement.FontSize="19"
+                                                              TextElement.Foreground="{StaticResource CreamLightBrush}">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="380"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding Username}" Margin="0,0,20,0"
+                                                                       TextWrapping="Wrap"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Score}"/>
+                                                        </Grid>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-
-                                            <ItemsControl Grid.Column="2" ItemsSource="{Binding FinalScores}" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <TextBlock Text="{Binding}" FontSize="20" Foreground="{StaticResource CreamLightBrush}" Margin="0,3,0,3"/>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-
-                                            <TextBlock Grid.Column="3" Text="{Binding WinnerName}" VerticalAlignment="Center" FontSize="24" Foreground="{StaticResource CreamLightBrush}" FontWeight="Bold" HorizontalAlignment="Left"/>
+                                            <TextBlock Grid.Column="3" TextWrapping="Wrap" Text="{Binding WinnerName}" VerticalAlignment="Center" FontSize="18" Foreground="{StaticResource CreamLightBrush}" FontWeight="Bold" HorizontalAlignment="Left"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                    <StackPanel Grid.Row="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Status}" TextAlignment="Center"
+                                   TextWrapping="Wrap" FontSize="20" Margin="20"
+                                   Foreground="{StaticResource CreamLightBrush}"/>
+                        <Button x:Name="btnRetry" Command="{Binding RetryCommand}"
+                                HorizontalAlignment="Center" Style="{StaticResource OutlineButton}"
+                                Padding="24,16" FontSize="17"
+                                Visibility="{Binding CanRetry, Converter={StaticResource BoolToVis}}"
+                                Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[History_btnRetry]}"/>
+                    </StackPanel>
                 </Grid>
             </Grid>
         </Viewbox>

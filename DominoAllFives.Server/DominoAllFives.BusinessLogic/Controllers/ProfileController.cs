@@ -1,4 +1,5 @@
 using System;
+using System.Data.Entity;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.BusinessLogic.Validation;
@@ -127,9 +128,18 @@ namespace DominoAllFives.BusinessLogic.Controllers
             ProfileUpdate update = new ProfileUpdate(playerId, username, replacePicture, picture);
             try
             {
+                string previousPictureFileName;
                 using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+                using (DbContextTransaction transaction = context.Database.BeginTransaction())
                 {
-                    UpdateStoredProfile(context, update);
+                    previousPictureFileName = UpdateStoredProfile(context, update);
+                    transaction.Commit();
+                    update.ChangesCommitted = true;
+                }
+
+                if (update.ReplacePicture)
+                {
+                    _profilePictureStorage.TryDeleteProfilePicture(previousPictureFileName);
                 }
             }
             finally
@@ -141,12 +151,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
         }
 
-        private void UpdateStoredProfile(
+        private string UpdateStoredProfile(
             DominoAllFivesEntities context,
             ProfileUpdate update)
         {
-            IPlayerRepository repository = new PlayerRepository(context);
-            Player player = repository.GetById(update.PlayerId);
+            PlayerRepository repository = new PlayerRepository(context);
+            Player player = repository.GetByIdForUpdate(update.PlayerId);
             if (player == null || player.IsDeleted)
             {
                 throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
@@ -168,11 +178,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
             ApplyStoredValues(repository, player, update);
 
             context.SaveChanges();
-            update.ChangesCommitted = true;
-            if (update.ReplacePicture)
-            {
-                _profilePictureStorage.TryDeleteProfilePicture(previousPictureFileName);
-            }
+            return previousPictureFileName;
         }
 
         private static void ValidateRequestedChanges(

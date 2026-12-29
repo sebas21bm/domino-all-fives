@@ -1,4 +1,9 @@
+using System;
+using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Data.SqlClient;
 using DominoAllFives.BusinessLogic.Exceptions;
+using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.BusinessLogic.Security;
 using DominoAllFives.BusinessLogic.Validation;
 using DominoAllFives.Contracts.Domain;
@@ -13,23 +18,52 @@ namespace DominoAllFives.BusinessLogic.Controllers
     /// <summary>Creates player accounts and their initial statistics.</summary>
     public class RegistrationController
     {
+        internal const string VerificationPurpose = "Registration";
+
+        /// <summary>Reserves a send, submits it to SMTP and activates it after acceptance.</summary>
+        public int SendRegistrationCode(AccountRegistration registrationData, Guid verificationContext)
+        {
+            RegistrationValidator.Validate(registrationData);
+            EmailVerification.ValidateContext(verificationContext);
+            // Check mail configuration before opening a database connection.
+            return EmailVerification.Send(registrationData.Email, VerificationPurpose,
+                registrationData.PreferredLanguageId, verificationContext, beforeReserve: () =>
+                {
+                    using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+                    {
+                        ValidateAvailability(registrationData, new PlayerRepository(context));
+                    }
+                });
+        }
+
         /// <summary>
-        /// Validates registration and persists the account and statistics together.
+        /// Validates registration, persists the account and statistics and opens the session.
         /// </summary>
         /// <param name = "registrationData">The information required to create the account.</param>
-        /// <returns>The created account without a session key.</returns>
+        /// <param name = "verificationContext">The identifier used to request the code.</param>
+        /// <param name = "verificationCode">The code received by the player.</param>
+        /// <returns>The created account with its server session key.</returns>
         /// <exception cref = "System.ArgumentNullException">
         /// The registration data is null.
         /// </exception>
         /// <exception cref = "RegistrationRuleException">
         /// Registration violates an account rule.
         /// </exception>
-        public PlayerAccount Register(AccountRegistration registrationData)
+        public PlayerAccount Register(
+            AccountRegistration registrationData, Guid verificationContext, string verificationCode)
         {
             RegistrationValidator.Validate(registrationData);
+            EmailVerification.ValidateContext(verificationContext);
 
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
+                VerificationCodeRepository codes = new VerificationCodeRepository(context);
+                VerificationCode challenge = codes.FindForUpdate(
+                    registrationData.Email, VerificationPurpose);
+                EmailVerification.VerifyChallenge(context, transaction, challenge, registrationData.Email,
+                    VerificationPurpose, verificationContext, verificationCode);
+
                 IPlayerRepository playerRepository = new PlayerRepository(context);
                 IPlayerStatsRepository playerStatsRepository = new PlayerStatsRepository(context);
                 ValidateAvailability(registrationData, playerRepository);
@@ -44,17 +78,58 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 };
                 playerRepository.Add(player);
                 playerStatsRepository.Add(playerStats);
-                context.SaveChanges();
+                challenge.IsUsed = true;
+                challenge.Player = player;
+                SaveRegistration(context);
 
                 AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
                     player.IsDeleted,
-                    player.IsBanned,
-                    player.SuspensionUntil);
-                return PlayerAccount.FromStoredAccount(
+                    player.IsBanned);
+                PlayerAccount account = PlayerAccount.FromStoredAccount(
                     player.IdPlayer,
                     player.Username,
                     player.PreferredLanguageId,
                     accessStatus);
+                // Reserve the session while the new account is still locked by the insert.
+                string sessionKey = SessionManager.CreateSession(player.IdPlayer);
+                bool committed = false;
+                try
+                {
+                    account.SetSessionKey(sessionKey);
+                    transaction.Commit();
+                    committed = true;
+                    return account;
+                }
+                finally
+                {
+                    if (!committed)
+                    {
+                        SessionManager.RemoveSession(sessionKey);
+                    }
+                }
+            }
+        }
+
+        private static void SaveRegistration(DominoAllFivesEntities context)
+        {
+            try
+            {
+                context.SaveChanges();
+            }
+            catch (DbUpdateException ex) when (ex.GetBaseException() is SqlException sql
+                && (sql.Number == 2601 || sql.Number == 2627))
+            {
+                if (sql.Message.IndexOf("'UQ_Player_Username'", StringComparison.Ordinal) >= 0)
+                {
+                    throw new RegistrationRuleException(RegistrationIssue.UsernameAlreadyExists);
+                }
+
+                if (sql.Message.IndexOf("'UQ_Player_Email_Active'", StringComparison.Ordinal) >= 0)
+                {
+                    throw new RegistrationRuleException(RegistrationIssue.EmailAlreadyExists);
+                }
+
+                throw;
             }
         }
 
@@ -82,8 +157,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 PasswordHash = PasswordHasher.HashPassword(registrationData.Password),
                 ProfilePicture = null,
                 IsGuest = false,
-                SuspensionUntil = null,
                 IsBanned = false,
+                ExpulsionCount = 0,
                 PreferredLanguageId = registrationData.PreferredLanguageId,
                 IsDeleted = false,
                 DeletedAt = null

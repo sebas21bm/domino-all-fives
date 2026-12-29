@@ -58,7 +58,8 @@ namespace DominoAllFives.Client.Tests
 
         [TestCase(AccountIssue.InvalidCredentials, "MessageAuthentication_msgInvalidCredentials")]
         [TestCase(AccountIssue.Banned, "MessageAuthentication_msgBannedAccount")]
-        [TestCase(AccountIssue.Suspended, "MessageAuthentication_msgSuspendedAccount")]
+        [TestCase(AccountIssue.ActiveSession, "MessageAuthentication_msgSessionActive")]
+        [TestCase(AccountIssue.LoginTemporarilyBlocked, "MessageAuthentication_msgLoginTemporarilyBlocked")]
         public void Login_BusinessFault_ShowsLocalizedWarning(AccountIssue issue, string messageKey)
         {
             // Arrange
@@ -249,6 +250,21 @@ namespace DominoAllFives.Client.Tests
                 }
 
                 return Account;
+            }
+
+            public GuestSession LoginAsGuest()
+            {
+                throw new NotSupportedException();
+            }
+
+            public void RenewSession(string sessionKey)
+            {
+                throw new NotSupportedException();
+            }
+
+            public void Logout(string sessionKey)
+            {
+                throw new NotSupportedException();
             }
         }
 

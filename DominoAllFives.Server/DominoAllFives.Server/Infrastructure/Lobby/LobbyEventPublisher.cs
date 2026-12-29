@@ -43,6 +43,26 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
             Publish(lobby, LobbyCallbackEvent.MatchStarted, matchId);
         }
 
+        public void PublishPlayerExpelled(
+            int playerId, SessionCallbackRegistration<ILobbyCallback> registration, bool banned)
+        {
+            if (registration == null)
+            {
+                return;
+            }
+
+            _callbacks.RemoveCallback(playerId, registration);
+            try
+            {
+                registration.Callback.OnPlayerExpelled(banned);
+            }
+            catch (Exception ex) when (ex is CommunicationException
+                || ex is TimeoutException || ex is ObjectDisposedException)
+            {
+                _logger.LogDebug(ex, "Expulsion callback failed for player {PlayerId}.", playerId);
+            }
+        }
+
         private void Publish(LobbyModel lobby, LobbyCallbackEvent callbackEvent, int matchId)
         {
             if (lobby == null)
@@ -52,27 +72,27 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
 
             foreach (Player player in lobby.Participants)
             {
-                ILobbyCallback callback;
-                if (!_callbacks.TryGetCallback(player.PlayerId, out callback))
+                SessionCallbackRegistration<ILobbyCallback> registration;
+                if (!_callbacks.TryGetRegistration(player.PlayerId, out registration))
                 {
                     continue;
                 }
 
                 try
                 {
-                    NotifyCallback(callback, callbackEvent, lobby, matchId);
+                    NotifyCallback(registration.Callback, callbackEvent, lobby, matchId);
                 }
                 catch (CommunicationException ex)
                 {
-                    RemoveFailedCallback(player.PlayerId, callback, ex);
+                    RemoveFailedCallback(player.PlayerId, registration, ex);
                 }
                 catch (TimeoutException ex)
                 {
-                    RemoveFailedCallback(player.PlayerId, callback, ex);
+                    RemoveFailedCallback(player.PlayerId, registration, ex);
                 }
                 catch (ObjectDisposedException ex)
                 {
-                    RemoveFailedCallback(player.PlayerId, callback, ex);
+                    RemoveFailedCallback(player.PlayerId, registration, ex);
                 }
             }
         }
@@ -101,10 +121,10 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
 
         private void RemoveFailedCallback(
             int playerId,
-            ILobbyCallback callback,
+            SessionCallbackRegistration<ILobbyCallback> registration,
             Exception ex)
         {
-            _callbacks.RemoveCallback(playerId, callback);
+            _callbacks.RemoveCallback(playerId, registration);
             _logger.LogDebug(
                 ex,
                 "Lobby callback failed for player {PlayerId}.",

@@ -1,4 +1,4 @@
-﻿<Page x:Class="DominoAllFives.Client.WPF.Views.PlayerProfile"
+<Page x:Class="DominoAllFives.Client.WPF.Views.PlayerProfile"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -9,6 +9,10 @@
       Title="Domino All Fives"
       UseLayoutRounding="True"
       SnapsToDevicePixels="True">
+
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Page.Resources>
 
     <Grid Background="{StaticResource DarkBgBrush}">
 
@@ -62,6 +66,14 @@
                                Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Profile_lblTitle]}"
                                Style="{StaticResource PageTitleText}"/>
 
+                    <TextBlock Canvas.Left="108" Canvas.Top="710" Width="375"
+                               Text="{Binding StatusMessage}" Style="{StaticResource TextGray}"
+                               TextWrapping="Wrap" FontSize="14"/>
+                    <Button x:Name="btnRefreshProfile" Canvas.Left="108" Canvas.Top="750"
+                            MinHeight="44" Padding="18,12"
+                            Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Friends_btnRefresh]}"
+                            Command="{Binding ReloadCommand}" Style="{StaticResource OutlineButton}"/>
+
                     <Ellipse Canvas.Left="617"
                              Canvas.Top="405"
                              Width="330"
@@ -78,7 +90,8 @@
 
                     </Ellipse>
 
-                    <Grid Canvas.Left="598"
+                    <Grid Visibility="{Binding HasProfile, Converter={StaticResource BoolToVis}}"
+                          Canvas.Left="598"
                           Canvas.Top="69"
                           Width="370"
                           Height="370">
@@ -119,12 +132,14 @@
                                TextAlignment="Center"
                                TextTrimming="CharacterEllipsis"/>
 
-                    <Border Canvas.Left="545"
+                    <Border Visibility="{Binding HasProfile, Converter={StaticResource BoolToVis}}"
+                            Canvas.Left="545"
                             Canvas.Top="600"
                             Width="480"
                             Style="{StaticResource HorizontalDividerStyle}"/>
 
-                    <Grid Canvas.Left="538"
+                    <Grid Visibility="{Binding HasProfile, Converter={StaticResource BoolToVis}}"
+                          Canvas.Left="538"
                           Canvas.Top="632"
                           Width="495"
                           Height="155">
@@ -195,7 +210,8 @@
                             Padding="24,16"
                             Content="{Binding FriendshipActionText}"
                             Command="{Binding FriendshipActionCommand}"
-                            Style="{Binding FriendshipButtonStyle, FallbackValue={StaticResource PrimaryButton}}"
+                            Visibility="{Binding HasRelationship, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource PrimaryButton}"
                             FontSize="17"/>
 
                 </Canvas>

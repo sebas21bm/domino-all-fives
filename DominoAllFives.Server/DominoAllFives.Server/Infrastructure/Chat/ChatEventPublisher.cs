@@ -11,6 +11,7 @@ namespace DominoAllFives.Server.Infrastructure.Chat
     {
         private readonly ChatCallbackRegistry _callbacks;
         private readonly ILogger<ChatEventPublisher> _logger;
+
         public ChatEventPublisher(
             ChatCallbackRegistry callbacks,
             ILogger<ChatEventPublisher> logger)
@@ -19,20 +20,11 @@ namespace DominoAllFives.Server.Infrastructure.Chat
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public void PublishMessageReceived(
-            IEnumerable<Player> recipients,
-            ChatMessage message)
+        public void PublishMessageReceived(List<int> recipientIds, ChatMessage message)
         {
-            Publish(recipients, message, callback => callback.OnMessageReceived(message));
-        }
-        private void Publish(
-            IEnumerable<Player> recipients,
-            ChatMessage message,
-            Action<IChatCallback> notification)
-        {
-            if (recipients == null)
+            if (recipientIds == null)
             {
-                throw new ArgumentNullException(nameof(recipients));
+                throw new ArgumentNullException(nameof(recipientIds));
             }
 
             if (message == null)
@@ -40,47 +32,43 @@ namespace DominoAllFives.Server.Infrastructure.Chat
                 throw new ArgumentNullException(nameof(message));
             }
 
-            foreach (Player player in recipients)
+            foreach (int playerId in recipientIds)
             {
-                IChatCallback callback;
-                try
-                {
-                    callback = _callbacks.GetCallback(player.PlayerId);
-                }
-                catch (KeyNotFoundException)
+                SessionCallbackRegistration<IChatCallback> registration;
+                if (!_callbacks.TryGetRegistration(playerId, out registration))
                 {
                     continue;
                 }
 
                 try
                 {
-                    notification(callback);
+                    registration.Callback.OnMessageReceived(message);
                 }
                 catch (CommunicationException ex)
                 {
-                    _callbacks.RemoveCallback(player.PlayerId, callback);
-                    _logger.LogDebug(
-                        ex,
-                        "Chat callback failed for player {PlayerId}.",
-                        player.PlayerId);
+                    RemoveFailedCallback(playerId, registration, ex);
                 }
                 catch (TimeoutException ex)
                 {
-                    _callbacks.RemoveCallback(player.PlayerId, callback);
-                    _logger.LogDebug(
-                        ex,
-                        "Chat callback failed for player {PlayerId}.",
-                        player.PlayerId);
+                    RemoveFailedCallback(playerId, registration, ex);
                 }
                 catch (ObjectDisposedException ex)
                 {
-                    _callbacks.RemoveCallback(player.PlayerId, callback);
-                    _logger.LogDebug(
-                        ex,
-                        "Chat callback failed for player {PlayerId}.",
-                        player.PlayerId);
+                    RemoveFailedCallback(playerId, registration, ex);
                 }
             }
+        }
+
+        private void RemoveFailedCallback(
+            int playerId,
+            SessionCallbackRegistration<IChatCallback> registration,
+            Exception ex)
+        {
+            _callbacks.RemoveCallback(playerId, registration);
+            _logger.LogDebug(
+                ex,
+                "Chat callback failed for player {PlayerId}.",
+                playerId);
         }
     }
 }

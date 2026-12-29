@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:domino-all-fives:services" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" targetNamespace="urn:domino-all-fives:services" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:domino-all-fives:services/Imports">
+      <xsd:import namespace="urn:domino-all-fives:services" />
+      <xsd:import namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" />
+      <xsd:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IChatService_OpenChatSession_InputMessage">
+    <wsdl:part name="parameters" element="tns:OpenChatSession" />
+  </wsdl:message>
+  <wsdl:message name="IChatService_OpenChatSession_OutputMessage">
+    <wsdl:part name="parameters" element="tns:OpenChatSessionResponse" />
+  </wsdl:message>
+  <wsdl:message name="IChatService_OpenChatSession_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q1="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q1:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="IChatService_SendMessage_InputMessage">
+    <wsdl:part name="parameters" element="tns:SendMessage" />
+  </wsdl:message>
+  <wsdl:message name="IChatService_SendMessage_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SendMessageResponse" />
+  </wsdl:message>
+  <wsdl:message name="IChatService_SendMessage_AccessIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q2="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q2:AccessIssue" />
+  </wsdl:message>
+  <wsdl:message name="IChatService_SendMessage_ChatIssueFault_FaultMessage">
+    <wsdl:part name="detail" xmlns:q3="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums" element="q3:ChatIssue" />
+  </wsdl:message>
+  <wsdl:message name="IChatService_OnMessageReceived_OutputCallbackMessage">
+    <wsdl:part name="parameters" element="tns:OnMessageReceived" />
+  </wsdl:message>
+  <wsdl:portType msc:usingSession="true" name="IChatService">
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="OpenChatSession">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IChatService/OpenChatSession" message="tns:IChatService_OpenChatSession_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IChatService/OpenChatSessionResponse" message="tns:IChatService_OpenChatSession_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IChatService/OpenChatSessionAccessIssueFault" name="AccessIssueFault" message="tns:IChatService_OpenChatSession_AccessIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation msc:isInitiating="false" msc:isTerminating="false" name="SendMessage">
+      <wsdl:input wsaw:Action="urn:domino-all-fives:services/IChatService/SendMessage" message="tns:IChatService_SendMessage_InputMessage" />
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IChatService/SendMessageResponse" message="tns:IChatService_SendMessage_OutputMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IChatService/SendMessageAccessIssueFault" name="AccessIssueFault" message="tns:IChatService_SendMessage_AccessIssueFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="urn:domino-all-fives:services/IChatService/SendMessageChatIssueFault" name="ChatIssueFault" message="tns:IChatService_SendMessage_ChatIssueFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="OnMessageReceived">
+      <wsdl:output wsaw:Action="urn:domino-all-fives:services/IChatService/OnMessageReceived" message="tns:IChatService_OnMessageReceived_OutputCallbackMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+</wsdl:definitions>

@@ -47,13 +47,17 @@
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Microsoft.Extensions.Logging.Abstractions">
-      <HintPath>..\..\packages\Microsoft.Extensions.Logging.Abstractions.8.0.1\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+      <HintPath>..\..\packages\Microsoft.Extensions.Logging.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework">
       <HintPath>..\..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer">
+      <HintPath>..\..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
@@ -65,7 +69,10 @@
     <Compile Include="ProfileServiceWcfTests.cs" />
     <Compile Include="RankingServiceTests.cs" />
     <Compile Include="RegistrationServiceWcfTests.cs" />
+    <Compile Include="RegistrationSqlTests.cs" />
     <Compile Include="SessionServiceTests.cs" />
+    <Compile Include="SocialServiceWcfTests.cs" />
+    <Compile Include="SocialSqlTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\DominoAllFives.Client\DominoAllFives.Client.WPF\Connected Services\DominoAllFivesService\Reference.cs">

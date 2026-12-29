@@ -48,10 +48,21 @@
     <Compile Include="Services\ISessionService.cs" />
     <Compile Include="Services\IRegistrationService.cs" />
     <Compile Include="Services\IProfileService.cs" />
+    <Compile Include="Services\ISocialService.cs" />
+    <Compile Include="Services\ISocialCallback.cs" />
+    <Compile Include="Domain\SocialPlayer.cs" />
+    <Compile Include="Domain\SocialRequest.cs" />
+    <Compile Include="Domain\SocialSnapshot.cs" />
+    <Compile Include="Enums\SocialRelationship.cs" />
+    <Compile Include="Enums\SocialOutcome.cs" />
     <Compile Include="Enums\ProfileIssue.cs" />
     <Compile Include="Enums\RegistrationIssue.cs" />
     <Compile Include="Services\IAccountService.cs" />
     <Compile Include="Services\IRankingService.cs" />
+    <Compile Include="Services\IMatchHistoryService.cs" />
+    <Compile Include="Domain\MatchHistory.cs" />
+    <Compile Include="Domain\MatchRecord.cs" />
+    <Compile Include="Domain\MatchParticipantRecord.cs" />
     <Compile Include="Domain\RegistrationResult.cs" />
     <Compile Include="Domain\ProfilePicture.cs" />
     <Compile Include="Domain\PlayerStatistics.cs" />
@@ -64,6 +75,7 @@
     <Compile Include="Domain\AccountRules.cs" />
     <Compile Include="Enums\LanguagePreferenceStatus.cs" />
     <Compile Include="Domain\PlayerAccount.cs" />
+    <Compile Include="Domain\GuestSession.cs" />
     <Compile Include="Domain\Player.cs" />
     <Compile Include="Domain\Lobby.cs" />
     <Compile Include="Domain\LobbySettings.cs" />
@@ -122,6 +134,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Gameplay\Enum\MatchStatus.cs" />
+    <Compile Include="Gameplay\Enum\MatchSaveStatus.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Gameplay\Enum\SpecialPower.cs" />

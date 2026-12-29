@@ -15,10 +15,7 @@ namespace DominoAllFives.Contracts.Enums
         Banned,
 
         [EnumMember]
-        Suspended,
-
-        [EnumMember]
-        PlayerNotFound,
+        PlayerNotFound = 3,
 
         [EnumMember]
         IncorrectCurrentPassword,
@@ -30,6 +27,21 @@ namespace DominoAllFives.Contracts.Enums
         PasswordUnchanged,
 
         [EnumMember]
-        UnsupportedLanguage
+        UnsupportedLanguage,
+
+        [EnumMember]
+        EmailUnchanged,
+
+        [EnumMember]
+        ActiveSession = 9,
+
+        [EnumMember]
+        LoginTemporarilyBlocked = 10,
+
+        [EnumMember]
+        InvalidSession = 11,
+
+        [EnumMember]
+        GuestNotAllowed = 12
     }
 }

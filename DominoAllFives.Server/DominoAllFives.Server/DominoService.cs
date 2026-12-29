@@ -6,6 +6,8 @@ using System.Data.Entity.Validation;
 using System.Data.SqlClient;
 using System.IO;
 using System.ServiceModel;
+using System.Threading;
+using System.Threading.Tasks;
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -13,6 +15,7 @@ using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Services;
+using DominoAllFives.Server.Infrastructure;
 using DominoAllFives.Server.Logging;
 using Microsoft.Extensions.Logging;
 
@@ -59,12 +62,7 @@ namespace DominoAllFives.Server
             try
             {
                 AuthenticationController controller = new AuthenticationController();
-                PlayerAccount authenticatedAccount = controller.LoginWithAccount(credentials);
-
-                string sessionKey = SessionManager.CreateSession(authenticatedAccount.PlayerId);
-                authenticatedAccount.SetSessionKey(sessionKey);
-
-                return authenticatedAccount;
+                return controller.LoginWithAccount(credentials);
             }
             catch (AccountRuleException ex)
             {
@@ -84,6 +82,45 @@ namespace DominoAllFives.Server
             catch (DbUpdateException ex)
             {
                 _logger.LogError(ex, "Account login could not access persistence.");
+                throw new FaultException(ServiceFailureReason);
+            }
+        }
+
+        public GuestSession LoginAsGuest()
+        {
+            return SessionManager.CreateGuestSession();
+        }
+
+        public void RenewSession(string sessionKey)
+        {
+            if (!SessionManager.RenewSession(sessionKey))
+            {
+                throw new FaultException<AccountIssue>(AccountIssue.InvalidSession);
+            }
+        }
+
+        public void Logout(string sessionKey)
+        {
+            if (string.IsNullOrWhiteSpace(sessionKey) || !SessionManager.RemoveSession(sessionKey))
+            {
+                throw new FaultException<AccountIssue>(AccountIssue.InvalidSession);
+            }
+        }
+    }
+
+    public partial class DominoService : IMatchHistoryService
+    {
+        /// <inheritdoc/>
+        public MatchHistory GetMatchHistory(string sessionKey)
+        {
+            int playerId = GetSessionPlayerId(sessionKey);
+            try
+            {
+                return MatchHistoryController.GetHistory(playerId);
+            }
+            catch (Exception ex) when (MatchHistoryController.IsPersistenceFailure(ex))
+            {
+                _logger.LogError(ex, "Match history could not be retrieved.");
                 throw new FaultException(ServiceFailureReason);
             }
         }
@@ -161,14 +198,25 @@ namespace DominoAllFives.Server
     public partial class DominoService : IRegistrationService
     {
         /// <inheritdoc/>
-        public PlayerAccount Register(AccountRegistration registrationData)
+        public int SendRegistrationCode(AccountRegistration registrationData, Guid verificationContext)
+        {
+            return ExecuteRegistration(() =>
+                new RegistrationController().SendRegistrationCode(registrationData, verificationContext));
+        }
+
+        /// <inheritdoc/>
+        public PlayerAccount Register(
+            AccountRegistration registrationData, Guid verificationContext, string verificationCode)
+        {
+            return ExecuteRegistration(() => new RegistrationController()
+                .Register(registrationData, verificationContext, verificationCode));
+        }
+
+        private T ExecuteRegistration<T>(Func<T> operation)
         {
             try
             {
-                RegistrationController controller = new RegistrationController();
-                PlayerAccount account = controller.Register(registrationData);
-                account.SetSessionKey(SessionManager.CreateSession(account.PlayerId));
-                return account;
+                return operation();
             }
             catch (RegistrationRuleException ex)
             {
@@ -178,7 +226,7 @@ namespace DominoAllFives.Server
                     ex.Issue);
                 throw new FaultException<RegistrationIssue>(ex.Issue);
             }
-            catch (ArgumentNullException ex) when (ex.ParamName == nameof(registrationData))
+            catch (ArgumentNullException ex) when (ex.ParamName == "registrationData")
             {
                 _logger.LogDebug(ex, "Registration rejected an incomplete request.");
                 throw new FaultException<RegistrationIssue>(
@@ -209,6 +257,136 @@ namespace DominoAllFives.Server
 
     public partial class DominoService : IAccountService
     {
+        private const int RecoveryResponseSeconds = 120;
+        private const int MaxRecoveryWorkers = 8;
+        private static readonly SemaphoreSlim recoveryWorkers = new SemaphoreSlim(MaxRecoveryWorkers);
+
+        /// <inheritdoc/>
+        public int RequestPasswordRecovery(string email, Guid verificationContext)
+        {
+            if (recoveryWorkers.Wait(0))
+            {
+                Task.Run(() => ProcessPasswordRecovery(email, verificationContext));
+            }
+
+            return RecoveryResponseSeconds;
+        }
+
+        private void ProcessPasswordRecovery(string email, Guid verificationContext)
+        {
+            try
+            {
+                CreateAccountController().SendRecoveryCode(email, verificationContext);
+            }
+            catch (RegistrationRuleException ex)
+            {
+                _logger.LogDebug("Recovery email was not issued. Issue: {RegistrationIssue}.", ex.Issue);
+            }
+            catch (SqlException ex)
+            {
+                LogAccountPersistenceFailure(ex);
+            }
+            catch (EntityException ex)
+            {
+                LogAccountPersistenceFailure(ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                LogAccountPersistenceFailure(ex);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                LogAccountPersistenceFailure(ex);
+            }
+            finally
+            {
+                recoveryWorkers.Release();
+            }
+        }
+
+        /// <inheritdoc/>
+        public void RecoverPassword(string email, Guid verificationContext, string code, string newPassword)
+        {
+            ExecuteAccountVerification(() =>
+            {
+                CreateAccountController().RecoverPassword(email, verificationContext, code, newPassword);
+                return true;
+            });
+        }
+
+        /// <inheritdoc/>
+        public int SendEmailChangeCode(string sessionKey, string email, string password, Guid verificationContext)
+        {
+            ValidateSessionKey(sessionKey);
+            return ExecuteAccountVerification(() =>
+                CreateAccountController().SendEmailChangeCode(
+                    sessionKey, email, password, verificationContext));
+        }
+
+        /// <inheritdoc/>
+        public void ChangeEmail(string sessionKey, string email, string password, Guid verificationContext, string code)
+        {
+            ValidateSessionKey(sessionKey);
+            ExecuteAccountVerification(() =>
+            {
+                CreateAccountController().ChangeEmail(
+                    sessionKey, email, password, verificationContext, code);
+                return true;
+            });
+        }
+
+        private static AccountController CreateAccountController()
+        {
+            return new AccountController(LoggerFactoryProvider.CreateLogger<AccountController>());
+        }
+
+        private T ExecuteAccountVerification<T>(Func<T> operation)
+        {
+            try
+            {
+                return operation();
+            }
+            catch (AccountRuleException ex)
+            {
+                throw CreateAccountFault(ex.Issue);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+            catch (RegistrationRuleException ex)
+            {
+                throw new FaultException<RegistrationIssue>(ex.Issue);
+            }
+            catch (SqlException ex)
+            {
+                throw AccountPersistenceFault(ex);
+            }
+            catch (EntityException ex)
+            {
+                throw AccountPersistenceFault(ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw AccountPersistenceFault(ex);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                throw AccountPersistenceFault(ex);
+            }
+        }
+
+        private FaultException AccountPersistenceFault(Exception exception)
+        {
+            LogAccountPersistenceFailure(exception);
+            return new FaultException(ServiceFailureReason);
+        }
+
+        private void LogAccountPersistenceFailure(Exception exception)
+        {
+            _logger.LogError("Account persistence failed. Error type: {ErrorType}.", exception.GetType().Name);
+        }
+
         /// <inheritdoc/>
         public void ChangePreferredLanguage(string sessionKey, string preferredLanguageId)
         {
@@ -256,18 +434,22 @@ namespace DominoAllFives.Server
         {
             const string persistenceFailureMessage =
                 "Password change could not complete persistence.";
-            int playerId = GetSessionPlayerId(sessionKey);
+            ValidateSessionKey(sessionKey);
             try
             {
                 AccountController controller = new AccountController(
                     LoggerFactoryProvider.CreateLogger<AccountController>());
-                controller.ChangePassword(playerId, currentPassword, newPassword);
+                controller.ChangePassword(sessionKey, currentPassword, newPassword);
             }
             catch (AccountRuleException ex)
             {
                 _logger.LogDebug(
                     ex, "Password change rejected. Account issue: {AccountIssue}.", ex.Issue);
-                throw new FaultException<AccountIssue>(ex.Issue);
+                throw CreateAccountFault(ex.Issue);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
             catch (SqlException ex)
             {
@@ -292,18 +474,26 @@ namespace DominoAllFives.Server
         {
             const string persistenceFailureMessage =
                 "Account deletion could not complete persistence.";
-            int playerId = GetSessionPlayerId(sessionKey);
+            ValidateSessionKey(sessionKey);
             try
             {
                 AccountController controller = new AccountController(
                     LoggerFactoryProvider.CreateLogger<AccountController>());
-                controller.DeleteAccount(playerId, password);
+                int[] peers = controller.DeleteAccount(sessionKey, password);
+                foreach (int peer in peers)
+                {
+                    SocialSubscriptions.Invalidate(peer);
+                }
             }
             catch (AccountRuleException ex)
             {
                 _logger.LogDebug(
                     ex, "Account deletion rejected. Account issue: {AccountIssue}.", ex.Issue);
-                throw new FaultException<AccountIssue>(ex.Issue);
+                throw CreateAccountFault(ex.Issue);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
             catch (SqlException ex)
             {
@@ -329,9 +519,13 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public PlayerProfile GetMyProfile(string sessionKey)
         {
+            return GetPlayerProfile(GetSessionPlayerId(sessionKey));
+        }
+
+        private PlayerProfile GetPlayerProfile(int playerId)
+        {
             const string persistenceFailureMessage =
                 "Profile retrieval could not access persistence.";
-            int playerId = GetSessionPlayerId(sessionKey);
             try
             {
                 ProfilePictureStorage storage = new ProfilePictureStorage(
@@ -568,11 +762,7 @@ namespace DominoAllFives.Server
 
         private int GetSessionPlayerId(string sessionKey)
         {
-            if (string.IsNullOrWhiteSpace(sessionKey))
-            {
-                _logger.LogDebug("Authenticated operation rejected a missing session.");
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
+            ValidateSessionKey(sessionKey);
 
             try
             {
@@ -583,6 +773,29 @@ namespace DominoAllFives.Server
                 _logger.LogDebug(ex, "Authenticated operation rejected an unavailable session.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
+            catch (AccountRuleException ex) when (ex.Issue == AccountIssue.GuestNotAllowed)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+        }
+
+        private void ValidateSessionKey(string sessionKey)
+        {
+            if (string.IsNullOrWhiteSpace(sessionKey))
+            {
+                _logger.LogDebug("Authenticated operation rejected a missing session.");
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+        }
+
+        private static FaultException CreateAccountFault(AccountIssue issue)
+        {
+            if (issue == AccountIssue.GuestNotAllowed)
+            {
+                return new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+
+            return new FaultException<AccountIssue>(issue);
         }
     }
 }

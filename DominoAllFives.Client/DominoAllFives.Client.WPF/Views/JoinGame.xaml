@@ -55,6 +55,7 @@
                             VerticalAlignment="Top"
                             Width="240" Height="50"
                             Margin="0,25,75,0"
+                            Visibility="{Binding CanSeeInvitations, Converter={StaticResource BoolToVis}}"
                             Command="{Binding SwitchModeCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource DarkButton}">

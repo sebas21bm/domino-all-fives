@@ -13,6 +13,9 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     {
         private static readonly TimeSpan lobbyCallbackTimeout = TimeSpan.FromSeconds(10);
         private readonly PlayerSession _playerSession;
+        private readonly string _sessionKey;
+        private readonly object _operationLock = new object();
+        private readonly object _callbackLock = new object();
         private readonly Func<LobbyCallbackHandler, LobbyServiceClient> _clientFactory;
         private readonly ManualResetEventSlim _lobbyChangedSignal =
             new ManualResetEventSlim(false);
@@ -39,7 +42,15 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
         public bool WasCreatedByThisClient { get; private set; }
         public bool WasClosed { get; private set; }
+        public bool? ExpulsionBan { get; private set; }
         public int ProvisionalMatchId { get; private set; }
+        internal bool HasSession
+        {
+            get
+            {
+                return !string.IsNullOrWhiteSpace(_sessionKey);
+            }
+        }
 
         public LobbyClient(
             PlayerSession playerSession) : this(
@@ -54,135 +65,211 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         {
             _playerSession = playerSession ?? throw new ArgumentNullException(
                 nameof(playerSession));
+            _sessionKey = playerSession.SessionKey;
             _clientFactory = clientFactory ?? throw new ArgumentNullException(
                 nameof(clientFactory));
         }
 
         public event Action<Lobby> LobbyChanged;
         public event Action LobbyClosed;
+        public event Action<bool> PlayerExpelled;
         public event Action<int> MatchStarted;
         public void CreateLobby(LobbySettings settings)
         {
-            OpenConnection();
-            _lobbyChangedSignal.Reset();
-            bool completed = false;
-            try
+            lock (_operationLock)
             {
-                _client.CreateLobby(settings);
-                WaitForLobbyChanged();
-                WasCreatedByThisClient = true;
-                completed = true;
-            }
-            finally
-            {
-                if (!completed)
+                OpenConnection();
+                _lobbyChangedSignal.Reset();
+                bool completed = false;
+                try
                 {
-                    Reset();
+                    _client.CreateLobby(settings);
+                    WaitForLobbyChanged();
+                    WasCreatedByThisClient = true;
+                    completed = true;
+                }
+                finally
+                {
+                    if (!completed)
+                    {
+                        Reset();
+                    }
                 }
             }
         }
 
         public void JoinLobby(string lobbyCode)
         {
-            OpenConnection();
-            _lobbyChangedSignal.Reset();
-            bool completed = false;
-            try
+            lock (_operationLock)
             {
-                _client.JoinLobby(lobbyCode);
-                WaitForLobbyChanged();
-                WasCreatedByThisClient = false;
-                completed = true;
-            }
-            finally
-            {
-                if (!completed)
+                OpenConnection();
+                _lobbyChangedSignal.Reset();
+                bool completed = false;
+                try
                 {
-                    Reset();
+                    _client.JoinLobby(lobbyCode);
+                    WaitForLobbyChanged();
+                    WasCreatedByThisClient = false;
+                    completed = true;
                 }
+                finally
+                {
+                    if (!completed)
+                    {
+                        Reset();
+                    }
+                }
+            }
+        }
+
+        public void SendLobbyInvitation(string recipientEmail)
+        {
+            lock (_operationLock)
+            {
+                EnsureActive();
+                _client.SendLobbyInvitation(recipientEmail);
             }
         }
 
         public Lobby GetLobby(string lobbyCode)
         {
-            EnsureActive();
-            return _client.GetLobby(lobbyCode);
+            lock (_operationLock)
+            {
+                EnsureActive();
+                return _client.GetLobby(lobbyCode);
+            }
         }
 
         public void LeaveLobby()
         {
-            EnsureNotDisposed();
-            try
+            lock (_operationLock)
             {
-                if (IsActive)
+                EnsureNotDisposed();
+                bool keepChannel = false;
+                try
                 {
-                    _client.LeaveLobby();
+                    if (IsActive)
+                    {
+                        _client.LeaveLobby();
+                    }
+                }
+                catch (FaultException<LobbyIssue> ex) when (ex.Detail == LobbyIssue.LobbyUnavailable
+                    || ex.Detail == LobbyIssue.PlayerNotInLobby)
+                {
+                    keepChannel = true;
+                    throw;
+                }
+                finally
+                {
+                    if (!keepChannel)
+                    {
+                        Reset();
+                    }
                 }
             }
-            finally
+        }
+
+        public void KickPlayer(int lobbyId, int targetPlayerId)
+        {
+            lock (_operationLock)
             {
-                Reset();
+                EnsureActive();
+                _client.KickPlayer(lobbyId, targetPlayerId);
             }
         }
 
         public void StartMatch()
         {
-            EnsureActive();
-            _client.StartMatch();
+            lock (_operationLock)
+            {
+                EnsureActive();
+                _client.StartMatch();
+            }
         }
 
         public void CloseLobby()
         {
-            EnsureActive();
-            try
+            lock (_operationLock)
             {
-                _client.CloseLobby();
-            }
-            finally
-            {
-                Reset();
+                EnsureActive();
+                try
+                {
+                    _client.CloseLobby();
+                }
+                finally
+                {
+                    Reset();
+                }
             }
         }
 
         public void Reset()
         {
-            UnsubscribeCallbacks();
-            CloseConnection();
-            CurrentLobby = null;
-            WasCreatedByThisClient = false;
-            WasClosed = false;
-            ProvisionalMatchId = 0;
+            lock (_operationLock)
+            {
+                UnsubscribeCallbacks();
+                CloseConnection();
+                CurrentLobby = null;
+                WasCreatedByThisClient = false;
+                WasClosed = false;
+                ExpulsionBan = null;
+                ProvisionalMatchId = 0;
+            }
         }
 
         public void Dispose()
         {
-            if (_disposed)
+            lock (_operationLock)
             {
-                return;
-            }
-
-            try
-            {
-                if (IsActive)
+                if (_disposed)
                 {
-                    LeaveLobby();
+                    return;
                 }
-                else
+
+                try
+                {
+                    if (IsActive)
+                    {
+                        LeaveLobby();
+                    }
+                    else
+                    {
+                        Reset();
+                    }
+                }
+                finally
+                {
+                    _disposed = true;
+                    _lobbyChangedSignal.Dispose();
+                }
+            }
+        }
+
+        internal void DisposeAfterSessionEnd()
+        {
+            lock (_operationLock)
+            {
+                if (_disposed)
+                {
+                    return;
+                }
+
+                try
                 {
                     Reset();
                 }
-            }
-            finally
-            {
-                _disposed = true;
-                _lobbyChangedSignal.Dispose();
+                finally
+                {
+                    _disposed = true;
+                    _lobbyChangedSignal.Dispose();
+                }
             }
         }
 
         private void OpenConnection()
         {
             EnsureNotDisposed();
-            if (!_playerSession.HasServerSession)
+            if (!HasSession || _playerSession.SessionKey != _sessionKey)
             {
                 throw new InvalidOperationException("A server session is required.");
             }
@@ -206,7 +293,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             try
             {
                 _client.Open();
-                _client.OpenLobbySession(_playerSession.SessionKey);
+                _client.OpenLobbySession(_sessionKey);
                 completed = true;
             }
             finally
@@ -229,20 +316,25 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         {
             callback.LobbyChanged += OnLobbyChanged;
             callback.LobbyClosed += OnLobbyClosed;
+            callback.PlayerExpelled += OnPlayerExpelled;
             callback.MatchStarted += OnMatchStarted;
         }
 
         private void UnsubscribeCallbacks()
         {
-            if (_callback == null)
+            lock (_callbackLock)
             {
-                return;
-            }
+                if (_callback == null)
+                {
+                    return;
+                }
 
-            _callback.LobbyChanged -= OnLobbyChanged;
-            _callback.LobbyClosed -= OnLobbyClosed;
-            _callback.MatchStarted -= OnMatchStarted;
-            _callback = null;
+                _callback.LobbyChanged -= OnLobbyChanged;
+                _callback.LobbyClosed -= OnLobbyClosed;
+                _callback.PlayerExpelled -= OnPlayerExpelled;
+                _callback.MatchStarted -= OnMatchStarted;
+                _callback = null;
+            }
         }
 
         private void CloseConnection()
@@ -308,35 +400,63 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
         private void OnLobbyChanged(LobbyCallbackHandler callback, Lobby lobby)
         {
-            if (!ReferenceEquals(_callback, callback))
+            lock (_callbackLock)
             {
-                return;
+                if (!ReferenceEquals(_callback, callback))
+                {
+                    return;
+                }
+
+                CurrentLobby = lobby;
+                _lobbyChangedSignal.Set();
             }
 
-            CurrentLobby = lobby;
-            _lobbyChangedSignal.Set();
             LobbyChanged?.Invoke(lobby);
         }
 
         private void OnLobbyClosed(LobbyCallbackHandler callback)
         {
-            if (!ReferenceEquals(_callback, callback))
+            lock (_callbackLock)
             {
-                return;
+                if (!ReferenceEquals(_callback, callback))
+                {
+                    return;
+                }
+
+                WasClosed = true;
             }
 
-            WasClosed = true;
             LobbyClosed?.Invoke();
+        }
+
+        private void OnPlayerExpelled(LobbyCallbackHandler callback, bool isBanned)
+        {
+            lock (_callbackLock)
+            {
+                if (!ReferenceEquals(_callback, callback))
+                {
+                    return;
+                }
+
+                ExpulsionBan = isBanned;
+                WasClosed = true;
+            }
+
+            PlayerExpelled?.Invoke(isBanned);
         }
 
         private void OnMatchStarted(LobbyCallbackHandler callback, int matchId)
         {
-            if (!ReferenceEquals(_callback, callback))
+            lock (_callbackLock)
             {
-                return;
+                if (!ReferenceEquals(_callback, callback))
+                {
+                    return;
+                }
+
+                ProvisionalMatchId = matchId;
             }
 
-            ProvisionalMatchId = matchId;
             MatchStarted?.Invoke(matchId);
         }
     }

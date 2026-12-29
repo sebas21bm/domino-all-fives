@@ -14,6 +14,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <TextBlock
                 Text="{Binding Source={x:Static strings:LanguageManager.Instance},
@@ -76,6 +77,10 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+            <Button Grid.Row="3" Command="{Binding ContinueRoundCommand}"
+                    Content="{Binding Source={x:Static strings:LanguageManager.Instance}, Path=[Match_btnContinue]}"
+                    Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center"
+                    Margin="0,10,0,0" MinWidth="240" Height="48"/>
         </Grid>
     </Grid>
 </UserControl>

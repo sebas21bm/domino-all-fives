@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using DominoAllFives.BusinessLogic.Controllers;
+using DominoAllFives.BusinessLogic.Exceptions;
+using DominoAllFives.Contracts.Enums;
 using DominoAllFives.BusinessLogic.Gameplay;
 using GameplayContracts = DominoAllFives.Contracts.Gameplay;
 
@@ -23,7 +26,8 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
-        public void CreateMatch(int matchId, IEnumerable<int> players, int targetPoints)
+        public void CreateMatch(int matchId, IEnumerable<int> players, int targetPoints,
+            MatchHistoryController history = null)
         {
             lock (_syncRoot)
             {
@@ -41,7 +45,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                     DeckGenerator deckGenerator = new DeckGenerator();
                     List<Tile> initialDeck = deckGenerator.Generate();
                     Match match = new Match(matchId, players, targetPoints, initialDeck);
-                    active = new ActiveMatch(match);
+                    active = new ActiveMatch(match, history);
                     _matches.Add(matchId, active);
                 }
             }
@@ -55,13 +59,46 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
+        public void SetConnected(int matchId, int playerId, bool connected)
+        {
+            lock (_syncRoot)
+            {
+                if (_matches.TryGetValue(matchId, out ActiveMatch active) && !active.FinishedAt.HasValue)
+                {
+                    active.SetConnected(playerId, connected, Stopwatch.GetTimestamp());
+                }
+            }
+        }
+
+        public List<MatchUpdate> CancelExpiredMatches()
+        {
+            List<MatchUpdate> updates = new List<MatchUpdate>();
+            lock (_syncRoot)
+            {
+                long now = Stopwatch.GetTimestamp();
+                foreach (ActiveMatch active in _matches.Values)
+                {
+                    if (active.History == null || active.FinishedAt.HasValue)
+                    {
+                        continue;
+                    }
+                    int? expired = active.GetExpiredPlayer(now);
+                    if (expired.HasValue)
+                    {
+                        updates.Add(LeaveMatch(active.Match.MatchId, expired.Value));
+                    }
+                }
+            }
+            return updates;
+        }
+
         public GameplayContracts.MatchView GetMatchView(int matchId, int playerId)
         {
             lock (_syncRoot)
             {
-                Match match = GetActiveMatch(matchId).Match;
-                match.GetPlayer(playerId);
-                return MatchContractMapper.CreateMatchView(match);
+                ActiveMatch active = GetActiveMatch(matchId);
+                active.Match.GetPlayer(playerId);
+                return CreateView(active);
             }
         }
 
@@ -153,6 +190,58 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
+        public List<int> GetChatRecipientIds(int matchId, int senderId)
+        {
+            if (matchId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(matchId));
+            }
+
+            if (senderId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(senderId));
+            }
+
+            lock (_syncRoot)
+            {
+                ActiveMatch active;
+                if (!_matches.TryGetValue(matchId, out active)
+                    || active.Match.Phase != MatchState.InProgress)
+                {
+                    throw new ChatRuleException(ChatIssue.PlayerNotInChat);
+                }
+
+                bool isParticipant = false;
+                List<int> recipientIds = new List<int>();
+                foreach (MatchPlayer player in active.Match.Players)
+                {
+                    if (player.PlayerId == senderId)
+                    {
+                        isParticipant = true;
+                    }
+
+                    recipientIds.Add(player.PlayerId);
+                }
+
+                if (!isParticipant)
+                {
+                    throw new ChatRuleException(ChatIssue.PlayerNotInChat);
+                }
+
+                return recipientIds;
+            }
+        }
+
+        private static GameplayContracts.MatchView CreateView(ActiveMatch active)
+        {
+            GameplayContracts.MatchView view = MatchContractMapper.CreateMatchView(active.Match);
+            if (view.Result != null)
+            {
+                view.Result.SaveStatus = active.SaveStatus;
+            }
+            return view;
+        }
+
         private static MatchUpdate CreateUpdate(
             ActiveMatch activeMatch,
             RoundSummary previousRound,
@@ -161,7 +250,7 @@ namespace DominoAllFives.BusinessLogic.Managers
             Match match = activeMatch.Match;
             activeMatch.RecordMatchFinish();
 
-            GameplayContracts.MatchView view = MatchContractMapper.CreateMatchView(match);
+            GameplayContracts.MatchView view = CreateView(activeMatch);
             bool hasStateChange = previousVersion != match.Version;
             MatchUpdate update = new MatchUpdate
             {
@@ -185,6 +274,7 @@ namespace DominoAllFives.BusinessLogic.Managers
             if (match.Phase != MatchState.InProgress)
             {
                 update.Result = view.Result;
+                update.FinishedMatch = activeMatch;
             }
 
             activeMatch.PendingUpdates.Enqueue(update);

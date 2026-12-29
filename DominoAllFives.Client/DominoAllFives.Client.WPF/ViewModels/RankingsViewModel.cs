@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
-using System.ServiceModel;
-using System.Windows.Media.Imaging;
 using DominoAllFives.Client.WPF.Commands;
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.Services;
@@ -37,6 +34,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
             set
             {
                 SetProperty(ref _leaderboard, value);
+            }
+        }
+        public bool ShowPersonalRank
+        {
+            get
+            {
+                return _playerSession.IsAuthenticated;
             }
         }
         public string CurrentPlayerRank
@@ -75,20 +79,20 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void LoadRanking()
         {
-            if (!_playerSession.PlayerId.HasValue)
+            if (!_playerSession.IsAuthenticated && !_playerSession.IsGuest)
             {
                 return;
             }
 
-            BackgroundJob<int, Ranking> job = new BackgroundJob<int, Ranking>(
+            BackgroundJob<int?, Ranking> job = new BackgroundJob<int?, Ranking>(
                 RetrieveRanking,
-                _playerSession.PlayerId.Value,
+                _playerSession.PlayerId,
                 CompleteRanking,
                 HandleRankingFailure);
             BackgroundWork.Start(job);
         }
 
-        private Ranking RetrieveRanking(int playerId)
+        private Ranking RetrieveRanking(int? playerId)
         {
             List<RankingEntry> topPlayers = _rankingService.GetTopWinsRanking();
             if (topPlayers == null)
@@ -96,16 +100,17 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return null;
             }
 
-            int currentPlayerRank = _rankingService.GetWinsRankingPositionById(playerId);
+            int currentPlayerRank = playerId.HasValue
+                ? _rankingService.GetWinsRankingPositionById(playerId.Value) : 0;
             return new Ranking(topPlayers, currentPlayerRank);
         }
 
-        private void HandleRankingFailure(Exception ex, int playerId)
+        private void HandleRankingFailure(Exception ex, int? playerId)
         {
             ShowRankingFailure(ex);
         }
 
-        private void CompleteRanking(Ranking rankingResult, int playerId)
+        private void CompleteRanking(Ranking rankingResult, int? playerId)
         {
             if (rankingResult == null)
             {
@@ -116,16 +121,20 @@ namespace DominoAllFives.Client.WPF.ViewModels
             foreach (RankingEntry entry in rankingResult.TopPlayers)
             {
                 Leaderboard.Add(
-                    new PlayerRankingRecord {
+                    new PlayerRankingRecord
+                    {
                         Rank = entry.Rank,
                         Username = entry.Username,
                         StatisticValue = entry.GamesWon,
-                        Avatar = _profilePictureImageService.GetProfilePicture(
-                    entry.Picture.ImageData) });
+                        Avatar = _profilePictureImageService.GetProfilePicture(entry.Picture?.ImageData)
+                    });
             }
 
-            CurrentPlayerRank = rankingResult.CurrentPlayerRank > 0
-                ? rankingResult.CurrentPlayerRank.ToString() : "-";
+            if (playerId.HasValue)
+            {
+                CurrentPlayerRank = rankingResult.CurrentPlayerRank > 0
+                    ? rankingResult.CurrentPlayerRank.ToString() : "-";
+            }
         }
 
         private void ShowRankingFailure(Exception ex)

@@ -1,5 +1,31 @@
 # Verificaciones auxiliares
 
+## Fase 1. Registro y verificación de correo
+
+Ejecutar `RegistrationSqlTests` con una instancia LocalDB desechable y una
+base de datos cuyos nombres comiencen por `DominoRegistrationPhase1_`.
+Inicializar el esquema base en esa instancia vacía, aplicar
+`Database/001_RegistrationEmailVerification.sql` y usar el archivo de
+configuración de una copia de `DominoAllFives.Server.AdditionalTest.dll`.
+Configurar la conexión `DominoAllFivesEntities` con autenticación integrada
+y definir `DOMINO_REGISTRATION_TEST_DATABASE` con el nombre de esa base.
+La suite crea datos de prueba y una restricción temporal para provocar un
+fallo en la última escritura del registro.
+
+| Escenario de extremo a extremo | Resultado esperado |
+| --- | --- |
+| SMTP aislado acepta un envío. Reiniciar el proceso WCF y verificar antes del vencimiento. | El mismo código y contexto funcionan tras el reinicio con la misma clave. |
+| Un envío de prueba es rechazado antes de la aceptación, o se corta la conexión después de recibir el mensaje. | El desafío nuevo queda inactivo. Se conserva el anterior y se respeta el plazo de reenvío, incluso después de reiniciar. |
+| Dos clientes solicitan simultáneamente un código para el mismo correo. Reenviar después del plazo y probar el anterior. | Sólo una solicitud obtiene la reserva. Tras el reenvío, sólo el código correspondiente al contexto nuevo permite el alta. |
+| Dos clientes completan el alta con la misma prueba. Repetir con pruebas válidas distintas para el mismo Username. | Se crea una sola cuenta. El otro cliente recibe el rechazo de código utilizado o de Username duplicado, respectivamente. |
+| Interrumpir la respuesta WCF después de confirmar el alta. | El cliente muestra la ruta de inicio de sesión y permite recuperar el acceso con las credenciales originales. |
+| Tras el alta provocar un error al guardar la foto. Reintentar y luego repetir el caso eligiendo Skip. | La sesión y la cuenta sobreviven al fallo. Reintentar guarda la foto. Skip abre el menú con la foto predeterminada. |
+| Enviar por el transporte compartido una invitación de lobby al capturador SMTP aislado. | Se conserva el remitente configurado y el mensaje contiene el código de lobby. |
+
+Los escenarios de correo requieren un capturador aislado que reproduzca el
+canal SMTP con TLS. Ejecutarlos con direcciones y credenciales de prueba,
+sin entregar mensajes a buzones reales.
+
 ## Separación documental (2026-11-16)
 
 Este archivo conserva verificaciones que no corresponden al catálogo de pruebas
@@ -14,19 +40,19 @@ pendiente: esta actualización modifica documentación, no archivos de pruebas.
 
 | N.º | Caso | Origen | Clasificación y resultado |
 | --- | --- | --- | --- |
-| AUX-001 | `GameplayTests.GetHand_NonParticipant_IsRejected` | `DominoAllFives.Server/Tests/GameplayTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-002 | `GameplayTests.Play_ConcurrentSameVersion_AcceptsAtMostOneMutation` | `DominoAllFives.Server/Tests/GameplayTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-003 | `LobbyManagerTests.ConfirmMatchStarted_StartingLobby_ChangesStateToInProgress` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-004 | `LobbyManagerTests.CreateLobby_PlayerAlreadyInLobby_ThrowsSpecificIssue` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-005 | `LobbyManagerTests.CreateLobby_ValidSettings_ReturnsHostSnapshot` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-006 | `LobbyManagerTests.GetLobby_ReturnedSnapshotChanges_PreservesStoredLobby` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-007 | `LobbyManagerTests.JoinLobby_AvailableLobby_AddsPlayer` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-008 | `LobbyManagerTests.JoinLobby_FullLobby_ThrowsSpecificIssue` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-009 | `LobbyManagerTests.LeaveLobby_HostLeaves_ClosesLobby` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-010 | `LobbyManagerTests.PrepareLobbyForMatch_InsufficientPlayers_ThrowsSpecificIssue` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-011 | `LobbyManagerTests.PrepareLobbyForMatch_NonHost_ThrowsUnauthorizedAccessException` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-012 | `LobbyManagerTests.PrepareLobbyForMatch_ValidLobby_ChangesStateToStarting` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
-| AUX-013 | `LobbyManagerTests.RestoreLobbyAfterMatchStartFailure_StartingLobby_RestoresWaitingState` | `DominoAllFives.Server/Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-001 | `GameplayTests.GetHand_NonParticipant_IsRejected` | `DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-002 | `GameplayTests.Play_ConcurrentSameVersion_AcceptsAtMostOneMutation` | `DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-003 | `LobbyManagerTests.ConfirmMatchStarted_StartingLobby_ChangesStateToInProgress` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-004 | `LobbyManagerTests.CreateLobby_PlayerAlreadyInLobby_ThrowsSpecificIssue` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-005 | `LobbyManagerTests.CreateLobby_ValidSettings_ReturnsHostSnapshot` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-006 | `LobbyManagerTests.GetLobby_ReturnedSnapshotChanges_PreservesStoredLobby` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-007 | `LobbyManagerTests.JoinLobby_AvailableLobby_AddsPlayer` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-008 | `LobbyManagerTests.JoinLobby_FullLobby_ThrowsSpecificIssue` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-009 | `LobbyManagerTests.LeaveLobby_HostLeaves_ClosesLobby` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-010 | `LobbyManagerTests.PrepareLobbyForMatch_InsufficientPlayers_ThrowsSpecificIssue` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-011 | `LobbyManagerTests.PrepareLobbyForMatch_NonHost_ThrowsUnauthorizedAccessException` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-012 | `LobbyManagerTests.PrepareLobbyForMatch_ValidLobby_ChangesStateToStarting` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
+| AUX-013 | `LobbyManagerTests.RestoreLobbyAfterMatchStartFailure_StartingLobby_RestoresWaitingState` | `DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs` | Integración en memoria de controller y manager; Passed en phase1-final.trx. |
 
 ## Escenarios de infraestructura previamente diseñados
 
@@ -697,3 +723,61 @@ profile-renames-presentation.trx y profile-renames-client-regression.trx.
 Permanecen advertencias previas de redirecciones de ensamblados en Server,
 CS0168 en Client y NU1900 al consultar el índice de vulnerabilidades del proyecto
 auxiliar. No se utilizó SQL Server ni almacenamiento persistido de imágenes.
+
+## Fase 2B. Sesiones, autenticación y acceso invitado
+
+Compiló la solución del servidor en Debug con cero errores y dos advertencias
+MSB3836 de redirección de ensamblados en el proyecto de pruebas. Se ejecutaron
+82 comprobaciones dirigidas de WCF local y frontera de servicio. La suite SQL
+aprobó 27 casos y la pasada final aprobó seis, incluidos cuatro repetidos y
+dos nuevos. Las ejecuciones finalizaron sin fallos ni casos omitidos.
+
+La verificación SQL utilizó el esquema base y la migración 001 en una instancia
+LocalDB desechable con autenticación integrada y datos sintéticos. Los casos
+de expiración y bloqueo se ejecutaron con los tiempos reales del producto.
+El entorno de pruebas se configuró mediante una copia del binario y su archivo
+de configuración. Al terminar se eliminaron la base y la instancia desechables.
+
+Los reportes se guardaron en `TestResults/Phase2B-51a09a`. WCF corresponde a
+`phase2b-server-wcf.trx`, SQL a `phase2b-server-localdb.trx` y SQL final a
+`phase2b-server-localdb-final.trx`. Cada caso de la tabla aprobó.
+
+| N.º | Caso | Resultado observado | Evidencia |
+| --- | --- | --- | --- |
+| AUX-114 | `SessionServiceTests.Logout_GuestThroughGeneratedProxy_EndsSessionAndReturnsTypedRenewalFault` | Un proxy WCF renueva y cierra una sesión invitada. La renovación posterior recibe `InvalidSession` y la clave está inactiva. | WCF, `66621bfe-a314-85f5-c47f-36eae1e87325` |
+| AUX-115 | `SessionServiceTests.GetMyProfile_GuestSession_ReturnsRegisteredAccountRequired` | La frontera de perfil devuelve `RegisteredAccountRequired` para una sesión invitada vigente. | WCF, `69d8a98e-862b-773d-3bf9-02081129e166` |
+| AUX-116 | `MatchServiceWcfTests.Close_OldMatchChannel_PreservesReplacementSessionAndPrivateCallback` | Tras abrir otro canal con la sesión de reemplazo, el cierre tardío del canal anterior deja intactos la presencia y el callback privado de Match. | WCF, `991bcb48-2fc3-3f96-9122-47549441d195` |
+| AUX-117 | `RegistrationSqlTests.LoginAsGuest_TemporaryIdentity_DoesNotInsertAccount` | La cuenta de filas de `Player` se mantiene y el servidor reconoce la identidad temporal. | SQL, `4ff0d9b1-a128-e1a1-f477-64197dde6c8b` |
+| AUX-118 | `RegistrationSqlTests.LoginWithAccount_RegisteredPlayerAuthenticatesAfterLogout` | El alta emite una sesión que impide otro inicio. Tras logout se obtiene una sesión distinta y la clave inicial queda inválida. | SQL, `d3b6c6df-4211-80ab-5186-7406006fda06` |
+| AUX-119 | `RegistrationSqlTests.LoginWithAccount_DisabledAccount_ReturnsExpectedIssue(True,Banned)` | Una cuenta baneada con credenciales válidas recibe `Banned`. | SQL, `2f861057-4d5d-8e44-2175-19474e6d6be4` |
+| AUX-120 | `RegistrationSqlTests.LoginWithAccount_DisabledAccount_ReturnsExpectedIssue(False,InvalidCredentials)` | Una cuenta eliminada recibe `InvalidCredentials`. | SQL, `43e6cdeb-f4c8-26af-181a-c955e2d7c024` |
+| AUX-121 | `RegistrationSqlTests.LoginWithAccount_ConcurrentCorrectCredentials_IssuesOneSession` | Dos peticiones concurrentes con las mismas credenciales y alias distintos emiten una sola sesión. | SQL final, `40f86e5e-67a2-f947-0b42-21782f1e28f2` |
+| AUX-122 | `RegistrationSqlTests.RenewSession_OneClientStopsHeartbeat_OnlyAbandonedSessionAllowsReplacement` | Tras 46 s, la sesión abandonada pasa a Offline y puede reemplazarse. La sesión renovada permanece activa. | SQL, `8530d793-1878-d66d-b980-9ee27495e0af` |
+| AUX-123 | `RegistrationSqlTests.LoginWithAccount_FiveWrongAttemptsAcrossAliases_BlocksForOneMinute` | Los primeros cuatro intentos fallidos por usuario o correo devuelven `InvalidCredentials`. El quinto y los intentos durante la espera reciben `LoginTemporarilyBlocked`. Tras un minuto vuelve a permitirse el inicio. | SQL, `83eedcfe-5444-f3d7-022f-a18b58c63f39` |
+| AUX-124 | `RegistrationSqlTests.LoginWithAccount_ConcurrentWrongAttempts_CorrectLoginResetsCounter` | Un inicio correcto vuelve a permitir cuatro fallos concurrentes y el quinto activa el bloqueo. La sesión legítima sigue Online. | SQL, `dc86def1-6736-f944-b827-65c88c5a0df5` |
+| AUX-125 | `RegistrationSqlTests.LoginWithAccount_UnknownIdentifierAndIncorrectCredentials_ReturnSameIssues` | Un identificador desconocido y las credenciales incorrectas de una cuenta existente reciben la misma secuencia de faults. | SQL, `99cdaee5-1567-8a02-122b-01e65db8ee13` |
+| AUX-126 | `RegistrationSqlTests.RevokeAccountSession_OpenLobbyAndChat_StopsOperationsAndLobbyCallbacks(False)` | Tras recuperar la contraseña, Lobby y Chat rechazan operaciones de los canales abiertos. El titular pierde presencia y deja de recibir callbacks de Lobby. | SQL final, `5ddce2d2-990e-f148-ba7a-c1e798d6f471` |
+| AUX-127 | `RegistrationSqlTests.RevokeAccountSession_OpenLobbyAndChat_StopsOperationsAndLobbyCallbacks(True)` | Tras borrar la cuenta, Lobby y Chat rechazan operaciones de los canales abiertos. El titular pierde presencia y deja de recibir callbacks de Lobby. | SQL final, `42219f3e-4776-5137-5ac7-4f02c53177d8` |
+| AUX-128 | `RegistrationSqlTests.RecoverPassword_ConcurrentLoginWithNewPassword_LeavesReplacementActive` | Recuperación e inicio con la contraseña nueva parten juntos. La clave anterior queda inválida y permanece activa exactamente una sesión nueva. | SQL final, `22cee9e4-da33-3628-fe44-cf7aa2c87e9a` |
+| AUX-129 | `RegistrationSqlTests.DeleteAccount_ConcurrentProfileAndLanguageChanges_PreservesCommittedResults` | Se lanzan en paralelo el borrado, el cambio de nombre y el de idioma. La fila queda eliminada, Online pasa a Offline y sólo se conservan los cambios confirmados. | SQL final, `87b912e1-5886-e6c1-7c0d-75224791f3c0` |
+
+La regresión SQL también confirmó que Settings conserva la sesión tras cambiar
+la contraseña, que un fallo de escritura durante la recuperación conserva la
+sesión previa y que el borrado mantiene estadísticas y elimina relaciones y
+solicitudes activas. [RegistrationSqlTests.cs](../DominoAllFives.Server/AdditionalTest/RegistrationSqlTests.cs)
+
+La compilación Debug del cliente terminó sin advertencias ni errores. La
+selección aprobó 55 casos, incluidos ocho de WCF local. El reporte
+`Fase2B-Cliente.trx` se guardó en `DominoAllFives.Client.Tests/TestResults`.
+Las dos nuevas variantes de Login ejercitan la presentación con el Dispatcher
+y los recursos de WPF. [LoginViewModelTests.cs](../DominoAllFives.Client/DominoAllFives.Client.Tests/LoginViewModelTests.cs#L61)
+
+| N.º | Caso | Resultado observado | Evidencia |
+| --- | --- | --- | --- |
+| AUX-130 | `Login_BusinessFault_ShowsLocalizedWarning(ActiveSession, MessageAuthentication_msgSessionActive)` | El rechazo por sesión activa muestra el aviso localizado. | `b65543d0-ca6f-06b7-2029-7c225d7111f8` |
+| AUX-131 | `Login_BusinessFault_ShowsLocalizedWarning(LoginTemporarilyBlocked, MessageAuthentication_msgLoginTemporarilyBlocked)` | El bloqueo temporal muestra el aviso localizado. | `0f6ccbc2-812c-102e-38f6-db340ef01333` |
+
+La regresión `Factory_AuthenticatedSession_ReturnsInitializedPagesAndModal`
+también pasó. La expectativa de navegación se alineó con el flujo vigente,
+en el que cancelar el registro devuelve al jugador a Login.
+[RankingsViewModelTests.cs](../DominoAllFives.Client/DominoAllFives.Client.Tests/RankingsViewModelTests.cs)

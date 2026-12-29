@@ -1,4 +1,6 @@
 using System;
+using System.Data.SqlClient;
+using System.Data.Entity;
 using System.Linq;
 using DominoAllFives.DataAccess.Interfaces;
 using DominoAllFives.DataAccess.Models;
@@ -27,9 +29,24 @@ namespace DominoAllFives.DataAccess.Repositories
         /// <inheritdoc/>
         public Player GetByUsernameOrEmail(string identifier)
         {
-            return _context.Player.FirstOrDefault(
-                player => player.Username == identifier
-                || player.Email == identifier);
+            return _context.Player.AsNoTracking()
+                .Where(player => player.Username == identifier
+                    || (!player.IsDeleted && player.Email == identifier))
+                .OrderBy(player => player.IsDeleted)
+                .ThenByDescending(player => player.Username == identifier)
+                .FirstOrDefault();
+        }
+
+        public Player GetByEmail(string email)
+        {
+            return _context.Player.AsNoTracking()
+                .SingleOrDefault(player => !player.IsDeleted && player.Email == email);
+        }
+
+        public Player GetByIdForUpdate(int playerId)
+        {
+            const string Query = "SELECT * FROM dbo.Player WITH (UPDLOCK) WHERE IdPlayer = @id";
+            return _context.Player.SqlQuery(Query, new SqlParameter("@id", playerId)).SingleOrDefault();
         }
 
         /// <inheritdoc/>
@@ -47,7 +64,7 @@ namespace DominoAllFives.DataAccess.Repositories
         /// <inheritdoc/>
         public bool EmailExists(string email)
         {
-            return _context.Player.Any(player => player.Email == email);
+            return _context.Player.Any(player => !player.IsDeleted && player.Email == email);
         }
 
         /// <inheritdoc/>

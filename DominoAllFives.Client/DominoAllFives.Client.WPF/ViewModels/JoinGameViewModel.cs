@@ -15,6 +15,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
     public sealed class JoinGameViewModel : ViewModelBase
     {
         private readonly PlayerSession _playerSession;
+        private readonly string _sessionKey;
         private IFrameNavigationService _navigation;
         private ILobbyClient _lobbyService;
         private IDialogService _dialogService;
@@ -76,6 +77,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
+        public bool CanSeeInvitations
+        {
+            get
+            {
+                return _playerSession.IsAuthenticated;
+            }
+        }
+
         public ObservableCollection<GameInvitationRecord> Invitations { get; } =
             new ObservableCollection<GameInvitationRecord>();
         public RelayCommand GoBackCommand { get; }
@@ -86,8 +95,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
         public JoinGameViewModel(PlayerSession playerSession)
         {
             _playerSession = playerSession;
+            _sessionKey = playerSession.SessionKey;
             GoBackCommand = new RelayCommand(GoBack, CanInteract);
-            SwitchModeCommand = new RelayCommand(SwitchMode, CanInteract);
+            SwitchModeCommand = new RelayCommand(SwitchMode, CanSwitchMode);
             JoinRoomCommand = new RelayCommand(JoinRoom, CanJoinRoom);
             AcceptInvitationCommand = new RelayCommand(DoNothing, CannotExecute);
         }
@@ -112,7 +122,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void SwitchMode()
         {
-            IsJoinByCodeMode = !IsJoinByCodeMode;
+            if (CanSwitchMode())
+            {
+                IsJoinByCodeMode = !IsJoinByCodeMode;
+            }
+        }
+
+        private bool CanSwitchMode()
+        {
+            return CanInteract() && CanSeeInvitations;
         }
 
         private void DoNothing()
@@ -132,7 +150,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool CanJoinRoom()
         {
             return CanInteract()
-                && _playerSession.HasServerSession
+                && _sessionKey != null && _playerSession.SessionKey == _sessionKey
                 && !string.IsNullOrWhiteSpace(RoomCode);
         }
 
@@ -140,6 +158,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             if (!JoinRoomCommand.CanExecute(null))
             {
+                return;
+            }
+
+            if (_playerSession.IsGuest)
+            {
+                Show(DialogType.Information, "JoinGame_msgGuestJoinPending");
                 return;
             }
 
@@ -209,13 +233,19 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void OnLobbyReady(bool wasJoined, string state)
         {
             SetBusy(false);
-            _navigation.NavigateTo<LobbyViewModel>();
+            if (_playerSession.SessionKey == _sessionKey)
+            {
+                _navigation.NavigateTo<LobbyViewModel>();
+            }
         }
 
         private void OnLobbyFailed(Exception error, string state)
         {
             SetBusy(false);
-            HandleFailure(error);
+            if (_playerSession.SessionKey == _sessionKey)
+            {
+                HandleFailure(error);
+            }
         }
 
         private static string GetLobbyFailureKey(LobbyIssue issue)

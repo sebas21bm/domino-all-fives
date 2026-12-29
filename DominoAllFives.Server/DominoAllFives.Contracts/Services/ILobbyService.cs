@@ -54,6 +54,12 @@ namespace DominoAllFives.Contracts.Services
         [FaultContract(typeof(AccessIssue))]
         void JoinLobby(string lobbyCode);
 
+        /// <summary>Sends the current host's lobby code to the specified email address.</summary>
+        [OperationContract(IsInitiating = false)]
+        [FaultContract(typeof(AccessIssue))]
+        [FaultContract(typeof(LobbyIssue))]
+        void SendLobbyInvitation(string recipientEmail);
+
         /// <summary>
         /// Removes the authenticated player from the current lobby.
         /// </summary>
@@ -67,6 +73,12 @@ namespace DominoAllFives.Contracts.Services
         [FaultContract(typeof(LobbyIssue))]
         [FaultContract(typeof(AccessIssue))]
         void LeaveLobby();
+
+        /// <summary>Expels a participant from the host's waiting lobby.</summary>
+        [OperationContract(IsInitiating = false)]
+        [FaultContract(typeof(LobbyIssue))]
+        [FaultContract(typeof(AccessIssue))]
+        void KickPlayer(int lobbyId, int targetPlayerId);
 
         /// <summary>
         /// Retrieves a lobby snapshot for an authenticated connection.

@@ -1,3 +1,4 @@
+using System;
 using System.ServiceModel;
 using DominoAllFives.Contracts.Enums;
 
@@ -7,6 +8,30 @@ namespace DominoAllFives.Contracts.Services
     [ServiceContract(Namespace = "urn:domino-all-fives:services")]
     public interface IAccountService
     {
+        /// <summary>Acknowledges the recovery request without disclosing account eligibility.</summary>
+        [OperationContract]
+        int RequestPasswordRecovery(string email, Guid verificationContext);
+
+        /// <summary>Verifies the code and replaces the password for the eligible account.</summary>
+        [OperationContract]
+        [FaultContract(typeof(RegistrationIssue))]
+        [FaultContract(typeof(AccountIssue))]
+        void RecoverPassword(string email, Guid verificationContext, string code, string newPassword);
+
+        /// <summary>Requests a code for a new address after checking the current password.</summary>
+        [OperationContract]
+        [FaultContract(typeof(AccessIssue))]
+        [FaultContract(typeof(RegistrationIssue))]
+        [FaultContract(typeof(AccountIssue))]
+        int SendEmailChangeCode(string sessionKey, string email, string password, Guid verificationContext);
+
+        /// <summary>Verifies ownership of the new address and changes the session account email.</summary>
+        [OperationContract]
+        [FaultContract(typeof(AccessIssue))]
+        [FaultContract(typeof(RegistrationIssue))]
+        [FaultContract(typeof(AccountIssue))]
+        void ChangeEmail(string sessionKey, string email, string password, Guid verificationContext, string code);
+
         /// <summary>Changes the password of the account identified by the session.</summary>
         /// <param name = "sessionKey">The server-issued account session.</param>
         /// <param name = "currentPassword">The password to verify.</param>
