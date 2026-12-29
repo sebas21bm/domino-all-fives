@@ -1108,106 +1108,106 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   <data name="Lobby_msgUnavailable" xml:space="preserve">
     <value>La sala está llena o ya inició.</value>
   </data>
-  <data name="Match_btnPass">
+  <data name="Match_btnPass" xml:space="preserve">
     <value>PASAR</value>
   </data>
-  <data name="Match_msgRejected">
+  <data name="Match_msgRejected" xml:space="preserve">
     <value>La jugada fue rechazada. Revisa el estado actualizado.</value>
   </data>
-  <data name="Match_btnLeave">
+  <data name="Match_btnLeave" xml:space="preserve">
     <value>SALIR</value>
   </data>
-  <data name="Match_msgDrew">
+  <data name="Match_msgDrew" xml:space="preserve">
     <value>{0} tomó del pozo</value>
   </data>
-  <data name="Match_msgPassed">
+  <data name="Match_msgPassed" xml:space="preserve">
     <value>{0} pasó el turno</value>
   </data>
-  <data name="Match_msgRoundAward">
+  <data name="Match_msgRoundAward" xml:space="preserve">
     <value>{0} gana {1} puntos</value>
   </data>
-  <data name="Match_msgRoundTied">
+  <data name="Match_msgRoundTied" xml:space="preserve">
     <value>Ronda empatada. No se otorgan puntos.</value>
   </data>
-  <data name="Match_lblRoundSummary">
+  <data name="Match_lblRoundSummary" xml:space="preserve">
     <value>PUNTUACIONES</value>
   </data>
-  <data name="Match_lblGameOver">
+  <data name="Match_lblGameOver" xml:space="preserve">
     <value>FIN DEL JUEGO</value>
   </data>
-  <data name="Match_lblGameCancelled">
+  <data name="Match_lblGameCancelled" xml:space="preserve">
     <value>PARTIDA CANCELADA</value>
   </data>
-  <data name="Match_lblWinner">
+  <data name="Match_lblWinner" xml:space="preserve">
     <value>GANADOR</value>
   </data>
-  <data name="Match_lblPreviousRound">
+  <data name="Match_lblPreviousRound" xml:space="preserve">
     <value>Fichas reveladas al terminar la ronda anterior</value>
   </data>
-  <data name="Match_lblTurn">
+  <data name="Match_lblTurn" xml:space="preserve">
     <value>Turno del jugador {0}</value>
   </data>
-  <data name="Match_lblOpener">
+  <data name="Match_lblOpener" xml:space="preserve">
     <value>Empieza {0}</value>
   </data>
-  <data name="Match_lblEnd">
+  <data name="Match_lblEnd" xml:space="preserve">
     <value>Extremo</value>
   </data>
-  <data name="Match_lblRevealed">
+  <data name="Match_lblRevealed" xml:space="preserve">
     <value>Jugador {0}: {1}</value>
   </data>
-  <data name="Match_endLeft">
+  <data name="Match_endLeft" xml:space="preserve">
     <value>Izquierda</value>
   </data>
-  <data name="Match_endBottom">
+  <data name="Match_endBottom" xml:space="preserve">
     <value>Abajo</value>
   </data>
-  <data name="Match_msgConnectionFailed">
+  <data name="Match_msgConnectionFailed" xml:space="preserve">
     <value>Se perdió la conexión con el servidor.</value>
   </data>
-  <data name="Match_msgReconnecting">
+  <data name="Match_msgReconnecting" xml:space="preserve">
     <value>Reconectando…</value>
   </data>
-  <data name="Match_lblScore">
+  <data name="Match_lblScore" xml:space="preserve">
     <value>Jugador {0}: {1} puntos · {2} fichas</value>
   </data>
-  <data name="Match_msgCancelled">
+  <data name="Match_msgCancelled" xml:space="preserve">
     <value>Partida cancelada, sin ganador.</value>
   </data>
-  <data name="Match_btnReconnect">
+  <data name="Match_btnReconnect" xml:space="preserve">
     <value>RECONECTAR</value>
   </data>
-  <data name="Match_endRight">
+  <data name="Match_endRight" xml:space="preserve">
     <value>Derecha</value>
   </data>
-  <data name="Match_endTop">
+  <data name="Match_endTop" xml:space="preserve">
     <value>Arriba</value>
   </data>
-  <data name="Match_btnPlay">
+  <data name="Match_btnPlay" xml:space="preserve">
     <value>JUGAR</value>
   </data>
-  <data name="Match_btnDraw">
+  <data name="Match_btnDraw" xml:space="preserve">
     <value>Comer del pozo</value>
   </data>
-  <data name="Match_lblRound">
+  <data name="Match_lblRound" xml:space="preserve">
     <value>Ronda {0} · Pozo: {1}</value>
   </data>
-  <data name="Match_lblScoreMultiplier">
+  <data name="Match_lblScoreMultiplier" xml:space="preserve">
     <value>×{0}</value>
   </data>
-  <data name="Match_msgCompleted">
+  <data name="Match_msgCompleted" xml:space="preserve">
     <value>Partida terminada. La puntuación mayor identifica al ganador.</value>
   </data>
-  <data name="Match_lblScores">
+  <data name="Match_lblScores" xml:space="preserve">
     <value>PUNTAJES</value>
   </data>
-  <data name="Match_lblTarget">
+  <data name="Match_lblTarget" xml:space="preserve">
     <value>META</value>
   </data>
-  <data name="Match_btnStock">
+  <data name="Match_btnStock" xml:space="preserve">
     <value>POZO</value>
   </data>
-  <data name="Match_lblChat">
+  <data name="Match_lblChat" xml:space="preserve">
     <value>CHAT</value>
   </data>
   <data name="Match_msgOperationFailed" xml:space="preserve">
@@ -1377,5 +1377,29 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   </data>
   <data name="Lobby_msgBanned" xml:space="preserve">
     <value>Tu cuenta fue bloqueada de forma permanente por acumular cinco expulsiones.</value>
+  </data>
+  <data name="Chat_msgGuestRestricted" xml:space="preserve">
+    <value>Inicia sesión con una cuenta registrada para usar el chat.</value>
+  </data>
+  <data name="Chat_msgEmpty" xml:space="preserve">
+    <value>Escribe un mensaje antes de enviar.</value>
+  </data>
+  <data name="Chat_msgTooLong" xml:space="preserve">
+    <value>El mensaje supera el límite de 150 caracteres.</value>
+  </data>
+  <data name="Chat_msgContentNotAllowed" xml:space="preserve">
+    <value>El mensaje contiene palabras no permitidas.</value>
+  </data>
+  <data name="Chat_msgNotInChat" xml:space="preserve">
+    <value>Ya no formas parte de esta sala o partida.</value>
+  </data>
+  <data name="Chat_msgSessionRequired" xml:space="preserve">
+    <value>Tu sesión ya no está activa.</value>
+  </data>
+  <data name="Chat_msgConnectionLost" xml:space="preserve">
+    <value>Se perdió la conexión con el chat.</value>
+  </data>
+  <data name="Chat_msgSendFailed" xml:space="preserve">
+    <value>No se pudo enviar el mensaje.</value>
   </data>
 </root>

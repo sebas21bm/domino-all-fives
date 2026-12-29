@@ -124,7 +124,9 @@
                         <ItemsControl ItemsSource="{Binding BoardTiles}"
                                       Width="{Binding BoardWidth}" Height="{Binding BoardHeight}">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+                                <ItemsPanelTemplate>
+                                    <Canvas/>
+                                </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemContainerStyle>
                                 <Style TargetType="ContentPresenter">
@@ -294,6 +296,7 @@
                 <Grid Margin="18,24,18,14">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <TextBlock
@@ -302,10 +305,10 @@
                                Style="{StaticResource TextGray}"
                                FontSize="22"
                                HorizontalAlignment="Center"/>
-                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Players}" Margin="4,28,0,0">
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Players}" Margin="4,20,0,12">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,0,0,20">
+                                <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="65"/>
@@ -327,6 +330,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <controls:ChatPanel Grid.Row="2" DataContext="{Binding Chat}"/>
                 </Grid>
             </Border>
             <controls:MatchResult Grid.Row="1" Grid.RowSpan="3" Grid.ColumnSpan="2"

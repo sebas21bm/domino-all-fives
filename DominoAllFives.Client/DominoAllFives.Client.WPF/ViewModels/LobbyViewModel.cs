@@ -15,6 +15,9 @@ using DominoAllFives.Client.WPF.ViewModels.Base;
 using LobbyService;
 using Microsoft.Extensions.Logging;
 
+using ChatScope = ChatService.ChatScope;
+using DominoAllFives.Client.WPF.Services.Wcf.Services;
+
 namespace DominoAllFives.Client.WPF.ViewModels
 {
     public sealed class LobbyViewModel : ViewModelBase, IDisposable
@@ -105,6 +108,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public ObservableCollection<LobbyPlayerRecord> Players { get; } =
             new ObservableCollection<LobbyPlayerRecord>();
+
+        public ChatViewModel Chat { get; private set; }
+
         public RelayCommand GoBackCommand { get; }
         public RelayCommand InviteByEmailCommand { get; }
         public RelayCommand StartGameCommand { get; }
@@ -143,6 +149,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client.PlayerExpelled += OnPlayerExpelled;
             _client.MatchStarted += OnMatchStarted;
             ApplyLobby(_client.CurrentLobby);
+
+            Chat = new ChatViewModel(
+                ChatScope.Lobby,
+                _client.CurrentLobby.LobbyId,
+                _playerSession,
+                new ChatClient());
+            OnPropertyChanged(nameof(Chat));
+            Chat.Initialize();
+
             if (_client.ExpulsionBan is bool banned)
             {
                 Application.Current.Dispatcher.BeginInvoke(new Action(() => HandleExpulsion(banned)));
@@ -172,6 +187,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 _client.PlayerExpelled -= OnPlayerExpelled;
                 _client.MatchStarted -= OnMatchStarted;
             }
+
+            Chat?.Dispose();
+
         }
 
         public void ConfigureLogger(ILogger<LobbyViewModel> logger)

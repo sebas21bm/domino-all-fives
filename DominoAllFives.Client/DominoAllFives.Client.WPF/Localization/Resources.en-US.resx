@@ -1109,106 +1109,106 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   <data name="Lobby_msgUnavailable" xml:space="preserve">
     <value>The lobby is full or has already started.</value>
   </data>
-  <data name="Match_btnPass">
+  <data name="Match_btnPass" xml:space="preserve">
     <value>PASS</value>
   </data>
-  <data name="Match_msgRejected">
+  <data name="Match_msgRejected" xml:space="preserve">
     <value>The move was rejected. Check the updated state.</value>
   </data>
-  <data name="Match_btnLeave">
+  <data name="Match_btnLeave" xml:space="preserve">
     <value>LEAVE</value>
   </data>
-  <data name="Match_msgDrew">
+  <data name="Match_msgDrew" xml:space="preserve">
     <value>{0} drew from the stock</value>
   </data>
-  <data name="Match_msgPassed">
+  <data name="Match_msgPassed" xml:space="preserve">
     <value>{0} passed</value>
   </data>
-  <data name="Match_msgRoundAward">
+  <data name="Match_msgRoundAward" xml:space="preserve">
     <value>{0} earns {1} points</value>
   </data>
-  <data name="Match_msgRoundTied">
+  <data name="Match_msgRoundTied" xml:space="preserve">
     <value>The round is tied. No points awarded.</value>
   </data>
-  <data name="Match_lblRoundSummary">
+  <data name="Match_lblRoundSummary" xml:space="preserve">
     <value>SCORES</value>
   </data>
-  <data name="Match_lblGameOver">
+  <data name="Match_lblGameOver" xml:space="preserve">
     <value>GAME OVER</value>
   </data>
-  <data name="Match_lblGameCancelled">
+  <data name="Match_lblGameCancelled" xml:space="preserve">
     <value>MATCH CANCELLED</value>
   </data>
-  <data name="Match_lblWinner">
+  <data name="Match_lblWinner" xml:space="preserve">
     <value>WINNER</value>
   </data>
-  <data name="Match_lblPreviousRound">
+  <data name="Match_lblPreviousRound" xml:space="preserve">
     <value>Hands revealed at the end of the previous round</value>
   </data>
-  <data name="Match_lblTurn">
+  <data name="Match_lblTurn" xml:space="preserve">
     <value>Player {0} turn</value>
   </data>
-  <data name="Match_lblOpener">
+  <data name="Match_lblOpener" xml:space="preserve">
     <value>{0} starts</value>
   </data>
-  <data name="Match_lblEnd">
+  <data name="Match_lblEnd" xml:space="preserve">
     <value>End</value>
   </data>
-  <data name="Match_lblRevealed">
+  <data name="Match_lblRevealed" xml:space="preserve">
     <value>Player {0}: {1}</value>
   </data>
-  <data name="Match_endLeft">
+  <data name="Match_endLeft" xml:space="preserve">
     <value>Left</value>
   </data>
-  <data name="Match_endBottom">
+  <data name="Match_endBottom" xml:space="preserve">
     <value>Bottom</value>
   </data>
-  <data name="Match_msgConnectionFailed">
+  <data name="Match_msgConnectionFailed" xml:space="preserve">
     <value>The connection to the server was lost.</value>
   </data>
-  <data name="Match_msgReconnecting">
+  <data name="Match_msgReconnecting" xml:space="preserve">
     <value>Reconnecting…</value>
   </data>
-  <data name="Match_lblScore">
+  <data name="Match_lblScore" xml:space="preserve">
     <value>Player {0}: {1} points · {2} tiles</value>
   </data>
-  <data name="Match_msgCancelled">
+  <data name="Match_msgCancelled" xml:space="preserve">
     <value>Match cancelled without a winner.</value>
   </data>
-  <data name="Match_btnReconnect">
+  <data name="Match_btnReconnect" xml:space="preserve">
     <value>RECONNECT</value>
   </data>
-  <data name="Match_endRight">
+  <data name="Match_endRight" xml:space="preserve">
     <value>Right</value>
   </data>
-  <data name="Match_endTop">
+  <data name="Match_endTop" xml:space="preserve">
     <value>Top</value>
   </data>
-  <data name="Match_btnPlay">
+  <data name="Match_btnPlay" xml:space="preserve">
     <value>PLAY</value>
   </data>
-  <data name="Match_btnDraw">
+  <data name="Match_btnDraw" xml:space="preserve">
     <value>Draw from stock</value>
   </data>
-  <data name="Match_lblRound">
+  <data name="Match_lblRound" xml:space="preserve">
     <value>Round {0} · Stock: {1}</value>
   </data>
-  <data name="Match_lblScoreMultiplier">
+  <data name="Match_lblScoreMultiplier" xml:space="preserve">
     <value>×{0}</value>
   </data>
-  <data name="Match_msgCompleted">
+  <data name="Match_msgCompleted" xml:space="preserve">
     <value>Match completed. The highest score identifies the winner.</value>
   </data>
-  <data name="Match_lblScores">
+  <data name="Match_lblScores" xml:space="preserve">
     <value>SCORES</value>
   </data>
-  <data name="Match_lblTarget">
+  <data name="Match_lblTarget" xml:space="preserve">
     <value>TARGET</value>
   </data>
-  <data name="Match_btnStock">
+  <data name="Match_btnStock" xml:space="preserve">
     <value>STOCK</value>
   </data>
-  <data name="Match_lblChat">
+  <data name="Match_lblChat" xml:space="preserve">
     <value>CHAT</value>
   </data>
   <data name="Match_msgOperationFailed" xml:space="preserve">
@@ -1378,5 +1378,29 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   </data>
   <data name="Lobby_msgBanned" xml:space="preserve">
     <value>Your account was permanently banned after five expulsions.</value>
+  </data>
+  <data name="Chat_msgGuestRestricted" xml:space="preserve">
+    <value>Sign in with a registered account to use chat.</value>
+  </data>
+  <data name="Chat_msgEmpty" xml:space="preserve">
+    <value>Write a message before sending.</value>
+  </data>
+  <data name="Chat_msgTooLong" xml:space="preserve">
+    <value>The message exceeds the 150-character limit.</value>
+  </data>
+  <data name="Chat_msgContentNotAllowed" xml:space="preserve">
+    <value>The message contains words that are not allowed.</value>
+  </data>
+  <data name="Chat_msgNotInChat" xml:space="preserve">
+    <value>You are no longer in this lobby or match.</value>
+  </data>
+  <data name="Chat_msgSessionRequired" xml:space="preserve">
+    <value>Your session is no longer active.</value>
+  </data>
+  <data name="Chat_msgConnectionLost" xml:space="preserve">
+    <value>Connection to chat was lost.</value>
+  </data>
+  <data name="Chat_msgSendFailed" xml:space="preserve">
+    <value>The message could not be sent.</value>
   </data>
 </root>

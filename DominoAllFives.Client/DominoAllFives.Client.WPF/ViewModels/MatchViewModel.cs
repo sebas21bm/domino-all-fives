@@ -14,6 +14,7 @@ using DominoAllFives.Client.WPF.Services.Wcf.Services;
 using DominoAllFives.Client.WPF.ViewModels.Base;
 using MatchService;
 using Microsoft.Extensions.Logging;
+using ChatScope = ChatService.ChatScope;
 
 namespace DominoAllFives.Client.WPF.ViewModels
 {
@@ -57,6 +58,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             new List<MatchPlayerRecord>();
         public List<MatchPlayerRecord> Opponents { get; private set; } =
             new List<MatchPlayerRecord>();
+        public ChatViewModel Chat { get; }
 
         public int TargetPoints
         {
@@ -201,7 +203,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         }
 
         public MatchViewModel(IFrameNavigationService navigation, MatchNavigation context)
-            : this(navigation, context, new MatchClient())
+            : this(navigation, context, new MatchClient(), new ChatClient())
         {
         }
 
@@ -209,6 +211,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
             IFrameNavigationService navigation,
             MatchNavigation context,
             IMatchClient client)
+            : this(navigation, context, client, null)
+        {
+        }
+
+        public MatchViewModel(
+            IFrameNavigationService navigation,
+            MatchNavigation context,
+            IMatchClient client,
+            IChatClient chatClient)
         {
             _logger = LoggerFactoryProvider.CreateLogger<MatchViewModel>();
             _dispatcher = Dispatcher.CurrentDispatcher;
@@ -223,6 +234,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client.MatchChanged += OnMatchChanged;
             _client.HandChanged += OnHandChanged;
             _client.ConnectionLost += OnConnectionLost;
+            if (chatClient != null)
+            {
+                Chat = new ChatViewModel(
+                    ChatScope.Match,
+                    context.MatchId,
+                    context.PlayerSession,
+                    chatClient);
+            }
+
             PlayCommand = new RelayCommand(Play, CanPlay);
             DrawCommand = new RelayCommand(Draw, CanDraw);
             PassCommand = new RelayCommand(Pass, CanPass);
@@ -235,6 +255,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             if (_opened || _isBusy || _disposed || ShowConnectionAlert)
             {
                 return;
+            }
+
+            if (Chat != null)
+            {
+                Chat.Initialize();
             }
 
             StartOperation(new MatchOperation(OperationKind.Open));
@@ -253,6 +278,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client.MatchChanged -= OnMatchChanged;
             _client.HandChanged -= OnHandChanged;
             _client.ConnectionLost -= OnConnectionLost;
+            if (Chat != null)
+            {
+                Chat.Dispose();
+            }
+
             RaiseCommands();
             if (!_isBusy)
             {
