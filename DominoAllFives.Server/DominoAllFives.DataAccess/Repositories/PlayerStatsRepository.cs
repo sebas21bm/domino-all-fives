@@ -34,11 +34,10 @@ namespace DominoAllFives.DataAccess.Repositories
         /// <inheritdoc/>
         public IEnumerable<PlayerStats> GetTopByGamesWon(int limit)
         {
-            return _context.PlayerStats.Where(
-                stats => !stats.Player.IsGuest
-                && stats.GamesWon > 0)
+            return RankedPlayers()
                 .OrderByDescending(stats => stats.GamesWon)
                 .ThenByDescending(stats => stats.LastVictoryDate)
+                .ThenBy(stats => stats.Player.Username)
                 .Take(limit)
                 .ToList();
         }
@@ -52,25 +51,22 @@ namespace DominoAllFives.DataAccess.Repositories
         /// <inheritdoc/>
         public int GetRankByPlayerId(int playerId)
         {
-            int ranking;
-            PlayerStats playerStats = GetByPlayerId(playerId);
-            if (playerStats == null || playerStats.GamesWon <= 0)
-            {
-                ranking = 0;
-            }
-            else
-            {
-                int playersAhead =
-                    _context.PlayerStats.Count(
-                    stats => !stats.Player.IsGuest
-                    && stats.GamesWon > 0
-                    && (stats.GamesWon > playerStats.GamesWon
-                    || (stats.GamesWon == playerStats.GamesWon
-                    && stats.LastVictoryDate > playerStats.LastVictoryDate)));
-                ranking = playersAhead + 1;
-            }
+            IQueryable<PlayerStats> players = RankedPlayers();
+            return players
+                .Where(current => current.IdPlayer == playerId)
+                .Select(current => 1 + players.Count(other =>
+                    other.GamesWon > current.GamesWon ||
+                    (other.GamesWon == current.GamesWon &&
+                        (other.LastVictoryDate > current.LastVictoryDate ||
+                         (other.LastVictoryDate.HasValue && !current.LastVictoryDate.HasValue) ||
+                         (other.LastVictoryDate == current.LastVictoryDate &&
+                          string.Compare(other.Player.Username, current.Player.Username) < 0)))))
+                .FirstOrDefault();
+        }
 
-            return ranking;
+        private IQueryable<PlayerStats> RankedPlayers()
+        {
+            return _context.PlayerStats.Where(stats => !stats.Player.IsGuest && stats.GamesWon > 0);
         }
     }
 }

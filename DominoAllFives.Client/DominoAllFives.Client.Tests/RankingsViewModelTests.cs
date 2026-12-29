@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.ServiceModel;
 using System.Threading;
 using DominoAllFives.Client.WPF.Models;
@@ -45,7 +46,50 @@ namespace DominoAllFives.Client.Tests
             Assert.That(ranking.CurrentPlayerRank, Is.EqualTo(7));
         }
 
+        [Test]
+        public void LoadRanking_GuestSession_ShowsLeaderboardWithoutRequestingPosition()
+        {
+            // Arrange
+            PlayerSession session = new PlayerSession();
+            session.StartGuest(Guid.NewGuid(), "GUEST_7", "guest-session");
+            RankingClient client = new RankingClient
+            {
+                TopRanking = new List<RankingEntry>
+                {
+                    new RankingEntry
+                    {
+                        Rank = 1,
+                        Username = "leader",
+                        GamesWon = 20,
+                        Picture = new ProfilePicture()
+                    }
+                }
+            };
+            DialogService dialogs = new DialogService();
+            ProfilePictureImageService pictures = new ProfilePictureImageService(
+                NullLogger<ProfilePictureImageService>.Instance);
+            RankingsViewModel viewModel = new RankingsViewModel(session);
+
+            // Act
+            viewModel.Initialize(new NavigationService(), client, pictures, dialogs);
+            bool loaded = SpinWait.SpinUntil(
+                () => WpfTestHost.Invoke(() => viewModel.Leaderboard.Count > 0),
+                CompletionTimeoutMilliseconds);
+
+            // Assert
+            Assert.That(new object[]
+            {
+                loaded,
+                viewModel.Leaderboard.Select(player => (player.Rank, player.Username, player.StatisticValue)),
+                viewModel.ShowPersonalRank,
+                viewModel.CurrentPlayerRank,
+                client.Calls,
+                dialogs.Requests.Count
+            }, Is.EqualTo(new object[] { true, new[] { (1, "leader", 20) }, false, string.Empty, new[] { "top" }, 0 }));
+        }
+
         [TestCase(7, "7")]
+        [TestCase(12, "12")]
         [TestCase(0, "-")]
         public void LoadRanking_AvailablePosition_ComposesPositionWithLeaderboard(int position,
             string displayedPosition)
@@ -61,9 +105,13 @@ namespace DominoAllFives.Client.Tests
             // Act
             RankingsViewModel viewModel = CreateViewModel(rankingClient, dialogs, true);
             // Assert
-            Assert.That(viewModel.CurrentPlayerRank, Is.EqualTo(displayedPosition));
-            Assert.That(rankingClient.Calls, Is.EqualTo(new[] { "top", "position:42" }));
-            Assert.That(dialogs.Requests, Is.Empty);
+            Assert.That(new object[]
+            {
+                viewModel.ShowPersonalRank,
+                viewModel.CurrentPlayerRank,
+                rankingClient.Calls,
+                dialogs.Requests.Count
+            }, Is.EqualTo(new object[] { true, displayedPosition, new[] { "top", "position:42" }, 0 }));
         }
 
         [Test]

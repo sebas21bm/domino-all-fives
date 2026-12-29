@@ -81,7 +81,6 @@
                             Style="{StaticResource OutlineButton}" 
                             Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[MainMenu_btnScores]}" 
                             Command="{Binding ShowLeaderboardCommand}"
-                            Visibility="{Binding AccountFeaturesVisibility}"
                             MinHeight="54" 
                             Margin="0,0,0,10"/>
 

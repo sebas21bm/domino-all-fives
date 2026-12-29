@@ -53,7 +53,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             ShowHowToPlayCommand = new RelayCommand(
                 () => _navigationService.NavigateTo<HowToPlayViewModel>(), CanUseMenu);
             ShowLeaderboardCommand = new RelayCommand(
-                () => _navigationService.NavigateTo<RankingsViewModel>(), CanUseAccountFeatures);
+                () => _navigationService.NavigateTo<RankingsViewModel>(), CanUseMenu);
             GoToCreateGameCommand = new RelayCommand(
                 () => _navigationService.NavigateTo<CreateGameViewModel>(), CanUseAccountFeatures);
             GoToJoinRoomCommand = new RelayCommand(
