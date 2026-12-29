@@ -59,8 +59,13 @@ namespace DominoAllFives.BusinessLogic.Controllers
             {
                 PlayerRepository players = new PlayerRepository(context);
                 Player found = players.GetByEmail(email);
-                Player player = found == null ? null : players.GetByIdForUpdate(found.IdPlayer);
-                if (!CanVerify(player) || player.Email != found.Email)
+                if (found == null)
+                {
+                    throw new RegistrationRuleException(RegistrationIssue.VerificationRequired);
+                }
+
+                Player player = players.GetByIdForUpdate(found.IdPlayer);
+                if (player == null || !CanVerify(player) || player.Email != found.Email)
                 {
                     throw new RegistrationRuleException(RegistrationIssue.VerificationRequired);
                 }
