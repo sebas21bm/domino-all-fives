@@ -17,6 +17,7 @@
     <None Remove="Assets\Images\examplePlayValid.png" />
     <None Remove="Assets\Images\examplePointsSum.png" />
     <None Remove="Assets\Images\gameBoardBackground.png" />
+    <None Remove="Assets\Images\logoShort.png" />
     <None Remove="Assets\Images\logoFull.png" />
     <None Remove="Assets\Images\ProfilePictures\defaultProfilePic.png" />
   </ItemGroup>
@@ -63,6 +64,7 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
     <Resource Include="Assets\Images\gameBoardBackground.png" />
+    <Resource Include="Assets\Images\logoShort.png" />
     <Resource Include="Assets\Images\logoFull.png">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
