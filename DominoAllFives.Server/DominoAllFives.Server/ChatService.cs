@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Entity.Core;
-using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.ServiceModel;
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
-using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Services;
@@ -31,32 +29,22 @@ namespace DominoAllFives.Server
         private static readonly ChatCallbackRegistry callbacks;
         private static readonly ChatEventPublisher publisher;
         private static readonly ILogger<ChatService> logger;
-        private static readonly ProfilePictureStorage pictureStorage =
-            new ProfilePictureStorage(LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
+
         private string _sessionKey;
+        private Player _player;
+
         static ChatService()
         {
-            controller = new ChatController(LobbyManager.Instance);
+            controller = new ChatController(LobbyManager.Instance, MatchManager.Instance);
             callbacks = new ChatCallbackRegistry();
             SessionManager.SessionEnded += callbacks.RemoveSession;
             publisher = new ChatEventPublisher(
                 callbacks,
                 LoggerFactoryProvider.CreateLogger<ChatEventPublisher>());
-
-            logger =
-                LoggerFactoryProvider.CreateLogger<ChatService>();
+            logger = LoggerFactoryProvider.CreateLogger<ChatService>();
         }
 
-        /// <summary>
-        /// Associates the duplex chat connection and callback with an authenticated player.
-        /// </summary>
-        /// <param name = "sessionKey">The authentication token for the player session.</param>
-        /// <exception cref="FaultException{AccessIssue}">
-        /// The connection has no authenticated session or the player lacks permission.
-        /// </exception>
-        /// <exception cref="FaultException">
-        /// The server cannot resolve the player session because persistence failed.
-        /// </exception>
+        /// <inheritdoc/>
         public void OpenChatSession(string sessionKey)
         {
             if (_sessionKey != null)
@@ -72,10 +60,11 @@ namespace DominoAllFives.Server
             Player player;
             try
             {
-                player = SessionManager.GetPlayer(sessionKey, pictureStorage);
+                player = controller.GetAuthenticatedPlayer(sessionKey);
             }
-            catch (KeyNotFoundException)
+            catch (KeyNotFoundException ex)
             {
+                logger.LogDebug(ex, "The chat session could not resolve the player.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
             catch (AccountRuleException ex) when (ex.Issue == AccountIssue.GuestNotAllowed)
@@ -88,11 +77,6 @@ namespace DominoAllFives.Server
                 throw new FaultException("The service could not complete the operation.");
             }
             catch (EntityException ex)
-            {
-                logger.LogError(ex, "Chat session could not resolve player.");
-                throw new FaultException("The service could not complete the operation.");
-            }
-            catch (DbUpdateException ex)
             {
                 logger.LogError(ex, "Chat session could not resolve player.");
                 throw new FaultException("The service could not complete the operation.");
@@ -131,6 +115,7 @@ namespace DominoAllFives.Server
                 }
 
                 ValidateSession(sessionKey);
+                _player = player;
                 _sessionKey = sessionKey;
                 opened = true;
             }
@@ -153,55 +138,62 @@ namespace DominoAllFives.Server
             }
         }
 
+        /// <inheritdoc/>
         public void SendMessage(ChatMessage message)
         {
             ValidateSession(_sessionKey);
-        }
-
-        /*
-        /// <summary>
-        /// Registers and broadcasts a chat message to the authorized participants of its context.
-        /// </summary>
-        /// <param name = "message">
-        /// The message containing the target context and text content.
-        /// </param>
-        /// <returns>
-        /// The registered message with server-assigned identifier, sender, and timestamp.
-        /// </returns>
-        /// <exception cref="FaultException{AccessIssue}">
-        /// The connection has no authenticated session or the player is a guest account.
-        /// </exception>
-        /// <exception cref="FaultException{ChatIssue}">
-        /// The message violates a chat business rule or the player is not in the target chat.
-        /// </exception>
-        public ChatMessage SendMessage(ChatMessage message)
-        {
-            
-            //Player player = GetPlayer();
-            if (player.IsGuest)
+            if (_player == null)
             {
-                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
-            }
-
-            if (message == null || message.Context == null)
-            {
-                throw new FaultException<ChatIssue>(ChatIssue.EmptyMessage);
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
 
             try
             {
-                // registeredMessage = controller.SendMessage(player, message);
-                //List<Player> recipients = controller.GetRecipients(registeredMessage.Context);
-                //publisher.PublishMessageReceived(recipients, registeredMessage);
-                return registeredMessage;
+                List<int> recipientIds = controller.SendMessage(_player, message);
+                publisher.PublishMessageReceived(recipientIds, message);
             }
             catch (ChatRuleException ex)
             {
+                logger.LogDebug(
+                    ex,
+                    "Chat message was rejected with issue {ChatIssue} for player {PlayerId}.",
+                    ex.Issue,
+                    _player.PlayerId);
                 throw new FaultException<ChatIssue>(ex.Issue);
             }
+            catch (UnauthorizedAccessException ex)
+            {
+                logger.LogDebug(
+                    ex,
+                    "Chat message was denied for guest player {PlayerId}.",
+                    _player.PlayerId);
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+            catch (ArgumentNullException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Chat message request was null for player {PlayerId}.",
+                    _player.PlayerId);
+                throw new FaultException("The service could not complete the operation.");
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Chat message request had an invalid context or scope for player {PlayerId}.",
+                    _player.PlayerId);
+                throw new FaultException("The service could not complete the operation.");
+            }
+            catch (ArgumentException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Chat message request had an invalid argument for player {PlayerId}.",
+                    _player.PlayerId);
+                throw new FaultException("The service could not complete the operation.");
+            }
         }
-        */
-
 
         private static void ValidateSession(string sessionKey)
         {
