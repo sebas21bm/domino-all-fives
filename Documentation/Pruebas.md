@@ -45,7 +45,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountAccessStatusTests`.
 - **Caso ejecutable:** `EnsureCanLogin_ExpiredOrBoundarySuspension_ReturnsNone(-1)`.
-- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/Tests/AccountAccessStatusTests.cs#L47).
+- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountAccessStatusTests.cs#L47).
 - **Datos:** `minuteOffset=-1`
 - **Precondiciones:** Fecha UTC fija 2026-11-16 12:00; suspensión desplazada -1 minutos.
 - **Postcondiciones:** Estado evaluado en memoria.
@@ -57,7 +57,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountAccessStatusTests`.
 - **Caso ejecutable:** `EnsureCanLogin_ExpiredOrBoundarySuspension_ReturnsNone(0)`.
-- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/Tests/AccountAccessStatusTests.cs#L47).
+- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountAccessStatusTests.cs#L47).
 - **Datos:** `minuteOffset=0`
 - **Precondiciones:** Fecha UTC fija 2026-11-16 12:00; suspensión desplazada 0 minutos.
 - **Postcondiciones:** Estado evaluado en memoria.
@@ -69,7 +69,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountAccessStatusTests`.
 - **Caso ejecutable:** `EnsureCanLogin_FutureSuspension_ReturnsSuspended`.
-- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/Tests/AccountAccessStatusTests.cs#L31).
+- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountAccessStatusTests.cs#L31).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Cuenta activa; suspensión un minuto después de la fecha UTC fija.
 - **Postcondiciones:** Acceso rechazado.
@@ -81,7 +81,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountAccessStatusTests`.
 - **Caso ejecutable:** `EnsureCanLogin_StoredFlags_ReturnsExpectedStatus(False,False,None)`.
-- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/Tests/AccountAccessStatusTests.cs#L14).
+- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountAccessStatusTests.cs#L14).
 - **Datos:** `isDeleted=False; isBanned=False; expectedStatus=None`
 - **Precondiciones:** isDeleted=False; isBanned=False; sin suspensión.
 - **Postcondiciones:** Estado de acceso calculado.
@@ -93,7 +93,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountAccessStatusTests`.
 - **Caso ejecutable:** `EnsureCanLogin_StoredFlags_ReturnsExpectedStatus(False,True,Banned)`.
-- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/Tests/AccountAccessStatusTests.cs#L14).
+- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountAccessStatusTests.cs#L14).
 - **Datos:** `isDeleted=False; isBanned=True; expectedStatus=Banned`
 - **Precondiciones:** isDeleted=False; isBanned=True; sin suspensión.
 - **Postcondiciones:** Estado de acceso calculado.
@@ -105,7 +105,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountAccessStatusTests`.
 - **Caso ejecutable:** `EnsureCanLogin_StoredFlags_ReturnsExpectedStatus(True,True,InvalidCredentials)`.
-- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/Tests/AccountAccessStatusTests.cs#L14).
+- **Origen:** [AccountAccessStatusTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountAccessStatusTests.cs#L14).
 - **Datos:** `isDeleted=True; isBanned=True; expectedStatus=InvalidCredentials`
 - **Precondiciones:** isDeleted=True; isBanned=True; sin suspensión.
 - **Postcondiciones:** Estado de acceso calculado.
@@ -117,7 +117,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_DefinedIssue_PreservesIssue(Banned)`.
-- **Origen:** [AccountRuleExceptionTests.cs](../DominoAllFives.Server/Tests/AccountRuleExceptionTests.cs#L14).
+- **Origen:** [AccountRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountRuleExceptionTests.cs#L14).
 - **Datos:** `issue=Banned`
 - **Precondiciones:** Valor definido del enum de la excepción: Banned.
 - **Postcondiciones:** Excepción construida con Issue inmutable.
@@ -129,7 +129,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_DefinedIssue_PreservesIssue(InvalidCredentials)`.
-- **Origen:** [AccountRuleExceptionTests.cs](../DominoAllFives.Server/Tests/AccountRuleExceptionTests.cs#L14).
+- **Origen:** [AccountRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountRuleExceptionTests.cs#L14).
 - **Datos:** `issue=InvalidCredentials`
 - **Precondiciones:** Valor definido del enum de la excepción: InvalidCredentials.
 - **Postcondiciones:** Excepción construida con Issue inmutable.
@@ -141,7 +141,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_DefinedIssue_PreservesIssue(Suspended)`.
-- **Origen:** [AccountRuleExceptionTests.cs](../DominoAllFives.Server/Tests/AccountRuleExceptionTests.cs#L14).
+- **Origen:** [AccountRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountRuleExceptionTests.cs#L14).
 - **Datos:** `issue=Suspended`
 - **Precondiciones:** Valor definido del enum de la excepción: Suspended.
 - **Postcondiciones:** Excepción construida con Issue inmutable.
@@ -153,7 +153,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AccountRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_UndefinedIssue_ThrowsArgumentOutOfRangeException`.
-- **Origen:** [AccountRuleExceptionTests.cs](../DominoAllFives.Server/Tests/AccountRuleExceptionTests.cs#L25).
+- **Origen:** [AccountRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AccountRuleExceptionTests.cs#L25).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Enum convertido desde int.MaxValue.
 - **Postcondiciones:** No se construye una excepción de negocio válida.
@@ -165,7 +165,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AuthenticationControllerTests`.
 - **Caso ejecutable:** `LoginWithAccount_MissingPassword_ThrowsInvalidCredentials`.
-- **Origen:** [AuthenticationControllerTests.cs](../DominoAllFives.Server/Tests/AuthenticationControllerTests.cs#L27).
+- **Origen:** [AuthenticationControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AuthenticationControllerTests.cs#L27).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** AuthenticationController; identificador de prueba válido y contraseña null.
 - **Postcondiciones:** No se inicia autenticación persistida.
@@ -177,7 +177,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.AuthenticationControllerTests`.
 - **Caso ejecutable:** `LoginWithAccount_NullCredentials_ThrowsInvalidCredentials`.
-- **Origen:** [AuthenticationControllerTests.cs](../DominoAllFives.Server/Tests/AuthenticationControllerTests.cs#L13).
+- **Origen:** [AuthenticationControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/AuthenticationControllerTests.cs#L13).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** AuthenticationController; argumento Credentials null.
 - **Postcondiciones:** No se inicia autenticación persistida.
@@ -189,7 +189,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.CredentialsTests`.
 - **Caso ejecutable:** `ForLogin_PaddedIdentifier_TrimsIdentifier`.
-- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/Tests/CredentialsTests.cs#L11).
+- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/CredentialsTests.cs#L11).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Identificador de prueba con dos espacios a cada lado.
 - **Postcondiciones:** Credencial creada.
@@ -201,7 +201,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.CredentialsTests`.
 - **Caso ejecutable:** `ForLogin_PaddedPassword_PreservesPassword`.
-- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/Tests/CredentialsTests.cs#L22).
+- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/CredentialsTests.cs#L22).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Contraseña ficticia con dos espacios a cada lado.
 - **Postcondiciones:** Credencial creada sin recortar contraseña.
@@ -213,7 +213,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.CredentialsTests`.
 - **Caso ejecutable:** `Validate_CompleteCredentials_ReturnsNone`.
-- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/Tests/CredentialsTests.cs#L33).
+- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/CredentialsTests.cs#L33).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Identificador y contraseña ficticios no vacíos.
 - **Postcondiciones:** Credencial evaluada.
@@ -225,7 +225,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.CredentialsTests`.
 - **Caso ejecutable:** `Validate_IncompleteCredentials_ReturnsInvalidCredentials("   ","secret")`.
-- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/Tests/CredentialsTests.cs#L49).
+- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/CredentialsTests.cs#L49).
 - **Datos:** `identifier="   "; password="secret"`
 - **Precondiciones:** identifier="   "; password="secret"; valores exclusivamente de prueba.
 - **Postcondiciones:** Credencial evaluada sin autenticar.
@@ -237,7 +237,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.CredentialsTests`.
 - **Caso ejecutable:** `Validate_IncompleteCredentials_ReturnsInvalidCredentials("","secret")`.
-- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/Tests/CredentialsTests.cs#L49).
+- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/CredentialsTests.cs#L49).
 - **Datos:** `identifier=""; password="secret"`
 - **Precondiciones:** identifier=""; password="secret"; valores exclusivamente de prueba.
 - **Postcondiciones:** Credencial evaluada sin autenticar.
@@ -249,7 +249,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.CredentialsTests`.
 - **Caso ejecutable:** `Validate_IncompleteCredentials_ReturnsInvalidCredentials("player","   ")`.
-- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/Tests/CredentialsTests.cs#L49).
+- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/CredentialsTests.cs#L49).
 - **Datos:** `identifier="player"; password="   "`
 - **Precondiciones:** identifier="player"; password="   "; valores exclusivamente de prueba.
 - **Postcondiciones:** Credencial evaluada sin autenticar.
@@ -261,7 +261,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.CredentialsTests`.
 - **Caso ejecutable:** `Validate_IncompleteCredentials_ReturnsInvalidCredentials("player","")`.
-- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/Tests/CredentialsTests.cs#L49).
+- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/CredentialsTests.cs#L49).
 - **Datos:** `identifier="player"; password=""`
 - **Precondiciones:** identifier="player"; password=""; valores exclusivamente de prueba.
 - **Postcondiciones:** Credencial evaluada sin autenticar.
@@ -273,7 +273,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.CredentialsTests`.
 - **Caso ejecutable:** `Validate_IncompleteCredentials_ReturnsInvalidCredentials("player",null)`.
-- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/Tests/CredentialsTests.cs#L49).
+- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/CredentialsTests.cs#L49).
 - **Datos:** `identifier="player"; password=null`
 - **Precondiciones:** identifier="player"; password=null; valores exclusivamente de prueba.
 - **Postcondiciones:** Credencial evaluada sin autenticar.
@@ -285,7 +285,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.CredentialsTests`.
 - **Caso ejecutable:** `Validate_IncompleteCredentials_ReturnsInvalidCredentials(null,"secret")`.
-- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/Tests/CredentialsTests.cs#L49).
+- **Origen:** [CredentialsTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/CredentialsTests.cs#L49).
 - **Datos:** `identifier=null; password="secret"`
 - **Precondiciones:** identifier=null; password="secret"; valores exclusivamente de prueba.
 - **Postcondiciones:** Credencial evaluada sin autenticar.
@@ -297,7 +297,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `Constructor_NegativeFirstValue_ThrowsArgumentOutOfRangeException`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L197).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L197).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** ID 1; valores -1 y 5.
 - **Postcondiciones:** Ficha no construida.
@@ -309,7 +309,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `Constructor_SecondValueAboveSix_ThrowsArgumentOutOfRangeException`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L218).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L218).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** ID 1; valores 2 y 7.
 - **Postcondiciones:** Ficha no construida.
@@ -321,7 +321,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `Constructor_UndefinedSpecialPower_ThrowsArgumentOutOfRangeException`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L239).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L239).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** ID 1; valores 2 y 5; poder convertido desde 99.
 - **Postcondiciones:** Ficha no construida.
@@ -333,7 +333,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `Constructor_ZeroIdentifier_ThrowsArgumentOutOfRangeException`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L176).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L176).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** ID 0; valores 2 y 5.
 - **Postcondiciones:** Ficha no construida.
@@ -345,7 +345,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `GetOtherValue_FirstValue_ReturnsSecondValue`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L129).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L129).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 2-5; consulta 2.
 - **Postcondiciones:** Ficha conservada.
@@ -357,7 +357,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `GetOtherValue_SecondValue_ReturnsFirstValue`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L142).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L142).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 2-5; consulta 5.
 - **Postcondiciones:** Ficha conservada.
@@ -369,7 +369,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `GetOtherValue_ValueNotOnTile_ThrowsMatchRuleException`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L155).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L155).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 2-5; consulta 4.
 - **Postcondiciones:** Ficha conservada.
@@ -381,7 +381,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `IsDouble_BlankDouble_ReturnsTrue`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L38).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L38).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 0-0.
 - **Postcondiciones:** Ficha conservada.
@@ -393,7 +393,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `IsDouble_DifferentValues_ReturnsFalse`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L25).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L25).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 2-5.
 - **Postcondiciones:** Ficha conservada.
@@ -405,7 +405,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `IsDouble_EqualValues_ReturnsTrue`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L12).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L12).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 3-3.
 - **Postcondiciones:** Ficha conservada.
@@ -417,7 +417,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `Matches_FirstValue_ReturnsTrue`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L90).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L90).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 2-5; consulta 2.
 - **Postcondiciones:** Ficha conservada.
@@ -429,7 +429,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `Matches_SecondValue_ReturnsTrue`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L103).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L103).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 2-5; consulta 5.
 - **Postcondiciones:** Ficha conservada.
@@ -441,7 +441,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `Matches_ValueNotOnTile_ReturnsFalse`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L116).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L116).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 2-5; consulta 4.
 - **Postcondiciones:** Ficha conservada.
@@ -453,7 +453,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `TotalPips_BlankDouble_ReturnsZero`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L64).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L64).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 0-0.
 - **Postcondiciones:** Ficha conservada.
@@ -465,7 +465,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `TotalPips_DifferentValues_ReturnsTheirSum`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L51).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L51).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 2-5.
 - **Postcondiciones:** Ficha conservada.
@@ -477,7 +477,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.Gameplay.TileTests`.
 - **Caso ejecutable:** `TotalPips_HighestDouble_ReturnsTwelve`.
-- **Origen:** [TileTests.cs](../DominoAllFives.Server/Tests/TileTests.cs#L77).
+- **Origen:** [TileTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/TileTests.cs#L77).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ficha 6-6.
 - **Postcondiciones:** Ficha conservada.
@@ -489,7 +489,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Evaluate_PurpleEnd_IsExcludedDuringNextTurn`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L303).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L303).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Tablero 5-3 seguido de 3-5 morada en turno 1.
 - **Postcondiciones:** PlayScoring evalúa las bases de puntuación de los turnos 2 y 3 sin modificar el tablero.
@@ -501,7 +501,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Cancel_ActiveMatch_HasNoWinnerAndPreventsFurtherMoves`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L493).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L493).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Match con dos jugadores; luego se intenta Draw.
 - **Postcondiciones:** Cancelación conserva ausencia de ganador y rechaza nuevas acciones.
@@ -513,7 +513,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Cancel_RepeatedRequest_ProducesOnlyOneVersionChange`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L112).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L112).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Partida ya cancelada; versión anterior capturada.
 - **Postcondiciones:** Sin segundo incremento de versión.
@@ -525,7 +525,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Create_FullDeck_HasUniqueTilesAndFiveSpecialPowers`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L204).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L204).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** DeckGenerator.Generate sin servicios externos.
 - **Postcondiciones:** Mazo generado.
@@ -537,7 +537,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `CreateView_ModifiedNetworkTile_DoesNotChangeDomain`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L478).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L478).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Match y contrato de mano creado en memoria.
 - **Postcondiciones:** Modificar FirstValue del contrato a 999 no altera la ficha original.
@@ -549,7 +549,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Draw_NoPlayableTile_DrawsUntilPlayableWithoutAdvancingTurn`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L383).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L383).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** 6-6 abierta; mano del jugador 2 sin jugada; pozo controlado.
 - **Postcondiciones:** Jugador 2 conserva turno y recibe una ficha.
@@ -561,7 +561,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Draw_PlayableHand_RejectsWithoutConsumingStock`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L89).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L89).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Partida recién creada con mano jugable.
 - **Postcondiciones:** Pozo y versión intactos.
@@ -573,7 +573,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_LegalAutomatedPlay_CompletesAndConservesTiles(2)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L528).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L528).
 - **Datos:** `playerCount=2`
 - **Precondiciones:** 2 jugadores; objetivo 100; máximo 5000 acciones; barajado variable.
 - **Postcondiciones:** Partida completa conservando fichas en cada transición.
@@ -585,7 +585,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_LegalAutomatedPlay_CompletesAndConservesTiles(3)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L528).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L528).
 - **Datos:** `playerCount=3`
 - **Precondiciones:** 3 jugadores; objetivo 100; máximo 5000 acciones; barajado variable.
 - **Postcondiciones:** Partida completa conservando fichas en cada transición.
@@ -597,7 +597,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_LegalAutomatedPlay_CompletesAndConservesTiles(4)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L528).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L528).
 - **Datos:** `playerCount=4`
 - **Precondiciones:** 4 jugadores; objetivo 100; máximo 5000 acciones; barajado variable.
 - **Postcondiciones:** Partida completa conservando fichas en cada transición.
@@ -609,7 +609,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_NewRound_DealsDocumentedHandSize(2,7,14)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L186).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L186).
 - **Datos:** `count=2; size=7; stock=14`
 - **Precondiciones:** 2 jugadores; mazo generado completo.
 - **Postcondiciones:** Manos y pozo repartidos.
@@ -621,7 +621,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_NewRound_DealsDocumentedHandSize(3,5,13)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L186).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L186).
 - **Datos:** `count=3; size=5; stock=13`
 - **Precondiciones:** 3 jugadores; mazo generado completo.
 - **Postcondiciones:** Manos y pozo repartidos.
@@ -633,7 +633,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_NewRound_DealsDocumentedHandSize(4,5,8)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L186).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L186).
 - **Datos:** `count=4; size=5; stock=8`
 - **Precondiciones:** 4 jugadores; mazo generado completo.
 - **Postcondiciones:** Manos y pozo repartidos.
@@ -645,7 +645,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_RoundFinishes_RevealsPreviousHandsAndDealsNewRound`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L156).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L156).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Dos jugadores; objetivo 250; mazo inicial fijo; rondas siguientes generadas con DeckGenerator; máximo 1000 acciones.
 - **Postcondiciones:** Resumen anterior conservado y segunda ronda repartida.
@@ -657,7 +657,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_UnsupportedTarget_RejectsInput(0)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L42).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L42).
 - **Datos:** `targetPoints=0`
 - **Precondiciones:** targetPoints=0; dos jugadores distintos.
 - **Postcondiciones:** No se construye partida válida.
@@ -669,7 +669,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_UnsupportedTarget_RejectsInput(125)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L42).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L42).
 - **Datos:** `targetPoints=125`
 - **Precondiciones:** targetPoints=125; dos jugadores distintos.
 - **Postcondiciones:** No se construye partida válida.
@@ -681,7 +681,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_UnsupportedTarget_RejectsInput(300)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L42).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L42).
 - **Datos:** `targetPoints=300`
 - **Precondiciones:** targetPoints=300; dos jugadores distintos.
 - **Postcondiciones:** No se construye partida válida.
@@ -693,7 +693,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Match_UnsupportedTarget_RejectsInput(99)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L42).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L42).
 - **Datos:** `targetPoints=99`
 - **Precondiciones:** targetPoints=99; dos jugadores distintos.
 - **Postcondiciones:** No se construye partida válida.
@@ -705,7 +705,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Pass_StockNotEmpty_IsRejected`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L406).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L406).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Match recién creado.
 - **Postcondiciones:** Pase rechazado.
@@ -717,7 +717,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Place_MismatchedTile_DoesNotMutateBoard`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L247).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L247).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Tablero abierto con 2-3; intento 4-6 al extremo derecho.
 - **Postcondiciones:** Tablero conserva su única ficha.
@@ -729,7 +729,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Place_OpeningDouble_EnablesFourEndsAndCountsItOnce`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L221).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L221).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Board vacío; ficha 5-5.
 - **Postcondiciones:** Tablero abierto.
@@ -741,7 +741,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Place_OpeningNonDouble_EnablesTwoEnds`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L234).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L234).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Board vacío; ficha 2-3.
 - **Postcondiciones:** Tablero abierto.
@@ -753,7 +753,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Place_Purple_BlocksOnlyNextTurnAndExcludesItsPoints`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L281).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L281).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** 2-3 abierta y 3-5 morada derecha en turno 1.
 - **Postcondiciones:** Legalidad evaluada para 5-6 en turnos sucesivos.
@@ -765,7 +765,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Place_TerminalDouble_CountsBothHalves`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L269).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L269).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** 5-0 abierta; colocar 5-5 a la izquierda.
 - **Postcondiciones:** Ambas mitades del doble aportan puntos.
@@ -777,7 +777,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Place_UndefinedEnd_PreservesBoard(-1)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L67).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L67).
 - **Datos:** `invalidEnd=-1`
 - **Precondiciones:** Board vacío; ficha 6-6; extremo=-1.
 - **Postcondiciones:** Sin fichas ni extremos agregados.
@@ -789,7 +789,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Place_UndefinedEnd_PreservesBoard(4)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L67).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L67).
 - **Datos:** `invalidEnd=4`
 - **Precondiciones:** Board vacío; ficha 6-6; extremo=4.
 - **Postcondiciones:** Sin fichas ni extremos agregados.
@@ -801,7 +801,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Play_DifferentOpeningTile_IsRejectedWithoutMutation`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L132).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L132).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Jugador de salida intenta otra ficha propia.
 - **Postcondiciones:** Tablero y versión intactos.
@@ -813,7 +813,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Play_RedOpening_DoublesOnlyMovePoints`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L364).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L364).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Jugador 1 posee 5-5 roja obligatoria para salir.
 - **Postcondiciones:** Premio acreditado y versión incrementada.
@@ -825,7 +825,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Play_StaleVersion_PreservesState`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L318).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L318).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Partida en versión 0; se solicita versión -1.
 - **Postcondiciones:** Sin colocación ni avance de versión.
@@ -837,7 +837,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Play_UnownedTile_IsRejected`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L341).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L341).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Jugador actual intenta TileId=999.
 - **Postcondiciones:** Jugada rechazada.
@@ -849,7 +849,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Tile_InvalidIdentityOrPips_RejectsInput(0,1,2)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L20).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L20).
 - **Datos:** `tileId=0; first=1; second=2`
 - **Precondiciones:** tileId=0; first=1; second=2; sin poder.
 - **Postcondiciones:** No se crea ficha válida.
@@ -861,7 +861,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Tile_InvalidIdentityOrPips_RejectsInput(1,-1,2)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L20).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L20).
 - **Datos:** `tileId=1; first=-1; second=2`
 - **Precondiciones:** tileId=1; first=-1; second=2; sin poder.
 - **Postcondiciones:** No se crea ficha válida.
@@ -873,7 +873,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Tile_InvalidIdentityOrPips_RejectsInput(1,1,-1)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L20).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L20).
 - **Datos:** `tileId=1; first=1; second=-1`
 - **Precondiciones:** tileId=1; first=1; second=-1; sin poder.
 - **Postcondiciones:** No se crea ficha válida.
@@ -885,7 +885,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Tile_InvalidIdentityOrPips_RejectsInput(1,1,7)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L20).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L20).
 - **Datos:** `tileId=1; first=1; second=7`
 - **Precondiciones:** tileId=1; first=1; second=7; sin poder.
 - **Postcondiciones:** No se crea ficha válida.
@@ -897,7 +897,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.GameplayTests`.
 - **Caso ejecutable:** `Tile_InvalidIdentityOrPips_RejectsInput(1,7,2)`.
-- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/Tests/GameplayTests.cs#L20).
+- **Origen:** [GameplayTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/GameplayTests.cs#L20).
 - **Datos:** `tileId=1; first=7; second=2`
 - **Precondiciones:** tileId=1; first=7; second=2; sin poder.
 - **Postcondiciones:** No se crea ficha válida.
@@ -909,7 +909,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyContractTests`.
 - **Caso ejecutable:** `CallbackContract_AllOperations_AreOneWay`.
-- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/Tests/LobbyContractTests.cs#L72).
+- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyContractTests.cs#L72).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Reflexión sobre interfaz de callback; sin canales.
 - **Postcondiciones:** Contrato inspeccionado en memoria.
@@ -921,7 +921,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyContractTests`.
 - **Caso ejecutable:** `Serialize_RenamedLobbyIssue_PreservesPublishedValue(Full,"LobbyFull")`.
-- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/Tests/LobbyContractTests.cs#L19).
+- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyContractTests.cs#L19).
 - **Datos:** `issue=Full; expectedWireValue="LobbyFull"`
 - **Precondiciones:** issue=Full; DataContractSerializer y MemoryStream.
 - **Postcondiciones:** Valor escrito y reconstruido en memoria.
@@ -933,7 +933,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyContractTests`.
 - **Caso ejecutable:** `Serialize_RenamedLobbyIssue_PreservesPublishedValue(NotFound,"LobbyNotFound")`.
-- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/Tests/LobbyContractTests.cs#L19).
+- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyContractTests.cs#L19).
 - **Datos:** `issue=NotFound; expectedWireValue="LobbyNotFound"`
 - **Precondiciones:** issue=NotFound; DataContractSerializer y MemoryStream.
 - **Postcondiciones:** Valor escrito y reconstruido en memoria.
@@ -945,7 +945,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyContractTests`.
 - **Caso ejecutable:** `Serialize_RenamedLobbyIssue_PreservesPublishedValue(Unavailable,"LobbyUnavailable")`.
-- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/Tests/LobbyContractTests.cs#L19).
+- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyContractTests.cs#L19).
 - **Datos:** `issue=Unavailable; expectedWireValue="LobbyUnavailable"`
 - **Precondiciones:** issue=Unavailable; DataContractSerializer y MemoryStream.
 - **Postcondiciones:** Valor escrito y reconstruido en memoria.
@@ -957,7 +957,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyContractTests`.
 - **Caso ejecutable:** `ServiceContract_CreateAndJoin_ReturnVoid`.
-- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/Tests/LobbyContractTests.cs#L60).
+- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyContractTests.cs#L60).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Reflexión sobre ILobbyService.
 - **Postcondiciones:** Firmas inspeccionadas sin ejecutar servicio.
@@ -969,7 +969,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyContractTests`.
 - **Caso ejecutable:** `ServiceContract_Lobby_PreservesDuplexSessionConfiguration`.
-- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/Tests/LobbyContractTests.cs#L42).
+- **Origen:** [LobbyContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyContractTests.cs#L42).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Reflexión sobre ILobbyService.
 - **Postcondiciones:** Atributos inspeccionados sin alojar servicio.
@@ -981,7 +981,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `Constructor_NullManager_ThrowsArgumentNullException`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L15).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L15).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** LobbyManager null.
 - **Postcondiciones:** Controller no construido.
@@ -993,7 +993,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `CreateLobby_BlankUsername_ThrowsArgumentException`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L82).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L82).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Jugador con Username de espacios; configuración válida.
 - **Postcondiciones:** Validación del controller rechaza antes de registrar lobby.
@@ -1005,7 +1005,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `CreateLobby_InvalidPlayerLimit_ThrowsSpecificIssue(1)`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L27).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L27).
 - **Datos:** `maximumPlayers=1`
 - **Precondiciones:** MaxPlayers=1; objetivo 100; jugador válido.
 - **Postcondiciones:** No se registra lobby.
@@ -1017,7 +1017,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `CreateLobby_InvalidPlayerLimit_ThrowsSpecificIssue(5)`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L27).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L27).
 - **Datos:** `maximumPlayers=5`
 - **Precondiciones:** MaxPlayers=5; objetivo 100; jugador válido.
 - **Postcondiciones:** No se registra lobby.
@@ -1029,7 +1029,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `CreateLobby_InvalidTargetPoints_ThrowsSpecificIssue`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L42).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L42).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** MaxPlayers=4; TargetPoints=300; jugador válido.
 - **Postcondiciones:** No se registra lobby.
@@ -1041,7 +1041,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `JoinLobby_InvalidCode_ThrowsArgumentException("   ")`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L59).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L59).
 - **Datos:** `lobbyCode="   "`
 - **Precondiciones:** lobbyCode="   "; jugador válido.
 - **Postcondiciones:** No se consulta ni se incorpora participante.
@@ -1053,7 +1053,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `JoinLobby_InvalidCode_ThrowsArgumentException("")`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L59).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L59).
 - **Datos:** `lobbyCode=""`
 - **Precondiciones:** lobbyCode=""; jugador válido.
 - **Postcondiciones:** No se consulta ni se incorpora participante.
@@ -1065,7 +1065,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `JoinLobby_InvalidCode_ThrowsArgumentException(null)`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L59).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L59).
 - **Datos:** `lobbyCode=null`
 - **Precondiciones:** lobbyCode=null; jugador válido.
 - **Postcondiciones:** No se consulta ni se incorpora participante.
@@ -1077,7 +1077,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `LeaveLobby_InvalidPlayerId_ThrowsArgumentOutOfRangeException(-1)`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L71).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L71).
 - **Datos:** `playerId=-1`
 - **Precondiciones:** playerId=-1.
 - **Postcondiciones:** No se solicita salida al manager.
@@ -1089,7 +1089,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyControllerTests`.
 - **Caso ejecutable:** `LeaveLobby_InvalidPlayerId_ThrowsArgumentOutOfRangeException(0)`.
-- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/Tests/LobbyControllerTests.cs#L71).
+- **Origen:** [LobbyControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyControllerTests.cs#L71).
 - **Datos:** `playerId=0`
 - **Precondiciones:** playerId=0.
 - **Postcondiciones:** No se solicita salida al manager.
@@ -1101,7 +1101,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_DefinedIssue_PreservesIssue(Full)`.
-- **Origen:** [LobbyRuleExceptionTests.cs](../DominoAllFives.Server/Tests/LobbyRuleExceptionTests.cs#L14).
+- **Origen:** [LobbyRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyRuleExceptionTests.cs#L14).
 - **Datos:** `issue=Full`
 - **Precondiciones:** Valor definido del enum de la excepción: Full.
 - **Postcondiciones:** Excepción construida con Issue inmutable.
@@ -1113,7 +1113,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_DefinedIssue_PreservesIssue(InsufficientPlayers)`.
-- **Origen:** [LobbyRuleExceptionTests.cs](../DominoAllFives.Server/Tests/LobbyRuleExceptionTests.cs#L14).
+- **Origen:** [LobbyRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyRuleExceptionTests.cs#L14).
 - **Datos:** `issue=InsufficientPlayers`
 - **Precondiciones:** Valor definido del enum de la excepción: InsufficientPlayers.
 - **Postcondiciones:** Excepción construida con Issue inmutable.
@@ -1125,7 +1125,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_DefinedIssue_PreservesIssue(NotFound)`.
-- **Origen:** [LobbyRuleExceptionTests.cs](../DominoAllFives.Server/Tests/LobbyRuleExceptionTests.cs#L14).
+- **Origen:** [LobbyRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyRuleExceptionTests.cs#L14).
 - **Datos:** `issue=NotFound`
 - **Precondiciones:** Valor definido del enum de la excepción: NotFound.
 - **Postcondiciones:** Excepción construida con Issue inmutable.
@@ -1137,7 +1137,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.LobbyRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_UndefinedIssue_ThrowsArgumentOutOfRangeException`.
-- **Origen:** [LobbyRuleExceptionTests.cs](../DominoAllFives.Server/Tests/LobbyRuleExceptionTests.cs#L24).
+- **Origen:** [LobbyRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyRuleExceptionTests.cs#L24).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Enum convertido desde int.MaxValue.
 - **Postcondiciones:** No se construye una excepción de negocio válida.
@@ -1149,7 +1149,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `CallbackContract_AllOperations_AreOneWay`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L178).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L178).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Reflexión sobre interfaz de callback; sin canales.
 - **Postcondiciones:** Contrato inspeccionado en memoria.
@@ -1161,7 +1161,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_Match_PreservesDuplexSessionConfiguration`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L138).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L138).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Reflexión sobre IMatchService.
 - **Postcondiciones:** Atributos inspeccionados sin alojar servicio.
@@ -1173,7 +1173,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_OpenSession_IsOnlyInitiatingOperation`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L156).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L156).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Métodos de IMatchService inspeccionados por reflexión.
 - **Postcondiciones:** Ciclo de sesión publicado conservado.
@@ -1185,7 +1185,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_AllowedTarget_PreservesTarget(100)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L92).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L92).
 - **Datos:** `target=100`
 - **Precondiciones:** target=100; mazo fijo y dos participantes.
 - **Postcondiciones:** Partida construida.
@@ -1197,7 +1197,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_AllowedTarget_PreservesTarget(150)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L92).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L92).
 - **Datos:** `target=150`
 - **Precondiciones:** target=150; mazo fijo y dos participantes.
 - **Postcondiciones:** Partida construida.
@@ -1209,7 +1209,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_AllowedTarget_PreservesTarget(200)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L92).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L92).
 - **Datos:** `target=200`
 - **Precondiciones:** target=200; mazo fijo y dos participantes.
 - **Postcondiciones:** Partida construida.
@@ -1221,7 +1221,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_AllowedTarget_PreservesTarget(250)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L92).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L92).
 - **Datos:** `target=250`
 - **Precondiciones:** target=250; mazo fijo y dos participantes.
 - **Postcondiciones:** Partida construida.
@@ -1233,7 +1233,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidDeck_RejectsBeforeDealing(0)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L123).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L123).
 - **Datos:** `scenario=0`
 - **Precondiciones:** Mazo null.
 - **Postcondiciones:** Constructor rechazado antes de repartir.
@@ -1245,7 +1245,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidDeck_RejectsBeforeDealing(1)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L123).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L123).
 - **Datos:** `scenario=1`
 - **Precondiciones:** Mazo de 27 fichas.
 - **Postcondiciones:** Constructor rechazado antes de repartir.
@@ -1257,7 +1257,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidDeck_RejectsBeforeDealing(2)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L123).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L123).
 - **Datos:** `scenario=2`
 - **Precondiciones:** Una ficha null.
 - **Postcondiciones:** Constructor rechazado antes de repartir.
@@ -1269,7 +1269,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidDeck_RejectsBeforeDealing(3)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L123).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L123).
 - **Datos:** `scenario=3`
 - **Precondiciones:** Identificador repetido entre fichas de valores distintos.
 - **Postcondiciones:** Constructor rechazado antes de repartir.
@@ -1281,7 +1281,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidDeck_RejectsBeforeDealing(4)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L123).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L123).
 - **Datos:** `scenario=4`
 - **Precondiciones:** Valores 0-1 y 1-0 repetidos con IDs distintos.
 - **Postcondiciones:** Constructor rechazado antes de repartir.
@@ -1293,7 +1293,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidDeck_RejectsBeforeDealing(5)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L123).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L123).
 - **Datos:** `scenario=5`
 - **Precondiciones:** Seis fichas con poder Block.
 - **Postcondiciones:** Constructor rechazado antes de repartir.
@@ -1305,7 +1305,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidIdentity_ReportsArgument(0,"matchId",System.ArgumentOutOfRangeException)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L198).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L198).
 - **Datos:** `scenario=0; parameterName="matchId"; exceptionType=System.ArgumentOutOfRangeException`
 - **Precondiciones:** matchId=0.
 - **Postcondiciones:** La construcción de Match se rechaza antes del reparto.
@@ -1317,7 +1317,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidIdentity_ReportsArgument(1,"matchId",System.ArgumentOutOfRangeException)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L198).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L198).
 - **Datos:** `scenario=1; parameterName="matchId"; exceptionType=System.ArgumentOutOfRangeException`
 - **Precondiciones:** matchId=-1.
 - **Postcondiciones:** La construcción de Match se rechaza antes del reparto.
@@ -1329,7 +1329,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidIdentity_ReportsArgument(2,"playerIds",System.ArgumentNullException)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L198).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L198).
 - **Datos:** `scenario=2; parameterName="playerIds"; exceptionType=System.ArgumentNullException`
 - **Precondiciones:** playerIds=null.
 - **Postcondiciones:** La construcción de Match se rechaza antes del reparto.
@@ -1341,7 +1341,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidPlayers_ReportsPlayerIds([-1, 2])`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L175).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L175).
 - **Datos:** `ids=[-1, 2]`
 - **Precondiciones:** ids=[-1, 2]; lista de fichas disponible.
 - **Postcondiciones:** La construcción de Match se rechaza antes del reparto.
@@ -1353,7 +1353,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidPlayers_ReportsPlayerIds([0, 2])`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L175).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L175).
 - **Datos:** `ids=[0, 2]`
 - **Precondiciones:** ids=[0, 2]; lista de fichas disponible.
 - **Postcondiciones:** La construcción de Match se rechaza antes del reparto.
@@ -1365,7 +1365,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidPlayers_ReportsPlayerIds([1, 1])`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L175).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L175).
 - **Datos:** `ids=[1, 1]`
 - **Precondiciones:** ids=[1, 1]; lista de fichas disponible.
 - **Postcondiciones:** La construcción de Match se rechaza antes del reparto.
@@ -1377,7 +1377,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidPlayers_ReportsPlayerIds([1, 2, 3, 4, 5])`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L175).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L175).
 - **Datos:** `ids=[1, 2, 3, 4, 5]`
 - **Precondiciones:** ids=[1, 2, 3, 4, 5]; lista de fichas disponible.
 - **Postcondiciones:** La construcción de Match se rechaza antes del reparto.
@@ -1389,7 +1389,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_InvalidPlayers_ReportsPlayerIds([1])`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L175).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L175).
 - **Datos:** `ids=[1]`
 - **Precondiciones:** ids=[1]; lista de fichas disponible.
 - **Postcondiciones:** La construcción de Match se rechaza antes del reparto.
@@ -1401,7 +1401,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_NoDealtDoubles_SelectsHighestSumThenHighestValue`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L103).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L103).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** 4-5 y 3-6 son fichas máximas de las dos manos.
 - **Postcondiciones:** Partida lista para salir.
@@ -1413,7 +1413,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_OrderedDeck_PreservesExactHandsAndInitialState(2,7,14)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L45).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L45).
 - **Datos:** `playerCount=2; handSize=7; stockCount=14`
 - **Precondiciones:** 2 jugadores; 6-6 y 5-5 primero; mazo fijo.
 - **Postcondiciones:** Manos corresponden al segmento de 7 fichas por jugador.
@@ -1425,7 +1425,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_OrderedDeck_PreservesExactHandsAndInitialState(3,5,13)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L45).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L45).
 - **Datos:** `playerCount=3; handSize=5; stockCount=13`
 - **Precondiciones:** 3 jugadores; 6-6 y 5-5 primero; mazo fijo.
 - **Postcondiciones:** Manos corresponden al segmento de 5 fichas por jugador.
@@ -1437,7 +1437,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Constructor_OrderedDeck_PreservesExactHandsAndInitialState(4,5,8)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L45).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L45).
 - **Datos:** `playerCount=4; handSize=5; stockCount=8`
 - **Precondiciones:** 4 jugadores; 6-6 y 5-5 primero; mazo fijo.
 - **Postcondiciones:** Manos corresponden al segmento de 5 fichas por jugador.
@@ -1449,7 +1449,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Operation_EmptyStockWithIncompatibleAction_PreservesTurn("Draw",21,DrawNotAllowed)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L243).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L243).
 - **Datos:** `operation="Draw"; precedingActions=21; issue=DrawNotAllowed`
 - **Precondiciones:** Escenario 109 tras 21 acciones; operación="Draw".
 - **Postcondiciones:** Turno, versión y tamaño de mano conservados.
@@ -1461,7 +1461,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Operation_EmptyStockWithIncompatibleAction_PreservesTurn("Pass",22,PassNotAllowed)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L243).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L243).
 - **Datos:** `operation="Pass"; precedingActions=22; issue=PassNotAllowed`
 - **Precondiciones:** Escenario 109 tras 22 acciones; operación="Pass".
 - **Postcondiciones:** Turno, versión y tamaño de mano conservados.
@@ -1473,7 +1473,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Pass_BlockedRound_ResolvesWinnerOrTie(109,2,20)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L179).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L179).
 - **Datos:** `scenario=109; winnerId=2; awardedPoints=20`
 - **Precondiciones:** Escenario 109: jugador 1 conserva 6-6 (12 puntos), jugador 2 conserva 3-3 (6 puntos); pozo vacío; un pase final pendiente.
 - **Postcondiciones:** Se prepara la ronda 2 con un mazo generado y se incrementa una vez la versión.
@@ -1485,7 +1485,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Pass_BlockedRound_ResolvesWinnerOrTie(3951,null,0)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L179).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L179).
 - **Datos:** `scenario=3951; winnerId=null; awardedPoints=0`
 - **Precondiciones:** Escenario 3951: cada jugador conserva 7 puntos en mano; pozo vacío; un pase final pendiente.
 - **Postcondiciones:** Se prepara la ronda 2 con un mazo generado y se incrementa una vez la versión.
@@ -1497,7 +1497,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Play_LastTile_RoundsRemainingPipsAndStartsNextRound(0,12,1,0)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L138).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L138).
 - **Datos:** `scenario=0; precedingActions=12; remainingPips=1; awardedPoints=0`
 - **Precondiciones:** Escenario 0; 12 acciones previas; una jugada final pendiente.
 - **Postcondiciones:** Mano ganadora vacía en resumen; ronda 2; turno 0; versión +1; tablero nuevo; pozo 14.
@@ -1509,7 +1509,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Play_LastTile_RoundsRemainingPipsAndStartsNextRound(1,19,20,20)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L138).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L138).
 - **Datos:** `scenario=1; precedingActions=19; remainingPips=20; awardedPoints=20`
 - **Precondiciones:** Escenario 1; 19 acciones previas; una jugada final pendiente.
 - **Postcondiciones:** Mano ganadora vacía en resumen; ronda 2; turno 0; versión +1; tablero nuevo; pozo 14.
@@ -1521,7 +1521,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Play_LastTile_RoundsRemainingPipsAndStartsNextRound(10,18,4,5)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L138).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L138).
 - **Datos:** `scenario=10; precedingActions=18; remainingPips=4; awardedPoints=5`
 - **Precondiciones:** Escenario 10; 18 acciones previas; una jugada final pendiente.
 - **Postcondiciones:** Mano ganadora vacía en resumen; ronda 2; turno 0; versión +1; tablero nuevo; pozo 14.
@@ -1533,7 +1533,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Play_LastTile_RoundsRemainingPipsAndStartsNextRound(2,13,53,55)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L138).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L138).
 - **Datos:** `scenario=2; precedingActions=13; remainingPips=53; awardedPoints=55`
 - **Precondiciones:** Escenario 2; 13 acciones previas; una jugada final pendiente.
 - **Postcondiciones:** Mano ganadora vacía en resumen; ronda 2; turno 0; versión +1; tablero nuevo; pozo 14.
@@ -1545,7 +1545,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Play_LastTile_RoundsRemainingPipsAndStartsNextRound(6,12,7,5)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L138).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L138).
 - **Datos:** `scenario=6; precedingActions=12; remainingPips=7; awardedPoints=5`
 - **Precondiciones:** Escenario 6; 12 acciones previas; una jugada final pendiente.
 - **Postcondiciones:** Mano ganadora vacía en resumen; ronda 2; turno 0; versión +1; tablero nuevo; pozo 14.
@@ -1557,7 +1557,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Play_RoundAwardReachesTarget_CompletesWithoutDealingAgain`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L218).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L218).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Escenario 2 tras 13 acciones; objetivo 100; jugador 1 con 45 puntos.
 - **Postcondiciones:** Completed; jugador actual null; permanece ronda 1; no se reparte otra ronda.
@@ -1569,7 +1569,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Play_TargetReachedOnLastTile_CompletesBeforeRoundResolution`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L286).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L286).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Escenario 9 tras 14 acciones; puntos iniciales ajustados a 85; objetivo 100.
 - **Postcondiciones:** Completed; mano vacía; ronda 1; sin nuevo reparto.
@@ -1581,7 +1581,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_DefinedIssue_PreservesIssue(InvalidPlacement)`.
-- **Origen:** [MatchRuleExceptionTests.cs](../DominoAllFives.Server/Tests/MatchRuleExceptionTests.cs#L13).
+- **Origen:** [MatchRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRuleExceptionTests.cs#L13).
 - **Datos:** `issue=InvalidPlacement`
 - **Precondiciones:** Valor definido del enum de la excepción: InvalidPlacement.
 - **Postcondiciones:** Excepción construida con Issue inmutable.
@@ -1593,7 +1593,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_DefinedIssue_PreservesIssue(MatchNotFound)`.
-- **Origen:** [MatchRuleExceptionTests.cs](../DominoAllFives.Server/Tests/MatchRuleExceptionTests.cs#L13).
+- **Origen:** [MatchRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRuleExceptionTests.cs#L13).
 - **Datos:** `issue=MatchNotFound`
 - **Precondiciones:** Valor definido del enum de la excepción: MatchNotFound.
 - **Postcondiciones:** Excepción construida con Issue inmutable.
@@ -1605,7 +1605,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_DefinedIssue_PreservesIssue(StaleVersion)`.
-- **Origen:** [MatchRuleExceptionTests.cs](../DominoAllFives.Server/Tests/MatchRuleExceptionTests.cs#L13).
+- **Origen:** [MatchRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRuleExceptionTests.cs#L13).
 - **Datos:** `issue=StaleVersion`
 - **Precondiciones:** Valor definido del enum de la excepción: StaleVersion.
 - **Postcondiciones:** Excepción construida con Issue inmutable.
@@ -1617,7 +1617,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRuleExceptionTests`.
 - **Caso ejecutable:** `Constructor_UndefinedIssue_ThrowsArgumentOutOfRangeException`.
-- **Origen:** [MatchRuleExceptionTests.cs](../DominoAllFives.Server/Tests/MatchRuleExceptionTests.cs#L23).
+- **Origen:** [MatchRuleExceptionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRuleExceptionTests.cs#L23).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Enum convertido desde int.MaxValue.
 - **Postcondiciones:** No se construye una excepción de negocio válida.
@@ -1629,7 +1629,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Cancel",PlayerNotInMatch)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Cancel"; issue=PlayerNotInMatch`
 - **Precondiciones:** playerId=99, ajeno a la partida; operación="Cancel"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1641,7 +1641,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Draw",DrawNotAllowed)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Draw"; issue=DrawNotAllowed`
 - **Precondiciones:** Mano con jugada disponible; operación="Draw"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1653,7 +1653,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Draw",MatchNotInProgress)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Draw"; issue=MatchNotInProgress`
 - **Precondiciones:** Partida cancelada previamente; operación="Draw"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1665,7 +1665,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Draw",NotPlayersTurn)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Draw"; issue=NotPlayersTurn`
 - **Precondiciones:** playerId=2 cuando corresponde al jugador 1; operación="Draw"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1677,7 +1677,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Draw",PlayerNotInMatch)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Draw"; issue=PlayerNotInMatch`
 - **Precondiciones:** playerId=99, ajeno a la partida; operación="Draw"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1689,7 +1689,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Draw",StaleVersion)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Draw"; issue=StaleVersion`
 - **Precondiciones:** Versión solicitada anterior a la versión actual; operación="Draw"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1701,7 +1701,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Pass",MatchNotInProgress)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Pass"; issue=MatchNotInProgress`
 - **Precondiciones:** Partida cancelada previamente; operación="Pass"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1713,7 +1713,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Pass",NotPlayersTurn)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Pass"; issue=NotPlayersTurn`
 - **Precondiciones:** playerId=2 cuando corresponde al jugador 1; operación="Pass"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1725,7 +1725,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Pass",PassNotAllowed)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Pass"; issue=PassNotAllowed`
 - **Precondiciones:** Pozo todavía disponible; operación="Pass"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1737,7 +1737,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Pass",PlayerNotInMatch)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Pass"; issue=PlayerNotInMatch`
 - **Precondiciones:** playerId=99, ajeno a la partida; operación="Pass"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1749,7 +1749,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Pass",StaleVersion)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Pass"; issue=StaleVersion`
 - **Precondiciones:** Versión solicitada anterior a la versión actual; operación="Pass"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1761,7 +1761,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Play",InvalidPlacement)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Play"; issue=InvalidPlacement`
 - **Precondiciones:** Extremo convertido desde 99; operación="Play"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1773,7 +1773,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Play",MatchNotInProgress)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Play"; issue=MatchNotInProgress`
 - **Precondiciones:** Partida cancelada previamente; operación="Play"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1785,7 +1785,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Play",NotPlayersTurn)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Play"; issue=NotPlayersTurn`
 - **Precondiciones:** playerId=2 cuando corresponde al jugador 1; operación="Play"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1797,7 +1797,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Play",OpeningTileRequired)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Play"; issue=OpeningTileRequired`
 - **Precondiciones:** Se solicita la segunda ficha de la mano en lugar de la salida obligatoria; operación="Play"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1809,7 +1809,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Play",PlayerNotInMatch)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Play"; issue=PlayerNotInMatch`
 - **Precondiciones:** playerId=99, ajeno a la partida; operación="Play"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1821,7 +1821,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Play",StaleVersion)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Play"; issue=StaleVersion`
 - **Precondiciones:** Versión solicitada anterior a la versión actual; operación="Play"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1833,7 +1833,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchTurnTests`.
 - **Caso ejecutable:** `Operation_InvalidContext_PreservesState("Play",TileNotOwned)`.
-- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/Tests/MatchTurnTests.cs#L28).
+- **Origen:** [MatchTurnTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchTurnTests.cs#L28).
 - **Datos:** `operation="Play"; issue=TileNotOwned`
 - **Precondiciones:** TileId=99, ausente de la mano; operación="Play"; mazo fijo.
 - **Postcondiciones:** Se conservan versión, fase, turno, ronda, pozo, tablero, resultados, fichas y puntos.
@@ -1845,7 +1845,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `HashPassword_BlankPassword_ThrowsArgumentException("   ")`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L62).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L62).
 - **Datos:** `password="   "`
 - **Precondiciones:** password="   "; dato ficticio.
 - **Postcondiciones:** No se genera hash válido.
@@ -1857,7 +1857,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `HashPassword_BlankPassword_ThrowsArgumentException("")`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L62).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L62).
 - **Datos:** `password=""`
 - **Precondiciones:** password=""; dato ficticio.
 - **Postcondiciones:** No se genera hash válido.
@@ -1869,7 +1869,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `HashPassword_NullPassword_ThrowsArgumentNullException`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L50).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L50).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Contraseña null.
 - **Postcondiciones:** No se genera hash válido.
@@ -1881,7 +1881,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `VerifyPassword_DifferentPassword_ReturnsFalse`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L22).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L22).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Hash de contraseña ficticia; verificación con otra contraseña ficticia.
 - **Postcondiciones:** Hash evaluado en memoria.
@@ -1893,7 +1893,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `VerifyPassword_InvalidStoredHash_ReturnsFalse("   ")`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L39).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L39).
 - **Datos:** `storedHash="   "`
 - **Precondiciones:** storedHash="   "; datos sintéticos.
 - **Postcondiciones:** Verificación rechazada sin excepción técnica.
@@ -1905,7 +1905,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `VerifyPassword_InvalidStoredHash_ReturnsFalse("")`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L39).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L39).
 - **Datos:** `storedHash=""`
 - **Precondiciones:** storedHash=""; datos sintéticos.
 - **Postcondiciones:** Verificación rechazada sin excepción técnica.
@@ -1917,7 +1917,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `VerifyPassword_InvalidStoredHash_ReturnsFalse("invalid")`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L39).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L39).
 - **Datos:** `storedHash="invalid"`
 - **Precondiciones:** storedHash="invalid"; datos sintéticos.
 - **Postcondiciones:** Verificación rechazada sin excepción técnica.
@@ -1929,7 +1929,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `VerifyPassword_InvalidStoredHash_ReturnsFalse("OTHER$100000$c2FsdA==$aGFzaA==")`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L39).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L39).
 - **Datos:** `storedHash="OTHER$100000$c2FsdA==$aGFzaA=="`
 - **Precondiciones:** storedHash="OTHER$100000$c2FsdA==$aGFzaA=="; datos sintéticos.
 - **Postcondiciones:** Verificación rechazada sin excepción técnica.
@@ -1941,7 +1941,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `VerifyPassword_InvalidStoredHash_ReturnsFalse("PBKDF2-SHA256$100000$invalid$aGFzaA==")`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L39).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L39).
 - **Datos:** `storedHash="PBKDF2-SHA256$100000$invalid$aGFzaA=="`
 - **Precondiciones:** storedHash="PBKDF2-SHA256$100000$invalid$aGFzaA=="; datos sintéticos.
 - **Postcondiciones:** Verificación rechazada sin excepción técnica.
@@ -1953,7 +1953,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `VerifyPassword_InvalidStoredHash_ReturnsFalse("PBKDF2-SHA256$invalid$c2FsdA==$aGFzaA==")`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L39).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L39).
 - **Datos:** `storedHash="PBKDF2-SHA256$invalid$c2FsdA==$aGFzaA=="`
 - **Precondiciones:** storedHash="PBKDF2-SHA256$invalid$c2FsdA==$aGFzaA=="; datos sintéticos.
 - **Postcondiciones:** Verificación rechazada sin excepción técnica.
@@ -1965,7 +1965,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `VerifyPassword_InvalidStoredHash_ReturnsFalse(null)`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L39).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L39).
 - **Datos:** `storedHash=null`
 - **Precondiciones:** storedHash=null; datos sintéticos.
 - **Postcondiciones:** Verificación rechazada sin excepción técnica.
@@ -1977,7 +1977,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PasswordHasherTests`.
 - **Caso ejecutable:** `VerifyPassword_MatchingPassword_ReturnsTrue`.
-- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/Tests/PasswordHasherTests.cs#L11).
+- **Origen:** [PasswordHasherTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PasswordHasherTests.cs#L11).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Hash recién generado de contraseña ficticia.
 - **Postcondiciones:** Hash evaluado en memoria.
@@ -1989,7 +1989,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayerAccountTests`.
 - **Caso ejecutable:** `FromStoredAccount_NullAccessStatus_ThrowsArgumentNullException`.
-- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/Tests/PlayerAccountTests.cs#L38).
+- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayerAccountTests.cs#L38).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Identidad válida; accessStatus null.
 - **Postcondiciones:** Cuenta no construida.
@@ -2001,7 +2001,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayerAccountTests`.
 - **Caso ejecutable:** `FromStoredAccount_ValidValues_PreservesAccountIdentity`.
-- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/Tests/PlayerAccountTests.cs#L12).
+- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayerAccountTests.cs#L12).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** ID 7; nombre player; idioma es-MX; estado de acceso válido.
 - **Postcondiciones:** Cuenta creada.
@@ -2013,7 +2013,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayerAccountTests`.
 - **Caso ejecutable:** `SetPreferredLanguage_ExcessiveLength_ThrowsArgumentException`.
-- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/Tests/PlayerAccountTests.cs#L64).
+- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayerAccountTests.cs#L64).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Cuenta válida; valor language-id.
 - **Postcondiciones:** Asignación rechazada.
@@ -2025,7 +2025,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayerAccountTests`.
 - **Caso ejecutable:** `SetPreferredLanguage_NullLanguage_ThrowsArgumentNullException`.
-- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/Tests/PlayerAccountTests.cs#L53).
+- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayerAccountTests.cs#L53).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Cuenta válida.
 - **Postcondiciones:** Asignación rechazada.
@@ -2037,7 +2037,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayerAccountTests`.
 - **Caso ejecutable:** `SetSessionKey_BlankKey_ThrowsArgumentException("   ")`.
-- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/Tests/PlayerAccountTests.cs#L87).
+- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayerAccountTests.cs#L87).
 - **Datos:** `sessionKey="   "`
 - **Precondiciones:** Cuenta válida; sessionKey="   "; dato ficticio.
 - **Postcondiciones:** Asignación rechazada.
@@ -2049,7 +2049,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayerAccountTests`.
 - **Caso ejecutable:** `SetSessionKey_BlankKey_ThrowsArgumentException("")`.
-- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/Tests/PlayerAccountTests.cs#L87).
+- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayerAccountTests.cs#L87).
 - **Datos:** `sessionKey=""`
 - **Precondiciones:** Cuenta válida; sessionKey=""; dato ficticio.
 - **Postcondiciones:** Asignación rechazada.
@@ -2061,7 +2061,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayerAccountTests`.
 - **Caso ejecutable:** `SetSessionKey_NullKey_ThrowsArgumentNullException`.
-- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/Tests/PlayerAccountTests.cs#L75).
+- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayerAccountTests.cs#L75).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Cuenta válida.
 - **Postcondiciones:** Asignación rechazada.
@@ -2073,7 +2073,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayerAccountTests`.
 - **Caso ejecutable:** `SetSessionKey_ValidKey_PreservesKey`.
-- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/Tests/PlayerAccountTests.cs#L98).
+- **Origen:** [PlayerAccountTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayerAccountTests.cs#L98).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Cuenta válida; clave ficticia session-key.
 - **Postcondiciones:** Clave asignada.
@@ -2085,7 +2085,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayerRepositoryTests`.
 - **Caso ejecutable:** `Constructor_NullContext_ThrowsArgumentNullException`.
-- **Origen:** [PlayerRepositoryTests.cs](../DominoAllFives.Server/Tests/PlayerRepositoryTests.cs#L12).
+- **Origen:** [PlayerRepositoryTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayerRepositoryTests.cs#L12).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** PlayerRepository recibe contexto null; no se abre conexión.
 - **Postcondiciones:** Repositorio no construido.
@@ -2097,7 +2097,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoreTests`.
 - **Caso ejecutable:** `CreateView_ChangedBreakdown_DoesNotMutateAuthoritativeValues`.
-- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/Tests/PlayScoreTests.cs#L149).
+- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoreTests.cs#L149).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Jugada realizada; vista creada; se vacían EndValues y se cambia FirstValue en copia.
 - **Postcondiciones:** Estado autorizado conservado.
@@ -2109,7 +2109,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoreTests`.
 - **Caso ejecutable:** `Draw_AfterPlacement_PreservesLastPlayExplanation`.
-- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/Tests/PlayScoreTests.cs#L170).
+- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoreTests.cs#L170).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** 6-6 colocada; siguiente jugador sin jugada; LastPlay capturado.
 - **Postcondiciones:** Robo realizado.
@@ -2121,7 +2121,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoreTests`.
 - **Caso ejecutable:** `Play_PurpleBlock_RecordsScoringTurnInsteadOfNextTurn`.
-- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/Tests/PlayScoreTests.cs#L116).
+- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoreTests.cs#L116).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Secuencia fija con 6-6, 0-6 y 1-6; jugar 0-3 morada.
 - **Postcondiciones:** Explicación conserva el turno de la jugada; vista representa el turno siguiente.
@@ -2133,7 +2133,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoreTests`.
 - **Caso ejecutable:** `Play_RedWithOpeningDouble_ReportsExactAwardAndSurvivesContractMapping`.
-- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/Tests/PlayScoreTests.cs#L83).
+- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoreTests.cs#L83).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Secuencia fija; 6-6 inicial aún aporta; 4-5 roja pendiente.
 - **Postcondiciones:** Premio de dominio y explicación contractual coinciden.
@@ -2145,7 +2145,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RankingControllerTests`.
 - **Caso ejecutable:** `Constructor_NullStorage_ThrowsArgumentNullException`.
-- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/Tests/RankingControllerTests.cs#L31).
+- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RankingControllerTests.cs#L31).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** RankingController recibe storage null.
 - **Postcondiciones:** Controller no construido.
@@ -2157,7 +2157,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RankingControllerTests`.
 - **Caso ejecutable:** `FromOrderedEntries_EmptyRanking_PreservesAbsentPosition`.
-- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/Tests/RankingControllerTests.cs#L65).
+- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RankingControllerTests.cs#L65).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Lista vacía y posición cero.
 - **Postcondiciones:** Snapshot construido.
@@ -2169,7 +2169,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RankingControllerTests`.
 - **Caso ejecutable:** `FromOrderedEntries_NullEntries_ThrowsArgumentNullException`.
-- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/Tests/RankingControllerTests.cs#L91).
+- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RankingControllerTests.cs#L91).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** entries null; posición 0.
 - **Postcondiciones:** Ranking no construido.
@@ -2181,7 +2181,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RankingControllerTests`.
 - **Caso ejecutable:** `FromOrderedEntries_SourceChanges_PreservesSnapshot`.
-- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/Tests/RankingControllerTests.cs#L77).
+- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RankingControllerTests.cs#L77).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Ranking con una entrada; se vacía lista de origen.
 - **Postcondiciones:** Snapshot conserva su entrada.
@@ -2193,7 +2193,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RankingControllerTests`.
 - **Caso ejecutable:** `FromRankedPlayer_NullPicture_ThrowsArgumentNullException`.
-- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/Tests/RankingControllerTests.cs#L54).
+- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RankingControllerTests.cs#L54).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Rango 1; nombre y victorias válidos; imagen null.
 - **Postcondiciones:** Entrada no construida.
@@ -2205,7 +2205,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RankingControllerTests`.
 - **Caso ejecutable:** `FromRankedPlayer_ValidEntry_PreservesServerValues`.
-- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/Tests/RankingControllerTests.cs#L42).
+- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RankingControllerTests.cs#L42).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Rango 2; nombre Player; 5 victorias; imagen vacía válida.
 - **Postcondiciones:** Entrada creada.
@@ -2217,7 +2217,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RankingControllerTests`.
 - **Caso ejecutable:** `GetWinsRankingPositionById_InvalidId_RejectsWithoutOpeningDatabase(-1)`.
-- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/Tests/RankingControllerTests.cs#L17).
+- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RankingControllerTests.cs#L17).
 - **Datos:** `playerId=-1`
 - **Precondiciones:** playerId=-1; storage con NullLogger.
 - **Postcondiciones:** Rechazo previo a consulta persistida.
@@ -2229,7 +2229,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RankingControllerTests`.
 - **Caso ejecutable:** `GetWinsRankingPositionById_InvalidId_RejectsWithoutOpeningDatabase(0)`.
-- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/Tests/RankingControllerTests.cs#L17).
+- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RankingControllerTests.cs#L17).
 - **Datos:** `playerId=0`
 - **Precondiciones:** playerId=0; storage con NullLogger.
 - **Postcondiciones:** Rechazo previo a consulta persistida.
@@ -2241,7 +2241,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RankingControllerTests`.
 - **Caso ejecutable:** `GetWinsRankingPositionById_InvalidId_RejectsWithoutOpeningDatabase(int.MinValue)`.
-- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/Tests/RankingControllerTests.cs#L17).
+- **Origen:** [RankingControllerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RankingControllerTests.cs#L17).
 - **Datos:** `playerId=int.MinValue`
 - **Precondiciones:** playerId=int.MinValue; storage con NullLogger.
 - **Postcondiciones:** Rechazo previo a consulta persistida.
@@ -2253,7 +2253,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionContractTests`.
 - **Caso ejecutable:** `Serialize_Credentials_PreservesPublishedContract`.
-- **Origen:** [SessionContractTests.cs](../DominoAllFives.Server/Tests/SessionContractTests.cs#L29).
+- **Origen:** [SessionContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionContractTests.cs#L29).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Identificador y contraseña ficticios con espacios; MemoryStream.
 - **Postcondiciones:** Contrato escrito y reconstruido en memoria.
@@ -2265,7 +2265,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionContractTests`.
 - **Caso ejecutable:** `ServiceContract_SessionAccount_PreservesPublishedIdentity`.
-- **Origen:** [SessionContractTests.cs](../DominoAllFives.Server/Tests/SessionContractTests.cs#L15).
+- **Origen:** [SessionContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionContractTests.cs#L15).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Reflexión sobre ISessionService.
 - **Postcondiciones:** Atributo leído en memoria.
@@ -2277,7 +2277,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `CreateSession_ConcurrentPlayers_PreservesEveryMapping`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L126).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L126).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** 12 IDs ficticios desde 91100; fixture no paralelizable.
 - **Postcondiciones:** Todas las sesiones creadas se limpian al finalizar.
@@ -2289,7 +2289,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `CreateSession_DifferentPlayers_ProducesDifferentKeys`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L71).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L71).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** IDs ficticios 91003 y 91004.
 - **Postcondiciones:** Claves generadas y limpiadas al finalizar.
@@ -2301,7 +2301,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `CreateSession_InvalidPlayerId_ThrowsArgumentOutOfRangeException(-1)`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L38).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L38).
 - **Datos:** `playerId=-1`
 - **Precondiciones:** playerId=-1.
 - **Postcondiciones:** No se crea sesión válida.
@@ -2313,7 +2313,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `CreateSession_InvalidPlayerId_ThrowsArgumentOutOfRangeException(0)`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L38).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L38).
 - **Datos:** `playerId=0`
 - **Precondiciones:** playerId=0.
 - **Postcondiciones:** No se crea sesión válida.
@@ -2325,7 +2325,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `CreateSession_InvalidPlayerId_ThrowsArgumentOutOfRangeException(int.MinValue)`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L38).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L38).
 - **Datos:** `playerId=int.MinValue`
 - **Precondiciones:** playerId=int.MinValue.
 - **Postcondiciones:** No se crea sesión válida.
@@ -2333,23 +2333,23 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 - **Resultado obtenido:** Aprobada (Passed); las aserciones del resultado esperado se cumplieron.
 - **Evidencia:** `prepared-transition-unit.trx`, caso `65089ea4-c85d-2643-9ad7-eec8a554f7b9`; duración `00:00:00.0000001`.
 
-### PU-192. Sustituir sesión del mismo jugador
+### PU-192. Rechazar la segunda sesión activa del mismo jugador
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
-- **Caso ejecutable:** `CreateSession_SamePlayerTwice_InvalidatesPreviousKey`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L49).
+- **Caso ejecutable:** `CreateSession_SamePlayerTwice_RejectsWithoutReplacingFirstKey`.
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L53).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** ID ficticio 91002 con una sesión previa.
-- **Postcondiciones:** Nueva clave sustituye anterior; ambas limpiadas al finalizar.
-- **Resultado esperado:** Resolver primera clave lanza KeyNotFoundException.
-- **Resultado obtenido:** Aprobada (Passed); las aserciones del resultado esperado se cumplieron.
-- **Evidencia:** `prepared-transition-unit.trx`, caso `53397e48-e9a4-df52-f815-536655349ad9`; duración `00:00:00.0010000`.
+- **Postcondiciones:** Se retira la sesión original durante la limpieza.
+- **Resultado esperado:** El segundo intento devuelve `ActiveSession` y la primera clave conserva su identidad.
+- **Resultado obtenido:** Aprobada.
+- **Evidencia:** `phase2b-server-unit.trx`, caso `f0cfb890-9312-fe8f-2606-8349fc2b12b9`, duración `00:00:00.0040000`.
 
 ### PU-193. Crear sesión y resolver identidad
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `CreateSession_ValidPlayer_ResolvesPlayerId`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L16).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L16).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** ID ficticio 91001.
 - **Postcondiciones:** Clave creada y limpiada al finalizar.
@@ -2361,7 +2361,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `GetPlayerId_BlankKey_ThrowsArgumentException("   ")`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L115).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L115).
 - **Datos:** `sessionKey="   "`
 - **Precondiciones:** sessionKey="   ".
 - **Postcondiciones:** Consulta rechazada.
@@ -2373,7 +2373,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `GetPlayerId_BlankKey_ThrowsArgumentException("")`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L115).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L115).
 - **Datos:** `sessionKey=""`
 - **Precondiciones:** sessionKey="".
 - **Postcondiciones:** Consulta rechazada.
@@ -2385,7 +2385,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `GetPlayerId_NullKey_ThrowsArgumentNullException`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L103).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L103).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** sessionKey null.
 - **Postcondiciones:** Consulta rechazada.
@@ -2397,7 +2397,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
 - **Caso ejecutable:** `RemoveSession_ExistingSession_ReturnsTrue`.
-- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/Tests/SessionManagerTests.cs#L92).
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L92).
 - **Datos:** Sin parámetros; valores de preparación descritos abajo.
 - **Precondiciones:** Sesión creada para ID ficticio 91005.
 - **Postcondiciones:** Sesión eliminada.
@@ -2409,7 +2409,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.DeckGeneratorTests`.
 - **Caso ejecutable:** `Generate_DoubleSixDeck_ContainsEveryValuePairOnce`.
-- **Origen:** [DeckGeneratorTests.cs](../DominoAllFives.Server/Tests/DeckGeneratorTests.cs#L11).
+- **Origen:** [DeckGeneratorTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/DeckGeneratorTests.cs#L11).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** DeckGenerator sin estado previo; conjunto esperado de las 28 parejas canónicas 0-0 a 6-6.
 - **Postcondiciones:** Mazo generado.
@@ -2421,7 +2421,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.DeckGeneratorTests`.
 - **Caso ejecutable:** `Generate_RepeatedCall_ReturnsIndependentDeck`.
-- **Origen:** [DeckGeneratorTests.cs](../DominoAllFives.Server/Tests/DeckGeneratorTests.cs#L68).
+- **Origen:** [DeckGeneratorTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/DeckGeneratorTests.cs#L68).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Un mazo ya generado; mismo DeckGenerator.
 - **Postcondiciones:** Se genera segundo mazo y se vacía el primero.
@@ -2433,7 +2433,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.DeckGeneratorTests`.
 - **Caso ejecutable:** `Generate_SpecialTiles_AssignsExactlyFiveSupportedPowers`.
-- **Origen:** [DeckGeneratorTests.cs](../DominoAllFives.Server/Tests/DeckGeneratorTests.cs#L40).
+- **Origen:** [DeckGeneratorTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/DeckGeneratorTests.cs#L40).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** DeckGenerator sin estado previo.
 - **Postcondiciones:** Mazo generado con poderes.
@@ -2445,7 +2445,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_SourceDeckChanges_PreservesPreparedStockAndHands`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L86).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L86).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Dos jugadores y mazo completo; preparación correcta capturada en PreparedRound.
 - **Postcondiciones:** Vaciar la lista original no cambia las manos, el orden ni el pozo del resultado preparado.
@@ -2457,7 +2457,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_ExistingHands_ReturnsNewHandsWithoutChangingPlayers(2,7,14)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L152).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L152).
 - **Datos:** `playerCount=2; handSize=7; stockCount=14`
 - **Precondiciones:** 2 jugadores con mano anterior y puntos PlayerId por 10; mazo fijo con 6-6 y 5-5 primero.
 - **Postcondiciones:** El resultado contiene manos nuevas; los jugadores auxiliares conservan su identidad, mano y puntuación previas.
@@ -2469,7 +2469,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_ExistingHands_ReturnsNewHandsWithoutChangingPlayers(3,5,13)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L152).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L152).
 - **Datos:** `playerCount=3; handSize=5; stockCount=13`
 - **Precondiciones:** 3 jugadores con mano anterior y puntos PlayerId por 10; mazo fijo con 6-6 y 5-5 primero.
 - **Postcondiciones:** El resultado contiene manos nuevas; los jugadores auxiliares conservan su identidad, mano y puntuación previas.
@@ -2481,7 +2481,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_ExistingHands_ReturnsNewHandsWithoutChangingPlayers(4,5,8)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L152).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L152).
 - **Datos:** `playerCount=4; handSize=5; stockCount=8`
 - **Precondiciones:** 4 jugadores con mano anterior y puntos PlayerId por 10; mazo fijo con 6-6 y 5-5 primero.
 - **Postcondiciones:** El resultado contiene manos nuevas; los jugadores auxiliares conservan su identidad, mano y puntuación previas.
@@ -2493,7 +2493,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidNextDeck_PreservesPreviousPreparation`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L271).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L271).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Primera preparación correcta con mazo completo; segundo mazo de 27 fichas suministrado directamente.
 - **Postcondiciones:** El resultado previo conserva sus manos, orden y pozo después de rechazar el mazo incompleto.
@@ -2505,7 +2505,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidDeck_PreservesInputs(0)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L239).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L239).
 - **Datos:** `scenario=0`
 - **Precondiciones:** Identificadores 1 y 2; mazo inválido según el escenario individual indicado en Datos.
 - **Postcondiciones:** Se rechaza la preparación sin modificar la lista de identificadores ni el mazo recibido.
@@ -2517,7 +2517,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidDeck_PreservesInputs(1)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L239).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L239).
 - **Datos:** `scenario=1`
 - **Precondiciones:** Identificadores 1 y 2; mazo inválido según el escenario individual indicado en Datos.
 - **Postcondiciones:** Se rechaza la preparación sin modificar la lista de identificadores ni el mazo recibido.
@@ -2529,7 +2529,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidDeck_PreservesInputs(2)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L239).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L239).
 - **Datos:** `scenario=2`
 - **Precondiciones:** Identificadores 1 y 2; mazo inválido según el escenario individual indicado en Datos.
 - **Postcondiciones:** Se rechaza la preparación sin modificar la lista de identificadores ni el mazo recibido.
@@ -2541,7 +2541,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidDeck_PreservesInputs(3)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L239).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L239).
 - **Datos:** `scenario=3`
 - **Precondiciones:** Identificadores 1 y 2; mazo inválido según el escenario individual indicado en Datos.
 - **Postcondiciones:** Se rechaza la preparación sin modificar la lista de identificadores ni el mazo recibido.
@@ -2553,7 +2553,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidDeck_PreservesInputs(4)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L239).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L239).
 - **Datos:** `scenario=4`
 - **Precondiciones:** Identificadores 1 y 2; mazo inválido según el escenario individual indicado en Datos.
 - **Postcondiciones:** Se rechaza la preparación sin modificar la lista de identificadores ni el mazo recibido.
@@ -2565,7 +2565,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidDeck_PreservesInputs(5)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L239).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L239).
 - **Datos:** `scenario=5`
 - **Precondiciones:** Identificadores 1 y 2; mazo inválido según el escenario individual indicado en Datos.
 - **Postcondiciones:** Se rechaza la preparación sin modificar la lista de identificadores ni el mazo recibido.
@@ -2577,7 +2577,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidPlayerCount_ReportsPlayerIdsArgument(0)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L129).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L129).
 - **Datos:** `playerCount=0`
 - **Precondiciones:** 0 jugadores con identidad, puntos y mano previa.
 - **Postcondiciones:** La preparación se rechaza antes del reparto.
@@ -2589,7 +2589,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidPlayerCount_ReportsPlayerIdsArgument(1)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L129).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L129).
 - **Datos:** `playerCount=1`
 - **Precondiciones:** 1 jugadores con identidad, puntos y mano previa.
 - **Postcondiciones:** La preparación se rechaza antes del reparto.
@@ -2601,7 +2601,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidPlayerCount_ReportsPlayerIdsArgument(5)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L129).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L129).
 - **Datos:** `playerCount=5`
 - **Precondiciones:** 5 jugadores con identidad, puntos y mano previa.
 - **Postcondiciones:** La preparación se rechaza antes del reparto.
@@ -2613,7 +2613,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_NullPlayerIds_ReportsPlayerIdsArgument`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L107).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L107).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** RoundSetup concreto; lista de identificadores null y mazo completo.
 - **Postcondiciones:** La preparación se rechaza antes del reparto.
@@ -2625,7 +2625,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_OpeningPriority_OrdersPlayersAndSelectsRequiredTile(0,1,0)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L204).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L204).
 - **Datos:** `scenario=0; openingPlayerId=1; openingValue=0`
 - **Precondiciones:** Jugador 1 con 0-0 y jugador 2 con 5-6, sin otros dobles repartidos; dos jugadores con mazo fijo.
 - **Postcondiciones:** PreparedRound ordena sus jugadores por la salida; los identificadores de entrada siguen en orden 1, 2.
@@ -2637,7 +2637,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_OpeningPriority_OrdersPlayersAndSelectsRequiredTile(1,2,66)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L204).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L204).
 - **Datos:** `scenario=1; openingPlayerId=2; openingValue=66`
 - **Precondiciones:** Jugador 1 con 5-5 y jugador 2 con 6-6; dos jugadores con mazo fijo.
 - **Postcondiciones:** PreparedRound ordena sus jugadores por la salida; los identificadores de entrada siguen en orden 1, 2.
@@ -2649,7 +2649,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_OpeningPriority_OrdersPlayersAndSelectsRequiredTile(2,2,36)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L204).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L204).
 - **Datos:** `scenario=2; openingPlayerId=2; openingValue=36`
 - **Precondiciones:** Sin dobles repartidos; máximas 4-5 y 3-6, con suma empatada; dos jugadores con mazo fijo.
 - **Postcondiciones:** PreparedRound ordena sus jugadores por la salida; los identificadores de entrada siguen en orden 1, 2.
@@ -2661,7 +2661,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoreTests`.
 - **Caso ejecutable:** `Play_OpeningScore_AccreditsExactlyExplainedPoints(Block,1,10)`.
-- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/Tests/PlayScoreTests.cs#L15).
+- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoreTests.cs#L15).
 - **Datos:** `power=Block; multiplier=1; awardedPoints=10`
 - **Precondiciones:** Mazo inicial fijo con 5-5 de poder Block; objetivo 250; sin puntos previos.
 - **Postcondiciones:** Match acredita la jugada y conserva cero puntos para el oponente; LastPlay identifica jugador, ronda 1, ficha y extremo izquierdo.
@@ -2673,7 +2673,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoreTests`.
 - **Caso ejecutable:** `Play_OpeningScore_AccreditsExactlyExplainedPoints(DoublePoints,2,20)`.
-- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/Tests/PlayScoreTests.cs#L15).
+- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoreTests.cs#L15).
 - **Datos:** `power=DoublePoints; multiplier=2; awardedPoints=20`
 - **Precondiciones:** Mazo inicial fijo con 5-5 de poder DoublePoints; objetivo 250; sin puntos previos.
 - **Postcondiciones:** Match acredita la jugada y conserva cero puntos para el oponente; LastPlay identifica jugador, ronda 1, ficha y extremo izquierdo.
@@ -2685,7 +2685,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoreTests`.
 - **Caso ejecutable:** `Play_OpeningScore_AccreditsExactlyExplainedPoints(None,1,10)`.
-- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/Tests/PlayScoreTests.cs#L15).
+- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoreTests.cs#L15).
 - **Datos:** `power=None; multiplier=1; awardedPoints=10`
 - **Precondiciones:** Mazo inicial fijo con 5-5 de poder None; objetivo 250; sin puntos previos.
 - **Postcondiciones:** Match acredita la jugada y conserva cero puntos para el oponente; LastPlay identifica jugador, ronda 1, ficha y extremo izquierdo.
@@ -2697,7 +2697,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoreTests`.
 - **Caso ejecutable:** `Play_RedLastTile_DoublesPlayWithoutDoublingRoundAward`.
-- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/Tests/PlayScoreTests.cs#L51).
+- **Origen:** [PlayScoreTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoreTests.cs#L51).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Mazo fijo; 14 acciones legales; jugador 1 con 15 puntos; última ficha 5-6 roja; objetivo 250.
 - **Postcondiciones:** Se cierra la ronda y se prepara la ronda 2 con el marcador correcto.
@@ -2709,7 +2709,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_BlankDouble_ReportsZeroAward(DoublePoints,2)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L64).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L64).
 - **Datos:** `power=DoublePoints; multiplier=2`
 - **Precondiciones:** Board real con 0-0 de poder DoublePoints colocado en turno 0.
 - **Postcondiciones:** PlayScore contiene la explicación del doble inicial.
@@ -2721,7 +2721,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_BlankDouble_ReportsZeroAward(None,1)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L64).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L64).
 - **Datos:** `power=None; multiplier=1`
 - **Precondiciones:** Board real con 0-0 de poder None colocado en turno 0.
 - **Postcondiciones:** PlayScore contiene la explicación del doble inicial.
@@ -2733,7 +2733,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_BlockedEnd_ExcludesItsValueAndExplainsBlock`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L135).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L135).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** 5-2 inicial; 2-4 morada a la derecha en turno 1; 0-5 a la izquierda en turno 2.
 - **Postcondiciones:** Se evalúa la jugada del turno 2 con bloqueo vigente.
@@ -2745,7 +2745,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_BoardChanges_PreservesPreviousExplanation`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L178).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L178).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Tablero con Right bloqueado en turno 2 y primera evaluación capturada; después se coloca 4-5 a la derecha en turno 3.
 - **Postcondiciones:** La segunda evaluación no modifica el resultado anterior.
@@ -2757,7 +2757,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_ExpiredBlock_IncludesReleasedEnd`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L158).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L158).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Tablero con bloqueo en turno 2; 4-5 colocada a la derecha en turno 3.
 - **Postcondiciones:** Se incluye el extremo liberado en la explicación.
@@ -2769,7 +2769,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_InvalidBoardOrTurn_ReportsFailure(0,System.ArgumentNullException,"board")`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L206).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L206).
 - **Datos:** `scenario=0; exceptionType=System.ArgumentNullException; parameterName="board"`
 - **Precondiciones:** board=null; turno 0.
 - **Postcondiciones:** No se devuelve una evaluación válida.
@@ -2781,7 +2781,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_InvalidBoardOrTurn_ReportsFailure(1,System.ArgumentOutOfRangeException,"turnNumber")`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L206).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L206).
 - **Datos:** `scenario=1; exceptionType=System.ArgumentOutOfRangeException; parameterName="turnNumber"`
 - **Precondiciones:** Board con 0-0 colocada; turnNumber=-1.
 - **Postcondiciones:** No se devuelve una evaluación válida.
@@ -2793,7 +2793,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_InvalidBoardOrTurn_ReportsFailure(2,System.InvalidOperationException,null)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L206).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L206).
 - **Datos:** `scenario=2; exceptionType=System.InvalidOperationException; parameterName=null`
 - **Precondiciones:** Board vacío; turno 0.
 - **Postcondiciones:** No se devuelve una evaluación válida.
@@ -2805,7 +2805,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_NonScoringTotal_PreservesTotalWithoutAward(DoublePoints,2)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L47).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L47).
 - **Datos:** `power=DoublePoints; multiplier=2`
 - **Precondiciones:** Board real con 3-3 de poder DoublePoints colocado en turno 0.
 - **Postcondiciones:** PlayScore explica el total aunque no exista premio.
@@ -2817,7 +2817,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_NonScoringTotal_PreservesTotalWithoutAward(None,1)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L47).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L47).
 - **Datos:** `power=None; multiplier=1`
 - **Precondiciones:** Board real con 3-3 de poder None colocado en turno 0.
 - **Postcondiciones:** PlayScore explica el total aunque no exista premio.
@@ -2829,7 +2829,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_OpeningDouble_ReportsExactAward(Block,1,10)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L13).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L13).
 - **Datos:** `power=Block; multiplier=1; awardedPoints=10`
 - **Precondiciones:** Board real con 5-5 de poder Block colocado a la izquierda en turno 0.
 - **Postcondiciones:** El resultado identifica la ficha y el extremo reales de la colocación.
@@ -2841,7 +2841,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_OpeningDouble_ReportsExactAward(DoublePoints,2,20)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L13).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L13).
 - **Datos:** `power=DoublePoints; multiplier=2; awardedPoints=20`
 - **Precondiciones:** Board real con 5-5 de poder DoublePoints colocado a la izquierda en turno 0.
 - **Postcondiciones:** El resultado identifica la ficha y el extremo reales de la colocación.
@@ -2853,7 +2853,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_OpeningDouble_ReportsExactAward(None,1,10)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L13).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L13).
 - **Datos:** `power=None; multiplier=1; awardedPoints=10`
 - **Precondiciones:** Board real con 5-5 de poder None colocado a la izquierda en turno 0.
 - **Postcondiciones:** El resultado identifica la ficha y el extremo reales de la colocación.
@@ -2865,7 +2865,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_OpeningDoubleWithUnusedEnds_CountsOpeningOnlyOnce`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L120).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L120).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** 5-5 inicial seguido de 0-5 a la izquierda en turno 1; quedan tres extremos iniciales libres.
 - **Postcondiciones:** Se evalúa el aporte del doble sin triplicarlo.
@@ -2877,7 +2877,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_TerminalDouble_CountsBothHalves(DoublePoints,2,20)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L87).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L87).
 - **Datos:** `power=DoublePoints; multiplier=2; awardedPoints=20`
 - **Precondiciones:** 0-5 inicial; 5-5 de poder DoublePoints colocado a la derecha en turno 1.
 - **Postcondiciones:** El resultado conserva ficha y extremo derecho; no identifica un doble inicial.
@@ -2889,7 +2889,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.PlayScoringTests`.
 - **Caso ejecutable:** `Evaluate_TerminalDouble_CountsBothHalves(None,1,10)`.
-- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/Tests/PlayScoringTests.cs#L87).
+- **Origen:** [PlayScoringTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/PlayScoringTests.cs#L87).
 - **Datos:** `power=None; multiplier=1; awardedPoints=10`
 - **Precondiciones:** 0-5 inicial; 5-5 de poder None colocado a la derecha en turno 1.
 - **Postcondiciones:** El resultado conserva ficha y extremo derecho; no identifica un doble inicial.
@@ -2901,7 +2901,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `CreateView_ChangedRoundContract_PreservesAuthoritativeRound`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L98).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L98).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Partida con mazo fijo del escenario 2, objetivo 250 y 14 acciones legales; resumen de primera ronda convertido a MatchView.
 - **Postcondiciones:** Se modifica una ficha revelada del jugador 2 y se vacían su mano contractual y los marcadores del contrato; el dominio permanece intacto.
@@ -2913,7 +2913,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("Blocked",0,System.ArgumentNullException,"players")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="Blocked"; scenario=0; exceptionType=System.ArgumentNullException; parameterName="players"`
 - **Precondiciones:** Operación "Blocked"; players=null.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -2925,7 +2925,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("Blocked",1,System.ArgumentException,"players")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="Blocked"; scenario=1; exceptionType=System.ArgumentException; parameterName="players"`
 - **Precondiciones:** Operación "Blocked"; lista de cero jugadores.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -2937,7 +2937,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("Blocked",2,System.ArgumentException,"players")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="Blocked"; scenario=2; exceptionType=System.ArgumentException; parameterName="players"`
 - **Precondiciones:** Operación "Blocked"; lista de un jugador.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -2949,7 +2949,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("Blocked",3,System.ArgumentException,"players")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="Blocked"; scenario=3; exceptionType=System.ArgumentException; parameterName="players"`
 - **Precondiciones:** Operación "Blocked"; lista de cinco jugadores.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -2961,7 +2961,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("Blocked",4,System.ArgumentOutOfRangeException,"roundNumber")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="Blocked"; scenario=4; exceptionType=System.ArgumentOutOfRangeException; parameterName="roundNumber"`
 - **Precondiciones:** Operación "Blocked"; roundNumber=0 con jugadores válidos.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -2973,7 +2973,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("Blocked",5,System.ArgumentOutOfRangeException,"roundNumber")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="Blocked"; scenario=5; exceptionType=System.ArgumentOutOfRangeException; parameterName="roundNumber"`
 - **Precondiciones:** Operación "Blocked"; roundNumber=-1 con jugadores válidos.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -2985,7 +2985,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("PlayedOut",0,System.ArgumentNullException,"players")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="PlayedOut"; scenario=0; exceptionType=System.ArgumentNullException; parameterName="players"`
 - **Precondiciones:** Operación "PlayedOut"; players=null.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -2997,7 +2997,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("PlayedOut",1,System.ArgumentException,"players")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="PlayedOut"; scenario=1; exceptionType=System.ArgumentException; parameterName="players"`
 - **Precondiciones:** Operación "PlayedOut"; lista de cero jugadores.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -3009,7 +3009,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("PlayedOut",2,System.ArgumentException,"players")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="PlayedOut"; scenario=2; exceptionType=System.ArgumentException; parameterName="players"`
 - **Precondiciones:** Operación "PlayedOut"; lista de un jugador.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -3021,7 +3021,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("PlayedOut",3,System.ArgumentException,"players")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="PlayedOut"; scenario=3; exceptionType=System.ArgumentException; parameterName="players"`
 - **Precondiciones:** Operación "PlayedOut"; lista de cinco jugadores.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -3033,7 +3033,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("PlayedOut",4,System.ArgumentOutOfRangeException,"roundNumber")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="PlayedOut"; scenario=4; exceptionType=System.ArgumentOutOfRangeException; parameterName="roundNumber"`
 - **Precondiciones:** Operación "PlayedOut"; roundNumber=0 con jugadores válidos.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -3045,7 +3045,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `Resolve_InvalidRound_ReportsArgument("PlayedOut",5,System.ArgumentOutOfRangeException,"roundNumber")`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L195).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L195).
 - **Datos:** `operation="PlayedOut"; scenario=5; exceptionType=System.ArgumentOutOfRangeException; parameterName="roundNumber"`
 - **Precondiciones:** Operación "PlayedOut"; roundNumber=-1 con jugadores válidos.
 - **Postcondiciones:** La evaluación no produce un resumen válido.
@@ -3057,7 +3057,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolveBlocked_RemainingHands_SelectsWinnerOrTieWithoutMutation(0,2,20)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L58).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L58).
 - **Datos:** `scenario=0; winnerId=2; awardedPoints=20`
 - **Precondiciones:** Ronda 4; manos restantes con puntos [12,6]; marcadores iniciales PlayerId por 10.
 - **Postcondiciones:** Los participantes conservan orden, identidad, puntos y fichas; solo se proyecta el resultado.
@@ -3069,7 +3069,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolveBlocked_RemainingHands_SelectsWinnerOrTieWithoutMutation(1,3,15)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L58).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L58).
 - **Datos:** `scenario=1; winnerId=3; awardedPoints=15`
 - **Precondiciones:** Ronda 4; manos restantes con puntos [6,6,2]: un mínimo menor aparece después del empate; marcadores iniciales PlayerId por 10.
 - **Postcondiciones:** Los participantes conservan orden, identidad, puntos y fichas; solo se proyecta el resultado.
@@ -3081,7 +3081,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolveBlocked_RemainingHands_SelectsWinnerOrTieWithoutMutation(2,null,0)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L58).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L58).
 - **Datos:** `scenario=2; winnerId=null; awardedPoints=0`
 - **Precondiciones:** Ronda 4; manos restantes con puntos [6,6,8]: dos mínimos empatados; marcadores iniciales PlayerId por 10.
 - **Postcondiciones:** Los participantes conservan orden, identidad, puntos y fichas; solo se proyecta el resultado.
@@ -3093,7 +3093,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolveBlocked_RemainingHands_SelectsWinnerOrTieWithoutMutation(3,null,0)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L58).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L58).
 - **Datos:** `scenario=3; winnerId=null; awardedPoints=0`
 - **Precondiciones:** Ronda 4; manos restantes con puntos [4,6,4,8]: empate no contiguo; marcadores iniciales PlayerId por 10.
 - **Postcondiciones:** Los participantes conservan orden, identidad, puntos y fichas; solo se proyecta el resultado.
@@ -3105,7 +3105,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolveBlocked_RemainingHands_SelectsWinnerOrTieWithoutMutation(4,3,20)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L58).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L58).
 - **Datos:** `scenario=4; winnerId=3; awardedPoints=20`
 - **Precondiciones:** Ronda 4; manos restantes con puntos [6,6,3,4]: mínimo único posterior; marcadores iniciales PlayerId por 10.
 - **Postcondiciones:** Los participantes conservan orden, identidad, puntos y fichas; solo se proyecta el resultado.
@@ -3117,7 +3117,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolveBlocked_RemainingHands_SelectsWinnerOrTieWithoutMutation(5,null,0)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L58).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L58).
 - **Datos:** `scenario=5; winnerId=null; awardedPoints=0`
 - **Precondiciones:** Ronda 4; manos restantes con puntos [6,6,6,6]: empate de todos; marcadores iniciales PlayerId por 10.
 - **Postcondiciones:** Los participantes conservan orden, identidad, puntos y fichas; solo se proyecta el resultado.
@@ -3129,7 +3129,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolveBlocked_SpecialPower_DoesNotChangeRemainingPips(Block)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L91).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L91).
 - **Datos:** `power=Block`
 - **Precondiciones:** Jugador 1 conserva 0-6 con poder Block y 10 puntos; jugador 2 conserva 0-5 ordinaria y 20 puntos; ronda 1.
 - **Postcondiciones:** Se conserva el poder en la mano capturada y no se modifican los jugadores.
@@ -3141,7 +3141,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolveBlocked_SpecialPower_DoesNotChangeRemainingPips(DoublePoints)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L91).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L91).
 - **Datos:** `power=DoublePoints`
 - **Precondiciones:** Jugador 1 conserva 0-6 con poder DoublePoints y 10 puntos; jugador 2 conserva 0-5 ordinaria y 20 puntos; ronda 1.
 - **Postcondiciones:** Se conserva el poder en la mano capturada y no se modifican los jugadores.
@@ -3153,7 +3153,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolveBlocked_SpecialPower_DoesNotChangeRemainingPips(None)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L91).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L91).
 - **Datos:** `power=None`
 - **Precondiciones:** Jugador 1 conserva 0-6 con poder None y 10 puntos; jugador 2 conserva 0-5 ordinaria y 20 puntos; ronda 1.
 - **Postcondiciones:** Se conserva el poder en la mano capturada y no se modifican los jugadores.
@@ -3165,7 +3165,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_CollectionMutation_IsRejected(0)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L145).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L145).
 - **Datos:** `collection=0`
 - **Precondiciones:** Cierre válido con suma restante 7; intento de vaciar Scores mediante IDictionary.
 - **Postcondiciones:** Las colecciones del resumen mantienen su contenido.
@@ -3177,7 +3177,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_CollectionMutation_IsRejected(1)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L145).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L145).
 - **Datos:** `collection=1`
 - **Precondiciones:** Cierre válido con suma restante 7; intento de vaciar RemainingHands mediante IDictionary.
 - **Postcondiciones:** Las colecciones del resumen mantienen su contenido.
@@ -3189,7 +3189,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_CollectionMutation_IsRejected(2)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L145).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L145).
 - **Datos:** `collection=2`
 - **Precondiciones:** Cierre válido con suma restante 7; intento de vaciar la lista de fichas del jugador 2 mediante IList.
 - **Postcondiciones:** Las colecciones del resumen mantienen su contenido.
@@ -3201,7 +3201,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(0,0)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=0; awardedPoints=0`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 0.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3213,7 +3213,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(1,0)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=1; awardedPoints=0`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 1.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3225,7 +3225,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(10,10)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=10; awardedPoints=10`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 10.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3237,7 +3237,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(2,0)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=2; awardedPoints=0`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 2.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3249,7 +3249,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(3,5)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=3; awardedPoints=5`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 3.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3261,7 +3261,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(4,5)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=4; awardedPoints=5`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 4.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3273,7 +3273,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(5,5)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=5; awardedPoints=5`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 5.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3285,7 +3285,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(53,55)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=53; awardedPoints=55`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 53.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3297,7 +3297,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(6,5)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=6; awardedPoints=5`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 6.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3309,7 +3309,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(7,5)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=7; awardedPoints=5`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 7.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3321,7 +3321,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(8,10)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=8; awardedPoints=10`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 8.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3333,7 +3333,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_RemainingPips_ProjectsRoundedAwardWithoutMutation(9,10)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L23).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L23).
 - **Datos:** `remainingPips=9; awardedPoints=10`
 - **Precondiciones:** Ronda 3; ganador 1 sin fichas y con 20 puntos; jugador 2 con 40 puntos y suma restante 9.
 - **Postcondiciones:** Los jugadores conservan sus datos originales; el resumen captura mano vacía del ganador y copia de la mano del rival.
@@ -3345,7 +3345,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_SourceChanges_PreservesRoundSnapshot`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L117).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L117).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Resumen de ronda 5 con ganador 1, suma restante 7 y marcadores previos 20 y 40.
 - **Postcondiciones:** Se cambian puntos a 500 y 800, se vacía mano del rival y lista de jugadores; el resumen no cambia.
@@ -3357,7 +3357,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_UnknownWinner_RejectsWithoutMutation(-1)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L252).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L252).
 - **Datos:** `winnerId=-1`
 - **Precondiciones:** Dos participantes válidos con IDs 1 y 2; winnerId=-1; jugador 1 sin fichas.
 - **Postcondiciones:** No cambia el estado de los jugadores.
@@ -3369,7 +3369,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_UnknownWinner_RejectsWithoutMutation(0)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L252).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L252).
 - **Datos:** `winnerId=0`
 - **Precondiciones:** Dos participantes válidos con IDs 1 y 2; winnerId=0; jugador 1 sin fichas.
 - **Postcondiciones:** No cambia el estado de los jugadores.
@@ -3381,7 +3381,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_UnknownWinner_RejectsWithoutMutation(99)`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L252).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L252).
 - **Datos:** `winnerId=99`
 - **Precondiciones:** Dos participantes válidos con IDs 1 y 2; winnerId=99; jugador 1 sin fichas.
 - **Postcondiciones:** No cambia el estado de los jugadores.
@@ -3393,7 +3393,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundResolutionTests`.
 - **Caso ejecutable:** `ResolvePlayedOut_WinnerStillHasTiles_RejectsWithoutMutation`.
-- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/Tests/RoundResolutionTests.cs#L274).
+- **Origen:** [RoundResolutionTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundResolutionTests.cs#L274).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Dos jugadores conservan fichas; se solicita ganador 1 por última ficha.
 - **Postcondiciones:** No cambia el estado de los jugadores.
@@ -3405,7 +3405,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Constructor_InvalidMatchId_ReportsArgument(-1)`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L15).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L15).
 - **Datos:** Argumentos de esta ejecución: `(-1)`.
 - **Precondiciones:** Se intenta crear una cola con el identificador indicado.
 - **Postcondiciones:** No se crea una cola utilizable.
@@ -3417,7 +3417,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Constructor_InvalidMatchId_ReportsArgument(0)`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L15).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L15).
 - **Datos:** Argumentos de esta ejecución: `(0)`.
 - **Precondiciones:** Se intenta crear una cola con el identificador indicado.
 - **Postcondiciones:** No se crea una cola utilizable.
@@ -3429,7 +3429,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Enqueue_AfterTerminalUpdate_RejectsFurtherChanges`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L195).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L195).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Cola de partida 1 con snapshot terminal de versión 1; se intenta agregar versión 2.
 - **Postcondiciones:** Solo se consume el terminal original; la cola vacía no vuelve a activarse.
@@ -3441,7 +3441,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Enqueue_DuplicateVersion_KeepsOnlyOriginalUpdate`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L166).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L166).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Cola de partida 1 con versión 1 registrada; se intenta registrar otra versión 1.
 - **Postcondiciones:** Se conserva exactamente el snapshot original.
@@ -3453,7 +3453,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Enqueue_InvalidSnapshot_RejectsWithoutScheduling(0,System.ArgumentNullException)`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L97).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L97).
 - **Datos:** Argumentos de esta ejecución: `(0,System.ArgumentNullException)`.
 - **Precondiciones:** Cola vacía de partida 1. Actualización null.
 - **Postcondiciones:** No se registra trabajo ni se adquiere consumidor.
@@ -3465,7 +3465,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Enqueue_InvalidSnapshot_RejectsWithoutScheduling(1,System.ArgumentException)`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L97).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L97).
 - **Datos:** Argumentos de esta ejecución: `(1,System.ArgumentException)`.
 - **Precondiciones:** Cola vacía de partida 1. Actualización con View null.
 - **Postcondiciones:** No se registra trabajo ni se adquiere consumidor.
@@ -3477,7 +3477,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Enqueue_InvalidSnapshot_RejectsWithoutScheduling(2,System.ArgumentException)`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L97).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L97).
 - **Datos:** Argumentos de esta ejecución: `(2,System.ArgumentException)`.
 - **Precondiciones:** Cola vacía de partida 1. Actualización de versión 1 con MatchId 2.
 - **Postcondiciones:** No se registra trabajo ni se adquiere consumidor.
@@ -3489,7 +3489,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Enqueue_InvalidSnapshot_RejectsWithoutScheduling(3,System.ArgumentException)`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L97).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L97).
 - **Datos:** Argumentos de esta ejecución: `(3,System.ArgumentException)`.
 - **Precondiciones:** Cola vacía de partida 1. Actualización de partida 1, versión 1, con HasStateChange false.
 - **Postcondiciones:** No se registra trabajo ni se adquiere consumidor.
@@ -3501,7 +3501,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Enqueue_NonConsecutiveVersion_PreservesExpectedVersion(-1L)`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L139).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L139).
 - **Datos:** Argumentos de esta ejecución: `(-1L)`.
 - **Precondiciones:** Cola nueva de partida 1; se intenta registrar la versión indicada y después la versión válida 1.
 - **Postcondiciones:** La versión inválida no altera la secuencia; la versión 1 se consume con su identidad original.
@@ -3513,7 +3513,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Enqueue_NonConsecutiveVersion_PreservesExpectedVersion(0L)`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L139).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L139).
 - **Datos:** Argumentos de esta ejecución: `(0L)`.
 - **Precondiciones:** Cola nueva de partida 1; se intenta registrar la versión indicada y después la versión válida 1.
 - **Postcondiciones:** La versión inválida no altera la secuencia; la versión 1 se consume con su identidad original.
@@ -3525,7 +3525,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `Enqueue_NonConsecutiveVersion_PreservesExpectedVersion(2L)`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L139).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L139).
 - **Datos:** Argumentos de esta ejecución: `(2L)`.
 - **Precondiciones:** Cola nueva de partida 1; se intenta registrar la versión indicada y después la versión válida 1.
 - **Postcondiciones:** La versión inválida no altera la secuencia; la versión 1 se consume con su identidad original.
@@ -3537,7 +3537,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `TryDequeue_DifferentMatches_PreservesIndependentQueues`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L291).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L291).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Dos colas reales de partidas 1 y 2 con snapshot versión 1 de su propia partida y consumidor adquirido.
 - **Postcondiciones:** Cada cola entrega exclusivamente su propio snapshot.
@@ -3549,7 +3549,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `TryDequeue_WithoutConsumer_KeepsPendingUpdate`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L48).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L48).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Cola de partida 1 con snapshot 1; todavía no se adquirió consumidor.
 - **Postcondiciones:** El intento inicial no extrae datos; después de adquirir consumidor se entrega el snapshot original.
@@ -3561,7 +3561,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `TryStartPublishing_ActiveConsumer_DrainsNewWorkWithoutAnotherConsumer`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L248).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L248).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Consumidor adquirido tras versión 1; se consume esa versión sin consultar aún el final de la cola.
 - **Postcondiciones:** La versión 2 agregada se entrega por el mismo consumidor.
@@ -3573,7 +3573,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `TryStartPublishing_AfterDrain_AcquiresNewWork`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L227).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L227).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Versión 1 consumida y fin de cola consultado; se prepara snapshot versión 2.
 - **Postcondiciones:** El nuevo trabajo permite adquirir otro consumidor y se entrega una vez.
@@ -3585,7 +3585,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `TryStartPublishing_ConcurrentRequests_AcquiresExactlyOneConsumer`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L268).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L268).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Cola con versión 1; dos solicitudes concretas compiten mediante Parallel.For.
 - **Postcondiciones:** Solo una solicitud adquiere la publicación.
@@ -3597,7 +3597,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `TryStartPublishing_EmptyQueue_DoesNotAcquireConsumer`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L33).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L33).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Cola nueva de partida 1 sin snapshots.
 - **Postcondiciones:** No se adquiere consumidor ni se extraen datos.
@@ -3609,7 +3609,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchUpdateQueueTests`.
 - **Caso ejecutable:** `TryStartPublishing_LaterUpdateActivatesQueue_PreservesCommittedOrder`.
-- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/Tests/MatchUpdateQueueTests.cs#L67).
+- **Origen:** [MatchUpdateQueueTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchUpdateQueueTests.cs#L67).
 - **Datos:** Sin parámetros; preparación descrita abajo.
 - **Precondiciones:** Se registran snapshot 1 y terminal 2 antes de activar mediante la referencia de publicación del terminal.
 - **Postcondiciones:** Se entregan 1 y 2 en ese orden; un intento tardío desde 1 no recrea trabajo.
@@ -3621,7 +3621,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `CallbackContract_Operation_ReturnsVoidOneWay("OnMatchChanged")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L125).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L125).
 - **Datos:** Argumentos exactos de esta ejecución: `("OnMatchChanged")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchCallback mediante reflexión.
 - **Postcondiciones:** El contrato se conserva intacto.
@@ -3633,7 +3633,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `CallbackContract_Operation_ReturnsVoidOneWay("OnMatchFinished")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L125).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L125).
 - **Datos:** Argumentos exactos de esta ejecución: `("OnMatchFinished")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchCallback mediante reflexión.
 - **Postcondiciones:** El contrato se conserva intacto.
@@ -3645,7 +3645,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `CallbackContract_Operation_ReturnsVoidOneWay("OnPrivateHandChanged")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L125).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L125).
 - **Datos:** Argumentos exactos de esta ejecución: `("OnPrivateHandChanged")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchCallback mediante reflexión.
 - **Postcondiciones:** El contrato se conserva intacto.
@@ -3657,7 +3657,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `CallbackContract_Operation_ReturnsVoidOneWay("OnRoundFinished")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L125).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L125).
 - **Datos:** Argumentos exactos de esta ejecución: `("OnRoundFinished")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchCallback mediante reflexión.
 - **Postcondiciones:** El contrato se conserva intacto.
@@ -3669,7 +3669,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Enum_MarksEveryValue(DominoAllFives.Contracts.Gameplay.BoardEnd)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L49).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L49).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.BoardEnd)`.
 - **Precondiciones:** Se inspecciona la enumeración concreta indicada en los datos mediante reflexión.
 - **Postcondiciones:** No se modifica el contrato ni sus valores.
@@ -3681,7 +3681,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Enum_MarksEveryValue(DominoAllFives.Contracts.Gameplay.MatchIssue)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L49).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L49).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.MatchIssue)`.
 - **Precondiciones:** Se inspecciona la enumeración concreta indicada en los datos mediante reflexión.
 - **Postcondiciones:** No se modifica el contrato ni sus valores.
@@ -3693,7 +3693,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Enum_MarksEveryValue(DominoAllFives.Contracts.Gameplay.MatchStatus)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L49).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L49).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.MatchStatus)`.
 - **Precondiciones:** Se inspecciona la enumeración concreta indicada en los datos mediante reflexión.
 - **Postcondiciones:** No se modifica el contrato ni sus valores.
@@ -3705,7 +3705,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Enum_MarksEveryValue(DominoAllFives.Contracts.Gameplay.SpecialPower)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L49).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L49).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.SpecialPower)`.
 - **Precondiciones:** Se inspecciona la enumeración concreta indicada en los datos mediante reflexión.
 - **Postcondiciones:** No se modifica el contrato ni sus valores.
@@ -3717,7 +3717,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.DominoTile)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.DominoTile)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3729,7 +3729,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.MatchResult)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.MatchResult)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3741,7 +3741,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.MatchView)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.MatchView)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3753,7 +3753,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.PlacedTile)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.PlacedTile)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3765,7 +3765,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.PlayerHand)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.PlayerHand)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3777,7 +3777,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.PlayerScore)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.PlayerScore)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3789,7 +3789,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.PlayScore)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.PlayScore)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3801,7 +3801,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.PublicBoard)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.PublicBoard)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3813,7 +3813,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.PublicEnd)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.PublicEnd)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3825,7 +3825,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `DataContract_Model_DeclaresSimpleMembers(DominoAllFives.Contracts.Gameplay.RoundResult)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L26).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L26).
 - **Datos:** Argumentos exactos de esta ejecución: `(DominoAllFives.Contracts.Gameplay.RoundResult)`.
 - **Precondiciones:** Se inspecciona el tipo de modelo concreto indicado en los datos mediante reflexión.
 - **Postcondiciones:** Los metadatos del modelo permanecen intactos.
@@ -3837,7 +3837,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_Operation_DeclaresAccessAndMatchFaults("DrawTiles")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L107).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L107).
 - **Datos:** Argumentos exactos de esta ejecución: `("DrawTiles")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** Se inspeccionan únicamente los atributos declarados.
@@ -3849,7 +3849,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_Operation_DeclaresAccessAndMatchFaults("GetHand")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L107).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L107).
 - **Datos:** Argumentos exactos de esta ejecución: `("GetHand")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** Se inspeccionan únicamente los atributos declarados.
@@ -3861,7 +3861,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_Operation_DeclaresAccessAndMatchFaults("GetMatch")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L107).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L107).
 - **Datos:** Argumentos exactos de esta ejecución: `("GetMatch")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** Se inspeccionan únicamente los atributos declarados.
@@ -3873,7 +3873,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_Operation_DeclaresAccessAndMatchFaults("LeaveMatch")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L107).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L107).
 - **Datos:** Argumentos exactos de esta ejecución: `("LeaveMatch")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** Se inspeccionan únicamente los atributos declarados.
@@ -3885,7 +3885,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_Operation_DeclaresAccessAndMatchFaults("OpenMatchSession")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L107).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L107).
 - **Datos:** Argumentos exactos de esta ejecución: `("OpenMatchSession")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** Se inspeccionan únicamente los atributos declarados.
@@ -3897,7 +3897,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_Operation_DeclaresAccessAndMatchFaults("PassTurn")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L107).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L107).
 - **Datos:** Argumentos exactos de esta ejecución: `("PassTurn")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** Se inspeccionan únicamente los atributos declarados.
@@ -3909,7 +3909,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_Operation_DeclaresAccessAndMatchFaults("PlayTile")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L107).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L107).
 - **Datos:** Argumentos exactos de esta ejecución: `("PlayTile")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** Se inspeccionan únicamente los atributos declarados.
@@ -3921,7 +3921,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_PublishedOperation_ReturnsVoidWithFaultReply("DrawTiles")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L72).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L72).
 - **Datos:** Argumentos exactos de esta ejecución: `("DrawTiles")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** La consulta de metadatos no modifica el contrato.
@@ -3933,7 +3933,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_PublishedOperation_ReturnsVoidWithFaultReply("LeaveMatch")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L72).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L72).
 - **Datos:** Argumentos exactos de esta ejecución: `("LeaveMatch")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** La consulta de metadatos no modifica el contrato.
@@ -3945,7 +3945,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_PublishedOperation_ReturnsVoidWithFaultReply("PassTurn")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L72).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L72).
 - **Datos:** Argumentos exactos de esta ejecución: `("PassTurn")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** La consulta de metadatos no modifica el contrato.
@@ -3957,7 +3957,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_PublishedOperation_ReturnsVoidWithFaultReply("PlayTile")`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L72).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L72).
 - **Datos:** Argumentos exactos de esta ejecución: `("PlayTile")`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** La consulta de metadatos no modifica el contrato.
@@ -3969,7 +3969,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_QueryOperation_ReturnsSnapshot("GetHand",DominoAllFives.Contracts.Gameplay.PlayerHand)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L88).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L88).
 - **Datos:** Argumentos exactos de esta ejecución: `("GetHand",DominoAllFives.Contracts.Gameplay.PlayerHand)`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** No se altera el estado de contrato.
@@ -3981,7 +3981,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_QueryOperation_ReturnsSnapshot("GetMatch",DominoAllFives.Contracts.Gameplay.MatchView)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L88).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L88).
 - **Datos:** Argumentos exactos de esta ejecución: `("GetMatch",DominoAllFives.Contracts.Gameplay.MatchView)`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** No se altera el estado de contrato.
@@ -3993,7 +3993,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchContractTests`.
 - **Caso ejecutable:** `ServiceContract_QueryOperation_ReturnsSnapshot("OpenMatchSession",DominoAllFives.Contracts.Gameplay.MatchView)`.
-- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/Tests/MatchContractTests.cs#L88).
+- **Origen:** [MatchContractTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchContractTests.cs#L88).
 - **Datos:** Argumentos exactos de esta ejecución: `("OpenMatchSession",DominoAllFives.Contracts.Gameplay.MatchView)`.
 - **Precondiciones:** Se obtiene el método indicado de IMatchService del servidor mediante reflexión.
 - **Postcondiciones:** No se altera el estado de contrato.
@@ -4101,7 +4101,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.BoardCopyTests`.
 - **Caso ejecutable:** `Copy_ChangedMutableRecord_PreservesOriginalRecord(False)`.
-- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/Tests/BoardCopyTests.cs#L70).
+- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/BoardCopyTests.cs#L70).
 - **Datos:** Argumentos exactos de esta ejecución: `(False)`.
 - **Precondiciones:** Tablero con doble 6-6 de bloqueo y su copia independiente. Se cambian ExposedValue y ConnectingValue de la primera colocación de la copia a 99.
 - **Postcondiciones:** Solo los valores de la copia se sustituyen por 99.
@@ -4113,7 +4113,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.BoardCopyTests`.
 - **Caso ejecutable:** `Copy_ChangedMutableRecord_PreservesOriginalRecord(True)`.
-- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/Tests/BoardCopyTests.cs#L70).
+- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/BoardCopyTests.cs#L70).
 - **Datos:** Argumentos exactos de esta ejecución: `(True)`.
 - **Precondiciones:** Tablero con doble 6-6 de bloqueo y su copia independiente. Se cambian Value y BlockedTurn del primer extremo de la copia a 99.
 - **Postcondiciones:** Solo los valores de la copia se sustituyen por 99.
@@ -4125,7 +4125,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.BoardCopyTests`.
 - **Caso ejecutable:** `Copy_EmptyBoard_ReturnsIndependentEmptyBoard`.
-- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/Tests/BoardCopyTests.cs#L11).
+- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/BoardCopyTests.cs#L11).
 - **Datos:** Sin parámetros; datos concretos descritos en Precondiciones.
 - **Precondiciones:** Tablero nuevo sin fichas ni extremos.
 - **Postcondiciones:** Se obtiene otra instancia sin alterar el original.
@@ -4137,7 +4137,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.BoardCopyTests`.
 - **Caso ejecutable:** `Copy_ExistingBoard_PreservesEveryField(Block)`.
-- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/Tests/BoardCopyTests.cs#L29).
+- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/BoardCopyTests.cs#L29).
 - **Datos:** Argumentos exactos de esta ejecución: `(Block)`.
 - **Precondiciones:** Tablero abierto con doble 6-6 y el poder indicado en los datos.
 - **Postcondiciones:** La copia conserva colocaciones, extremos y puntuación por turno.
@@ -4149,7 +4149,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.BoardCopyTests`.
 - **Caso ejecutable:** `Copy_ExistingBoard_PreservesEveryField(DoublePoints)`.
-- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/Tests/BoardCopyTests.cs#L29).
+- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/BoardCopyTests.cs#L29).
 - **Datos:** Argumentos exactos de esta ejecución: `(DoublePoints)`.
 - **Precondiciones:** Tablero abierto con doble 6-6 y el poder indicado en los datos.
 - **Postcondiciones:** La copia conserva colocaciones, extremos y puntuación por turno.
@@ -4161,7 +4161,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.BoardCopyTests`.
 - **Caso ejecutable:** `Copy_ExistingBoard_PreservesEveryField(None)`.
-- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/Tests/BoardCopyTests.cs#L29).
+- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/BoardCopyTests.cs#L29).
 - **Datos:** Argumentos exactos de esta ejecución: `(None)`.
 - **Precondiciones:** Tablero abierto con doble 6-6 y el poder indicado en los datos.
 - **Postcondiciones:** La copia conserva colocaciones, extremos y puntuación por turno.
@@ -4173,7 +4173,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.BoardCopyTests`.
 - **Caso ejecutable:** `Copy_PlacementOnCopy_PreservesOriginalBoard(Block)`.
-- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/Tests/BoardCopyTests.cs#L50).
+- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/BoardCopyTests.cs#L50).
 - **Datos:** Argumentos exactos de esta ejecución: `(Block)`.
 - **Precondiciones:** Tablero con doble 6-6 y poder indicado; copia independiente y ficha 5-6 con bloqueo.
 - **Postcondiciones:** La colocación derecha en turno 1 afecta solo la copia.
@@ -4185,7 +4185,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.BoardCopyTests`.
 - **Caso ejecutable:** `Copy_PlacementOnCopy_PreservesOriginalBoard(DoublePoints)`.
-- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/Tests/BoardCopyTests.cs#L50).
+- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/BoardCopyTests.cs#L50).
 - **Datos:** Argumentos exactos de esta ejecución: `(DoublePoints)`.
 - **Precondiciones:** Tablero con doble 6-6 y poder indicado; copia independiente y ficha 5-6 con bloqueo.
 - **Postcondiciones:** La colocación derecha en turno 1 afecta solo la copia.
@@ -4197,7 +4197,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.BoardCopyTests`.
 - **Caso ejecutable:** `Copy_PlacementOnCopy_PreservesOriginalBoard(None)`.
-- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/Tests/BoardCopyTests.cs#L50).
+- **Origen:** [BoardCopyTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/BoardCopyTests.cs#L50).
 - **Datos:** Argumentos exactos de esta ejecución: `(None)`.
 - **Precondiciones:** Tablero con doble 6-6 y poder indicado; copia independiente y ficha 5-6 con bloqueo.
 - **Postcondiciones:** La colocación derecha en turno 1 afecta solo la copia.
@@ -4209,7 +4209,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Play_PreparedPlacement_PreservesPlayerIdentityAndPreviousSnapshots(2)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L14).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L14).
 - **Datos:** Argumentos exactos de esta ejecución: `(2)`.
 - **Precondiciones:** Partida nueva con la cantidad de jugadores indicada y mazo fijo; referencias al jugador, tablero y vista de mano anteriores.
 - **Postcondiciones:** Se coloca la ficha de salida sin alterar los objetos anteriores del tablero y la mano.
@@ -4221,7 +4221,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Play_PreparedPlacement_PreservesPlayerIdentityAndPreviousSnapshots(3)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L14).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L14).
 - **Datos:** Argumentos exactos de esta ejecución: `(3)`.
 - **Precondiciones:** Partida nueva con la cantidad de jugadores indicada y mazo fijo; referencias al jugador, tablero y vista de mano anteriores.
 - **Postcondiciones:** Se coloca la ficha de salida sin alterar los objetos anteriores del tablero y la mano.
@@ -4233,7 +4233,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchPreparationTests`.
 - **Caso ejecutable:** `Play_PreparedPlacement_PreservesPlayerIdentityAndPreviousSnapshots(4)`.
-- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/Tests/MatchPreparationTests.cs#L14).
+- **Origen:** [MatchPreparationTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchPreparationTests.cs#L14).
 - **Datos:** Argumentos exactos de esta ejecución: `(4)`.
 - **Precondiciones:** Partida nueva con la cantidad de jugadores indicada y mazo fijo; referencias al jugador, tablero y vista de mano anteriores.
 - **Postcondiciones:** Se coloca la ficha de salida sin alterar los objetos anteriores del tablero y la mano.
@@ -4245,7 +4245,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Pass_NextRound_PreservesPlayersAndLastPlay(109)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L41).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L41).
 - **Datos:** Argumentos exactos de esta ejecución: `(109)`.
 - **Precondiciones:** Partida de dos jugadores, objetivo 250, escenario indicado con pozo vacío y sin movimientos; primer pase confirmado.
 - **Postcondiciones:** El siguiente pase aplica la ronda nueva preservando las instancias y explicación de la última jugada.
@@ -4257,7 +4257,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Pass_NextRound_PreservesPlayersAndLastPlay(3951)`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L41).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L41).
 - **Datos:** Argumentos exactos de esta ejecución: `(3951)`.
 - **Precondiciones:** Partida de dos jugadores, objetivo 250, escenario indicado con pozo vacío y sin movimientos; primer pase confirmado.
 - **Postcondiciones:** El siguiente pase aplica la ronda nueva preservando las instancias y explicación de la última jugada.
@@ -4269,7 +4269,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Pass_RoundAwardReachesTarget_CompletesWithoutReplacingHands`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L70).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L70).
 - **Datos:** Sin parámetros; datos concretos descritos en Precondiciones.
 - **Precondiciones:** Escenario 109 con dos jugadores, objetivo 100; primer pase confirmado y ganador 2 con 80 puntos.
 - **Postcondiciones:** El siguiente pase concede 20 puntos sin comenzar otro reparto.
@@ -4281,7 +4281,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.MatchRoundTests`.
 - **Caso ejecutable:** `Play_NextRound_PreservesPlayersAndPreviousBoard`.
-- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/Tests/MatchRoundTests.cs#L12).
+- **Origen:** [MatchRoundTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchRoundTests.cs#L12).
 - **Datos:** Sin parámetros; datos concretos descritos en Precondiciones.
 - **Precondiciones:** Partida de dos jugadores, objetivo 250, mazo fijo escenario 2 tras 13 acciones; se guardan jugadores, tablero y versión.
 - **Postcondiciones:** La siguiente jugada cierra la ronda y aplica el nuevo reparto.
@@ -4293,7 +4293,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_FirstResultChanges_PreservesSecondResult`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L61).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L61).
 - **Datos:** Sin parámetros; datos concretos descritos en Precondiciones.
 - **Precondiciones:** Dos preparaciones concretas con IDs 1 y 2 y el mismo mazo completo.
 - **Postcondiciones:** Se vacía una mano, extrae una ficha y abre tablero del primer resultado.
@@ -4305,7 +4305,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidPlayerId_RejectsWithoutChangingInputs(-1)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L14).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L14).
 - **Datos:** Argumentos exactos de esta ejecución: `(-1)`.
 - **Precondiciones:** Lista de identificadores 1, -1 y mazo completo de 28 fichas. El segundo identificador no es positivo.
 - **Postcondiciones:** No se obtiene preparación ni se altera la lista o el mazo.
@@ -4317,7 +4317,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidPlayerId_RejectsWithoutChangingInputs(0)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L14).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L14).
 - **Datos:** Argumentos exactos de esta ejecución: `(0)`.
 - **Precondiciones:** Lista de identificadores 1, 0 y mazo completo de 28 fichas. El segundo identificador no es positivo.
 - **Postcondiciones:** No se obtiene preparación ni se altera la lista o el mazo.
@@ -4329,7 +4329,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_InvalidPlayerId_RejectsWithoutChangingInputs(1)`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L14).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L14).
 - **Datos:** Argumentos exactos de esta ejecución: `(1)`.
 - **Precondiciones:** Lista de identificadores 1, 1 y mazo completo de 28 fichas. El identificador 1 está duplicado.
 - **Postcondiciones:** No se obtiene preparación ni se altera la lista o el mazo.
@@ -4341,7 +4341,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RoundSetupTests`.
 - **Caso ejecutable:** `Prepare_SourceIdsChange_PreservesPreparedPlayersAndBoard`.
-- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/Tests/RoundSetupTests.cs#L41).
+- **Origen:** [RoundSetupTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RoundSetupTests.cs#L41).
 - **Datos:** Sin parámetros; datos concretos descritos en Precondiciones.
 - **Precondiciones:** IDs 1 y 2, mazo con 6-6 primero y 5-5 después; se obtiene PreparedRound.
 - **Postcondiciones:** Se vacía la lista de IDs externa; permanece el resultado preparado.
@@ -4353,7 +4353,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedProfileIssue_PreservesIssue(InvalidProfilePicture)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L25).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4365,7 +4365,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedProfileIssue_PreservesIssue(InvalidProfilePictureFormat)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L25).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4377,7 +4377,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedProfileIssue_PreservesIssue(InvalidUsername)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L25).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4389,7 +4389,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedProfileIssue_PreservesIssue(PlayerNotFound)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L25).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4401,7 +4401,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedProfileIssue_PreservesIssue(ProfilePictureTooLarge)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L25).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4413,7 +4413,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedProfileIssue_PreservesIssue(SameUsername)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L25).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4425,7 +4425,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedProfileIssue_PreservesIssue(UsernameAlreadyExists)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L25).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4437,7 +4437,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_PictureControllerWithoutStorage_ThrowsArgumentNullException`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L69).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L69).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentNullException.
@@ -4449,7 +4449,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_ProfileControllerWithoutStorage_ThrowsArgumentNullException`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L53).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L53).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentNullException.
@@ -4461,7 +4461,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_UndefinedProfileIssue_ThrowsArgumentOutOfRangeException(-1)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L37).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L37).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4473,7 +4473,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `Constructor_UndefinedProfileIssue_ThrowsArgumentOutOfRangeException(int.MaxValue)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L37).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L37).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4485,7 +4485,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `GetProfile_InvalidPlayerId_ThrowsArgumentOutOfRangeException(-1)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L87).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L87).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4497,7 +4497,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `GetProfile_InvalidPlayerId_ThrowsArgumentOutOfRangeException(0)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L87).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L87).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4509,7 +4509,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `GetProfile_InvalidPlayerId_ThrowsArgumentOutOfRangeException(int.MinValue)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L87).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L87).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4521,7 +4521,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `RemoveProfilePicture_InvalidPlayerId_ThrowsArgumentOutOfRangeException(-1)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L195).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L195).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4533,7 +4533,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `RemoveProfilePicture_InvalidPlayerId_ThrowsArgumentOutOfRangeException(0)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L195).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L195).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4545,7 +4545,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `RemoveProfilePicture_InvalidPlayerId_ThrowsArgumentOutOfRangeException(int.MinValue)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L195).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L195).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4557,7 +4557,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_InvalidContent_ThrowsProfileRuleBeforePersistence("absent",InvalidProfilePicture)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L217).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L217).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ProfileRuleException con Issue InvalidProfilePicture.
@@ -4569,7 +4569,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_InvalidContent_ThrowsProfileRuleBeforePersistence("empty",InvalidProfilePicture)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L217).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L217).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ProfileRuleException con Issue InvalidProfilePicture.
@@ -4581,7 +4581,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_InvalidContent_ThrowsProfileRuleBeforePersistence("format-before-size",InvalidProfilePictureFormat)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L217).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L217).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ProfileRuleException con Issue InvalidProfilePictureFormat.
@@ -4593,7 +4593,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_InvalidContent_ThrowsProfileRuleBeforePersistence("format",InvalidProfilePictureFormat)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L217).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L217).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ProfileRuleException con Issue InvalidProfilePictureFormat.
@@ -4605,7 +4605,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_InvalidContent_ThrowsProfileRuleBeforePersistence("large",ProfilePictureTooLarge)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L217).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L217).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ProfileRuleException con Issue ProfilePictureTooLarge.
@@ -4617,7 +4617,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_InvalidContent_ThrowsProfileRuleBeforePersistence("missing-name",InvalidProfilePictureFormat)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L217).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L217).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ProfileRuleException con Issue InvalidProfilePictureFormat.
@@ -4629,7 +4629,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_InvalidPlayerId_ThrowsArgumentOutOfRangeException(-1)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L160).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L160).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4641,7 +4641,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_InvalidPlayerId_ThrowsArgumentOutOfRangeException(0)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L160).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L160).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4653,7 +4653,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_InvalidPlayerId_ThrowsArgumentOutOfRangeException(int.MinValue)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L160).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L160).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4665,7 +4665,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `SetProfilePicture_NullPicture_ThrowsArgumentNullExceptionBeforePersistence`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L177).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L177).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentNullException.
@@ -4677,7 +4677,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `UpdateProfileName_InvalidPlayerId_ThrowsArgumentOutOfRangeException(-1)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L105).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L105).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4689,7 +4689,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `UpdateProfileName_InvalidPlayerId_ThrowsArgumentOutOfRangeException(0)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L105).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L105).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4701,7 +4701,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `UpdateProfileName_InvalidPlayerId_ThrowsArgumentOutOfRangeException(int.MinValue)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L105).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L105).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4713,7 +4713,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `UpdateProfileWithPicture_NullReplacement_ThrowsArgumentNullExceptionBeforePersistence`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L142).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L142).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentNullException.
@@ -4725,7 +4725,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `UpdateProfileWithPicture_InvalidPlayerId_ThrowsArgumentOutOfRangeException(-1)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L122).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L122).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4737,7 +4737,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.ProfileRuleTests`.
 - **Caso ejecutable:** `UpdateProfileWithPicture_InvalidPlayerId_ThrowsArgumentOutOfRangeException(0)`.
-- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/Tests/ProfileRuleTests.cs#L122).
+- **Origen:** [ProfileRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/ProfileRuleTests.cs#L122).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4749,7 +4749,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedRegistrationIssue_PreservesIssue(EmailAlreadyExists)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L25).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4761,7 +4761,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedRegistrationIssue_PreservesIssue(InvalidEmail)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L25).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4773,7 +4773,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedRegistrationIssue_PreservesIssue(InvalidPassword)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L25).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4785,7 +4785,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedRegistrationIssue_PreservesIssue(InvalidRegistrationData)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L25).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4797,7 +4797,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedRegistrationIssue_PreservesIssue(InvalidUsername)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L25).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4809,7 +4809,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Constructor_DefinedRegistrationIssue_PreservesIssue(UsernameAlreadyExists)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L25).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L25).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Issue conserva exactamente el valor enumerado indicado.
@@ -4821,7 +4821,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Constructor_UndefinedRegistrationIssue_ThrowsArgumentOutOfRangeException(-1)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L37).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L37).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4833,7 +4833,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Constructor_UndefinedRegistrationIssue_ThrowsArgumentOutOfRangeException(int.MaxValue)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L37).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L37).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentOutOfRangeException.
@@ -4845,7 +4845,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Register_InvalidFields_ThrowsRegistrationRuleBeforePersistence("   ","invalid-email","weak",InvalidUsername)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L127).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L127).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidUsername.
@@ -4857,7 +4857,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Register_InvalidFields_ThrowsRegistrationRuleBeforePersistence("player","invalid-email","weak",InvalidEmail)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L127).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L127).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidEmail.
@@ -4869,7 +4869,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Register_InvalidFields_ThrowsRegistrationRuleBeforePersistence("player","player@gmail.com","weak",InvalidPassword)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L127).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L127).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidPassword.
@@ -4881,7 +4881,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Register_NullRegistration_ThrowsArgumentNullExceptionBeforePersistence`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L153).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L153).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentNullException.
@@ -4893,7 +4893,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Validate_InvalidFields_ThrowsOrderedRegistrationRule("   ","invalid-email","weak",InvalidUsername)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L100).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L100).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidUsername.
@@ -4905,7 +4905,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Validate_InvalidFields_ThrowsOrderedRegistrationRule("player","invalid-email","weak",InvalidEmail)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L100).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L100).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidEmail.
@@ -4917,7 +4917,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Validate_InvalidFields_ThrowsOrderedRegistrationRule("player","player@example.com","StrongPass1!",InvalidEmail)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L100).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L100).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidEmail.
@@ -4929,7 +4929,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Validate_InvalidFields_ThrowsOrderedRegistrationRule("player","player@gmail.com","weak",InvalidPassword)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L100).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L100).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidPassword.
@@ -4941,7 +4941,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Validate_InvalidFields_ThrowsOrderedRegistrationRule("player","player@gmail.com",null,InvalidPassword)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L100).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L100).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidPassword.
@@ -4953,7 +4953,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Validate_InvalidFields_ThrowsOrderedRegistrationRule("player",null,"StrongPass1!",InvalidEmail)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L100).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L100).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidEmail.
@@ -4965,7 +4965,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Validate_InvalidFields_ThrowsOrderedRegistrationRule(null,"player@gmail.com","StrongPass1!",InvalidUsername)`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L100).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L100).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza RegistrationRuleException con Issue InvalidUsername.
@@ -4977,7 +4977,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Validate_NullRegistration_ThrowsArgumentNullException`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L74).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L74).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** Se lanza ArgumentNullException.
@@ -4989,7 +4989,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 
 - **Clase:** `DominoAllFives.Server.Tests.RegistrationRuleTests`.
 - **Caso ejecutable:** `Validate_ValidRegistration_DoesNotThrow`.
-- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/Tests/RegistrationRuleTests.cs#L54).
+- **Origen:** [RegistrationRuleTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/RegistrationRuleTests.cs#L54).
 - **Datos:** Parámetros concretos incluidos en el nombre del caso; tipos reales del servidor.
 - **Precondiciones:** Componentes concretos y datos controlados; no se requiere infraestructura externa.
 - **Caso a probar y resultado esperado:** La validación termina sin excepción.
@@ -4997,7 +4997,7 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 - **Resultado obtenido:** Passed, coincidente con el esperado.
 - **Evidencia:** `rules-unit.trx`; `3a398b7b-3e32-b0aa-c1a8-fcb1dc328ec3`; `00:00:00.0000001`.
 
-## Verificación del catálogo
+## Verificación del catálogo previa a la Fase 2B
 
 - 413 fichas únicas y consecutivas, PU-001 a PU-413.
 - PU-001 a PU-359 conservan su evidencia histórica; esta ejecución no repite el catálogo completo.
@@ -5005,3 +5005,78 @@ precondiciones, postcondiciones, resultado esperado, observado y evidencia.
 - rules-server-regression.trx repitió 36 casos existentes: AccountRuleException, AuthenticationController, RankingController, PlayerAccount, SessionContract y SessionManager; todos Passed.
 - Los casos nuevos usan una aserción, AAA y componentes concretos; las guardas y rechazos se detienen antes de persistencia.
 - Compilación Debug de servidor y pruebas aprobada; reglas y contexto EF se ejercitan según el alcance unitario descrito.
+
+## Fase 2B. Autenticación, sesión y presencia
+
+Las pruebas dirigidas del servidor aprobaron 90 casos, incluidos 33 de perfil.
+El reporte se generó en
+`TestResults/Phase2B-51a09a/phase2b-server-unit.trx`. La prueba PU-192 se
+actualizó a la política de sesión activa única.
+
+### PU-414. CreateSession_ConcurrentSamePlayer_OnlyOneSucceeds
+
+- **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
+- **Caso ejecutable:** `CreateSession_ConcurrentSamePlayer_OnlyOneSucceeds`, sin parámetros.
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L158).
+- **Precondiciones y datos:** ID 91007 con dos invocaciones liberadas simultáneamente.
+- **Caso a probar y resultado esperado:** Una invocación crea la sesión y la otra devuelve `ActiveSession`.
+- **Postcondiciones:** La prueba retira la sesión con el ID 91007.
+- **Resultado obtenido:** Aprobada.
+- **Evidencia:** `phase2b-server-unit.trx`, caso `a56439ff-9879-42cd-6100-ed86e5e20fea`, duración `00:00:00.0130000`.
+
+### PU-415. RemoveSession_LateLogoutOfOldKey_LeavesReplacementOnline
+
+- **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
+- **Caso ejecutable:** `RemoveSession_LateLogoutOfOldKey_LeavesReplacementOnline`, sin parámetros.
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L188).
+- **Precondiciones y datos:** ID 91008 con una primera sesión retirada y una segunda activa.
+- **Caso a probar y resultado esperado:** La clave anterior no se elimina otra vez y la nueva sesión conserva el ID y la presencia Online.
+- **Postcondiciones:** Se retira la sesión de reemplazo durante la limpieza.
+- **Resultado obtenido:** Aprobada.
+- **Evidencia:** `phase2b-server-unit.trx`, caso `af334ff2-dda3-7ec4-954d-94d4a33a23a3`, duración `00:00:00.0020000`.
+
+### PU-416. GetPresence_SessionCreatedAndRemoved_TransitionsOnlineThenOffline
+
+- **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
+- **Caso ejecutable:** `GetPresence_SessionCreatedAndRemoved_TransitionsOnlineThenOffline`, sin parámetros.
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L211).
+- **Precondiciones y datos:** ID 91009 sin sesión al comenzar.
+- **Caso a probar y resultado esperado:** La secuencia de estados es Offline, Online, Offline.
+- **Postcondiciones:** La clave se retira antes de consultar el estado final.
+- **Resultado obtenido:** Aprobada.
+- **Evidencia:** `phase2b-server-unit.trx`, caso `2fa186c9-1320-eefe-62b4-ad4fb3467ffe`, duración `00:00:00.0020000`.
+
+### PU-417. RemovePlayerSession_ExistingKey_EndsSessionAndPublishesExactKey
+
+- **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
+- **Caso ejecutable:** `RemovePlayerSession_ExistingKey_EndsSessionAndPublishesExactKey`, sin parámetros.
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L227).
+- **Precondiciones y datos:** ID 91010 con una sesión y suscripción al evento de revocación.
+- **Caso a probar y resultado esperado:** La revocación publica la clave correspondiente y su renovación devuelve falso.
+- **Postcondiciones:** Se retira la suscripción durante la limpieza.
+- **Resultado obtenido:** Aprobada.
+- **Evidencia:** `phase2b-server-unit.trx`, caso `a46e3441-906e-dedd-afaa-1d89ea4fe1ce`, duración `00:00:00.0020000`.
+
+### PU-418. CreateGuestSession_ConcurrentInvitations_ProduceDistinctTemporaryIdentities
+
+- **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
+- **Caso ejecutable:** `CreateGuestSession_ConcurrentInvitations_ProduceDistinctTemporaryIdentities`, sin parámetros.
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L258).
+- **Precondiciones y datos:** Ocho altas temporales concurrentes en memoria.
+- **Caso a probar y resultado esperado:** Se obtienen ocho GUID y nombres `GUEST_#` distintos, con sesiones reconocidas como invitado.
+- **Postcondiciones:** La prueba retira las ocho claves emitidas.
+- **Resultado obtenido:** Aprobada.
+- **Evidencia:** `phase2b-server-unit.trx`, caso `9f291814-837c-f408-1ef6-cf3a969f8f10`, duración `00:00:00.0250000`.
+
+### PU-419. GetPlayerId_GuestSession_ThrowsGuestNotAllowed
+
+- **Clase:** `DominoAllFives.Server.Tests.SessionManagerTests`.
+- **Caso ejecutable:** `GetPlayerId_GuestSession_ThrowsGuestNotAllowed`, sin parámetros.
+- **Origen:** [SessionManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/SessionManagerTests.cs#L285).
+- **Precondiciones y datos:** Una clave vigente corresponde a una identidad temporal.
+- **Caso a probar y resultado esperado:** Resolver la clave como cuenta registrada produce `AccountRuleException` con `GuestNotAllowed`.
+- **Postcondiciones:** La clave temporal se retira durante la limpieza.
+- **Resultado obtenido:** Aprobada.
+- **Evidencia:** `phase2b-server-unit.trx`, caso `6097e797-30dd-7e37-f84d-ae9e01ca16a9`, duración `00:00:00.0020000`.
+
+El catálogo queda en 419 fichas consecutivas, de PU-001 a PU-419.

@@ -16,8 +16,8 @@
     <Deterministic>true</Deterministic>
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <!-- Use the binding redirects declared in app.config for the test assembly. -->
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -80,15 +80,48 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Microsoft.Extensions.Logging.Abstractions">
-      <HintPath>..\..\packages\Microsoft.Extensions.Logging.Abstractions.8.0.1\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+      <HintPath>..\..\packages\Microsoft.Extensions.Logging.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework">
       <HintPath>..\..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AccountAccessStatusTests.cs" />
+    <Compile Include="AccountRuleExceptionTests.cs" />
+    <Compile Include="AuthenticationControllerTests.cs" />
+    <Compile Include="CredentialsTests.cs" />
+    <Compile Include="GameplayTests.cs" />
+    <Compile Include="DeckGeneratorTests.cs" />
+    <Compile Include="RoundSetupTests.cs" />
+    <Compile Include="RoundResolutionTests.cs" />
+    <Compile Include="LobbyContractTests.cs" />
+    <Compile Include="LobbyControllerTests.cs" />
+    <Compile Include="LobbyManagerTests.cs" />
+    <Compile Include="LobbyRuleExceptionTests.cs" />
+    <Compile Include="MatchContractTests.cs" />
+    <Compile Include="MatchPreparationTests.cs" />
+    <Compile Include="MatchRoundTests.cs" />
+    <Compile Include="MatchTestDeck.cs" />
+    <Compile Include="MatchTurnTests.cs" />
+    <Compile Include="MatchUpdateQueueTests.cs" />
+    <Compile Include="BoardCopyTests.cs" />
+    <Compile Include="MatchRuleExceptionTests.cs" />
+    <Compile Include="PlayScoreTests.cs" />
+    <Compile Include="PlayScoringTests.cs" />
+    <Compile Include="PasswordHasherTests.cs" />
+    <Compile Include="PlayerAccountTests.cs" />
+    <Compile Include="PlayerRepositoryTests.cs" />
+    <Compile Include="ProfileRuleTests.cs" />
+    <Compile Include="RankingControllerTests.cs" />
+    <Compile Include="RegistrationRuleTests.cs" />
+    <Compile Include="EmailVerificationTests.cs" />
+    <Compile Include="SessionContractTests.cs" />
+    <Compile Include="SessionManagerTests.cs" />
+    <Compile Include="TileTests.cs" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
-    <ProjectReference Include="..\DominoAllFives.Server\DominoAllFives.Server.csproj" />
     <ProjectReference Include="..\DominoAllFives.BusinessLogic\DominoAllFives.BusinessLogic.csproj" />
     <ProjectReference Include="..\DominoAllFives.Contracts\DominoAllFives.Contracts.csproj" />
     <ProjectReference Include="..\DominoAllFives.DataAccess\DominoAllFives.DataAccess.csproj" />

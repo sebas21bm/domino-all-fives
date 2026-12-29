@@ -132,14 +132,16 @@ _Chutzpah*
 
 # Visual C++ cache files
 ipch/
-*.aps
-*.ncb
 *.opendb
 *.opensdf
 *.sdf
 *.cachefile
 *.VC.db
 *.VC.VC.opendb
+
+# Visual Studio 6 technical files
+*.aps
+*.ncb
 
 # Visual Studio profiler
 *.psess
@@ -328,10 +330,6 @@ node_modules/
 *.dsw
 *.dsp
 
-# Visual Studio 6 technical files
-*.ncb
-*.aps
-
 # Visual Studio LightSwitch build output
 **/*.HTMLClient/GeneratedArtifacts
 **/*.DesktopClient/GeneratedArtifacts
@@ -433,3 +431,10 @@ FodyWeavers.xsd
 
 # SonarQube analysis files
 .sonarqube/
+
+# Windows Explorer
+[Dd]esktop.ini
+Thumbs.db
+
+# Test execution results
+*.trx
