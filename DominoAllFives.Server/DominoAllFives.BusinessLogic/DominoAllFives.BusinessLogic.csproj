@@ -94,6 +94,11 @@
     <Compile Include="Controllers\SocialController.cs" />
     <Compile Include="Controllers\RegistrationController.cs" />
     <Compile Include="Email\GmailTransport.cs" />
+    <Compile Include="Resources\BlockedWords.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>BlockedWords.resx</DependentUpon>
+    </Compile>
     <Compile Include="Security\EmailVerification.cs" />
     <Compile Include="Security\LoginAttempts.cs" />
     <Compile Include="Exceptions\AccountRuleException.cs" />
@@ -202,5 +207,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Exceptions\ChatRuleException.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\BlockedWords.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>BlockedWords.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
   </ItemGroup>
 </Project>

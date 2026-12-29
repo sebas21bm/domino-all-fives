@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using DominoAllFives.BusinessLogic.Controllers;
+using DominoAllFives.BusinessLogic.Exceptions;
+using DominoAllFives.Contracts.Enums;
 using DominoAllFives.BusinessLogic.Gameplay;
 using GameplayContracts = DominoAllFives.Contracts.Gameplay;
 
@@ -185,6 +187,48 @@ namespace DominoAllFives.BusinessLogic.Managers
                     activeMatch,
                     previousRound,
                     previousVersion);
+            }
+        }
+
+        public List<int> GetChatRecipientIds(int matchId, int senderId)
+        {
+            if (matchId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(matchId));
+            }
+
+            if (senderId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(senderId));
+            }
+
+            lock (_syncRoot)
+            {
+                ActiveMatch active;
+                if (!_matches.TryGetValue(matchId, out active)
+                    || active.Match.Phase != MatchState.InProgress)
+                {
+                    throw new ChatRuleException(ChatIssue.PlayerNotInChat);
+                }
+
+                bool isParticipant = false;
+                List<int> recipientIds = new List<int>();
+                foreach (MatchPlayer player in active.Match.Players)
+                {
+                    if (player.PlayerId == senderId)
+                    {
+                        isParticipant = true;
+                    }
+
+                    recipientIds.Add(player.PlayerId);
+                }
+
+                if (!isParticipant)
+                {
+                    throw new ChatRuleException(ChatIssue.PlayerNotInChat);
+                }
+
+                return recipientIds;
             }
         }
 

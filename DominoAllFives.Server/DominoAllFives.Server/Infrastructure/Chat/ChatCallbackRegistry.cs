@@ -21,9 +21,15 @@ namespace DominoAllFives.Server.Infrastructure.Chat
                 throw new ArgumentOutOfRangeException(nameof(playerId));
             }
 
+            if (registration == null)
+            {
+                throw new ArgumentNullException(nameof(registration));
+            }
+
             while (SessionManager.IsActive(registration.SessionKey))
             {
-                if (!_callbacks.TryGetValue(playerId,
+                if (!_callbacks.TryGetValue(
+                    playerId,
                     out SessionCallbackRegistration<IChatCallback> current))
                 {
                     if (_callbacks.TryAdd(playerId, registration))
@@ -49,10 +55,17 @@ namespace DominoAllFives.Server.Infrastructure.Chat
             int playerId,
             out SessionCallbackRegistration<IChatCallback> registration)
         {
-            if (_callbacks.TryGetValue(playerId,
+            if (playerId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(playerId));
+            }
+
+            if (_callbacks.TryGetValue(
+                playerId,
                 out SessionCallbackRegistration<IChatCallback> current)
                 && SessionManager.IsActive(current.SessionKey)
-                && _callbacks.TryGetValue(playerId,
+                && _callbacks.TryGetValue(
+                    playerId,
                     out SessionCallbackRegistration<IChatCallback> latest)
                 && ReferenceEquals(current, latest))
             {
@@ -83,7 +96,8 @@ namespace DominoAllFives.Server.Infrastructure.Chat
             ICollection<KeyValuePair<int, SessionCallbackRegistration<IChatCallback>>> entries =
                 _callbacks;
             entries.Remove(new KeyValuePair<int, SessionCallbackRegistration<IChatCallback>>(
-                playerId, registration));
+                playerId,
+                registration));
         }
     }
 }

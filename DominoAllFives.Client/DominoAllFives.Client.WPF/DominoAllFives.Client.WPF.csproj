@@ -110,8 +110,6 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-  </ItemGroup>
-  <ItemGroup>
     <Reference Include="System.Runtime.Serialization" />
   </ItemGroup>
 </Project>

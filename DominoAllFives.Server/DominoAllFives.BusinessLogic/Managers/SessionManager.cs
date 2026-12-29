@@ -31,6 +31,8 @@ namespace DominoAllFives.BusinessLogic.Managers
             new Dictionary<int, Session>();
         private static readonly Timer cleanupTimer =
             new Timer(RemoveExpiredSessions, null, cleanupInterval, cleanupInterval);
+
+        private static int cleanupRunning;
         private static long lastGuestNumber;
 
         /// <summary>Notifies local callback registries after a key is removed.</summary>
@@ -238,26 +240,42 @@ namespace DominoAllFives.BusinessLogic.Managers
 
             if (string.IsNullOrWhiteSpace(sessionKey))
             {
-                throw new ArgumentException(null, nameof(sessionKey));
+                throw new ArgumentException(
+                    "The session key cannot be empty.",
+                    nameof(sessionKey));
             }
         }
 
         private static void RemoveExpiredSessions(object state)
         {
-            List<Session> expired;
-            lock (sessionLock)
+            if (Interlocked.Exchange(ref cleanupRunning, 1) != 0)
             {
-                long now = Stopwatch.GetTimestamp();
-                expired = sessions.Values.Where(session => session.ExpiresAt <= now).ToList();
-                foreach (Session session in expired)
-                {
-                    RemoveSessionInternal(session);
-                }
+                return;
             }
 
-            foreach (Session session in expired)
+            try
             {
-                PublishSessionEnded(session);
+                List<Session> expired;
+                lock (sessionLock)
+                {
+                    long now = Stopwatch.GetTimestamp();
+                    expired = sessions.Values
+                        .Where(session => session.ExpiresAt <= now)
+                        .ToList();
+                    foreach (Session session in expired)
+                    {
+                        RemoveSessionInternal(session);
+                    }
+                }
+
+                foreach (Session session in expired)
+                {
+                    PublishSessionEnded(session);
+                }
+            }
+            finally
+            {
+                Interlocked.Exchange(ref cleanupRunning, 0);
             }
         }
 

@@ -216,7 +216,8 @@ namespace DominoAllFives.Client.WPF.Services
 
         internal MatchViewModel CreateMatch(MatchNavigation context)
         {
-            return new MatchViewModel(_navigationService, context, new MatchClient(), _dialogService);
+            return new MatchViewModel(
+                _navigationService, context, new MatchClient(), _dialogService, new ChatClient());
         }
 
         internal PlayerProfileViewModel CreatePlayerProfile(int playerId)
