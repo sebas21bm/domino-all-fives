@@ -1279,9 +1279,6 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   <data name="MessageAuthentication_msgHeartbeatLost" xml:space="preserve">
     <value>Se perdió la conexión con el servidor y se cerró la sesión en este dispositivo.</value>
   </data>
-  <data name="JoinGame_msgGuestJoinPending" xml:space="preserve">
-    <value>El acceso a partidas por código para invitados estará disponible al completarse la integración de salas.</value>
-  </data>
   <data name="Friends_btnRefresh" xml:space="preserve">
     <value>Actualizar</value>
   </data>
@@ -1431,5 +1428,8 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   </data>
   <data name="Chat_msgSendFailed" xml:space="preserve">
     <value>No se pudo enviar el mensaje.</value>
+  </data>
+  <data name="Profile_msgPictureUnavailable" xml:space="preserve">
+    <value>No se pudo cargar la foto de perfil.</value>
   </data>
 </root>

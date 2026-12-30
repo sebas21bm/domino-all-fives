@@ -88,6 +88,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccountAccessStatusTests.cs" />
+    <Compile Include="ChatControllerTests.cs" />
     <Compile Include="AccountRuleExceptionTests.cs" />
     <Compile Include="AuthenticationControllerTests.cs" />
     <Compile Include="CredentialsTests.cs" />

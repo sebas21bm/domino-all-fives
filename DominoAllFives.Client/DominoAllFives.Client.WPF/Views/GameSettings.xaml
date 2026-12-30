@@ -125,6 +125,7 @@
                             </Button>
 
                             <Button x:Name="btnLogout"
+                                    Visibility="{Binding AccountFeaturesVisibility}"
                                     MinWidth="270"
                                     MinHeight="62"
                                     Padding="20,12"

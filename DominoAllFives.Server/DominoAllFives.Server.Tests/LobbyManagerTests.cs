@@ -243,6 +243,92 @@ namespace DominoAllFives.Server.Tests
                 Is.EqualTo((1, 2, 1)));
         }
 
+        [Test]
+        public void GetChatRecipientIds_PlayerLeft_ReturnsOnlyCurrentMembers()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(4, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            manager.JoinPlayer(CreatePlayer(3), lobby.LobbyCode);
+            manager.LeavePlayer(2);
+
+            // Act
+            var recipients = manager.GetChatRecipientIds(lobby.LobbyId, 3);
+
+            // Assert
+            Assert.That(recipients, Is.EquivalentTo(new[] { 1, 3 }));
+        }
+
+        [Test]
+        public void GetChatRecipientIds_FormerMember_RejectsSender()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(4, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            manager.LeavePlayer(2);
+
+            // Act
+            TestDelegate send = () => manager.GetChatRecipientIds(lobby.LobbyId, 2);
+
+            // Assert
+            Assert.That(send, Throws.TypeOf<ChatRuleException>()
+                .With.Property("Issue").EqualTo(ChatIssue.PlayerNotInChat));
+        }
+
+        [Test]
+        public void CreateLobby_Guest_CannotBecomeHost()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Player guest = CreateGuest();
+
+            // Act
+            TestDelegate create = () => manager.CreateLobby(guest, CreateSettings(2, 100));
+
+            // Assert
+            Assert.That(create, Throws.TypeOf<UnauthorizedAccessException>());
+        }
+
+        [Test]
+        public void GetChatRecipientIds_MixedLobby_ExcludesGuests()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreateGuest(), lobby.LobbyCode);
+
+            // Act
+            var recipients = manager.GetChatRecipientIds(lobby.LobbyId, 1);
+
+            // Assert
+            Assert.That(recipients, Is.EqualTo(new[] { 1 }));
+        }
+
+        [Test]
+        public void JoinPlayer_ExpelledGuest_CannotReturnToSameLobby()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            Player guest = CreateGuest();
+            manager.JoinPlayer(guest, lobby.LobbyCode);
+            manager.KickPlayer(1, lobby.LobbyId, guest.PlayerId, player => { });
+
+            // Act
+            TestDelegate join = () => manager.JoinPlayer(guest, lobby.LobbyCode);
+
+            // Assert
+            Assert.That(join, Throws.TypeOf<LobbyRuleException>()
+                .With.Property("Issue").EqualTo(LobbyIssue.PlayerExpelled));
+        }
+
+        private static Player CreateGuest()
+        {
+            return new Player { PlayerId = -1, Username = "GUEST_1", IsGuest = true };
+        }
+
         private static Lobby CreateLobbyWithTwoPlayers(LobbyController controller)
         {
             Lobby lobby = controller.CreateLobby(CreatePlayer(1), CreateSettings(4, 100));

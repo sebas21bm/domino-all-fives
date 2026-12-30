@@ -277,7 +277,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             bool hasInvalidPlayerId = false;
             foreach (int playerId in playerIds)
             {
-                if (playerId <= 0)
+                if (playerId == 0)
                 {
                     hasInvalidPlayerId = true;
                 }

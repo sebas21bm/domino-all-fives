@@ -39,7 +39,8 @@
                            FontSize="27"
                            HorizontalAlignment="Center"
                            Margin="0,26,0,0"/>
-                <Ellipse Width="200" Height="200" Stroke="{StaticResource CreamLightBrush}"
+                <Ellipse Width="200" Height="200" Style="{StaticResource ParticipantAvatar}"
+                         Stroke="{StaticResource CreamLightBrush}"
                          StrokeThickness="4" Margin="0,28">
                     <Ellipse.Fill>
                         <ImageBrush

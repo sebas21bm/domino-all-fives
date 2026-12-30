@@ -110,6 +110,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             new ObservableCollection<LobbyPlayerRecord>();
 
         public ChatViewModel Chat { get; private set; }
+        public bool ShowInvitations => _playerSession.HasAccountSession;
 
         public RelayCommand GoBackCommand { get; }
         public RelayCommand InviteByEmailCommand { get; }
@@ -150,13 +151,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client.MatchStarted += OnMatchStarted;
             ApplyLobby(_client.CurrentLobby);
 
-            Chat = new ChatViewModel(
-                ChatScope.Lobby,
-                _client.CurrentLobby.LobbyId,
-                _playerSession,
-                new ChatClient());
-            OnPropertyChanged(nameof(Chat));
-            Chat.Initialize();
+            if (_playerSession.HasAccountSession)
+            {
+                Chat = new ChatViewModel(
+                    ChatScope.Lobby,
+                    _client.CurrentLobby.LobbyId,
+                    _playerSession,
+                    new ChatClient());
+                OnPropertyChanged(nameof(Chat));
+                Chat.Initialize();
+            }
 
             if (_client.ExpulsionBan is bool banned)
             {
@@ -307,7 +311,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             return !_disposed && !_isBusy && !_viewingProfile && _playerSession.HasAccountSession
                 && _playerSession.SessionKey == _sessionKey
-                && parameter is LobbyPlayerRecord player && !player.IsCurrentPlayer;
+                && parameter is LobbyPlayerRecord player && player.PlayerId > 0 && !player.IsCurrentPlayer;
         }
 
         private void ViewPlayerProfile(object parameter)
@@ -508,8 +512,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 foreach (Player player in lobby.Participants)
                 {
-                    Players.Add(new LobbyPlayerRecord(player, _pictureService.GetProfilePicture(
-                        player.Picture?.ImageData), lobby.Host?.PlayerId, _playerSession.PlayerId));
+                    Players.Add(new LobbyPlayerRecord(player, _pictureService.GetParticipantPicture(
+                        player.Picture?.ImageData), lobby.Host?.PlayerId, _playerSession.ParticipationId));
                 }
             }
 
@@ -576,6 +580,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void OnLeaveLobbyFailed(Exception error, object state)
         {
             SetBusy(false);
+            if (_sessionLifecycle?.HandleExpiredGuestSession(_sessionKey, error) == true)
+            {
+                return;
+            }
+
             _logger.LogError(error, "Lobby could not be left cleanly.");
             if (error is FaultException<LobbyIssue> fault
                 && (fault.Detail == LobbyIssue.LobbyUnavailable || fault.Detail == LobbyIssue.PlayerNotInLobby))

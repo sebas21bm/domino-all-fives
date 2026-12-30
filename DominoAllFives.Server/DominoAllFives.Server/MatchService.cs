@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading;
 using DominoAllFives.BusinessLogic.Controllers;
-using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Gameplay;
@@ -211,16 +210,12 @@ namespace DominoAllFives.Server
 
             try
             {
-                return SessionManager.GetPlayerId(sessionKey);
+                return SessionManager.GetParticipationId(sessionKey);
             }
             catch (KeyNotFoundException ex)
             {
                 logger.LogDebug(ex, "The match session could not resolve the player.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-            catch (AccountRuleException ex) when (ex.Issue == AccountIssue.GuestNotAllowed)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
             }
         }
 

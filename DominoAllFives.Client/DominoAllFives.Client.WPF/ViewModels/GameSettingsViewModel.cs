@@ -204,7 +204,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanLogout()
         {
-            return CanUseSettings() && _sessionLifecycle?.CanLogout() == true;
+            return _playerSession.HasAccountSession && CanUseSettings() && _sessionLifecycle?.CanLogout() == true;
         }
 
         private void Logout()

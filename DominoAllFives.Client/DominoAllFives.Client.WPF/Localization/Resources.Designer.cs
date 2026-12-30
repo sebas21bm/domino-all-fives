@@ -1059,14 +1059,6 @@ namespace DominoAllFives.Client.WPF.Localization {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to El acceso a partidas por código para invitados estará disponible al completarse la integración de salas..
-        /// </summary>
-        public static string JoinGame_msgGuestJoinPending {
-            get {
-                return ResourceManager.GetString("JoinGame_msgGuestJoinPending", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Invitar por correo.
@@ -3595,6 +3587,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         public static string Profile_lblWins {
             get {
                 return ResourceManager.GetString("Profile_lblWins", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo cargar la foto de perfil..
+        /// </summary>
+        public static string Profile_msgPictureUnavailable {
+            get {
+                return ResourceManager.GetString("Profile_msgPictureUnavailable", resourceCulture);
             }
         }
         

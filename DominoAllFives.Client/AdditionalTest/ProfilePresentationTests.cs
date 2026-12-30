@@ -33,6 +33,35 @@ namespace DominoAllFives.Client.AdditionalTest
         private int _finished;
         private int _cancelled;
 
+        [TestCase(new byte[0])]
+        [TestCase(new byte[] { 1, 2, 3 })]
+        public void GetParticipantPicture_UnreadableBytes_ShowsUnavailableMarker(byte[] data)
+        {
+            // Arrange
+            ProfilePictureImageService service = new ProfilePictureImageService(
+                NullLogger<ProfilePictureImageService>.Instance);
+
+            // Act
+            System.Windows.Media.ImageSource image = service.GetParticipantPicture(data);
+
+            // Assert
+            Assert.That(image, Is.SameAs(ProfilePictureImageService.UnavailablePicture));
+        }
+
+        [Test]
+        public void GetParticipantPicture_NoPicture_ReturnsDefaultBitmap()
+        {
+            // Arrange
+            ProfilePictureImageService service = new ProfilePictureImageService(
+                NullLogger<ProfilePictureImageService>.Instance);
+
+            // Act
+            System.Windows.Media.ImageSource image = service.GetParticipantPicture(null);
+
+            // Assert
+            Assert.That(image, Is.InstanceOf<BitmapImage>());
+        }
+
         [OneTimeSetUp]
         public void StartWpfResources()
         {

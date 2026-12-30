@@ -1280,9 +1280,6 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   <data name="MessageAuthentication_msgHeartbeatLost" xml:space="preserve">
     <value>A conexão com o servidor foi perdida e a sessão foi encerrada neste dispositivo.</value>
   </data>
-  <data name="JoinGame_msgGuestJoinPending" xml:space="preserve">
-    <value>O acesso de convidados a partidas por código estará disponível quando a integração das salas for concluída.</value>
-  </data>
   <data name="Friends_btnRefresh" xml:space="preserve">
     <value>Atualizar</value>
   </data>
@@ -1432,5 +1429,8 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   </data>
   <data name="Chat_msgSendFailed" xml:space="preserve">
     <value>Não foi possível enviar a mensagem.</value>
+  </data>
+  <data name="Profile_msgPictureUnavailable" xml:space="preserve">
+    <value>Não foi possível carregar a foto do perfil.</value>
   </data>
 </root>

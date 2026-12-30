@@ -40,7 +40,7 @@ namespace DominoAllFives.Client.Tests
 
             try
             {
-                session.StartGuest(Guid.NewGuid(), "Guest", "guest-session");
+                session.StartGuest(Guid.NewGuid(), "Guest", "guest-session", -1);
                 Assert.That(menu.ShowHowToPlayCommand.CanExecute(null), Is.True);
                 Assert.That(menu.GoToFriendsCommand.CanExecute(null), Is.False);
 

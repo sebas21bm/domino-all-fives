@@ -222,6 +222,8 @@ namespace DominoAllFivesService
         
         private string SessionKeyField;
         
+        private int ParticipationIdField;
+
         [System.Runtime.Serialization.DataMemberAttribute()]
         public System.Guid GuestId
         {
@@ -258,6 +260,19 @@ namespace DominoAllFivesService
             set
             {
                 this.SessionKeyField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=3)]
+        public int ParticipationId
+        {
+            get
+            {
+                return this.ParticipationIdField;
+            }
+            set
+            {
+                this.ParticipationIdField = value;
             }
         }
     }

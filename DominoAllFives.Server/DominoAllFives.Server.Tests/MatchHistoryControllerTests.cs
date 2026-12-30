@@ -80,6 +80,32 @@ namespace DominoAllFives.Server.Tests
             Assert.That(valid, Is.EqualTo(expected));
         }
 
+        [TestCase(100, 100, false)]
+        [TestCase(100, -1, false)]
+        [TestCase(32767, 0, true)]
+        [TestCase(32768, 0, false)]
+        public void HasValidWinner_ScoreBoundaries_RequiresUniqueMaximumInRange(
+            int winnerPoints, int otherPoints, bool expected)
+        {
+            // Arrange
+            MatchResult result = new MatchResult
+            {
+                Phase = MatchStatus.Completed,
+                WinnerIds = new List<int> { 1 },
+                Scores = new List<PlayerScore>
+                {
+                    new PlayerScore { PlayerId = 1, Points = winnerPoints },
+                    new PlayerScore { PlayerId = 2, Points = otherPoints }
+                }
+            };
+
+            // Act
+            bool valid = MatchHistoryController.HasValidWinner(result);
+
+            // Assert
+            Assert.That(valid, Is.EqualTo(expected));
+        }
+
         [Test]
         public void HasValidWinner_DuplicatePlayer_RejectsResult()
         {

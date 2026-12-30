@@ -5,6 +5,15 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </UserControl.Resources>
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
 
     <Border Background="{StaticResource DarkBgBrush}"
             BorderBrush="{StaticResource GrayPanelBrush}"
@@ -60,18 +69,6 @@
                         </ItemsControl>
                     </ScrollViewer>
 
-                    <Border Background="{StaticResource DarkBgBrush}"
-                            Opacity="0.92"
-                            Padding="10"
-                            Visibility="{Binding IsGuestRestricted, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Chat_msgGuestRestricted]}"
-                                   Style="{StaticResource TextGray}"
-                                   FontSize="9"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
-                    </Border>
                 </Grid>
             </Border>
 

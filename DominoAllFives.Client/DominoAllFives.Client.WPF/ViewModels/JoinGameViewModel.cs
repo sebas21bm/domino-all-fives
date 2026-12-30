@@ -19,6 +19,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private IFrameNavigationService _navigation;
         private ILobbyClient _lobbyService;
         private IDialogService _dialogService;
+        private SessionLifecycle _sessionLifecycle;
         private ILogger<JoinGameViewModel> _logger;
         private bool _isBusy;
         private string _roomCode = string.Empty;
@@ -115,6 +116,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             RaiseCommands();
         }
 
+        internal void ConfigureSessionLifecycle(SessionLifecycle sessionLifecycle)
+        {
+            _sessionLifecycle = sessionLifecycle;
+        }
+
         private void GoBack()
         {
             _navigation.GoBack();
@@ -161,12 +167,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (_playerSession.IsGuest)
-            {
-                Show(DialogType.Information, "JoinGame_msgGuestJoinPending");
-                return;
-            }
-
             string code = RoomCode.Trim().ToUpperInvariant();
             ErrorMessage = string.Empty;
             SetBusy(true);
@@ -187,6 +187,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void HandleFailure(Exception error)
         {
+            if (_sessionLifecycle?.HandleExpiredGuestSession(_sessionKey, error) == true)
+            {
+                return;
+            }
+
             FaultException<LobbyIssue> lobbyFault = error as FaultException<LobbyIssue>;
             if (lobbyFault != null)
             {

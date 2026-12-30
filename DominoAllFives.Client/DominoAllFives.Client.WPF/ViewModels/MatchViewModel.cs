@@ -35,6 +35,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private readonly DispatcherTimer _startingTimer;
         private readonly DispatcherTimer _reconnectTimer;
         private readonly IDialogService _dialogs;
+        private SessionLifecycle _sessionLifecycle;
         private bool _waitingForSave;
 
         public bool IsSaving => _waitingForSave && !ShowConnectionAlert;
@@ -229,7 +230,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client.MatchChanged += OnMatchChanged;
             _client.HandChanged += OnHandChanged;
             _client.ConnectionLost += OnConnectionLost;
-            if (chatClient != null)
+            if (chatClient != null && context.PlayerSession.HasAccountSession)
             {
                 Chat = new ChatViewModel(
                     ChatScope.Match,
@@ -244,6 +245,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             ReconnectCommand = new RelayCommand(Reconnect, CanReconnect);
             LeaveCommand = new RelayCommand(Leave, CanLeave);
             ContinueRoundCommand = new RelayCommand(EndRoundSummary, CanContinueRound);
+        }
+
+        internal void ConfigureSessionLifecycle(SessionLifecycle sessionLifecycle)
+        {
+            _sessionLifecycle = sessionLifecycle;
         }
 
         public void Initialize()
@@ -294,7 +300,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             bool canAct = !_disposed && !_isBusy && !ShowConnectionAlert
                 && !IsRoundSummaryVisible && !_waitingForSave && !IsStarting;
             return canAct && _match?.Phase == MatchStatus.InProgress
-                && _match.CurrentPlayerId == _context.PlayerSession.PlayerId;
+                && _match.CurrentPlayerId == _context.PlayerSession.ParticipationId;
         }
 
         private bool CanPlay()
@@ -620,6 +626,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            if (_sessionLifecycle?.HandleExpiredGuestSession(_context.SessionKey, ex) == true)
+            {
+                return;
+            }
+
             FaultException<MatchIssue> fault = ex as FaultException<MatchIssue>;
             if (fault?.Detail == MatchIssue.MatchNotFound || fault?.Detail == MatchIssue.PlayerNotInMatch
                 || ex is FaultException<AccessIssue>)
@@ -789,7 +800,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool IsOwnHand(PlayerHand hand)
         {
             return hand != null && hand.MatchId == _context.MatchId
-                && hand.PlayerId == _context.PlayerSession.PlayerId;
+                && hand.PlayerId == _context.PlayerSession.ParticipationId;
         }
 
         private void OnMatchChanged(MatchView view)
@@ -940,7 +951,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             List<string> scoreDescriptions = new List<string>();
             List<MatchPlayerRecord> players = new List<MatchPlayerRecord>();
-            int? currentPlayerId = _context.PlayerSession.PlayerId;
+            int? currentPlayerId = _context.PlayerSession.ParticipationId;
             foreach (PlayerScore score in scores)
             {
                 string playerName = GetPlayerName(score.PlayerId);

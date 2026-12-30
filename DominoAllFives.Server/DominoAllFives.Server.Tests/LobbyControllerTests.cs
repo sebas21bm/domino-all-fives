@@ -67,7 +67,6 @@ namespace DominoAllFives.Server.Tests
         }
 
         [TestCase(0)]
-        [TestCase(-1)]
         public void LeaveLobby_InvalidPlayerId_ThrowsArgumentOutOfRangeException(int playerId)
         {
             // Arrange
@@ -91,6 +90,20 @@ namespace DominoAllFives.Server.Tests
                 CreateSettings(4, 100));
             // Assert
             Assert.Throws<ArgumentException>(createLobby);
+        }
+
+        [Test]
+        public void LeaveLobby_UnknownGuest_ReturnsPlayerNotInLobby()
+        {
+            // Arrange
+            LobbyController controller = CreateController();
+
+            // Act
+            TestDelegate leave = () => controller.LeaveLobby(-1);
+
+            // Assert
+            Assert.That(leave, Throws.TypeOf<LobbyRuleException>()
+                .With.Property("Issue").EqualTo(LobbyIssue.PlayerNotInLobby));
         }
 
         private static LobbyController CreateController()

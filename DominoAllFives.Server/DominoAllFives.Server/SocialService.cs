@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Validation;
@@ -61,15 +62,20 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public PlayerProfile GetPublicProfile(string sessionKey, int playerId)
         {
-            return RunSocial(sessionKey, actor =>
+            ValidateSessionKey(sessionKey);
+            bool isGuest;
+            try
             {
-                if (playerId <= 0)
-                {
-                    throw new FaultException<ProfileIssue>(ProfileIssue.PlayerNotFound);
-                }
+                isGuest = SessionManager.IsGuest(sessionKey);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
 
-                return GetPlayerProfile(playerId);
-            });
+            return isGuest
+                ? ReadPublicProfile(playerId)
+                : RunSocial(sessionKey, actor => ReadPublicProfile(playerId));
         }
 
         /// <inheritdoc/>
@@ -128,6 +134,16 @@ namespace DominoAllFives.Server
                 PublishSocialChange(outcome, actor, playerId);
                 return outcome;
             });
+        }
+
+        private PlayerProfile ReadPublicProfile(int playerId)
+        {
+            if (playerId <= 0)
+            {
+                throw new FaultException<ProfileIssue>(ProfileIssue.PlayerNotFound);
+            }
+
+            return GetPlayerProfile(playerId);
         }
 
         private T RunSocial<T>(string sessionKey, Func<int, T> operation)

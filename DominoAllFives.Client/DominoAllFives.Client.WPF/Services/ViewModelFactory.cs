@@ -216,8 +216,11 @@ namespace DominoAllFives.Client.WPF.Services
 
         internal MatchViewModel CreateMatch(MatchNavigation context)
         {
-            return new MatchViewModel(
-                _navigationService, context, new MatchClient(), _dialogService, new ChatClient());
+            ChatClient chat = context.PlayerSession.HasAccountSession ? new ChatClient() : null;
+            MatchViewModel match = new MatchViewModel(
+                _navigationService, context, new MatchClient(), _dialogService, chat);
+            match.ConfigureSessionLifecycle(_sessionLifecycle);
+            return match;
         }
 
         internal PlayerProfileViewModel CreatePlayerProfile(int playerId)
@@ -262,6 +265,7 @@ namespace DominoAllFives.Client.WPF.Services
                     break;
                 case nameof(JoinGameViewModel):
                     JoinGameViewModel joinGame = new JoinGameViewModel(_playerSession);
+                    joinGame.ConfigureSessionLifecycle(_sessionLifecycle);
                     joinGame.Initialize(
                         _navigationService,
                         _lobbyService,

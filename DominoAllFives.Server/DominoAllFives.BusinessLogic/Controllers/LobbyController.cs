@@ -6,7 +6,6 @@ using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
-using DominoAllFives.DataAccess.Interfaces;
 using DominoAllFives.DataAccess.Models;
 using DominoAllFives.DataAccess.Repositories;
 using Player = DominoAllFives.Contracts.Domain.Player;
@@ -38,25 +37,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
             string sessionKey,
             ProfilePictureStorage pictureStorage)
         {
-            if (pictureStorage == null)
-            {
-                throw new ArgumentNullException(nameof(pictureStorage));
-            }
-
-            int playerId = SessionManager.GetPlayerId(sessionKey);
-            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
-            {
-                IPlayerRepository playerRepository = new PlayerRepository(context);
-                StoredPlayer storedPlayer = playerRepository.GetById(playerId);
-                if (storedPlayer == null
-                    || storedPlayer.IsDeleted || storedPlayer.IsBanned)
-                {
-                    SessionManager.RemoveSession(sessionKey);
-                    throw new KeyNotFoundException();
-                }
-
-                return CreatePlayer(storedPlayer, pictureStorage);
-            }
+            return SessionManager.GetPlayer(sessionKey, pictureStorage);
         }
 
         public Lobby CreateLobby(Player host, LobbySettings settings)
@@ -206,6 +187,11 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 throw new ArgumentNullException(nameof(player));
             }
 
+            if (player.IsGuest != (player.PlayerId < 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(player));
+            }
+
             ValidatePlayerId(player.PlayerId);
             if (string.IsNullOrWhiteSpace(player.Username))
             {
@@ -215,27 +201,10 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
         private static void ValidatePlayerId(int playerId)
         {
-            if (playerId <= 0)
+            if (playerId == 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(playerId));
             }
-        }
-
-        private static Player CreatePlayer(
-            StoredPlayer storedPlayer,
-            ProfilePictureStorage pictureStorage)
-        {
-            byte[] pictureData = pictureStorage.GetProfilePictureData(
-                storedPlayer.ProfilePicture);
-
-            return new Player
-            {
-                PlayerId = storedPlayer.IdPlayer,
-                Username = storedPlayer.Username,
-                Picture = ProfilePicture.FromStoredContent(pictureData),
-                Presence = PlayerPresence.Online,
-                IsGuest = storedPlayer.IsGuest
-            };
         }
     }
 }
