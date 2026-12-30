@@ -118,40 +118,40 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Global_btnAccept" xml:space="preserve">
-    <value>Aceptar</value>
+    <value>ACEPTAR</value>
   </data>
   <data name="Global_btnBack" xml:space="preserve">
-    <value>Regresar</value>
+    <value>REGRESAR</value>
   </data>
   <data name="Global_btnCancel" xml:space="preserve">
-    <value>Cancelar</value>
+    <value>CANCELAR</value>
   </data>
   <data name="Global_btnClose" xml:space="preserve">
-    <value>Cerrar</value>
+    <value>CERRAR</value>
   </data>
   <data name="Global_btnDiscard" xml:space="preserve">
-    <value>Descartar cambios</value>
+    <value>DESCARTAR CAMBIOS</value>
   </data>
   <data name="Global_btnSave" xml:space="preserve">
-    <value>Guardar</value>
+    <value>GUARDAR</value>
   </data>
   <data name="Global_btnSearch" xml:space="preserve">
-    <value>Buscar</value>
+    <value>BUSCAR</value>
   </data>
   <data name="Global_btnSend" xml:space="preserve">
-    <value>Enviar</value>
+    <value>ENVIAR</value>
   </data>
   <data name="Global_btnSendFriendRequest" xml:space="preserve">
-    <value>Enviar solicitud de amistad</value>
+    <value>ENVIAR SOLICITUD DE AMISTAD</value>
   </data>
   <data name="Global_btnSendReport" xml:space="preserve">
     <value>Enviar reporte</value>
   </data>
   <data name="Global_btnResolve" xml:space="preserve">
-    <value>Atender</value>
+    <value>ATENDER</value>
   </data>
   <data name="Global_btnMatchReplay" xml:space="preserve">
-    <value>Ver repetición de partida</value>
+    <value>VER REPETICIÓN DE PARTIDA</value>
   </data>
   <data name="Global_fmtShortDate" xml:space="preserve">
     <value>dd/MM/yyyy</value>
@@ -160,43 +160,43 @@
     <value>Detalles adicionales:</value>
   </data>
   <data name="Global_lblChat" xml:space="preserve">
-    <value>Chat</value>
+    <value>CHAT</value>
   </data>
   <data name="Global_lblConfirmPassword" xml:space="preserve">
-    <value>Confirmar contraseña</value>
+    <value>CONFIRMAR CONTRASEÑA</value>
   </data>
   <data name="Global_lblDate" xml:space="preserve">
-    <value>Fecha</value>
+    <value>FECHA</value>
   </data>
   <data name="Global_lblEmail" xml:space="preserve">
-    <value>Correo electrónico</value>
+    <value>CORREO ELECTRÓNICO</value>
   </data>
   <data name="MessageGeneral_msgErrorTitle" xml:space="preserve">
-    <value>Error</value>
+    <value>ERROR</value>
   </data>
   <data name="Global_lblFinalScores" xml:space="preserve">
-    <value>Puntuaciones finales</value>
+    <value>PUNTUACIONES FINALES</value>
   </data>
   <data name="Global_lblOffline" xml:space="preserve">
-    <value>Desconectados</value>
+    <value>DESCONECTADOS</value>
   </data>
   <data name="Global_lblOnline" xml:space="preserve">
-    <value>En línea</value>
+    <value>EN LÍNEA</value>
   </data>
   <data name="Global_lblParticipants" xml:space="preserve">
-    <value>Participantes</value>
+    <value>PARTICIPANTES</value>
   </data>
   <data name="Global_lblPassword" xml:space="preserve">
-    <value>Contraseña</value>
+    <value>CONTRASEÑA</value>
   </data>
   <data name="Global_lblPlayers" xml:space="preserve">
-    <value>Jugadores</value>
+    <value>JUGADORES</value>
   </data>
   <data name="Global_lblScore" xml:space="preserve">
-    <value>Puntuación</value>
+    <value>PUNTUACIÓN</value>
   </data>
   <data name="Global_lblWinner" xml:space="preserve">
-    <value>Ganador</value>
+    <value>GANADOR</value>
   </data>
   <data name="Global_lblReason" xml:space="preserve">
     <value>Motivo</value>
@@ -208,178 +208,178 @@
     <value>Escribe un mensaje...</value>
   </data>
   <data name="Global_lblEmailRequired" xml:space="preserve">
-    <value>El correo no puede estar vacío</value>
+    <value>EL CORREO NO PUEDE ESTAR VACÍO</value>
   </data>
   <data name="MessageAccount_msgErrorChangingPasswordTitle" xml:space="preserve">
-    <value>Error al cambiar contraseña</value>
+    <value>ERROR AL CAMBIAR CONTRASEÑA</value>
   </data>
   <data name="MessageAccount_msgErrorChangingPassword" xml:space="preserve">
     <value>No fue posible actualizar la contraseña en este momento. Ocurrió un error. Intenta nuevamente más tarde.</value>
   </data>
   <data name="MessageAccount_msgUnsafePasswordTitle" xml:space="preserve">
-    <value>Contraseña insegura</value>
+    <value>CONTRASEÑA INSEGURA</value>
   </data>
   <data name="MessageAccount_msgUnsafePassword" xml:space="preserve">
     <value>La contraseña debe contener como mínimo 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.</value>
   </data>
   <data name="MessageAccount_msgIncorrectPasswordTitle" xml:space="preserve">
-    <value>Campos no coinciden</value>
+    <value>CAMPOS NO COINCIDEN</value>
   </data>
   <data name="MessageAccount_msgIncorrectPassword" xml:space="preserve">
     <value>Las contraseñas no coinciden. Cambia la contraseña e intenta nuevamente.</value>
   </data>
   <data name="Global_msgConnectionErrorTitle" xml:space="preserve">
-    <value>Error de conexión</value>
+    <value>ERROR DE CONEXIÓN</value>
   </data>
   <data name="MessageAuthentication_msgConnectionError" xml:space="preserve">
     <value>No es posible iniciar sesión en este momento. Intenta nuevamente.</value>
   </data>
   <data name="MessageAuthentication_msgBannedAccountTitle" xml:space="preserve">
-    <value>Cuenta baneada</value>
+    <value>CUENTA BANEADA</value>
   </data>
   <data name="MessageAuthentication_msgBannedAccount" xml:space="preserve">
     <value>No es posible iniciar sesión. La cuenta ha sido baneada. Intenta con otra cuenta.</value>
   </data>
   <data name="MessageAuthentication_msgInvalidCredentialsTitle" xml:space="preserve">
-    <value>Credenciales incorrectas</value>
+    <value>CREDENCIALES INCORRECTAS</value>
   </data>
   <data name="MessageAuthentication_msgInvalidCredentials" xml:space="preserve">
     <value>El usuario o la contraseña son incorrectos.</value>
   </data>
   <data name="MessageAccount_msgAccountCreationErrorTitle" xml:space="preserve">
-    <value>Creación de cuenta fallida</value>
+    <value>CREACIÓN DE CUENTA FALLIDA</value>
   </data>
   <data name="MessageAccount_msgAccountCreationError" xml:space="preserve">
     <value>No se pudo crear la cuenta. Ocurrió un error de conexión. Intenta nuevamente.</value>
   </data>
   <data name="MessageAccount_msgAccountCreatedTitle" xml:space="preserve">
-    <value>Cuenta creada</value>
+    <value>CUENTA CREADA</value>
   </data>
   <data name="MessageAccount_msgAccountCreated" xml:space="preserve">
     <value>La cuenta fue creada correctamente.</value>
   </data>
   <data name="MessageAccount_msgEmailUsedTitle" xml:space="preserve">
-    <value>Correo en uso</value>
+    <value>CORREO EN USO</value>
   </data>
   <data name="MessageAccount_msgEmailUsed" xml:space="preserve">
     <value>El correo electrónico ya está asociado a una cuenta.</value>
   </data>
   <data name="MessageAccount_msgInvalidDataTitle" xml:space="preserve">
-    <value>Datos inválidos</value>
+    <value>DATOS INVÁLIDOS</value>
   </data>
   <data name="MessageAccount_msgInvalidData" xml:space="preserve">
     <value>Uno o más datos no cumplen con el formato requerido.</value>
   </data>
   <data name="MessageAccount_msgPasswordChangedTitle" xml:space="preserve">
-    <value>Contraseña cambiada</value>
+    <value>CONTRASEÑA CAMBIADA</value>
   </data>
   <data name="MessageAccount_msgPasswordChanged" xml:space="preserve">
     <value>La contraseña fue actualizada correctamente.</value>
   </data>
   <data name="MessageAccount_msgUsernameUsedTitle" xml:space="preserve">
-    <value>Usuario en uso</value>
+    <value>USUARIO EN USO</value>
   </data>
   <data name="MessageAccount_msgUsernameUsed" xml:space="preserve">
     <value>El usuario ya está en uso.</value>
   </data>
   <data name="MessageProfile_msgPhotoInvalidTitle" xml:space="preserve">
-    <value>Foto de perfil inválida</value>
+    <value>FOTO DE PERFIL INVÁLIDA</value>
   </data>
   <data name="MessageProfile_msgPhotoInvalid" xml:space="preserve">
     <value>No es posible utilizar este archivo. El archivo seleccionado no tiene un formato válido para la foto de perfil.</value>
   </data>
   <data name="MessageProfile_msgPhotoCannotBeUploadedTitle" xml:space="preserve">
-    <value>Error al subir foto</value>
+    <value>ERROR AL SUBIR FOTO</value>
   </data>
   <data name="MessageProfile_msgPhotoCannotBeUploaded" xml:space="preserve">
     <value>No se pudo guardar la foto de perfil. Ocurrió un error. Intenta nuevamente más tarde.</value>
   </data>
   <data name="MessageProfile_msgPhotoTooLargeTitle" xml:space="preserve">
-    <value>Tamaño del archivo</value>
+    <value>TAMAÑO DEL ARCHIVO</value>
   </data>
   <data name="MessageProfile_msgPhotoTooLarge" xml:space="preserve">
     <value>El tamaño de la foto excede el límite permitido de 1 MB. Intenta con una foto más pequeña.</value>
   </data>
   <data name="MessageProfile_msgProfileErrorTitle" xml:space="preserve">
-    <value>Error de consulta</value>
+    <value>ERROR DE CONSULTA</value>
   </data>
   <data name="MessageProfile_msgProfileError" xml:space="preserve">
     <value>No fue posible consultar el perfil. Intenta nuevamente.</value>
   </data>
   <data name="MessageProfile_msgUpdateProfileErrorTitle" xml:space="preserve">
-    <value>Error al actualizar</value>
+    <value>ERROR AL ACTUALIZAR</value>
   </data>
   <data name="MessageProfile_msgUpdateProfileError" xml:space="preserve">
     <value>No es posible guardar los cambios en este momento. Intenta nuevamente.</value>
   </data>
   <data name="MessageFriends_msgErrorFriendshipTitle" xml:space="preserve">
-    <value>Error al establecer la amistad</value>
+    <value>ERROR AL ESTABLECER LA AMISTAD</value>
   </data>
   <data name="MessageFriends_msgErrorFriendship" xml:space="preserve">
     <value>Hubo un error al establecer la amistad. Intenta nuevamente.</value>
   </data>
   <data name="MessageFriends_msgFriendshipTitle" xml:space="preserve">
-    <value>Nueva amistad</value>
+    <value>NUEVA AMISTAD</value>
   </data>
   <data name="MessageFriends_msgFriendship" xml:space="preserve">
     <value>Ahora tú y {0} son amigos.</value>
   </data>
   <data name="MessageAccount_msgConfirmEliminationTitle" xml:space="preserve">
-    <value>Confirmar</value>
+    <value>CONFIRMAR</value>
   </data>
   <data name="MessageAccount_msgConfirmElimination" xml:space="preserve">
     <value>¿Estás seguro de que deseas eliminar tu cuenta?</value>
   </data>
   <data name="MessageFriends_msgErrorFriendRequestTitle" xml:space="preserve">
-    <value>Error de solicitud</value>
+    <value>ERROR DE SOLICITUD</value>
   </data>
   <data name="MessageFriends_msgErrorFriendRequest" xml:space="preserve">
     <value>No se pudo enviar la solicitud de amistad. Ocurrió un error. Intenta nuevamente.</value>
   </data>
   <data name="MessageFriends_msgSentFriendRequestTitle" xml:space="preserve">
-    <value>Solicitud existente</value>
+    <value>SOLICITUD EXISTENTE</value>
   </data>
   <data name="MessageFriends_msgSentFriendRequest" xml:space="preserve">
     <value>Ya has enviado una solicitud de amistad a este jugador.</value>
   </data>
   <data name="MessageFriends_msgPendingFriendRequestTitle" xml:space="preserve">
-    <value>Solicitud pendiente</value>
+    <value>SOLICITUD PENDIENTE</value>
   </data>
   <data name="MessageFriends_msgPendingFriendRequest" xml:space="preserve">
     <value>Ya tienes una solicitud de amistad de este jugador.</value>
   </data>
   <data name="MessageFriends_msgOwnRequestTitle" xml:space="preserve">
-    <value>Solicitud a sí mismo</value>
+    <value>SOLICITUD A SÍ MISMO</value>
   </data>
   <data name="MessageFriends_msgOwnRequest" xml:space="preserve">
     <value>No puedes enviar una solicitud de amistad a ti mismo.</value>
   </data>
   <data name="MessageFriends_msgAlreadyFriendsTitle" xml:space="preserve">
-    <value>Amistad existente</value>
+    <value>AMISTAD EXISTENTE</value>
   </data>
   <data name="MessageFriends_msgAlreadyFriends" xml:space="preserve">
     <value>Tú y {0} ya son amigos.</value>
   </data>
   <data name="MessageFriends_msgFriendAddedTitle" xml:space="preserve">
-    <value>Jugador agregado</value>
+    <value>JUGADOR AGREGADO</value>
   </data>
   <data name="MessageFriends_msgFriendAdded" xml:space="preserve">
     <value>El jugador fue agregado correctamente.</value>
   </data>
   <data name="MessageFriends_msgFriendLimitTitle" xml:space="preserve">
-    <value>Límite de amigos</value>
+    <value>LÍMITE DE AMIGOS</value>
   </data>
   <data name="MessageFriends_msgFriendLimit" xml:space="preserve">
     <value>Has alcanzado el límite máximo de 99 amigos. Elimina un amigo para aceptar nuevas solicitudes.</value>
   </data>
   <data name="MessageFriends_msgLoadFriendsErrorTitle" xml:space="preserve">
-    <value>Error al consultar amigos</value>
+    <value>ERROR AL CONSULTAR AMIGOS</value>
   </data>
   <data name="MessageFriends_msgLoadFriendsError" xml:space="preserve">
     <value>No fue posible cargar la lista de amigos.</value>
   </data>
   <data name="MessageFriends_msgLoadRequestsErrorTitle" xml:space="preserve">
-    <value>Error al consultar solicitudes</value>
+    <value>ERROR AL CONSULTAR SOLICITUDES</value>
   </data>
   <data name="MessageFriends_msgLoadRequestsError" xml:space="preserve">
     <value>No fue posible cargar las solicitudes de amistad.</value>
@@ -388,19 +388,19 @@
     <value>No es posible aceptar la solicitud porque el jugador alcanzó el límite de amigos.</value>
   </data>
   <data name="MessageFriends_msgDeleteFriendTitle" xml:space="preserve">
-    <value>Eliminar amigo</value>
+    <value>ELIMINAR AMIGO</value>
   </data>
   <data name="MessageFriends_msgDeleteFriend" xml:space="preserve">
     <value>¿Estás seguro de que deseas eliminar a {0} de tu lista de amigos?</value>
   </data>
   <data name="MessageFriends_msgDeleteFriendRequestTitle" xml:space="preserve">
-    <value>Cancelar solicitud de amistad</value>
+    <value>CANCELAR SOLICITUD DE AMISTAD</value>
   </data>
   <data name="MessageFriends_msgDeleteFriendRequest" xml:space="preserve">
     <value>¿Estás seguro de que deseas cancelar la solicitud de amistad para {0}?</value>
   </data>
   <data name="MessageRooms_msgErrorCreateGameTitle" xml:space="preserve">
-    <value>Error al crear partida</value>
+    <value>ERROR AL CREAR PARTIDA</value>
   </data>
   <data name="MessageRooms_msgErrorCreateGame" xml:space="preserve">
     <value>Ocurrió un error y no se pudo crear la sala.</value>
@@ -409,64 +409,64 @@
     <value>No se pudo unir a la sala. Se alcanzó el límite de jugadores para esta sala.</value>
   </data>
   <data name="MessageRooms_msgRoomFullTitle" xml:space="preserve">
-    <value>Sala llena</value>
+    <value>SALA LLENA</value>
   </data>
   <data name="MessageRooms_msgRoomNotFound" xml:space="preserve">
     <value>No fue posible unirse a la sala. No se encontró una sala que coincida con el código ingresado.</value>
   </data>
   <data name="MessageRooms_msgRoomNotFoundTitle" xml:space="preserve">
-    <value>Sala no encontrada</value>
+    <value>SALA NO ENCONTRADA</value>
   </data>
   <data name="Global_lblNoFriends" xml:space="preserve">
-    <value>No tienes amigos agregados</value>
+    <value>NO TIENES AMIGOS AGREGADOS</value>
   </data>
   <data name="Global_lblPasswordRequired" xml:space="preserve">
-    <value>La contraseña no puede estar vacía</value>
+    <value>LA CONTRASEÑA NO PUEDE ESTAR VACÍA</value>
   </data>
   <data name="MessageVerification_msgCodeSentTitle" xml:space="preserve">
-    <value>Código enviado</value>
+    <value>CÓDIGO ENVIADO</value>
   </data>
   <data name="MessageVerification_msgCodeSent" xml:space="preserve">
     <value>Se envió un código de verificación al correo electrónico.</value>
   </data>
   <data name="MessageVerification_msgExpiredCodeTitle" xml:space="preserve">
-    <value>Código expirado</value>
+    <value>CÓDIGO EXPIRADO</value>
   </data>
   <data name="MessageVerification_msgExpiredCode" xml:space="preserve">
     <value>El código de verificación expiró. Solicita otro código.</value>
   </data>
   <data name="MessageVerification_msgInvalidCodeTitle" xml:space="preserve">
-    <value>Código inválido</value>
+    <value>CÓDIGO INVÁLIDO</value>
   </data>
   <data name="MessageVerification_msgInvalidCode" xml:space="preserve">
     <value>El código de verificación no es válido.</value>
   </data>
   <data name="MessageVerification_msgEmailVerifiedTitle" xml:space="preserve">
-    <value>Correo verificado</value>
+    <value>CORREO VERIFICADO</value>
   </data>
   <data name="MessageVerification_msgEmailVerified" xml:space="preserve">
     <value>El correo electrónico ha sido verificado correctamente.</value>
   </data>
   <data name="MessageVerification_msgAttemptsExceededTitle" xml:space="preserve">
-    <value>Intentos agotados</value>
+    <value>INTENTOS AGOTADOS</value>
   </data>
   <data name="MessageVerification_msgAttemptsExceeded" xml:space="preserve">
     <value>Se agotaron los intentos. Solicita otro código cuando termine la espera.</value>
   </data>
   <data name="MessageVerification_msgResendWaitTitle" xml:space="preserve">
-    <value>Espera para reenviar</value>
+    <value>ESPERA PARA REENVIAR</value>
   </data>
   <data name="MessageVerification_msgResendWait" xml:space="preserve">
     <value>Puedes solicitar otro código dos minutos después del último envío o intento de envío.</value>
   </data>
   <data name="MessageVerification_msgVerificationRequiredTitle" xml:space="preserve">
-    <value>Solicita un código</value>
+    <value>SOLICITA UN CÓDIGO</value>
   </data>
   <data name="MessageVerification_msgVerificationRequired" xml:space="preserve">
     <value>El código ya no está disponible para este registro. Solicita otro código.</value>
   </data>
   <data name="MessageVerification_msgMailUncertainTitle" xml:space="preserve">
-    <value>Envío sin confirmar</value>
+    <value>ENVÍO SIN CONFIRMAR</value>
   </data>
   <data name="MessageVerification_msgMailUncertain" xml:space="preserve">
     <value>No se pudo confirmar el envío. Si llega ese código, descártalo y solicita otro cuando termine la espera.</value>
@@ -487,37 +487,37 @@
     <value>No se pudo guardar la cuenta. Intenta de nuevo.</value>
   </data>
   <data name="MessageVerification_msgEmailServiceErrorTitle" xml:space="preserve">
-    <value>Error al enviar correo</value>
+    <value>ERROR AL ENVIAR CORREO</value>
   </data>
   <data name="MessageVerification_msgEmailServiceError" xml:space="preserve">
     <value>No pudimos enviar el código. Ocurrió un error al enviarlo. Intenta nuevamente.</value>
   </data>
   <data name="MessageVerification_msgVerificationCodeErrorTitle" xml:space="preserve">
-    <value>Error con el código</value>
+    <value>ERROR CON EL CÓDIGO</value>
   </data>
   <data name="MessageVerification_msgVerificationCodeError" xml:space="preserve">
     <value>Ocurrió un error con la información del código de verificación. Intenta nuevamente.</value>
   </data>
   <data name="MessageRooms_msgUnavailableRoomTitle" xml:space="preserve">
-    <value>Sala no disponible</value>
+    <value>SALA NO DISPONIBLE</value>
   </data>
   <data name="MessageRooms_msgUnavailableRoom" xml:space="preserve">
     <value>No es posible unirse a la sala. El código expiró o la partida ya inició.</value>
   </data>
   <data name="MessageRooms_msgPreviouslyKickedTitle" xml:space="preserve">
-    <value>Expulsado</value>
+    <value>EXPULSADO</value>
   </data>
   <data name="MessageRooms_msgPreviouslyKicked" xml:space="preserve">
     <value>No puedes unirte a esta sala porque has sido expulsado previamente.</value>
   </data>
   <data name="MessageRooms_msgErrorJoiningRoomTitle" xml:space="preserve">
-    <value>Error al unirse a partida</value>
+    <value>ERROR AL UNIRSE A PARTIDA</value>
   </data>
   <data name="MessageRooms_msgErrorJoiningRoom" xml:space="preserve">
     <value>No se pudo unir a la partida. Ocurrió un error. Intenta nuevamente.</value>
   </data>
   <data name="MessageRooms_msgRoomCapacityTitle" xml:space="preserve">
-    <value>Límite de jugadores de la sala</value>
+    <value>LÍMITE DE JUGADORES DE LA SALA</value>
   </data>
   <data name="MessageRooms_msgRoomCapacity" xml:space="preserve">
     <value>No se pudo unir a la partida. Otro jugador ocupó el último cupo.</value>
@@ -526,28 +526,28 @@
     <value>¿Estás seguro de que deseas expulsar a {0} de la sala?</value>
   </data>
   <data name="MessageLobby_msgKickTitle" xml:space="preserve">
-    <value>Expulsión</value>
+    <value>EXPULSIÓN</value>
   </data>
   <data name="MessageLobby_msgStart" xml:space="preserve">
     <value>¿Estás seguro de que deseas iniciar la partida?</value>
   </data>
   <data name="MessageLobby_msgStartTitle" xml:space="preserve">
-    <value>Iniciar partida</value>
+    <value>INICIAR PARTIDA</value>
   </data>
   <data name="MessageLobby_msgKickFailedBody" xml:space="preserve">
     <value>No se pudo expulsar al jugador. Intenta nuevamente.</value>
   </data>
   <data name="MessageLobby_msgKickFailedTitle" xml:space="preserve">
-    <value>Expulsión fallida</value>
+    <value>EXPULSIÓN FALLIDA</value>
   </data>
   <data name="MessageLobby_msgCloseLobby" xml:space="preserve">
     <value>Si sales de la sala, esta se cerrará. ¿Estás seguro de que deseas salir?</value>
   </data>
   <data name="MessageLobby_msgCloseLobbyTitle" xml:space="preserve">
-    <value>Salir de la sala</value>
+    <value>SALIR DE LA SALA</value>
   </data>
   <data name="MessageLobby_msgNotEnoughPlayersTitle" xml:space="preserve">
-    <value>Sin jugadores suficientes</value>
+    <value>SIN JUGADORES SUFICIENTES</value>
   </data>
   <data name="MessageLobby_msgNotEnoughPlayers" xml:space="preserve">
     <value>No hay suficientes jugadores para iniciar la partida.</value>
@@ -556,22 +556,22 @@
     <value>No fue posible invitar al jugador. Intenta nuevamente.</value>
   </data>
   <data name="MessageLobby_msgInvitationFailedTitle" xml:space="preserve">
-    <value>Error al invitar</value>
+    <value>ERROR AL INVITAR</value>
   </data>
   <data name="MessageLobby_msgEmailInvitationFailed" xml:space="preserve">
     <value>No es posible invitar por correo. Ocurrió un error con el servicio. Intenta nuevamente.</value>
   </data>
   <data name="MessageLobby_msgEmailInvitationFailedTitle" xml:space="preserve">
-    <value>Error al invitar por correo</value>
+    <value>ERROR AL INVITAR POR CORREO</value>
   </data>
   <data name="MessageLobby_msgAlreadyInvitedTitle" xml:space="preserve">
-    <value>Jugador ya invitado</value>
+    <value>JUGADOR YA INVITADO</value>
   </data>
   <data name="MessageLobby_msgAlreadyInvited" xml:space="preserve">
     <value>Ya invitaste a este jugador a la sala.</value>
   </data>
   <data name="MessageLobby_msgStartErrorTitle" xml:space="preserve">
-    <value>Error al iniciar partida</value>
+    <value>ERROR AL INICIAR PARTIDA</value>
   </data>
   <data name="MessageLobby_msgStartError" xml:space="preserve">
     <value>No fue posible iniciar la partida. Intenta nuevamente.</value>
@@ -631,172 +631,172 @@
     <value>No se pudo enviar tu reporte. Ya has reportado esta partida.</value>
   </data>
   <data name="HomePage_btnGuest" xml:space="preserve">
-    <value>Jugar como invitado</value>
+    <value>JUGAR COMO INVITADO</value>
   </data>
   <data name="Login_btnCreateAccount" xml:space="preserve">
-    <value>Crear cuenta</value>
+    <value>CREAR CUENTA</value>
   </data>
   <data name="Login_btnForgotPassword" xml:space="preserve">
-    <value>Olvidé mi contraseña</value>
+    <value>OLVIDÉ MI CONTRASEÑA</value>
   </data>
   <data name="Global_btnLogin" xml:space="preserve">
-    <value>Iniciar sesión</value>
+    <value>INICIAR SESIÓN</value>
   </data>
   <data name="MainMenu_btnCreateGame" xml:space="preserve">
-    <value>Crear partida</value>
+    <value>CREAR PARTIDA</value>
   </data>
   <data name="MainMenu_btnFriends" xml:space="preserve">
-    <value>Amigos</value>
+    <value>AMIGOS</value>
   </data>
   <data name="MainMenu_btnHowToPlay" xml:space="preserve">
-    <value>Cómo jugar</value>
+    <value>CÓMO JUGAR</value>
   </data>
   <data name="MainMenu_btnJoinGame" xml:space="preserve">
-    <value>Unirse a partida</value>
+    <value>UNIRSE A PARTIDA</value>
   </data>
   <data name="Global_btnSettings" xml:space="preserve">
-    <value>Configuración</value>
+    <value>CONFIGURACIÓN</value>
   </data>
   <data name="MainMenu_btnScores" xml:space="preserve">
-    <value>Puntuaciones</value>
+    <value>RANKING</value>
   </data>
   <data name="MainMenu_btnViewReports" xml:space="preserve">
     <value>Ver reportes</value>
   </data>
   <data name="RegisterAccount_btnRegister" xml:space="preserve">
-    <value>Registrarse</value>
+    <value>REGISTRARSE</value>
   </data>
   <data name="RegisterAccount_lblTitle" xml:space="preserve">
-    <value>Crear cuenta</value>
+    <value>CREAR CUENTA</value>
   </data>
   <data name="RegisterAccount_lblUsername" xml:space="preserve">
-    <value>Usuario</value>
+    <value>USUARIO</value>
   </data>
   <data name="RegisterAccount_lblUsernameRequired" xml:space="preserve">
-    <value>El usuario no puede estar vacío</value>
+    <value>EL USUARIO NO PUEDE ESTAR VACÍO</value>
   </data>
   <data name="RecoverAccount_lblTitle" xml:space="preserve">
-    <value>Recuperar cuenta</value>
+    <value>RECUPERAR CUENTA</value>
   </data>
   <data name="RecoverAccount_btnSendVerificationCode" xml:space="preserve">
-    <value>Enviar código de verificación</value>
+    <value>ENVIAR CÓDIGO DE VERIFICACIÓN</value>
   </data>
   <data name="ChangePassword_btnChangePassword" xml:space="preserve">
-    <value>Cambiar contraseña</value>
+    <value>CAMBIAR CONTRASEÑA</value>
   </data>
   <data name="ChangePassword_lblNewPassword" xml:space="preserve">
-    <value>Nueva contraseña</value>
+    <value>NUEVA CONTRASEÑA</value>
   </data>
   <data name="Profile_lblGamesPlayed" xml:space="preserve">
-    <value>Partidas jugadas</value>
+    <value>PARTIDAS JUGADAS</value>
   </data>
   <data name="Profile_lblTitle" xml:space="preserve">
-    <value>Perfil</value>
+    <value>PERFIL</value>
   </data>
   <data name="Profile_lblTotalPoints" xml:space="preserve">
-    <value>Puntos totales</value>
+    <value>PUNTOS TOTALES</value>
   </data>
   <data name="Profile_btnMatchHistory" xml:space="preserve">
-    <value>Historial de partidas</value>
+    <value>HISTORIAL DE PARTIDAS</value>
   </data>
   <data name="Profile_lblWins" xml:space="preserve">
-    <value>Victorias</value>
+    <value>VICTORIAS</value>
   </data>
   <data name="UploadProfilePicture_lblProfilePhoto" xml:space="preserve">
-    <value>Foto de perfil</value>
+    <value>FOTO DE PERFIL</value>
   </data>
   <data name="UploadProfilePicture_lblInstruction" xml:space="preserve">
-    <value>Selecciona foto de perfil</value>
+    <value>SELECCIONAR FOTO DE PERFIL</value>
   </data>
   <data name="UploadProfilePicture_btnSkipPhoto" xml:space="preserve">
-    <value>Omitir</value>
+    <value>OMITIR</value>
   </data>
   <data name="UploadProfilePicture_btnAddPhoto" xml:space="preserve">
-    <value>Agregar</value>
+    <value>AGREGAR</value>
   </data>
   <data name="EditProfile_btnSaveChanges" xml:space="preserve">
-    <value>Guardar cambios</value>
+    <value>GUARDAR CAMBIOS</value>
   </data>
   <data name="EditProfile_lblTitle" xml:space="preserve">
-    <value>Editar perfil</value>
+    <value>EDITAR PERFIL</value>
   </data>
   <data name="MessageAccount_msgDeleteAccountTitle" xml:space="preserve">
-    <value>Eliminar cuenta</value>
+    <value>ELIMINAR CUENTA</value>
   </data>
   <data name="DeleteAccount_lblDeleteAccountWarning" xml:space="preserve">
     <value>Al confirmar, ya no podrás ingresar con esta cuenta ni acceder a las partidas y puntuaciones que generaste</value>
   </data>
   <data name="DeleteAccount_lblCurrentPassword" xml:space="preserve">
-    <value>Contraseña actual</value>
+    <value>CONTRASEÑA ACTUAL</value>
   </data>
   <data name="Friends_btnAddFriends" xml:space="preserve">
-    <value>Agregar amigos</value>
+    <value>AGREGAR AMIGOS</value>
   </data>
   <data name="Friends_btnDeclineRequest" xml:space="preserve">
-    <value>Rechazar</value>
+    <value>RECHAZAR</value>
   </data>
   <data name="Friends_btnFriendList" xml:space="preserve">
-    <value>Lista de amigos</value>
+    <value>LISTA DE AMIGOS</value>
   </data>
   <data name="Friends_btnRemoveFriend" xml:space="preserve">
-    <value>Eliminar amigo</value>
+    <value>ELIMINAR AMIGO</value>
   </data>
   <data name="Friends_btnRequests" xml:space="preserve">
-    <value>Solicitudes de amistad</value>
+    <value>SOLICITUDES DE AMISTAD</value>
   </data>
   <data name="Friends_lblSentRequests" xml:space="preserve">
-    <value>Solicitudes enviadas</value>
+    <value>SOLICITUDES ENVIADAS</value>
   </data>
   <data name="Friends_lblTitle" xml:space="preserve">
-    <value>Amigos</value>
+    <value>AMIGOS</value>
   </data>
   <data name="Friends_lblReceivedRequests" xml:space="preserve">
-    <value>Solicitudes de amistad recibidas</value>
+    <value>SOLICITUDES RECIBIDAS</value>
   </data>
   <data name="Friends_lblNoSentFriendRequests" xml:space="preserve">
-    <value>No tienes solicitudes de amistad enviadas pendientes</value>
+    <value>NO TIENES SOLICITUDES DE AMISTAD ENVIADAS PENDIENTES</value>
   </data>
   <data name="Friends_lblPlayerNotFound" xml:space="preserve">
-    <value>El jugador no fue encontrado</value>
+    <value>EL JUGADOR NO FUE ENCONTRADO</value>
   </data>
   <data name="Friends_lblNoReceivedFriendRequests" xml:space="preserve">
-    <value>No has recibido solicitudes de amistad</value>
+    <value>NO HAS RECIBIDO SOLICITUDES DE AMISTAD</value>
   </data>
   <data name="CreateGame_lblNumberOfPlayers" xml:space="preserve">
-    <value>Número de jugadores</value>
+    <value>NÚMERO DE JUGADORES</value>
   </data>
   <data name="CreateGame_btnCreate" xml:space="preserve">
-    <value>Crear</value>
+    <value>CREAR</value>
   </data>
   <data name="CreateGame_lblTitle" xml:space="preserve">
-    <value>Crea tu partida</value>
+    <value>CREA TU PARTIDA</value>
   </data>
   <data name="CreateGame_lblWinningScore" xml:space="preserve">
-    <value>Puntuación ganadora</value>
+    <value>PUNTUACIÓN GANADORA</value>
   </data>
   <data name="JoinGame_lblEmptyRoomCode" xml:space="preserve">
-    <value>Debes ingresar el código de la sala</value>
+    <value>DEBES INGRESAR EL CÓDIGO DE LA SALA</value>
   </data>
   <data name="JoinGame_btnAcceptInvitation" xml:space="preserve">
-    <value>Aceptar invitación</value>
+    <value>ACEPTAR INVITACIÓN</value>
   </data>
   <data name="JoinGame_btnJoinByCode" xml:space="preserve">
-    <value>Unirse por código</value>
+    <value>UNIRSE POR CÓDIGO</value>
   </data>
   <data name="JoinGame_btnJoinRoom" xml:space="preserve">
-    <value>Unirse a sala</value>
+    <value>UNIRSE A SALA</value>
   </data>
   <data name="JoinGame_btnInvitations" xml:space="preserve">
-    <value>Invitaciones</value>
+    <value>INVITACIONES</value>
   </data>
   <data name="JoinGame_lblRoomCode" xml:space="preserve">
-    <value>Código de sala</value>
+    <value>CÓDIGO DE SALA</value>
   </data>
   <data name="InviteFriends_btnInvite" xml:space="preserve">
-    <value>Invitar a sala</value>
+    <value>INVITAR A SALA</value>
   </data>
   <data name="Lobby_btnInviteFriends" xml:space="preserve">
-    <value>Invitar amigos</value>
+    <value>INVITAR AMIGOS</value>
   </data>
   <data name="Lobby_btnKick" xml:space="preserve">
     <value>Expulsar</value>
@@ -805,28 +805,28 @@
     <value>Reportar</value>
   </data>
   <data name="Lobby_btnStartGame" xml:space="preserve">
-    <value>¡A jugar!</value>
+    <value>¡A JUGAR!</value>
   </data>
   <data name="Lobby_btnViewProfile" xml:space="preserve">
     <value>Ver perfil</value>
   </data>
   <data name="Lobby_lblRoomCode" xml:space="preserve">
-    <value>Código de la sala</value>
+    <value>CÓDIGO DE LA SALA</value>
   </data>
   <data name="Lobby_lblStarting" xml:space="preserve">
     <value>INICIANDO</value>
   </data>
   <data name="Lobby_lblTitle" xml:space="preserve">
-    <value>Sala de espera</value>
+    <value>SALA DE ESPERA</value>
   </data>
   <data name="Lobby_tooltipCopyCode" xml:space="preserve">
     <value>Copiar código al portapapeles</value>
   </data>
   <data name="Settings_btnChange" xml:space="preserve">
-    <value>Cambiar</value>
+    <value>CAMBIAR</value>
   </data>
   <data name="Settings_btnDeleteAccount" xml:space="preserve">
-    <value>Eliminar cuenta</value>
+    <value>ELIMINAR CUENTA</value>
   </data>
   <data name="MessageSettings_msgEmailDuplicate" xml:space="preserve">
     <value>El correo electrónico ya está registrado.</value>
@@ -889,58 +889,58 @@
     <value>Partida válida</value>
   </data>
   <data name="MatchReplay_lblMove" xml:space="preserve">
-    <value>Movimiento</value>
+    <value>MOVIMIENTO</value>
   </data>
   <data name="MatchHistory_lblTitle" xml:space="preserve">
-    <value>Historial de partidas</value>
+    <value>HISTORIAL DE PARTIDAS</value>
   </data>
   <data name="Settings_lblTitle" xml:space="preserve">
-    <value>Configuración</value>
+    <value>CONFIGURACIÓN</value>
   </data>
   <data name="Settings_btnAccount" xml:space="preserve">
-    <value>Cuenta</value>
+    <value>CUENTA</value>
   </data>
   <data name="Settings_btnLanguage" xml:space="preserve">
-    <value>Idioma</value>
+    <value>IDIOMA</value>
   </data>
   <data name="Settings_btnLogout" xml:space="preserve">
-    <value>Cerrar sesión</value>
+    <value>CERRAR SESIÓN</value>
   </data>
   <data name="Rankings_lblTitle" xml:space="preserve">
-    <value>Ranking de partidas ganadas</value>
+    <value>RANKING DE PARTIDAS GANADAS</value>
   </data>
   <data name="Rankings_lblYourRank" xml:space="preserve">
-    <value>Tu ranking:</value>
+    <value>TU RANKING:</value>
   </data>
   <data name="HowToPlay_lblTitle" xml:space="preserve">
-    <value>¿Cómo jugar?</value>
+    <value>¿CÓMO JUGAR?</value>
   </data>
   <data name="HowToPlay_lblRules" xml:space="preserve">
-    <value>Reglas del juego</value>
+    <value>REGLAS DEL JUEGO</value>
   </data>
   <data name="HowToPlay_lblPlaceTile" xml:space="preserve">
-    <value>Para colocar una ficha, uno de los dos lados de la ficha debe tener los mismos puntos que algún extremo</value>
+    <value>PARA COLOCAR UNA FICHA, UNO DE LOS DOS LADOS DE LA FICHA DEBE TENER LOS MISMOS PUNTOS QUE ALGÚN EXTREMO</value>
   </data>
   <data name="HowToPlay_lblScoreMultipleFive" xml:space="preserve">
-    <value>Si los extremos de las fichas del tablero suman un múltiplo de 5. ¡Se suma esa cantidad a tu puntaje!</value>
+    <value>SI LOS EXTREMOS DE LAS FICHAS DEL TABLERO SUMAN UN MÚLTIPLO DE 5. ¡SE SUMA ESA CANTIDAD A TU PUNTAJE!</value>
   </data>
   <data name="HowToPlay_lblWinningScore" xml:space="preserve">
-    <value>El primero en llegar a la puntuación ganadora, ¡gana toda la partida!</value>
+    <value>EL PRIMERO EN LLEGAR A LA PUNTUACIÓN GANADORA, ¡GANA TODA LA PARTIDA!</value>
   </data>
   <data name="HowToPlay_lblWildcards" xml:space="preserve">
-    <value>Comodines</value>
+    <value>COMODINES</value>
   </data>
   <data name="HowToPlay_lblBlockEndTitle" xml:space="preserve">
-    <value>Bloquea un extremo</value>
+    <value>BLOQUEA UN EXTREMO</value>
   </data>
   <data name="HowToPlay_lblBlockEnd" xml:space="preserve">
-    <value>Por un turno, no se puede colocar otra ficha y los puntos de ese extremo no se suman.</value>
+    <value>POR UN TURNO, NO SE PUEDE COLOCAR OTRA FICHA Y LOS PUNTOS DE ESE EXTREMO NO SE SUMAN.</value>
   </data>
   <data name="HowToPlay_lblDoublePointsTitle" xml:space="preserve">
-    <value>Puntos dobles</value>
+    <value>PUNTOS DOBLES</value>
   </data>
   <data name="HowToPlay_lblDoublePoints" xml:space="preserve">
-    <value>En caso de sumar múltiplo de 5.</value>
+    <value>EN CASO DE SUMAR MÚLTIPLO DE 5.</value>
   </data>
   <data name="MessageGameplay_msgStartHighestDouble" xml:space="preserve">
     <value>Iniciar por par mayor</value>
@@ -949,10 +949,10 @@
     <value>Inicia por puntaje mayor</value>
   </data>
   <data name="GameBoard_btnBoneyard" xml:space="preserve">
-    <value>Pozo</value>
+    <value>POZO</value>
   </data>
   <data name="GameBoard_btnPass" xml:space="preserve">
-    <value>Pasar</value>
+    <value>PASAR</value>
   </data>
   <data name="MessageGameplay_msgDrewFromBoneyard" xml:space="preserve">
     <value>{0} tomó del pozo</value>
@@ -961,7 +961,7 @@
     <value>{0} pasó de turno</value>
   </data>
   <data name="GameBoard_lblGoal" xml:space="preserve">
-    <value>Meta</value>
+    <value>META</value>
   </data>
   <data name="GameBoard_btnReportGame" xml:space="preserve">
     <value>Reportar partida</value>
@@ -973,56 +973,56 @@
     <value>Fin de la ronda</value>
   </data>
   <data name="VerifyEmail_btnResend" xml:space="preserve">
-    <value>Reenviar código</value>
+    <value>REENVIAR CÓDIGO</value>
   </data>
   <data name="VerifyEmail_btnVerify" xml:space="preserve">
-    <value>Verificar</value>
+    <value>VERIFICAR</value>
   </data>
   <data name="VerifyEmail_lblCode" xml:space="preserve">
-    <value>Código de verificación</value>
+    <value>CÓDIGO DE VERIFICACIÓN</value>
   </data>
   <data name="VerifyEmail_lblTitle" xml:space="preserve">
-    <value>Verificar correo</value>
+    <value>VERIFICAR CORREO</value>
   </data>
   <data name="Global_btnExitGame" xml:space="preserve">
-    <value>Salir del juego</value>
+    <value>SALIR DEL JUEGO</value>
   </data>
   <data name="Lobby_lblGame" xml:space="preserve">
     <value>PARTIDA</value>
   </data>
   <data name="Login_lblIdentifier" xml:space="preserve">
-    <value>Correo electrónico o Usuario</value>
+    <value>CORREO ELECTRÓNICO O USUARIO</value>
   </data>
   <data name="MessageAuthentication_msgSuspendedAccount" xml:space="preserve">
     <value>No es posible iniciar sesión. La cuenta está suspendida. Intenta de nuevo en otro momento.</value>
   </data>
   <data name="MessageAuthentication_msgSuspendedAccountTitle" xml:space="preserve">
-    <value>Suspensión</value>
+    <value>SUSPENSIÓN</value>
   </data>
   <data name="Global_msgDefaultError" xml:space="preserve">
     <value>No es posible continuar. Error desconocido. Intente nuevamente.</value>
   </data>
   <data name="Global_msgDefaultErrorTitle" xml:space="preserve">
-    <value>Error</value>
+    <value>ERROR</value>
   </data>
   <data name="MessageAccount_msgInvalidUsername" xml:space="preserve">
     <value>El usuario no debe superar los 64 carácteres.</value>
   </data>
   <data name="MessageAccount_msgInvalidUsernameTitle" xml:space="preserve">
-    <value>Usuario inválido</value>
+    <value>USUARIO INVÁLIDO</value>
   </data>
   <data name="MessageAccount_msgInvalidEmail" xml:space="preserve">
     <value>El correo electrónico debe ser de la forma @dominio.com
 Los dominios válidos son: gmail, hotmail, outlook</value>
   </data>
   <data name="MessageAccount_msgInvalidEmailTitle" xml:space="preserve">
-    <value>Correo electrónico inválido</value>
+    <value>CORREO ELECTRÓNICO INVÁLIDO</value>
   </data>
   <data name="MessageProfile_msgPhotoInvalidFormat" xml:space="preserve">
     <value>No es posible utilizar este archivo. El archivo tiene una extensión no admitida.</value>
   </data>
   <data name="MessageProfile_msgPhotoInvalidFormatTitle" xml:space="preserve">
-    <value>Extensión inválida</value>
+    <value>EXTENSIÓN INVÁLIDA</value>
   </data>
   <data name="Global_msgConnectionError" xml:space="preserve">
     <value>No es posible recuperar la información. Error de conexión. Intente en otro momento.</value>
@@ -1031,25 +1031,25 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>No es posible encontrar la información de este jugador. Intenta de nuevo en otro momento.</value>
   </data>
   <data name="Global_msgNotFoundTitle" xml:space="preserve">
-    <value>Jugador no encontrado</value>
+    <value>JUGADOR NO ENCONTRADO</value>
   </data>
   <data name="MessageProfile_msgProfileUpdated" xml:space="preserve">
     <value>El perfil fue actualizado correctamente</value>
   </data>
   <data name="MessageProfile_msgProfileUpdatedTitle" xml:space="preserve">
-    <value>Perfil actualizado</value>
+    <value>PERFIL ACTUALIZADO</value>
   </data>
   <data name="DeleteAccount_msgPasswordRequired" xml:space="preserve">
     <value>Se necesita tu contraseña actual</value>
   </data>
   <data name="MessageAccount_msgWrongCurrentPasswordTitle" xml:space="preserve">
-    <value>Contraseña incorrecta</value>
+    <value>CONTRASEÑA INCORRECTA</value>
   </data>
   <data name="MessageAccount_msgWrongCurrentPassword" xml:space="preserve">
     <value>La contraseña ingresada es incorrecta. Verifícala e intenta nuevamente.</value>
   </data>
   <data name="MessageAccount_msgAccountNotFoundTitle" xml:space="preserve">
-    <value>Cuenta no disponible</value>
+    <value>CUENTA NO DISPONIBLE</value>
   </data>
   <data name="MessageAccount_msgAccountNotFound" xml:space="preserve">
     <value>No fue posible encontrar una cuenta activa para realizar esta operación.</value>
@@ -1061,19 +1061,19 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>Tu cuenta se eliminó correctamente. Lamentamos que te vayas :(</value>
   </data>
   <data name="MessageAccount_msgDeleteSuccessTitle" xml:space="preserve">
-    <value>Cuenta Eliminada</value>
+    <value>CUENTA ELIMINADA</value>
   </data>
   <data name="MessageAccount_msgSamePassword" xml:space="preserve">
     <value>La nueva contraseña debe ser diferente de la contraseña actual.</value>
   </data>
   <data name="MessageAccount_msgSamePasswordTitle" xml:space="preserve">
-    <value>Contraseña no válida</value>
+    <value>CONTRASEÑA NO VÁLIDA</value>
   </data>
   <data name="EditProfile_btnChangePicture" xml:space="preserve">
-    <value>Cambiar foto de perfil</value>
+    <value>CAMBIAR FOTO DE PERFIL</value>
   </data>
   <data name="Global_btnBackToolTip" xml:space="preserve">
-    <value>Volver</value>
+    <value>VOLVER</value>
   </data>
   <data name="MessageLanguage_msgSaveFailed" xml:space="preserve">
     <value>No se pudo guardar el idioma. Inténtalo de nuevo o selecciona un idioma disponible.</value>
@@ -1118,16 +1118,16 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>SALIR</value>
   </data>
   <data name="Match_msgDrew" xml:space="preserve">
-    <value>{0} tomó del pozo</value>
+    <value>{0} TOMÓ DEL POZO</value>
   </data>
   <data name="Match_msgPassed" xml:space="preserve">
-    <value>{0} pasó el turno</value>
+    <value>{0} PASÓ EL TURNO</value>
   </data>
   <data name="Match_msgRoundAward" xml:space="preserve">
-    <value>{0} gana {1} puntos</value>
+    <value>{0} GANA {1} PUNTOS</value>
   </data>
   <data name="Match_msgRoundTied" xml:space="preserve">
-    <value>Ronda empatada. No se otorgan puntos.</value>
+    <value>RONDA EMPATADA. NO SE OTORGAN PUNTOS.</value>
   </data>
   <data name="Match_lblRoundSummary" xml:space="preserve">
     <value>PUNTUACIONES</value>
@@ -1142,19 +1142,19 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>GANADOR</value>
   </data>
   <data name="Match_lblPreviousRound" xml:space="preserve">
-    <value>Fichas reveladas al terminar la ronda anterior</value>
+    <value>FICHAS REVELADAS AL TERMINAR LA RONDA ANTERIOR</value>
   </data>
   <data name="Match_lblTurn" xml:space="preserve">
-    <value>Turno del jugador {0}</value>
+    <value>TURNO DEL JUGADOR {0}</value>
   </data>
   <data name="Match_lblOpener" xml:space="preserve">
-    <value>Empieza {0}</value>
+    <value>EMPIEZA {0}</value>
   </data>
   <data name="Match_lblEnd" xml:space="preserve">
-    <value>Extremo</value>
+    <value>EXTREMO</value>
   </data>
   <data name="Match_lblRevealed" xml:space="preserve">
-    <value>Jugador {0}: {1}</value>
+    <value>JUGADOR {0}: {1}</value>
   </data>
   <data name="Match_endLeft" xml:space="preserve">
     <value>Izquierda</value>
@@ -1166,10 +1166,10 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>Se perdió la conexión con el servidor.</value>
   </data>
   <data name="Match_msgReconnecting" xml:space="preserve">
-    <value>Reconectando…</value>
+    <value>RECONECTANDO…</value>
   </data>
   <data name="Match_lblScore" xml:space="preserve">
-    <value>Jugador {0}: {1} puntos · {2} fichas</value>
+    <value>JUGADOR {0}: {1} PUNTOS · {2} FICHAS</value>
   </data>
   <data name="Match_msgCancelled" xml:space="preserve">
     <value>Partida cancelada, sin ganador.</value>
@@ -1187,10 +1187,10 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>JUGAR</value>
   </data>
   <data name="Match_btnDraw" xml:space="preserve">
-    <value>Comer del pozo</value>
+    <value>COMER DEL POZO</value>
   </data>
   <data name="Match_lblRound" xml:space="preserve">
-    <value>Ronda {0} · Pozo: {1}</value>
+    <value>RONDA {0} · POZO: {1}</value>
   </data>
   <data name="Match_lblScoreMultiplier" xml:space="preserve">
     <value>×{0}</value>
@@ -1214,19 +1214,19 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>No se pudo completar la operación. Inténtalo de nuevo.</value>
   </data>
   <data name="EditProfile_btnRemovePicture" xml:space="preserve">
-    <value>Eliminar imagen</value>
+    <value>ELIMINAR IMAGEN</value>
   </data>
   <data name="MessageProfile_msgRemovePictureTitle" xml:space="preserve">
-    <value>Eliminar imagen de perfil</value>
+    <value>ELIMINAR IMAGEN DE PERFIL</value>
   </data>
   <data name="MessageProfile_msgRemovePicture" xml:space="preserve">
     <value>¿Quieres eliminar tu imagen de perfil? Este cambio se guardará de inmediato.</value>
   </data>
   <data name="Lobby_btnInviteByEmail" xml:space="preserve">
-    <value>Invitar por correo</value>
+    <value>INVITAR AMIGOS</value>
   </data>
   <data name="InviteByEmail_msgSending" xml:space="preserve">
-    <value>Enviando invitación…</value>
+    <value>ENVIANDO INVITACIÓN…</value>
   </data>
   <data name="InviteByEmail_msgSent" xml:space="preserve">
     <value>Invitación enviada.</value>
@@ -1247,7 +1247,7 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>Correo actualizado.</value>
   </data>
   <data name="MessageAccount_msgEmailUnchangedTitle" xml:space="preserve">
-    <value>El correo no cambió</value>
+    <value>EL CORREO NO CAMBIÓ</value>
   </data>
   <data name="MessageAccount_msgEmailUnchanged" xml:space="preserve">
     <value>Ingresa un correo distinto al actual.</value>
@@ -1280,70 +1280,70 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>Se perdió la conexión con el servidor y se cerró la sesión en este dispositivo.</value>
   </data>
   <data name="Friends_btnRefresh" xml:space="preserve">
-    <value>Actualizar</value>
+    <value>ACTUALIZAR</value>
   </data>
   <data name="Friends_lblLoading" xml:space="preserve">
-    <value>Cargando…</value>
+    <value>CARGANDO…</value>
   </data>
   <data name="Friends_lblSearching" xml:space="preserve">
-    <value>Buscando…</value>
+    <value>BUSCANDO…</value>
   </data>
   <data name="Friends_lblSearchUsername" xml:space="preserve">
-    <value>Nombre de usuario</value>
+    <value>NOMBRE DE USUARIO</value>
   </data>
   <data name="Friends_lblInvalidSearch" xml:space="preserve">
-    <value>Introduce un nombre de usuario válido para buscar.</value>
+    <value>INTRODUCE UN NOMBRE DE USUARIO VÁLIDO PARA BUSCAR.</value>
   </data>
   <data name="Friends_lblSearchFailure" xml:space="preserve">
-    <value>No se pudo completar la búsqueda de jugadores.</value>
+    <value>NO SE PUDO COMPLETAR LA BÚSQUEDA DE JUGADORES.</value>
   </data>
   <data name="Friends_lblUpdatesUnavailable" xml:space="preserve">
-    <value>Las actualizaciones automáticas están interrumpidas. Puedes actualizar la lista.</value>
+    <value>LAS ACTUALIZACIONES AUTOMÁTICAS ESTÁN INTERRUMPIDAS. PUEDES ACTUALIZAR LA LISTA.</value>
   </data>
   <data name="Friends_lblRelationshipNone" xml:space="preserve">
-    <value>Sin relación</value>
+    <value>SIN RELACIÓN</value>
   </data>
   <data name="Friends_lblRelationshipFriends" xml:space="preserve">
-    <value>Amigos</value>
+    <value>AMIGOS</value>
   </data>
   <data name="Friends_lblRelationshipOutgoing" xml:space="preserve">
-    <value>Solicitud enviada</value>
+    <value>SOLICITUD ENVIADA</value>
   </data>
   <data name="Friends_lblRelationshipIncoming" xml:space="preserve">
-    <value>Solicitud recibida</value>
+    <value>SOLICITUD RECIBIDA</value>
   </data>
   <data name="MessageFriends_msgConfirmRejectionTitle" xml:space="preserve">
-    <value>Rechazar solicitud de amistad</value>
+    <value>RECHAZAR SOLICITUD DE AMISTAD</value>
   </data>
   <data name="MessageFriends_msgConfirmRejection" xml:space="preserve">
     <value>¿Quieres rechazar la solicitud de amistad de {0}?</value>
   </data>
   <data name="MessageFriends_msgExistingFriendshipTitle" xml:space="preserve">
-    <value>Amistad existente</value>
+    <value>AMISTAD EXISTENTE</value>
   </data>
   <data name="MessageFriends_msgExistingFriendship" xml:space="preserve">
     <value>Ya eres amigo de este jugador.</value>
   </data>
   <data name="MessageFriends_msgEitherFriendLimitTitle" xml:space="preserve">
-    <value>Límite de amigos</value>
+    <value>LÍMITE DE AMIGOS</value>
   </data>
   <data name="MessageFriends_msgEitherFriendLimit" xml:space="preserve">
     <value>Uno de los jugadores alcanzó el máximo de 99 amigos.</value>
   </data>
   <data name="MessageFriends_msgOutgoingLimitTitle" xml:space="preserve">
-    <value>Límite de solicitudes</value>
+    <value>LÍMITE DE SOLICITUDES</value>
   </data>
   <data name="MessageFriends_msgOutgoingLimit" xml:space="preserve">
     <value>Ya tienes 99 solicitudes enviadas pendientes. Cancela una para enviar otra.</value>
   </data>
   <data name="MessageFriends_msgRequestUnavailableTitle" xml:space="preserve">
-    <value>Solicitud no disponible</value>
+    <value>SOLICITUD NO DISPONIBLE</value>
   </data>
   <data name="MessageFriends_msgRequestUnavailable" xml:space="preserve">
     <value>La solicitud ya no está disponible para esta acción.</value>
   </data>
   <data name="MessageFriends_msgFriendshipUnavailableTitle" xml:space="preserve">
-    <value>Amistad no disponible</value>
+    <value>AMISTAD NO DISPONIBLE</value>
   </data>
   <data name="MessageFriends_msgFriendshipUnavailable" xml:space="preserve">
     <value>La amistad ya no está disponible para esta acción.</value>
@@ -1352,13 +1352,13 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>No se pudo confirmar el resultado. Consulta la lista actualizada antes de repetir la acción.</value>
   </data>
   <data name="MessageFriends_msgRequestSentTitle" xml:space="preserve">
-    <value>Solicitud enviada</value>
+    <value>SOLICITUD ENVIADA</value>
   </data>
   <data name="MessageFriends_msgRequestSent" xml:space="preserve">
     <value>Se envió la solicitud de amistad.</value>
   </data>
   <data name="MessageFriends_msgRequestRejectedTitle" xml:space="preserve">
-    <value>Solicitud rechazada</value>
+    <value>SOLICITUD RECHAZADA</value>
   </data>
   <data name="MessageFriends_msgRequestRejected" xml:space="preserve">
     <value>Se rechazó la solicitud de amistad.</value>
@@ -1376,10 +1376,10 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>Tu cuenta fue bloqueada de forma permanente por acumular cinco expulsiones.</value>
   </data>
   <data name="Match_btnContinue" xml:space="preserve">
-    <value>Continuar</value>
+    <value>CONTINUAR</value>
   </data>
   <data name="Match_msgSaving" xml:space="preserve">
-    <value>Guardando resultado…</value>
+    <value>GUARDANDO RESULTADO…</value>
   </data>
   <data name="Match_msgSaveFailed" xml:space="preserve">
     <value>La partida terminó, pero un problema del servidor impidió guardar el resultado.</value>
@@ -1403,7 +1403,7 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>No se pudo consultar el historial por un problema del servidor.</value>
   </data>
   <data name="History_btnRetry" xml:space="preserve">
-    <value>Reintentar</value>
+    <value>REINTENTAR</value>
   </data>
   <data name="Chat_msgGuestRestricted" xml:space="preserve">
     <value>Inicia sesión con una cuenta registrada para usar el chat.</value>
@@ -1431,5 +1431,38 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   </data>
   <data name="Profile_msgPictureUnavailable" xml:space="preserve">
     <value>No se pudo cargar la foto de perfil.</value>
+  </data>
+  <data name="Global_btnConfirm" xml:space="preserve">
+    <value>CONFIRMAR</value>
+  </data>
+  <data name="Rankings_lblTopTen" xml:space="preserve">
+    <value>TOP 10</value>
+  </data>
+  <data name="Global_msgStartup" xml:space="preserve">
+    <value>No se pudo iniciar la aplicación. Se cerrará.</value>
+  </data>
+  <data name="Profile_lblImageFiles" xml:space="preserve">
+    <value>Archivos de imagen</value>
+  </data>
+  <data name="History_lblGuest" xml:space="preserve">
+    <value>GUEST</value>
+  </data>
+  <data name="Language_lblSpanish" xml:space="preserve">
+    <value>ESPAÑOL</value>
+  </data>
+  <data name="Language_lblEnglish" xml:space="preserve">
+    <value>ENGLISH</value>
+  </data>
+  <data name="Language_lblPortuguese" xml:space="preserve">
+    <value>PORTUGUÊS</value>
+  </data>
+  <data name="Friends_btnViewProfile" xml:space="preserve">
+    <value>VER PERFIL</value>
+  </data>
+  <data name="Global_lblApplication" xml:space="preserve">
+    <value>DOMINO ALL FIVES</value>
+  </data>
+  <data name="MessageAccount_msgEmailRequired" xml:space="preserve">
+    <value>El correo electrónico no puede estar vacío.</value>
   </data>
 </root>

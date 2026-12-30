@@ -1,4 +1,5 @@
 using System;
+using DominoAllFives.Client.WPF.Localization;
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
@@ -25,7 +26,7 @@ namespace DominoAllFives.Client.WPF.Services
         {
             OpenFileDialog fileDialog = new OpenFileDialog
             {
-                Filter = "Image files (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
+                Filter = LanguageManager.Instance["Profile_lblImageFiles"] + " (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
                 Multiselect = false
             };
             bool? result = fileDialog.ShowDialog();

@@ -40,6 +40,78 @@ namespace DominoAllFives.Client.Tests
         }
 
         [Test]
+        public void StartGuest_ExistingAccount_ReplacesAccountIdentityAndLanguage()
+        {
+            // Arrange
+            PlayerSession session = new PlayerSession();
+            session.Start(12, "Player", "pt-BR", "account-key");
+            Guid guestId = Guid.NewGuid();
+
+            // Act
+            session.StartGuest(guestId, "GUEST_7", "guest-key", -7);
+
+            // Assert
+            Assert.That((session.PlayerId, session.PreferredLanguageId, session.GuestId,
+                session.ParticipationId, session.Username, session.SessionKey),
+                Is.EqualTo(((int?)null, (string)null, (Guid?)guestId, (int?)-7, "GUEST_7", "guest-key")));
+        }
+
+        [Test]
+        public void Start_ExistingGuest_ReplacesTemporaryIdentityWithAccount()
+        {
+            // Arrange
+            PlayerSession session = new PlayerSession();
+            session.StartGuest(Guid.NewGuid(), "GUEST_7", "guest-key", -7);
+
+            // Act
+            session.Start(12, "Player", "pt-BR", "account-key");
+
+            // Assert
+            Assert.That((session.GuestId, session.PlayerId, session.ParticipationId,
+                session.Username, session.PreferredLanguageId, session.SessionKey),
+                Is.EqualTo(((Guid?)null, (int?)12, (int?)12, "Player", "pt-BR", "account-key")));
+        }
+
+        [TestCase(null, "guest-key", "username")]
+        [TestCase("", "guest-key", "username")]
+        [TestCase(" ", "guest-key", "username")]
+        [TestCase("GUEST_7", null, "sessionKey")]
+        [TestCase("GUEST_7", "", "sessionKey")]
+        [TestCase("GUEST_7", " ", "sessionKey")]
+        public void StartGuest_InvalidCredentials_PreservesAccount(
+            string username, string sessionKey, string parameter)
+        {
+            // Arrange
+            PlayerSession session = new PlayerSession();
+            session.Start(12, "Player", "pt-BR", "account-key");
+            Guid guestId = Guid.NewGuid();
+
+            // Act
+            TestDelegate start = () => session.StartGuest(guestId, username, sessionKey, -7);
+
+            // Assert
+            Assert.That(start, Throws.TypeOf<ArgumentException>()
+                .With.Property("ParamName").EqualTo(parameter));
+            Assert.That((session.GuestId, session.PlayerId, session.ParticipationId,
+                session.Username, session.PreferredLanguageId, session.SessionKey),
+                Is.EqualTo(((Guid?)null, (int?)12, (int?)12, "Player", "pt-BR", "account-key")));
+        }
+
+        [Test]
+        public void StartGuest_EmptyGuestId_RejectsIdentity()
+        {
+            // Arrange
+            PlayerSession session = new PlayerSession();
+
+            // Act
+            TestDelegate start = () => session.StartGuest(Guid.Empty, "GUEST_7", "guest-key", -7);
+
+            // Assert
+            Assert.That(start, Throws.TypeOf<ArgumentException>()
+                .With.Property("ParamName").EqualTo("guestId"));
+        }
+
+        [Test]
         public void Clear_GuestSession_RemovesTemporaryIdentity()
         {
             // Arrange

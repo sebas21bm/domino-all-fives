@@ -7,7 +7,6 @@ using System.Data.SqlClient;
 using System.IO;
 using System.ServiceModel;
 using System.Threading;
-using System.Threading.Tasks;
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -257,51 +256,37 @@ namespace DominoAllFives.Server
 
     public partial class DominoService : IAccountService
     {
-        private const int RecoveryResponseSeconds = 120;
         private const int MaxRecoveryWorkers = 8;
         private static readonly SemaphoreSlim recoveryWorkers = new SemaphoreSlim(MaxRecoveryWorkers);
 
         /// <inheritdoc/>
         public int RequestPasswordRecovery(string email, Guid verificationContext)
         {
-            if (recoveryWorkers.Wait(0))
+            if (!recoveryWorkers.Wait(0))
             {
-                Task.Run(() => ProcessPasswordRecovery(email, verificationContext));
+                _logger.LogWarning("Recovery email skipped: all recovery workers are busy.");
+                throw new FaultException<RegistrationIssue>(RegistrationIssue.VerificationUnavailable);
             }
 
-            return RecoveryResponseSeconds;
-        }
-
-        private void ProcessPasswordRecovery(string email, Guid verificationContext)
-        {
             try
             {
-                CreateAccountController().SendRecoveryCode(email, verificationContext);
-            }
-            catch (RegistrationRuleException ex)
-            {
-                _logger.LogDebug("Recovery email was not issued. Issue: {RegistrationIssue}.", ex.Issue);
-            }
-            catch (SqlException ex)
-            {
-                LogAccountPersistenceFailure(ex);
-            }
-            catch (EntityException ex)
-            {
-                LogAccountPersistenceFailure(ex);
-            }
-            catch (DbUpdateException ex)
-            {
-                LogAccountPersistenceFailure(ex);
-            }
-            catch (DbEntityValidationException ex)
-            {
-                LogAccountPersistenceFailure(ex);
+                return ExecuteAccountVerification(() =>
+                    CreateAccountController().SendRecoveryCode(email, verificationContext));
             }
             finally
             {
                 recoveryWorkers.Release();
             }
+        }
+
+        /// <inheritdoc/>
+        public void VerifyRecoveryCode(string email, Guid verificationContext, string code)
+        {
+            ExecuteAccountVerification(() =>
+            {
+                CreateAccountController().VerifyRecoveryCode(email, verificationContext, code);
+                return true;
+            });
         }
 
         /// <inheritdoc/>

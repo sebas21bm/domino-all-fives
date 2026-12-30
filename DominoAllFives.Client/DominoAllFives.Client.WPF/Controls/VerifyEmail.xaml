@@ -18,81 +18,93 @@
             VerticalAlignment="Center">
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
-            <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_lblTitle]}" 
-                       Style="{StaticResource PageTitleText}" 
-                       HorizontalAlignment="Center" 
-                       Margin="0,0,0,15"/>
-
-            <TextBlock Text="{Binding Email}"
-                       Style="{StaticResource FieldLabelText}"
-                       TextWrapping="Wrap"
-                       HorizontalAlignment="Center"
-                       Margin="0,0,0,25"/>
-
-            <StackPanel Visibility="{Binding IsEmailChange, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
-                <TextBlock Style="{StaticResource FieldLabelText}"
+            <StackPanel Visibility="{Binding ShowCurrentPassword, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                <TextBlock Margin="0,0,0,12" Style="{StaticResource FieldLabelText}"
                            Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[DeleteAccount_lblCurrentPassword]}"/>
                 <PasswordBox x:Name="pwdCurrentPassword" Style="{StaticResource CreamPasswordBox}" Height="42"/>
+                <Button Style="{StaticResource PrimaryButton}" Height="54" Margin="0,25,0,0"
+                        Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[RecoverAccount_btnSendVerificationCode]}"
+                        Command="{Binding ResendCodeCommand}" CommandParameter="{Binding ElementName=pwdCurrentPassword}"/>
             </StackPanel>
 
-            <TextBlock Visibility="{Binding IsRecovery, Converter={StaticResource BoolToVis}}"
-                       Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[MessageAccount_msgRecoveryAcknowledged]}"
-                       Style="{StaticResource FieldLabelText}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <StackPanel Visibility="{Binding ShowCode, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_lblTitle]}"
+                           Style="{StaticResource PageTitleText}"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,15"/>
 
-            <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_lblCode]}" 
-                       Style="{StaticResource FieldLabelText}" 
-                       HorizontalAlignment="Center" 
-                       Margin="0,0,0,15"/>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
-                <TextBox x:Name="txtDigit1" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
-                         Text="{Binding Digits[0], UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBox x:Name="txtDigit2" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
-                         Text="{Binding Digits[1], UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBox x:Name="txtDigit3" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
-                         Text="{Binding Digits[2], UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBox x:Name="txtDigit4" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
-                         Text="{Binding Digits[3], UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBox x:Name="txtDigit5" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
-                         Text="{Binding Digits[4], UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBox x:Name="txtDigit6" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
-                         Text="{Binding Digits[5], UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_lblCode]}"
+                           Style="{StaticResource FieldLabelText}"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,15"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                    <TextBox x:Name="txtDigit1" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                             Text="{Binding Digits[0], UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox x:Name="txtDigit2" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                             Text="{Binding Digits[1], UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox x:Name="txtDigit3" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                             Text="{Binding Digits[2], UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox x:Name="txtDigit4" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                             Text="{Binding Digits[3], UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox x:Name="txtDigit5" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                             Text="{Binding Digits[4], UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox x:Name="txtDigit6" Style="{StaticResource CreamTextBox}" Width="55" Height="55" FontSize="18" HorizontalContentAlignment="Center" MaxLength="1" Margin="5,0"
+                             Text="{Binding Digits[5], UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <Button x:Name="btnResendCode"
+                        Style="{StaticResource IconButton}"
+                        Command="{Binding ResendCodeCommand}"
+                        CommandParameter="{Binding ElementName=pwdCurrentPassword}"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,35">
+                    <TextBlock Style="{StaticResource TextGray}" FontSize="12">
+                        <Run Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_btnResend], Mode=OneWay}"/>
+                        <Run Text="{Binding RemainingWait, Mode=OneWay}"/>
+                    </TextBlock>
+                </Button>
+
+                <Button x:Name="btnVerifyCode"
+                        Style="{StaticResource PrimaryButton}"
+                        Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_btnVerify]}"
+                        Height="54"
+                        Margin="0,0,0,15"
+                        Command="{Binding VerifyCodeCommand}">
+                    <Button.CommandParameter>
+                        <MultiBinding Converter="{StaticResource PasswordBoxesConverter}">
+                            <Binding ElementName="pwdCurrentPassword"/>
+                            <Binding ElementName="pwdNewPassword"/>
+                            <Binding ElementName="pwdConfirmPassword"/>
+                        </MultiBinding>
+                    </Button.CommandParameter>
+                </Button>
             </StackPanel>
 
-            <Button x:Name="btnResendCode"
-                    Style="{StaticResource IconButton}"
-                    Command="{Binding ResendCodeCommand}"
-                    CommandParameter="{Binding ElementName=pwdCurrentPassword}"
-                    HorizontalAlignment="Center"
-                    Margin="0,0,0,35">
-                <TextBlock Style="{StaticResource TextGray}" FontSize="12">
-                    <Run Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_btnResend], Mode=OneWay}"/>
-                    <Run Text="{Binding RemainingWait, Mode=OneWay}"/>
-                </TextBlock>
-            </Button>
+            <StackPanel Visibility="{Binding ShowNewPassword, Converter={StaticResource BoolToVis}}">
+                <StackPanel Margin="0,0,0,12">
+                    <TextBlock Margin="0,12,0,8" Style="{StaticResource FieldLabelText}"
+                               Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[ChangePassword_lblNewPassword]}"/>
+                    <PasswordBox x:Name="pwdNewPassword" Style="{StaticResource CreamPasswordBox}" Height="42"/>
+                    <TextBlock Margin="0,12,0,8" Style="{StaticResource FieldLabelText}"
+                               Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblConfirmPassword]}"/>
+                    <PasswordBox x:Name="pwdConfirmPassword" Style="{StaticResource CreamPasswordBox}" Height="42"/>
+                </StackPanel>
 
-            <StackPanel Visibility="{Binding IsRecovery, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
-                <TextBlock Style="{StaticResource FieldLabelText}"
-                           Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[ChangePassword_lblNewPassword]}"/>
-                <PasswordBox x:Name="pwdNewPassword" Style="{StaticResource CreamPasswordBox}" Height="42"/>
-                <TextBlock Style="{StaticResource FieldLabelText}"
-                           Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblConfirmPassword]}"/>
-                <PasswordBox x:Name="pwdConfirmPassword" Style="{StaticResource CreamPasswordBox}" Height="42"/>
+                <Button
+                        Style="{StaticResource PrimaryButton}"
+                        Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[ChangePassword_btnChangePassword]}"
+                        Height="54"
+                        Margin="0,0,0,15"
+                        Command="{Binding VerifyCodeCommand}">
+                    <Button.CommandParameter>
+                        <MultiBinding Converter="{StaticResource PasswordBoxesConverter}">
+                            <Binding ElementName="pwdCurrentPassword"/>
+                            <Binding ElementName="pwdNewPassword"/>
+                            <Binding ElementName="pwdConfirmPassword"/>
+                        </MultiBinding>
+                    </Button.CommandParameter>
+                </Button>
             </StackPanel>
-
-            <Button x:Name="btnVerifyCode"
-                    Style="{StaticResource PrimaryButton}"
-                    Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[VerifyEmail_btnVerify]}"
-                    Height="54"
-                    Margin="0,0,0,15"
-                    Command="{Binding VerifyCodeCommand}">
-                <Button.CommandParameter>
-                    <MultiBinding Converter="{StaticResource PasswordBoxesConverter}">
-                        <Binding ElementName="pwdCurrentPassword"/>
-                        <Binding ElementName="pwdNewPassword"/>
-                        <Binding ElementName="pwdConfirmPassword"/>
-                    </MultiBinding>
-                </Button.CommandParameter>
-            </Button>
 
             <Button x:Name="btnCancel"
                     Style="{StaticResource OutlineButton}"

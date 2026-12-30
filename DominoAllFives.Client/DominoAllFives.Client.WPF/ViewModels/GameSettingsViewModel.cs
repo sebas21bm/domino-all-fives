@@ -469,8 +469,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (string.IsNullOrWhiteSpace(NewEmail))
             {
-                _dialogService.ShowDialog(RegistrationFailureDialogs.ForIssue(
-                    DominoAllFivesService.RegistrationIssue.InvalidEmail));
+                _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,
+                    "MessageAccount_msgInvalidEmailTitle", "MessageAccount_msgEmailRequired"));
                 return;
             }
 

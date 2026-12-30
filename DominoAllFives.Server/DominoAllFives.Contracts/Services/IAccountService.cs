@@ -8,9 +8,17 @@ namespace DominoAllFives.Contracts.Services
     [ServiceContract(Namespace = "urn:domino-all-fives:services")]
     public interface IAccountService
     {
-        /// <summary>Acknowledges the recovery request without disclosing account eligibility.</summary>
+        /// <summary>Returns the resend delay after activating a recovery code.</summary>
         [OperationContract]
+        [FaultContract(typeof(RegistrationIssue))]
+        [FaultContract(typeof(AccountIssue))]
         int RequestPasswordRecovery(string email, Guid verificationContext);
+
+        /// <summary>Checks a recovery code without consuming it.</summary>
+        [OperationContract]
+        [FaultContract(typeof(RegistrationIssue))]
+        [FaultContract(typeof(AccountIssue))]
+        void VerifyRecoveryCode(string email, Guid verificationContext, string code);
 
         /// <summary>Verifies the code and replaces the password for the eligible account.</summary>
         [OperationContract]

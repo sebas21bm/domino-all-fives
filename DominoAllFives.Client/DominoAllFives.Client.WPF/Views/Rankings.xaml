@@ -7,7 +7,7 @@
       xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="Rankings"
+      Title="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Rankings_lblTitle]}"
       UseLayoutRounding="True"
       SnapsToDevicePixels="True">
 
@@ -54,6 +54,9 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="55,25,85,0">
+                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Rankings_lblTopTen]}"
+                                   Style="{StaticResource PageTitleText}"/>
                         <TextBlock x:Name="txbRankingTitle"
                                    HorizontalAlignment="Left"
                                    VerticalAlignment="Center"

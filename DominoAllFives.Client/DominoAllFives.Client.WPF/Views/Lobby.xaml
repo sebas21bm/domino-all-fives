@@ -9,7 +9,7 @@
       xmlns:vm="clr-namespace:DominoAllFives.Client.WPF.ViewModels"
       mc:Ignorable="d" 
       d:DesignHeight="900" d:DesignWidth="1600"
-      Title="Lobby"
+      Title="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Lobby_lblTitle]}"
       UseLayoutRounding="True"
       SnapsToDevicePixels="True">
 
@@ -76,7 +76,7 @@
 
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="50,0" HorizontalAlignment="Center" ToolTip="Haz clic derecho para ver opciones">
+                                <StackPanel Margin="50,0" HorizontalAlignment="Center">
 
                                     <Grid x:Name="gridPlayerItem" Background="Transparent">
 
