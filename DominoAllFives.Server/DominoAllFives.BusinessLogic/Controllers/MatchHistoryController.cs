@@ -39,13 +39,13 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
         }
 
-        public static MatchHistory GetHistory(int playerId)
+        public static MatchHistory GetHistory(int playerId, int beforeMatchId)
         {
             using (Models.DominoAllFivesEntities context = new Models.DominoAllFivesEntities())
             {
                 MatchHistoryRepository repository = new MatchHistoryRepository(context);
                 MatchHistory history = new MatchHistory();
-                foreach (Models.MatchHistory game in repository.GetCompleted(playerId))
+                foreach (Models.MatchHistory game in repository.GetCompleted(playerId, beforeMatchId))
                 {
                     history.Matches.Add(CreateRecord(game));
                 }

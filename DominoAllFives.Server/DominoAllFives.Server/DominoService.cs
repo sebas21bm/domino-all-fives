@@ -110,12 +110,12 @@ namespace DominoAllFives.Server
     public partial class DominoService : IMatchHistoryService
     {
         /// <inheritdoc/>
-        public MatchHistory GetMatchHistory(string sessionKey)
+        public MatchHistory GetMatchHistory(string sessionKey, int beforeMatchId)
         {
             int playerId = GetSessionPlayerId(sessionKey);
             try
             {
-                return MatchHistoryController.GetHistory(playerId);
+                return MatchHistoryController.GetHistory(playerId, beforeMatchId);
             }
             catch (Exception ex) when (MatchHistoryController.IsPersistenceFailure(ex))
             {

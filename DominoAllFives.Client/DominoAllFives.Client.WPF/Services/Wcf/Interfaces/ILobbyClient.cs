@@ -28,6 +28,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
         void JoinLobby(string lobbyCode);
         void SendLobbyInvitation(string recipientEmail);
         Lobby GetLobby(string lobbyCode);
+        bool RenewLobby(Lobby lobby, bool reconnect);
         void LeaveLobby();
         void KickPlayer(int lobbyId, int targetPlayerId);
         void StartMatch();

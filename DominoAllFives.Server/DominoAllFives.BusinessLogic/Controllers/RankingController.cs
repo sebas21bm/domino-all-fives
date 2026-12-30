@@ -46,7 +46,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 
                 foreach (PlayerStats playerStats in topPlayerStats)
                 {
-                    byte[] pictureData = _profilePictureStorage.GetProfilePictureData(
+                    byte[] pictureData = _profilePictureStorage.GetProfileThumbnail(
                         playerStats.Player.ProfilePicture);
 
                     ProfilePicture picture = ProfilePicture.FromStoredContent(pictureData);

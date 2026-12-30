@@ -1278,7 +1278,7 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
     <value>Você saiu neste dispositivo. Não foi possível confirmar o encerramento da sessão no servidor.</value>
   </data>
   <data name="MessageAuthentication_msgHeartbeatLost" xml:space="preserve">
-    <value>A conexão com o servidor foi perdida e a sessão foi encerrada neste dispositivo.</value>
+    <value>Sua sessão terminou porque a conexão com o servidor foi perdida. Entre novamente.</value>
   </data>
   <data name="Friends_btnRefresh" xml:space="preserve">
     <value>ATUALIZAR</value>
@@ -1466,4 +1466,10 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   <data name="MessageAccount_msgEmailRequired" xml:space="preserve">
     <value>O e-mail não pode estar vazio.</value>
   </data>
+  <data name="Lobby_lblDisconnected" xml:space="preserve"><value>DESCONECTADO</value></data>
+  <data name="Lobby_msgReservationLost" xml:space="preserve"><value>Não foi possível recuperar seu lugar na sala. Você voltou ao menu principal.</value></data>
+  <data name="Lobby_msgSessionLost" xml:space="preserve"><value>Sua sessão terminou porque a conexão com o servidor foi perdida. Entre novamente.</value></data>
+  <data name="Lobby_msgReconnecting" xml:space="preserve"><value>Reconectando à sala…</value></data>
+  <data name="Lobby_msgWaitingForPlayer" xml:space="preserve"><value>Aguardando a reconexão dos jogadores.</value></data>
+  <data name="History_btnMore" xml:space="preserve"><value>VER MAIS</value></data>
 </root>

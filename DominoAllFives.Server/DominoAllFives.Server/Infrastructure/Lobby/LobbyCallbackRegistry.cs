@@ -31,7 +31,7 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
                         return true;
                     }
                 }
-                else if (SessionManager.IsActive(current.SessionKey))
+                else if (current.SessionKey != registration.SessionKey && SessionManager.IsActive(current.SessionKey))
                 {
                     return false;
                 }
@@ -86,8 +86,11 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
         {
             ICollection<KeyValuePair<int, SessionCallbackRegistration<ILobbyCallback>>> entries =
                 _callbacks;
-            entries.Remove(new KeyValuePair<int, SessionCallbackRegistration<ILobbyCallback>>(
-                playerId, registration));
+            if (entries.Remove(new KeyValuePair<int, SessionCallbackRegistration<ILobbyCallback>>(
+                playerId, registration)))
+            {
+                LobbyManager.Instance.MarkDisconnected(playerId, registration.SessionKey, DateTime.UtcNow);
+            }
         }
     }
 }

@@ -269,6 +269,48 @@ namespace DominoAllFives.Client.Tests
             }
         }
 
+        [Test]
+        public void VerifyConnection_MissingCancellationCallback_ReplacesRoundSummary()
+        {
+            // Arrange
+            var client = new MatchWorkerClient();
+            MatchViewModel model = CreateModel(client);
+            try
+            {
+                InitializeModel(model);
+                MatchView round = MatchWorkerClient.CreateView(2);
+                round.LastRound = new RoundResult
+                {
+                    Version = 2, RoundNumber = 1, ClosedBoard = client.View.Board,
+                    Scores = new List<PlayerScore>(), RevealedHands = new List<PlayerHand>()
+                };
+                client.Emit(round, MatchWorkerClient.CreateHand(2));
+                WaitUntil(() => WpfTestHost.Invoke(() => model.IsRoundSummaryVisible));
+
+                // Act
+                MatchView cancelled = MatchWorkerClient.CreateView(3);
+                cancelled.Phase = MatchStatus.Cancelled;
+                cancelled.CurrentPlayerId = null;
+                cancelled.Result = new MatchResult
+                {
+                    Phase = cancelled.Phase, Version = 3, Scores = cancelled.Scores,
+                    WinnerIds = new List<int>()
+                };
+                client.View = cancelled;
+                client.Hand = MatchWorkerClient.CreateHand(3);
+
+                // Assert
+                Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() => model.IsMatchCancelled),
+                    TimeSpan.FromSeconds(9)), Is.True);
+                Assert.That(WpfTestHost.Invoke(() => model.IsRoundSummaryVisible), Is.False);
+                Assert.That(client.PlayCalls, Is.Zero);
+            }
+            finally
+            {
+                DisposeModel(model, client);
+            }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void Reconnect_DuringRoundSummary_DoesNotReplayTheSameClosure(bool manual)

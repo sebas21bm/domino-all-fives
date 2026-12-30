@@ -7,11 +7,11 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     public sealed class MatchHistoryClient : IMatchHistoryClient
     {
         /// <inheritdoc/>
-        public MatchHistory GetMatchHistory(string sessionKey)
+        public MatchHistory GetMatchHistory(string sessionKey, int beforeMatchId)
         {
             return WcfInvoker.Invoke<MatchHistoryServiceClient, MatchHistory>(
                 () => new MatchHistoryServiceClient("MatchHistoryEndpoint"),
-                proxy => proxy.GetMatchHistory(sessionKey));
+                proxy => proxy.GetMatchHistory(sessionKey, beforeMatchId));
         }
     }
 }

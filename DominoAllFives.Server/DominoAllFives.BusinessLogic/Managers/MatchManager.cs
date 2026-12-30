@@ -59,6 +59,15 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
+        public bool AcceptsSession(int matchId, int playerId, string sessionKey)
+        {
+            lock (_syncRoot)
+            {
+                return _matches.TryGetValue(matchId, out ActiveMatch active)
+                    && active.AcceptsSession(playerId, sessionKey);
+            }
+        }
+
         public void SetConnected(int matchId, int playerId, bool connected)
         {
             lock (_syncRoot)
@@ -76,13 +85,15 @@ namespace DominoAllFives.BusinessLogic.Managers
             lock (_syncRoot)
             {
                 long now = Stopwatch.GetTimestamp();
-                foreach (ActiveMatch active in _matches.Values)
+                foreach (ActiveMatch active in _matches.Values.ToArray())
                 {
-                    if (active.History == null || active.FinishedAt.HasValue)
+                    if (HasExpired(active))
                     {
+                        _matches.Remove(active.Match.MatchId);
                         continue;
                     }
-                    int? expired = active.GetExpiredPlayer(now);
+
+                    int? expired = ExpiredParticipant(active, now);
                     if (expired.HasValue)
                     {
                         updates.Add(LeaveMatch(active.Match.MatchId, expired.Value));
@@ -119,6 +130,11 @@ namespace DominoAllFives.BusinessLogic.Managers
             lock (_syncRoot)
             {
                 ActiveMatch activeMatch = GetActiveMatch(matchId);
+                if (ExpiredParticipant(activeMatch, Stopwatch.GetTimestamp()) is int expired)
+                {
+                    return LeaveMatch(matchId, expired);
+                }
+
                 Match match = activeMatch.Match;
                 match.GetPlayer(playerId);
                 RoundSummary previousRound = match.LastRound;
@@ -141,6 +157,11 @@ namespace DominoAllFives.BusinessLogic.Managers
             lock (_syncRoot)
             {
                 ActiveMatch activeMatch = GetActiveMatch(matchId);
+                if (ExpiredParticipant(activeMatch, Stopwatch.GetTimestamp()) is int expired)
+                {
+                    return LeaveMatch(matchId, expired);
+                }
+
                 Match match = activeMatch.Match;
                 match.GetPlayer(playerId);
                 RoundSummary previousRound = match.LastRound;
@@ -159,6 +180,11 @@ namespace DominoAllFives.BusinessLogic.Managers
             lock (_syncRoot)
             {
                 ActiveMatch activeMatch = GetActiveMatch(matchId);
+                if (ExpiredParticipant(activeMatch, Stopwatch.GetTimestamp()) is int expired)
+                {
+                    return LeaveMatch(matchId, expired);
+                }
+
                 Match match = activeMatch.Match;
                 match.GetPlayer(playerId);
                 RoundSummary previousRound = match.LastRound;
@@ -313,6 +339,13 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
 
             return active;
+        }
+
+        // The same deadline applies to moves received between timer checks.
+        private static int? ExpiredParticipant(ActiveMatch active, long now)
+        {
+            return active.TracksConnections && !active.FinishedAt.HasValue
+                ? active.GetExpiredPlayer(now) : null;
         }
 
         private static bool HasExpired(ActiveMatch active)

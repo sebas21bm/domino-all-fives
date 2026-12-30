@@ -8,6 +8,7 @@ namespace DominoAllFives.Client.WPF.Models
         public int PlayerId { get; }
         public string Username { get; }
         public ImageSource AvatarImage { get; }
+        public bool IsDisconnected { get; }
         public bool IsHost { get; }
         public bool IsCurrentPlayer { get; }
 
@@ -36,6 +37,7 @@ namespace DominoAllFives.Client.WPF.Models
 
             PlayerId = playerId;
             Username = username;
+            IsDisconnected = player.Presence == LobbyService.PlayerPresence.Offline;
             AvatarImage = avatarImage ?? throw new ArgumentNullException(nameof(avatarImage));
             IsHost = playerId == hostPlayerId;
             IsCurrentPlayer = playerId == currentPlayerId;

@@ -6,6 +6,6 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
     public interface IMatchHistoryClient
     {
         /// <summary>Returns the history associated with the supplied session.</summary>
-        MatchHistory GetMatchHistory(string sessionKey);
+        MatchHistory GetMatchHistory(string sessionKey, int beforeMatchId);
     }
 }

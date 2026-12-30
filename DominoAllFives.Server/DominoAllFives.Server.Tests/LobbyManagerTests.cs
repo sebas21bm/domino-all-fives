@@ -5,6 +5,8 @@ using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
+using DominoAllFives.Server.Infrastructure;
+using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 
 namespace DominoAllFives.Server.Tests
@@ -322,6 +324,67 @@ namespace DominoAllFives.Server.Tests
             // Assert
             Assert.That(join, Throws.TypeOf<LobbyRuleException>()
                 .With.Property("Issue").EqualTo(LobbyIssue.PlayerExpelled));
+        }
+
+        [TestCase(1, LobbyState.Closed)]
+        [TestCase(2, LobbyState.Waiting)]
+        public void CheckConnections_DeadlineReached_ReleasesSeat(int id, LobbyState state)
+        {
+            // Arrange
+            var manager = new LobbyManager();
+            Lobby lobby = CreateLobbyWithTwoPlayers(new LobbyController(manager));
+            DateTime now = DateTime.UtcNow;
+            manager.TrackConnection(id, lobby.LobbyId, "session", now);
+            manager.MarkDisconnected(id, "session", now);
+            manager.CheckConnections(now.AddSeconds(1));
+
+            // Act
+            var changes = manager.CheckConnections(now.AddSeconds(45));
+
+            // Assert
+            Assert.That(changes.Count, Is.EqualTo(1));
+            Assert.That(changes[0].State, Is.EqualTo(state));
+            Assert.That(manager.RenewConnection(id, lobby.LobbyId, "session", now.AddSeconds(45), out _), Is.False);
+        }
+
+        [Test]
+        public void RenewConnection_BeforeDeadline_RequiresOriginalSession()
+        {
+            // Arrange
+            var manager = new LobbyManager();
+            Lobby lobby = CreateLobbyWithTwoPlayers(new LobbyController(manager));
+            DateTime now = DateTime.UtcNow;
+            manager.TrackConnection(2, lobby.LobbyId, "session", now);
+            manager.MarkDisconnected(2, "session", now);
+            manager.CheckConnections(now.AddSeconds(1));
+
+            // Act
+            bool rejected = manager.RenewConnection(2, lobby.LobbyId, "other", now.AddSeconds(43), out _);
+            bool restored = manager.RenewConnection(2, lobby.LobbyId, "session", now.AddSeconds(44), out Lobby snapshot);
+
+            // Assert
+            Assert.That(rejected, Is.False);
+            Assert.That(restored, Is.True);
+            Assert.That(snapshot.Participants.Count, Is.EqualTo(2));
+            Assert.That(manager.CheckConnections(now.AddSeconds(45)), Is.Empty);
+        }
+
+        [Test]
+        public void FinishMatch_UnexpectedSaveFailure_ReleasesAllParticipants()
+        {
+            // Arrange
+            var manager = new LobbyManager();
+            var controller = new LobbyController(manager);
+            Lobby lobby = CreateLobbyWithTwoPlayers(controller);
+            var publisher = new MatchEventPublisher(new MatchCallbackRegistry(),
+                NullLogger<MatchEventPublisher>.Instance);
+            publisher.MatchEnded += manager.ReleaseMatch;
+
+            // Act
+            publisher.FinishMatch(lobby.LobbyId, () => throw new InvalidOperationException());
+
+            // Assert
+            Assert.That(CreateLobbyWithTwoPlayers(controller).Participants.Count, Is.EqualTo(2));
         }
 
         private static Player CreateGuest()

@@ -34,6 +34,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private readonly Dispatcher _dispatcher;
         private readonly DispatcherTimer _startingTimer;
         private readonly DispatcherTimer _reconnectTimer;
+        private readonly DispatcherTimer _verificationTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(ReconnectSeconds)
+        };
         private readonly IDialogService _dialogs;
         private SessionLifecycle _sessionLifecycle;
         private bool _waitingForSave;
@@ -259,6 +263,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            _verificationTimer.Tick += VerifyConnection;
+            _verificationTimer.Start();
             _startingTimer.Start();
             if (Chat != null)
             {
@@ -277,6 +283,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             _disposed = true;
             _startingTimer.Stop();
+            _verificationTimer.Stop();
+            _verificationTimer.Tick -= VerifyConnection;
             _startingTimer.Tick -= EndStarting;
             _reconnectTimer.Stop();
             _reconnectTimer.Tick -= RetryConnection;
@@ -414,6 +422,26 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _startingTimer.Stop();
             OnPropertyChanged(nameof(IsStarting));
             RaiseCommands();
+        }
+
+        private void VerifyConnection(object sender, EventArgs args)
+        {
+            if (_disposed || !_opened || _isBusy || ShowConnectionAlert || IsMatchResultVisible)
+            {
+                return;
+            }
+
+            if (TryGetSnapshot(out MatchView latest, out _) && latest.Result != null
+                && latest.Result.SaveStatus != MatchSaveStatus.Pending)
+            {
+                _verificationTimer.Stop();
+                return;
+            }
+
+            StartOperation(new MatchOperation(OperationKind.Synchronize)
+            {
+                Version = _match?.Version ?? UnrestrictedVersion
+            });
         }
 
         private void RetryConnection(object sender, EventArgs eventArgs)
@@ -583,7 +611,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                     LeaveMatch();
                     break;
                 case OperationKind.Synchronize:
-                    Synchronize(UnrestrictedVersion);
+                    Synchronize(operation.Version);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(operation));
@@ -623,6 +651,22 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 _logger.LogWarning(ex, "Match operation failed after the view was disposed.");
                 BeginClientDisposal();
+                return;
+            }
+
+            if (ex is FaultException<AccessIssue> access && access.Detail == AccessIssue.SessionRequired
+                && _sessionLifecycle != null)
+            {
+                _verificationTimer.Stop();
+                _reconnectTimer.Stop();
+                _sessionLifecycle.EndSession(_context.SessionKey, "MessageAuthentication_msgHeartbeatLost");
+                return;
+            }
+
+            if (ex is FaultException<AccessIssue> denied && denied.Detail == AccessIssue.PermissionDenied
+                && operation.Kind != OperationKind.Open && operation.Kind != OperationKind.Reconnect)
+            {
+                ReportConnectionFailure(ex);
                 return;
             }
 
@@ -857,6 +901,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 NotifyConnectionState();
             }
 
+            if (view.Phase == MatchStatus.Cancelled && IsRoundSummaryVisible)
+            {
+                RoundPlayers = null;
+                OnPropertyChanged(nameof(RoundPlayers));
+                OnPropertyChanged(nameof(IsRoundSummaryVisible));
+            }
+
             if (ShowConnectionAlert || IsRoundSummaryVisible)
             {
                 return;
@@ -1074,6 +1125,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            _verificationTimer.Stop();
             ShowSaveWarning(result.SaveStatus);
             List<string> winnerNames = new List<string>();
             foreach (int winnerId in result.WinnerIds)

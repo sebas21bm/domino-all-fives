@@ -18,6 +18,16 @@ namespace DominoAllFives.BusinessLogic.Managers
             new Dictionary<string, Lobby>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<int, string> _playerLobbyCodes = new Dictionary<int, string>();
         private readonly HashSet<int> _pendingExpulsions = new HashSet<int>();
+        private sealed class LobbyConnection
+        {
+            public string SessionKey { get; set; }
+            public DateTime LastSeen { get; set; }
+            public DateTime? Deadline { get; set; }
+        }
+
+        private readonly Dictionary<int, LobbyConnection> _connections = new Dictionary<int, LobbyConnection>();
+        private static readonly TimeSpan silence = TimeSpan.FromSeconds(15);
+        private static readonly TimeSpan grace = TimeSpan.FromSeconds(45);
         private int _nextLobbyId = 1;
 
         public static LobbyManager Instance
@@ -141,6 +151,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                 {
                     lobby.Participants.Remove(target);
                     lobby.KickedPlayers.Add(target);
+                    _connections.Remove(targetId);
                     _playerLobbyCodes.Remove(targetId);
                     snapshot = CreateSnapshot(lobby);
                 }
@@ -170,6 +181,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                 }
 
                 lobby.Participants.Remove(FindPlayer(lobby.Participants, playerId));
+                _connections.Remove(playerId);
                 _playerLobbyCodes.Remove(playerId);
                 return CreateSnapshot(lobby);
             }
@@ -190,6 +202,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                 }
 
                 lobby.Participants.Remove(FindPlayer(lobby.Participants, participationId));
+                _connections.Remove(participationId);
                 _playerLobbyCodes.Remove(participationId);
                 snapshot = CreateSnapshot(lobby);
                 return true;
@@ -215,6 +228,106 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
+        /// <summary>Tracks membership separately from the lifetime of the WCF channel.</summary>
+        public void TrackConnection(int playerId, int lobbyId, string sessionKey, DateTime now)
+        {
+            lock (_syncRoot)
+            {
+                Lobby lobby = GetPlayerLobby(playerId);
+                if (lobby.LobbyId != lobbyId)
+                {
+                    throw new LobbyRuleException(LobbyIssue.PlayerNotInLobby);
+                }
+
+                _connections[playerId] = new LobbyConnection { SessionKey = sessionKey, LastSeen = now };
+            }
+        }
+
+        public bool RenewConnection(int playerId, int lobbyId, string sessionKey, DateTime now, out Lobby restored)
+        {
+            lock (_syncRoot)
+            {
+                restored = null;
+                if (!_connections.TryGetValue(playerId, out LobbyConnection connection)
+                    || connection.SessionKey != sessionKey || now >= connection.Deadline)
+                {
+                    return false;
+                }
+
+                Lobby lobby = GetPlayerLobby(playerId);
+                if (lobby.LobbyId != lobbyId)
+                {
+                    return false;
+                }
+
+                connection.LastSeen = now;
+                if (connection.Deadline.HasValue)
+                {
+                    connection.Deadline = null;
+                    FindPlayer(lobby.Participants, playerId).Presence = PlayerPresence.Online;
+                    restored = CreateSnapshot(lobby);
+                }
+
+                return true;
+            }
+        }
+
+        public void MarkDisconnected(int playerId, string sessionKey, DateTime now)
+        {
+            lock (_syncRoot)
+            {
+                if (_connections.TryGetValue(playerId, out LobbyConnection connection)
+                    && connection.SessionKey == sessionKey && !connection.Deadline.HasValue)
+                {
+                    connection.Deadline = now + grace;
+                }
+            }
+        }
+
+        /// <summary>Expires only waiting seats. Active games manage their own recovery.</summary>
+        public List<Lobby> CheckConnections(DateTime now, string endedSession = null)
+        {
+            var changes = new List<Lobby>();
+            lock (_syncRoot)
+            {
+                foreach (int id in new List<int>(_connections.Keys))
+                {
+                    if (!_connections.TryGetValue(id, out LobbyConnection connection))
+                    {
+                        continue;
+                    }
+
+                    if (endedSession != null && connection.SessionKey == endedSession)
+                    {
+                        connection.Deadline = now;
+                    }
+
+                    Lobby lobby = GetPlayerLobby(id);
+                    if (lobby.State != LobbyState.Waiting || _pendingExpulsions.Contains(lobby.LobbyId))
+                    {
+                        continue;
+                    }
+
+                    if (now >= connection.Deadline)
+                    {
+                        changes.Add(LeavePlayer(id));
+                    }
+                    else if (connection.Deadline.HasValue || now - connection.LastSeen >= silence)
+                    {
+                        MarkDisconnected(id, connection.SessionKey, now);
+                        Player player = FindPlayer(lobby.Participants, id);
+                        if (player.Presence != PlayerPresence.Offline)
+                        {
+                            player.Presence = PlayerPresence.Offline;
+                            changes.Add(CreateSnapshot(lobby));
+                        }
+                    }
+                }
+            }
+
+            return changes;
+        }
+
         public Lobby PrepareLobbyForMatch(int playerId)
         {
             lock (_syncRoot)
@@ -225,6 +338,15 @@ namespace DominoAllFives.BusinessLogic.Managers
                 if (lobby.Participants.Count < MinimumPlayersToStart)
                 {
                     throw new LobbyRuleException(LobbyIssue.InsufficientPlayers);
+                }
+
+                foreach (Player player in lobby.Participants)
+                {
+                    if (_connections.TryGetValue(player.PlayerId, out LobbyConnection connection)
+                        && (connection.Deadline.HasValue || DateTime.UtcNow - connection.LastSeen >= silence))
+                    {
+                        throw new LobbyRuleException(LobbyIssue.Unavailable);
+                    }
                 }
 
                 lobby.State = LobbyState.Starting;
@@ -451,6 +573,7 @@ namespace DominoAllFives.BusinessLogic.Managers
             lobby.State = LobbyState.Closed;
             foreach (Player player in lobby.Participants)
             {
+                _connections.Remove(player.PlayerId);
                 _playerLobbyCodes.Remove(player.PlayerId);
             }
 

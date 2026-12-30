@@ -17,7 +17,7 @@ namespace DominoAllFives.Client.WPF.Services
     internal sealed class SessionLifecycle
     {
         private static readonly TimeSpan heartbeatInterval = TimeSpan.FromSeconds(15);
-        private static readonly TimeSpan sessionLifetime = TimeSpan.FromSeconds(45);
+        private static readonly TimeSpan sessionLifetime = TimeSpan.FromSeconds(90);
         private readonly PlayerSession _session;
         private readonly ISessionClient _client;
         private readonly IFrameNavigationService _navigation;

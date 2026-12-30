@@ -1277,7 +1277,7 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
     <value>Se cerró la sesión en este dispositivo. No se pudo confirmar el cierre en el servidor.</value>
   </data>
   <data name="MessageAuthentication_msgHeartbeatLost" xml:space="preserve">
-    <value>Se perdió la conexión con el servidor y se cerró la sesión en este dispositivo.</value>
+    <value>Tu sesión terminó debido a la pérdida de conexión con el servidor. Inicia sesión nuevamente.</value>
   </data>
   <data name="Friends_btnRefresh" xml:space="preserve">
     <value>ACTUALIZAR</value>
@@ -1465,4 +1465,10 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   <data name="MessageAccount_msgEmailRequired" xml:space="preserve">
     <value>El correo electrónico no puede estar vacío.</value>
   </data>
+  <data name="Lobby_lblDisconnected" xml:space="preserve"><value>DESCONECTADO</value></data>
+  <data name="Lobby_msgReservationLost" xml:space="preserve"><value>No se pudo recuperar tu lugar en la sala. Regresaste al menú principal.</value></data>
+  <data name="Lobby_msgSessionLost" xml:space="preserve"><value>Tu sesión terminó debido a la pérdida de conexión con el servidor. Inicia sesión nuevamente.</value></data>
+  <data name="Lobby_msgReconnecting" xml:space="preserve"><value>Intentando reconectar con la sala…</value></data>
+  <data name="Lobby_msgWaitingForPlayer" xml:space="preserve"><value>Esperando que se reconecten los jugadores.</value></data>
+  <data name="History_btnMore" xml:space="preserve"><value>VER MÁS</value></data>
 </root>

@@ -52,6 +52,68 @@ namespace DominoAllFives.Server.Tests
         }
 
         [Test]
+        public void DrawTiles_SessionExpiredBeforeTimer_CancelsOnceWithoutWinner()
+        {
+            // Arrange
+            const int First = 90341;
+            const int Second = 90342;
+            string firstKey = SessionManager.CreateSession(First);
+            string secondKey = SessionManager.CreateSession(Second);
+            try
+            {
+                var manager = new MatchManager();
+                manager.CreateMatch(1, new[] { First, Second }, 100);
+                SessionManager.RemoveSession(secondKey);
+
+                // Act
+                MatchUpdate update = manager.DrawTiles(1, First, 0);
+
+                // Assert
+                Assert.That(update.Result.Phase, Is.EqualTo(DominoAllFives.Contracts.Gameplay.MatchStatus.Cancelled));
+                Assert.That(update.Result.WinnerIds, Is.Empty);
+                Assert.That(manager.CancelExpiredMatches(), Is.Empty);
+            }
+            finally
+            {
+                SessionManager.RemoveSession(firstKey);
+                SessionManager.RemoveSession(secondKey);
+            }
+        }
+
+        [TestCase(59, false)]
+        [TestCase(60, true)]
+        public void GetExpiredPlayer_SilentOpenChannel_EnforcesDeadline(int seconds, bool expired)
+        {
+            // Arrange
+            const int First = 90331;
+            const int Second = 90332;
+            string firstKey = SessionManager.CreateSession(First);
+            string secondKey = SessionManager.CreateSession(Second);
+            try
+            {
+                var active = new ActiveMatch(new Match(1, new[] { First, Second }, 100, MatchTestDeck.Ordered()), null);
+                long start = Stopwatch.GetTimestamp();
+                active.SetConnected(First, true, start);
+                active.SetConnected(Second, true, start);
+                active.SetConnected(Second, true, start + 40 * Stopwatch.Frequency);
+
+                // Act
+                long now = start + seconds * Stopwatch.Frequency;
+                active.SetConnected(First, true, now);
+
+                // Assert
+                Assert.That(active.GetExpiredPlayer(now), Is.EqualTo(expired ? (int?)First : null));
+                Assert.That(active.AcceptsSession(First, firstKey), Is.True);
+                Assert.That(active.AcceptsSession(First, secondKey), Is.False);
+            }
+            finally
+            {
+                SessionManager.RemoveSession(firstKey);
+                SessionManager.RemoveSession(secondKey);
+            }
+        }
+
+        [Test]
         public void GetExpiredPlayer_NewSession_DoesNotResumePreviousMatch()
         {
             // Arrange

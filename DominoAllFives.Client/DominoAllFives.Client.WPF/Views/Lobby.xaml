@@ -117,6 +117,9 @@
                                     </Grid>
 
                                     <Ellipse Fill="#2A000000" Width="160" Height="22" Margin="0,15,0,10"/>
+                                    <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Lobby_lblDisconnected]}"
+                                               Visibility="{Binding IsDisconnected, Converter={StaticResource BoolToVis}}"
+                                               Style="{StaticResource TextRed}" FontSize="12" HorizontalAlignment="Center"/>
                                     <TextBlock x:Name="txbPlayerName" 
                                                Text="{Binding Username}" 
                                                Style="{StaticResource SectionTitleText}" 

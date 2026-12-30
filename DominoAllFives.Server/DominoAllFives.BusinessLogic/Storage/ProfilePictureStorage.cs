@@ -85,9 +85,8 @@ namespace DominoAllFives.BusinessLogic.Storage
         }
 
         /// <summary>Creates a bounded preview from the existing stored picture.</summary>
-        public byte[] GetProfileThumbnail(string profilePictureFileName)
+        public byte[] GetProfileThumbnail(string profilePictureFileName, int maximumDimension = 48)
         {
-            const int MaximumThumbnailDimension = 48;
             const int MaximumSourceDimension = 4096;
             byte[] imageData = GetProfilePictureData(profilePictureFileName);
             if (imageData.Length == 0)
@@ -107,7 +106,7 @@ namespace DominoAllFives.BusinessLogic.Storage
                     }
 
                     int longestSide = Math.Max(image.Width, image.Height);
-                    double scale = Math.Min(1, (double)MaximumThumbnailDimension / longestSide);
+                    double scale = Math.Min(1, (double)maximumDimension / longestSide);
                     int width = Math.Max(1, (int)(image.Width * scale));
                     int height = Math.Max(1, (int)(image.Height * scale));
                     using (var thumbnail = new Bitmap(width, height))

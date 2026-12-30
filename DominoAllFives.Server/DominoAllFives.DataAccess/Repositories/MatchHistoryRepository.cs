@@ -35,14 +35,22 @@ namespace DominoAllFives.DataAccess.Repositories
             return game.IdGame;
         }
 
-        public List<MatchHistory> GetCompleted(int playerId)
+        public List<MatchHistory> GetCompleted(int playerId, int beforeMatchId)
         {
-            return _context.MatchHistory.AsNoTracking()
+            var games = _context.MatchHistory.AsNoTracking()
                 .Include(game => game.MatchParticipant.Select(entry => entry.Player))
                 .Where(game => game.Status == Completed &&
-                    game.MatchParticipant.Any(entry => entry.IdPlayer == playerId))
-                .OrderByDescending(game => game.MatchDate)
+                    game.MatchParticipant.Any(entry => entry.IdPlayer == playerId));
+            if (beforeMatchId != 0)
+            {
+                var cursor = games.Where(row => row.IdGame == beforeMatchId);
+                games = games.Where(game => cursor.Any(row => game.MatchDate < row.MatchDate ||
+                    (game.MatchDate == row.MatchDate && game.IdGame < beforeMatchId)));
+            }
+
+            return games.OrderByDescending(game => game.MatchDate)
                 .ThenByDescending(game => game.IdGame)
+                .Take(11)
                 .ToList();
         }
 

@@ -250,6 +250,8 @@ namespace DominoAllFives.Client.Tests
             public int LeaveCount { get; private set; }
             public string InvitedEmail { get; private set; }
 
+            public bool RenewLobby(int lobbyId) => true;
+
             public void OpenLobbySession(string sessionKey)
             {
                 OpenCount++;

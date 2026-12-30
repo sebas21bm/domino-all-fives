@@ -21,7 +21,7 @@ namespace DominoAllFives.BusinessLogic.Managers
     {
         private const int SessionKeySizeInBytes = 32;
         private const string GuestNameFormat = "GUEST_{0}";
-        private const int SessionDurationSeconds = 45;
+        private const int SessionDurationSeconds = 90;
         private static readonly long sessionDurationTicks = SessionDurationSeconds * Stopwatch.Frequency;
         private static readonly TimeSpan cleanupInterval = TimeSpan.FromSeconds(15);
         private static readonly object sessionLock = new object();
@@ -187,7 +187,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                 byte[] picture = null;
                 if (!string.IsNullOrWhiteSpace(stored.ProfilePicture))
                 {
-                    picture = pictureStorage.GetProfilePictureData(stored.ProfilePicture);
+                    picture = pictureStorage.GetProfileThumbnail(stored.ProfilePicture, 96);
                 }
 
                 return new Player

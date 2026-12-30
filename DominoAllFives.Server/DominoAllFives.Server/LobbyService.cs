@@ -32,6 +32,9 @@ namespace DominoAllFives.Server
         private static readonly LobbyEventPublisher publisher;
         private static readonly ILogger<LobbyService> logger;
         private static readonly ProfilePictureStorage pictureStorage;
+        private static readonly System.Threading.Timer connectionTimer;
+        private static int checkingConnections;
+        private SessionCallbackRegistration<ILobbyCallback> _registration;
         private string _sessionKey;
         private Player _player;
         private int _invitationLobbyId;
@@ -51,7 +54,44 @@ namespace DominoAllFives.Server
             logger = LoggerFactoryProvider.CreateLogger<LobbyService>();
             pictureStorage = new ProfilePictureStorage(
                 LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
-            SessionManager.GuestSessionEnded += ReleaseWaitingGuest;
+            SessionManager.SessionEnded += CheckEndedSession;
+            connectionTimer = new System.Threading.Timer(CheckWaitingPlayers, null, 1000, 1000);
+        }
+
+        private static void CheckWaitingPlayers(object state)
+        {
+            if (System.Threading.Interlocked.Exchange(ref checkingConnections, 1) != 0)
+            {
+                return;
+            }
+
+            try
+            {
+                CheckEndedSession(null);
+            }
+            catch (Exception error)
+            {
+                logger.LogError(error, "Waiting lobby connection check failed.");
+            }
+            finally
+            {
+                System.Threading.Interlocked.Exchange(ref checkingConnections, 0);
+            }
+        }
+
+        private static void CheckEndedSession(string sessionKey)
+        {
+            foreach (Lobby lobby in LobbyManager.Instance.CheckConnections(DateTime.UtcNow, sessionKey))
+            {
+                if (lobby.State == LobbyState.Closed)
+                {
+                    publisher.PublishLobbyClosed(lobby);
+                }
+                else
+                {
+                    publisher.PublishLobbyChanged(lobby);
+                }
+            }
         }
 
         private static void ReleaseWaitingGuest(int participationId)
@@ -129,6 +169,7 @@ namespace DominoAllFives.Server
                 }
 
                 ValidateSession(sessionKey);
+                _registration = registration;
                 _player = player;
                 _sessionKey = sessionKey;
                 opened = true;
@@ -158,6 +199,12 @@ namespace DominoAllFives.Server
             {
                 Player player = GetRegisteredPlayer();
                 Lobby lobby = controller.CreateLobby(player, settings);
+                LobbyManager.Instance.TrackConnection(player.PlayerId, lobby.LobbyId, _sessionKey, DateTime.UtcNow);
+                if (!SessionManager.IsActive(_sessionKey))
+                {
+                    CheckEndedSession(_sessionKey);
+                    throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+                }
                 publisher.PublishLobbyChanged(lobby);
             }
             catch (LobbyRuleException ex)
@@ -172,14 +219,14 @@ namespace DominoAllFives.Server
             {
                 Player player = GetPlayer();
                 Lobby lobby = controller.JoinLobby(player, lobbyCode);
+                LobbyManager.Instance.TrackConnection(player.PlayerId, lobby.LobbyId, _sessionKey, DateTime.UtcNow);
+                if (!SessionManager.IsActive(_sessionKey))
+                {
+                    CheckEndedSession(_sessionKey);
+                    throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+                }
                 if (player.IsGuest)
                 {
-                    if (!SessionManager.IsActive(_sessionKey))
-                    {
-                        ReleaseWaitingGuest(player.PlayerId);
-                        throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-                    }
-
                     logger.LogInformation(
                         "Guest {Username} ({ParticipationId}) joined lobby {LobbyId}.",
                         player.Username, player.PlayerId, lobby.LobbyId);
@@ -328,6 +375,19 @@ namespace DominoAllFives.Server
             }
         }
 
+        public bool RenewLobby(int lobbyId)
+        {
+            Player player = GetPlayer();
+            bool retained = LobbyManager.Instance.RenewConnection(
+                player.PlayerId, lobbyId, _sessionKey, DateTime.UtcNow, out Lobby restored);
+            if (restored != null)
+            {
+                publisher.PublishLobbyChanged(restored);
+            }
+
+            return retained;
+        }
+
         public Lobby GetLobby(string lobbyCode)
         {
             GetPlayer();
@@ -435,6 +495,12 @@ namespace DominoAllFives.Server
         private Player GetPlayer()
         {
             ValidateSession(_sessionKey);
+            if (!callbacks.TryGetRegistration(_player.PlayerId, out var current)
+                || !ReferenceEquals(current, _registration))
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+
             return _player;
         }
 

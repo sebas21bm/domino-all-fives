@@ -15,6 +15,6 @@ namespace DominoAllFives.Contracts.Services
         /// <exception cref="FaultException">The history could not be retrieved.</exception>
         [OperationContract]
         [FaultContract(typeof(AccessIssue))]
-        MatchHistory GetMatchHistory(string sessionKey);
+        MatchHistory GetMatchHistory(string sessionKey, int beforeMatchId);
     }
 }

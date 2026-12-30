@@ -9,11 +9,14 @@ namespace DominoAllFives.BusinessLogic.Gameplay
 {
     internal sealed class ActiveMatch
     {
+        private const int SilenceSeconds = 15;
+        private readonly Dictionary<int, long> _lastContact = new Dictionary<int, long>();
         private const int ReconnectSeconds = 45;
         private readonly Dictionary<int, string> _sessions = new Dictionary<int, string>();
         private readonly Dictionary<int, long> _disconnected = new Dictionary<int, long>();
         private volatile MatchSaveStatus _saveStatus;
 
+        public bool TracksConnections { get; }
         public Match Match { get; }
         internal MatchUpdateQueue PendingUpdates { get; }
         public DateTime? FinishedAt { get; private set; }
@@ -37,6 +40,13 @@ namespace DominoAllFives.BusinessLogic.Gameplay
                 _sessions[player.PlayerId] = SessionManager.FindPlayerSessionKey(player.PlayerId);
                 _disconnected[player.PlayerId] = Stopwatch.GetTimestamp();
             }
+
+            TracksConnections = history != null || !_sessions.ContainsValue(null);
+        }
+
+        public bool AcceptsSession(int playerId, string sessionKey)
+        {
+            return _sessions.TryGetValue(playerId, out string original) && original == sessionKey;
         }
 
         public void SetConnected(int playerId, bool connected, long now)
@@ -47,11 +57,14 @@ namespace DominoAllFives.BusinessLogic.Gameplay
                 if (!ChannelExpired(playerId, now))
                 {
                     _disconnected.Remove(playerId);
+                    _lastContact[playerId] = now;
                 }
             }
             else if (!_disconnected.ContainsKey(playerId))
             {
-                _disconnected.Add(playerId, now);
+                long detected = _lastContact.TryGetValue(playerId, out long last)
+                    ? Math.Min(now, last + SilenceSeconds * Stopwatch.Frequency) : now;
+                _disconnected.Add(playerId, detected);
             }
         }
 
@@ -69,8 +82,13 @@ namespace DominoAllFives.BusinessLogic.Gameplay
 
         private bool ChannelExpired(int playerId, long now)
         {
-            return _disconnected.TryGetValue(playerId, out long since)
-                && now - since >= ReconnectSeconds * Stopwatch.Frequency;
+            if (_disconnected.TryGetValue(playerId, out long since))
+            {
+                return now - since >= ReconnectSeconds * Stopwatch.Frequency;
+            }
+
+            return _lastContact.TryGetValue(playerId, out long last)
+                && now - last >= (SilenceSeconds + ReconnectSeconds) * Stopwatch.Frequency;
         }
 
         public void RecordMatchFinish()
@@ -78,7 +96,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             if (Match.Phase != MatchState.InProgress && !FinishedAt.HasValue)
             {
                 FinishedAt = DateTime.UtcNow;
-                _sessions.Clear();
+                _lastContact.Clear();
                 _disconnected.Clear();
             }
         }
