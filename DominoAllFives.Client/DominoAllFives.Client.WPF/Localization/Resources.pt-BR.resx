@@ -346,7 +346,7 @@
     <value>SOLICITAÇÃO PENDENTE</value>
   </data>
   <data name="MessageFriends_msgPendingFriendRequest" xml:space="preserve">
-    <value>Você já recebeu uma solicitação de amizade deste jogador.</value>
+    <value>Este jogador já enviou uma solicitação. Responda em SOLICITAÇÕES DE AMIZADE.</value>
   </data>
   <data name="MessageFriends_msgOwnRequestTitle" xml:space="preserve">
     <value>SOLICITAÇÃO DE AMIZADE INVÁLIDA</value>
@@ -1507,4 +1507,7 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   <data name="Recovery_msgBanned" xml:space="preserve">
     <value>A conta vinculada a este e-mail foi banida e n&#227;o pode ser recuperada.</value>
   </data>
+  <data name="Match_selectEnd" xml:space="preserve"><value>ESCOLHER PONTA</value></data>
+  <data name="MessageFriends_msgAccountRequired" xml:space="preserve"><value>Entre com uma conta cadastrada para gerenciar amizades.</value></data>
+  <data name="MessageFriends_msgPermissionDenied" xml:space="preserve"><value>Você não tem permissão para realizar esta ação.</value></data>
 </root>

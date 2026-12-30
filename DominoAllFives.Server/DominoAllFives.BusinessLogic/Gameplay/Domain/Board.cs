@@ -77,13 +77,13 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             if (_tiles.Count == 0)
             {
                 OpenBoard(tile);
-                BlockOpeningEndWhenRequired(tile, end, turnNumber);
                 return;
             }
 
             BoardEndState target = FindEnd(end);
             int connectingValue = target.Value;
             UpdateEnd(target, tile, turnNumber);
+            UnlockVerticalEnds();
 
             Placement placement = new Placement
             {
@@ -110,7 +110,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
 
                 if (end.IsOpeningEnd)
                 {
-                    includesOpeningEnd = true;
+                    includesOpeningEnd |= _ends.Count == 2;
                     continue;
                 }
 
@@ -176,20 +176,6 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             }
         }
 
-        private void BlockOpeningEndWhenRequired(
-            Tile tile,
-            BoardEndPosition end,
-            int turnNumber)
-        {
-            if (tile.SpecialPower != SpecialPower.Block)
-            {
-                return;
-            }
-
-            BoardEndState openingEnd = FindEnd(end);
-            openingEnd.BlockedTurn = turnNumber + 1;
-        }
-
         private BoardEndState FindEnd(BoardEndPosition end)
         {
             foreach (BoardEndState candidate in _ends)
@@ -216,10 +202,17 @@ namespace DominoAllFives.BusinessLogic.Gameplay
 
             AddEnd(BoardEndPosition.Left, tile.FirstValue, tile.IsDouble);
             AddEnd(BoardEndPosition.Right, tile.SecondValue, tile.IsDouble);
-            if (tile.IsDouble)
+        }
+
+        private void UnlockVerticalEnds()
+        {
+            Tile opening = _tiles[0].Tile;
+            if (opening.IsDouble && _ends.Count == 2 &&
+                !_ends[0].IsOpeningEnd && !_ends[1].IsOpeningEnd)
             {
-                AddEnd(BoardEndPosition.Top, tile.FirstValue, true);
-                AddEnd(BoardEndPosition.Bottom, tile.FirstValue, true);
+                // These branches accept tiles but contribute nothing until extended.
+                AddEnd(BoardEndPosition.Top, opening.FirstValue, true);
+                AddEnd(BoardEndPosition.Bottom, opening.FirstValue, true);
             }
         }
 

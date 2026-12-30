@@ -199,6 +199,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 if (SetProperty(ref _selectedEnd, value))
                 {
+                    OnPropertyChanged(nameof(NeedsEndSelection));
                     RaiseCommands();
                 }
             }
@@ -319,11 +320,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 && IsPlayable(SelectedTile, SelectedEnd.Value);
         }
 
+        public bool NeedsEndSelection => Ends.Count > 1 && !SelectedEnd.HasValue;
+
         private void UpdateEndOptions()
         {
             SelectedEnd = null;
             Ends = GetEndOptions();
             OnPropertyChanged(nameof(Ends));
+            OnPropertyChanged(nameof(NeedsEndSelection));
 
             if (Ends.Count == 1)
             {
@@ -1230,7 +1234,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             ScoreMultiplierText = string.Empty;
             if (HasScoredPlay)
             {
-                AwardedPointsText = score.Points.ToString("+0", CultureInfo.CurrentCulture);
+                AwardedPointsText = (score.Multiplier > 1 ? score.BasePoints : score.Points).ToString("+0", CultureInfo.CurrentCulture);
                 if (score.Multiplier > 1)
                 {
                     ScoreMultiplierText = string.Format(

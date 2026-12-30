@@ -137,6 +137,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (FailureDialogs.IsConnectionFailure(error))
             {
+                _logger.LogWarning("Account deletion outcome unknown. Transport: {ErrorType}. Stack: {StackTrace}",
+                    error.GetType().Name, error.StackTrace);
                 DialogRequest outcome = FailureDialogs.Create(DialogType.Warning,
                     "Global_msgConnectionErrorTitle", "MessageAccount_msgDeleteOutcomeUnknown");
                 outcome.OnAccept = ReturnToHome;

@@ -346,7 +346,7 @@
     <value>PENDING REQUEST</value>
   </data>
   <data name="MessageFriends_msgPendingFriendRequest" xml:space="preserve">
-    <value>You already have a friend request from this player.</value>
+    <value>This player already sent you a request. You can respond in FRIEND REQUESTS.</value>
   </data>
   <data name="MessageFriends_msgOwnRequestTitle" xml:space="preserve">
     <value>INVALID FRIEND REQUEST</value>
@@ -1507,4 +1507,7 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   <data name="Recovery_msgBanned" xml:space="preserve">
     <value>The account linked to this email address is banned and cannot be recovered.</value>
   </data>
+  <data name="Match_selectEnd" xml:space="preserve"><value>SELECT END</value></data>
+  <data name="MessageFriends_msgAccountRequired" xml:space="preserve"><value>Sign in with a registered account to manage friends.</value></data>
+  <data name="MessageFriends_msgPermissionDenied" xml:space="preserve"><value>You do not have permission to perform this action.</value></data>
 </root>

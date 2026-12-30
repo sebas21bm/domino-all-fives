@@ -198,6 +198,22 @@ namespace DominoAllFives.Client.Tests
             }
         }
 
+        [TestCase(AccessIssue.SessionRequired, "MessageAuthentication_msgSessionExpired")]
+        [TestCase(AccessIssue.RegisteredAccountRequired, "MessageFriends_msgAccountRequired")]
+        [TestCase(AccessIssue.PermissionDenied, "MessageFriends_msgPermissionDenied")]
+        public void SocialFailure_AccessFault_ExplainsSpecificRestriction(AccessIssue issue, string expected)
+        {
+            var feedback = SocialActionFeedback.Failure(new FaultException<AccessIssue>(issue));
+            Assert.That(feedback.MessageKey, Is.EqualTo(expected));
+        }
+
+        [TestCase(SocialOutcome.IncomingRequestPending, "MessageFriends_msgPendingFriendRequest")]
+        [TestCase(SocialOutcome.RequestAlreadyPending, "MessageFriends_msgSentFriendRequest")]
+        public void SendRequest_PendingPair_IdentifiesWhoSentFirst(SocialOutcome result, string expected)
+        {
+            Assert.That(SocialActionFeedback.Result(SocialAction.Send, result).MessageKey, Is.EqualTo(expected));
+        }
+
         [Test]
         public void MutationFeedback_TimeoutAndKnownStaleRequest_UsesDistinctMessages()
         {
@@ -209,7 +225,42 @@ namespace DominoAllFives.Client.Tests
 
             Assert.That(uncertain.MessageKey, Is.EqualTo("MessageFriends_msgOutcomeUnknown"));
             Assert.That(stale.MessageKey, Is.EqualTo("MessageFriends_msgRequestUnavailable"));
-            Assert.That(guest.MessageKey, Is.EqualTo("MessageAuthentication_msgSessionExpired"));
+            Assert.That(guest.MessageKey, Is.EqualTo("MessageFriends_msgAccountRequired"));
+        }
+
+        [TestCase(RegistrationIssue.VerificationMailRejected)]
+        [TestCase(RegistrationIssue.VerificationMailUncertain)]
+        public void Recovery_MailFailure_BlocksImmediateResendAndAllowsReturning(RegistrationIssue issue)
+        {
+            var model = WpfTestHost.Invoke(() =>
+            {
+                var recovery = new VerifyEmailViewModel("test@example.com", true,
+                    (context, password) => throw new FaultException<RegistrationIssue>(issue),
+                    (context, code, password) => { }, () => { }, () => { }, (context, code) => { });
+                recovery.Initialize(null, new MainWindowViewModel().DialogService, new TestLogger<VerifyEmailViewModel>());
+                recovery.ResendCodeCommand.Execute(null);
+                return recovery;
+            });
+
+            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
+                model.CancelCommand.CanExecute(null)), TimeSpan.FromSeconds(5)), Is.True);
+            WpfTestHost.Invoke(() =>
+            {
+                Assert.That(model.ResendCodeCommand.CanExecute(null), Is.False);
+                Assert.That(model.RemainingWait, Is.Not.Empty);
+                model.CancelCommand.Execute(null);
+            });
+        }
+
+        [Test]
+        public void AccountMutation_ExpiredSession_RequestsLogin()
+        {
+            var fault = new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            var logger = new TestLogger<VerifyEmailViewModel>();
+            Assert.That(AccountFailureDialogs.ForPasswordChange(fault, logger).MessageKey,
+                Is.EqualTo("MessageAuthentication_msgSessionExpired"));
+            Assert.That(AccountFailureDialogs.ForAccountDeletion(fault, logger).MessageKey,
+                Is.EqualTo("MessageAuthentication_msgSessionExpired"));
         }
 
         [Test]

@@ -43,7 +43,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                     accessFault.Detail);
                 if (accessFault.Detail == AccessIssue.SessionRequired)
                 {
-                    return AccountNotFound();
+                    return SessionExpired();
                 }
 
                 return FailureDialogs.ForTechnicalFailure(connectionFailure: false);
@@ -77,6 +77,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 default:
                     return FailureDialogs.ForTechnicalFailure(connectionFailure: false);
             }
+        }
+
+        internal static DialogRequest SessionExpired()
+        {
+            return FailureDialogs.Create(DialogType.Warning,
+                "Global_msgDefaultErrorTitle", "MessageAuthentication_msgSessionExpired");
         }
 
         private static DialogRequest AccountNotFound()

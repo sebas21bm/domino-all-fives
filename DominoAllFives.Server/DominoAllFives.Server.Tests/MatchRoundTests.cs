@@ -144,7 +144,7 @@ namespace DominoAllFives.Server.Tests
                     match.LastRound.RemainingHands[2].Count,
                     match.LastRound.RemainingHands[2][0].FirstValue
                 },
-                Is.EqualTo(new object[] { 2, 100, previousCount, previousValue }));
+                Is.EqualTo(new object[] { 2, 60, previousCount, previousValue }));
         }
 
         [TestCase(0, 12, 1, 0)]
@@ -207,7 +207,7 @@ namespace DominoAllFives.Server.Tests
             int secondScore = 15;
             if (winnerId.HasValue)
             {
-                secondScore = 50;
+                secondScore = 20;
             }
             // Act
             match.Pass(match.CurrentPlayerId.Value, match.Version);
@@ -226,7 +226,7 @@ namespace DominoAllFives.Server.Tests
                 },
                 Is.EqualTo(new object[]
                 {
-                    winnerId, awardedPoints, 30, secondScore,
+                    winnerId, awardedPoints, winnerId.HasValue ? 40 : 35, secondScore,
                     true, true, 2, previousVersion + 1
                 }));
         }
@@ -237,6 +237,7 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             List<Tile> deck = CreateDeck(2);
             Match match = new Match(1, new[] { 1, 2 }, 100, deck);
+            match.GetPlayer(1).Points = 40;
             Advance(match, 13);
             // Act
             GameplayTests.PlayNextLegalAction(match);
@@ -439,8 +440,8 @@ namespace DominoAllFives.Server.Tests
                 case 9:
                     values = new[]
                     {
-                        5, 34, 4, 23, 14, 24, 56, 0, 33, 44, 45, 11, 26, 3,
-                        2, 22, 12, 25, 46, 55, 36, 35, 13, 6, 66, 1, 16, 15
+                        13, 3, 2, 16, 56, 46, 35, 14, 26, 66, 1, 5, 4, 22,
+                        36, 12, 24, 0, 11, 23, 6, 45, 44, 55, 25, 15, 34, 33
                     };
                     break;
                 case 10:

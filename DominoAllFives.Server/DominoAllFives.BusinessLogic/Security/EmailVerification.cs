@@ -205,18 +205,21 @@ namespace DominoAllFives.BusinessLogic.Security
             {
                 transport.Send(new MailAddress(email), subject, code);
             }
-            catch (SmtpException ex) when (ex.StatusCode == SmtpStatusCode.GeneralFailure)
+            catch (SmtpException ex)
             {
-                // The server may have accepted the message. Keep the resend cooldown.
-                throw new RegistrationRuleException(RegistrationIssue.VerificationMailUncertain);
+                // Preserve diagnostics without copying the recipient or server response.
+                RegistrationIssue issue = ex.StatusCode == SmtpStatusCode.GeneralFailure
+                    ? RegistrationIssue.VerificationMailUncertain
+                    : RegistrationIssue.VerificationMailRejected;
+                var failure = new RegistrationRuleException(issue);
+                failure.Data["SmtpStatus"] = ex.StatusCode.ToString();
+                throw failure;
             }
             catch (TimeoutException)
             {
-                throw new RegistrationRuleException(RegistrationIssue.VerificationMailUncertain);
-            }
-            catch (SmtpException)
-            {
-                throw new RegistrationRuleException(RegistrationIssue.VerificationMailRejected);
+                var failure = new RegistrationRuleException(RegistrationIssue.VerificationMailUncertain);
+                failure.Data["SmtpStatus"] = "Timeout";
+                throw failure;
             }
         }
 

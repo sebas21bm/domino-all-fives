@@ -113,6 +113,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void LoadProfile()
         {
+            if (!CanReload())
+            {
+                return;
+            }
+
             SetRelationship(null);
             SetStatus("Friends_lblLoading");
             _profileJob = new BackgroundJob<int, PlayerProfile>(
@@ -130,7 +135,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             _profileJob = null;
             _profile = profile;
-            AvatarSource = _pictures.GetProfilePicture(profile.Picture.ImageData);
+            AvatarSource = _pictures.GetProfilePicture(profile.Picture?.ImageData);
             NotifyProfileChanged();
             if (_session.IsGuest)
             {
@@ -178,6 +183,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _relationshipJob = new BackgroundJob<string, SocialPlayer>(
                 FindRelationship, Username, CompleteRelationship, FailRelationship);
             BackgroundWork.Start(_relationshipJob);
+            UpdateCommands();
         }
 
         private SocialPlayer FindRelationship(string username)
@@ -206,6 +212,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _relationshipJob = null;
             _logger.LogWarning("Profile relationship could not load ({ErrorType}).", error.GetType().Name);
             SetRelationship(null);
+            if (error is System.ServiceModel.FaultException<AccessIssue> access)
+            {
+                SetStatus(SocialActionFeedback.AccessMessage(access.Detail));
+                return;
+            }
+
             SetStatus(FailureDialogs.IsConnectionFailure(error)
                 ? "Global_msgConnectionError" : "Friends_lblSearchFailure");
         }
@@ -234,7 +246,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _changeJob = new BackgroundJob<(SocialAction, int), SocialOutcome>(
                 ApplyChange, change, CompleteChange, FailChange);
             BackgroundWork.Start(_changeJob);
-            FriendshipActionCommand.RaiseCanExecuteChanged();
+            UpdateCommands();
         }
 
         private SocialOutcome ApplyChange((SocialAction Action, int Id) change)
@@ -269,6 +281,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _relationship = player;
             OnPropertyChanged(nameof(HasRelationship));
             OnPropertyChanged(nameof(FriendshipActionText));
+            UpdateCommands();
+        }
+
+        private void UpdateCommands()
+        {
+            GoBackCommand.RaiseCanExecuteChanged();
+            ReloadCommand.RaiseCanExecuteChanged();
             FriendshipActionCommand.RaiseCanExecuteChanged();
         }
 

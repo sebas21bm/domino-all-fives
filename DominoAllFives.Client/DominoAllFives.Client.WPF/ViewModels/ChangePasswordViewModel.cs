@@ -172,6 +172,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (FailureDialogs.IsConnectionFailure(error))
             {
+                _logger.LogWarning("Password change outcome unknown. Transport: {ErrorType}. Stack: {StackTrace}",
+                    error.GetType().Name, error.StackTrace);
                 DialogRequest outcome = FailureDialogs.Create(DialogType.Warning,
                     "Global_msgConnectionErrorTitle", "MessageAccount_msgPasswordChangeOutcomeUnknown");
                 outcome.OnAccept = _onCancel;

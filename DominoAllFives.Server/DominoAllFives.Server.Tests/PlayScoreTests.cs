@@ -52,10 +52,10 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             List<Tile> deck = MatchTestDeck.Ordered(
-                5, 34, 4, 23, 14, 24, 56, 0, 33, 44, 45, 11, 26, 3,
-                2, 22, 12, 25, 46, 55, 36, 35, 13, 6, 66, 1, 16, 15);
+                13, 3, 2, 16, 56, 46, 35, 14, 26, 66, 1, 5, 4, 22,
+                36, 12, 24, 0, 11, 23, 6, 45, 44, 55, 25, 15, 34, 33);
             Tile lastTile = deck[6];
-            deck[6] = new Tile(lastTile.TileId, 5, 6, SpecialPower.DoublePoints);
+            deck[6] = new Tile(lastTile.TileId, 3, 5, SpecialPower.DoublePoints);
             Match match = new Match(1, new[] { 1, 2 }, 250, deck);
             for (int action = 0; action < 14; action++)
             {
@@ -76,7 +76,7 @@ namespace DominoAllFives.Server.Tests
                     match.GetPlayer(1).Points,
                     match.RoundNumber
                 },
-                Is.EqualTo(new object[] { 15, 2, 30, 5, 5, 50, 50, 2 }));
+                Is.EqualTo(new object[] { 15, 2, 30, 5, 5, 55, 55, 2 }));
         }
 
         [Test]
@@ -85,19 +85,19 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             Match match = CreateMatch();
             PlayTile(match, 6, 6, BoardEndPosition.Left);
-            PlayTile(match, 0, 6, BoardEndPosition.Top);
+            PlayTile(match, 0, 6, BoardEndPosition.Left);
             PlayTile(match, 1, 6, BoardEndPosition.Right);
-            PlayTile(match, 0, 3, BoardEndPosition.Top);
-            PlayTile(match, 1, 3, BoardEndPosition.Right);
-            PlayTile(match, 3, 4, BoardEndPosition.Top);
+            PlayTile(match, 0, 3, BoardEndPosition.Left);
+            PlayTile(match, 1, 5, BoardEndPosition.Right);
+            PlayTile(match, 3, 4, BoardEndPosition.Left);
             int previousPoints = match.GetPlayer(1).Points;
             // Act
-            PlayTile(match, 4, 5, BoardEndPosition.Top);
+            PlayTile(match, 4, 5, BoardEndPosition.Left);
             DominoAllFives.Contracts.Gameplay.MatchView view = MatchContractMapper.CreateMatchView(match);
             // Assert
             bool endValuesMatch = view.LastPlay.EndValues
                 .OrderBy(value => value)
-                .SequenceEqual(new[] { 3, 5, 12 });
+                .SequenceEqual(new[] { 5, 5 });
             Assert.That(
                 new object[]
                 {
@@ -109,7 +109,7 @@ namespace DominoAllFives.Server.Tests
                     match.GetPlayer(1).Points - previousPoints,
                     view.LastPlay.BlockedEnds.Count
                 },
-                Is.EqualTo(new object[] { true, 20, true, 2, 40, 40, 0 }));
+                Is.EqualTo(new object[] { true, 10, false, 2, 20, 20, 0 }));
         }
 
         [Test]
@@ -118,15 +118,15 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             Match match = CreateMatch();
             PlayTile(match, 6, 6, BoardEndPosition.Left);
-            PlayTile(match, 0, 6, BoardEndPosition.Top);
+            PlayTile(match, 0, 6, BoardEndPosition.Left);
             PlayTile(match, 1, 6, BoardEndPosition.Right);
             // Act
-            PlayTile(match, 0, 3, BoardEndPosition.Top);
+            PlayTile(match, 0, 3, BoardEndPosition.Left);
             DominoAllFives.Contracts.Gameplay.MatchView view = MatchContractMapper.CreateMatchView(match);
             // Assert
             bool endValuesMatch = view.LastPlay.EndValues
                 .OrderBy(value => value)
-                .SequenceEqual(new[] { 3, 12 });
+                .SequenceEqual(new[] { 3 });
             Assert.That(
                 new object[]
                 {
@@ -140,7 +140,7 @@ namespace DominoAllFives.Server.Tests
                 {
                     Contracts.Gameplay.BoardEnd.Right,
                     true,
-                    15,
+                    0,
                     false
                 }));
         }
@@ -223,7 +223,7 @@ namespace DominoAllFives.Server.Tests
             {
                 66,
                 16,
-                13,
+                15,
                 45,
                 0,
                 1,
@@ -234,7 +234,7 @@ namespace DominoAllFives.Server.Tests
                 11,
                 12,
                 14,
-                15
+                13
             };
             List<Tile> allTiles = new List<Tile>();
             foreach (Tile tile in new DeckGenerator().Generate())

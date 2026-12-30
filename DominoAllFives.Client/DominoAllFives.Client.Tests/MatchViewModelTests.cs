@@ -24,7 +24,7 @@ namespace DominoAllFives.Client.Tests
         }
 
         [TestCase(20, 1, "+20", "")]
-        [TestCase(40, 2, "+40", "×2")]
+        [TestCase(40, 2, "+20", "×2")]
         [TestCase(0, 2, "", "")]
         public void Callbacks_PlayScore_ShowsOnlyAwardAndApplicableMultiplier(int points,
             int multiplier, string pointsText, string multiplierText)
@@ -255,8 +255,10 @@ namespace DominoAllFives.Client.Tests
                     Is.EqualTo(new[] { BoardEnd.Left, BoardEnd.Right }));
                 Assert.That(model.SelectedEnd, Is.Null);
                 Assert.That(model.PlayCommand.CanExecute(null), Is.False);
+                Assert.That(model.NeedsEndSelection, Is.True);
                 model.SelectedEnd = BoardEnd.Right;
                 Assert.That(model.PlayCommand.CanExecute(null), Is.True);
+                Assert.That(model.NeedsEndSelection, Is.False);
 
                 model.SelectedTile = model.Hand[1];
                 Assert.That(model.Ends, Is.Empty);

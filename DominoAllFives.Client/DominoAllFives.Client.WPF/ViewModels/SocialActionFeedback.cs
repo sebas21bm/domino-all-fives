@@ -60,13 +60,23 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
+        internal static string AccessMessage(AccessIssue issue)
+        {
+            switch (issue)
+            {
+                case AccessIssue.SessionRequired: return "MessageAuthentication_msgSessionExpired";
+                case AccessIssue.RegisteredAccountRequired: return "MessageFriends_msgAccountRequired";
+                default: return "MessageFriends_msgPermissionDenied";
+            }
+        }
+
         internal static DialogRequest Failure(Exception error)
         {
-            if (error is FaultException<AccessIssue>)
+            if (error is FaultException<AccessIssue> access)
             {
                 return FailureDialogs.Create(
                     DialogType.Warning, "Global_msgDefaultErrorTitle",
-                    "MessageAuthentication_msgSessionExpired");
+                    AccessMessage(access.Detail));
             }
 
             return FailureDialogs.Create(

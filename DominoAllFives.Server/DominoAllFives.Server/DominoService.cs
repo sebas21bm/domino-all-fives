@@ -219,10 +219,7 @@ namespace DominoAllFives.Server
             }
             catch (RegistrationRuleException ex)
             {
-                _logger.LogDebug(
-                    ex,
-                    "Registration rejected. Registration issue: {RegistrationIssue}.",
-                    ex.Issue);
+                LogVerificationIssue("Registration", ex);
                 throw new FaultException<RegistrationIssue>(ex.Issue);
             }
             catch (ArgumentNullException ex) when (ex.ParamName == "registrationData")
@@ -325,7 +322,8 @@ namespace DominoAllFives.Server
             return new AccountController(LoggerFactoryProvider.CreateLogger<AccountController>());
         }
 
-        private T ExecuteAccountVerification<T>(Func<T> operation)
+        private T ExecuteAccountVerification<T>(Func<T> operation,
+            [System.Runtime.CompilerServices.CallerMemberName] string action = null)
         {
             try
             {
@@ -333,43 +331,60 @@ namespace DominoAllFives.Server
             }
             catch (AccountRuleException ex)
             {
+                _logger.LogDebug("{Action} rejected. Account issue: {Issue}.", action, ex.Issue);
                 throw CreateAccountFault(ex.Issue);
             }
             catch (KeyNotFoundException)
             {
+                _logger.LogWarning("{Action} requires an active session.", action);
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
             catch (RegistrationRuleException ex)
             {
+                LogVerificationIssue(action, ex);
                 throw new FaultException<RegistrationIssue>(ex.Issue);
             }
             catch (SqlException ex)
             {
-                throw AccountPersistenceFault(ex);
+                throw AccountPersistenceFault(ex, action);
             }
             catch (EntityException ex)
             {
-                throw AccountPersistenceFault(ex);
+                throw AccountPersistenceFault(ex, action);
             }
             catch (DbUpdateException ex)
             {
-                throw AccountPersistenceFault(ex);
+                throw AccountPersistenceFault(ex, action);
             }
             catch (DbEntityValidationException ex)
             {
-                throw AccountPersistenceFault(ex);
+                throw AccountPersistenceFault(ex, action);
             }
         }
 
-        private FaultException AccountPersistenceFault(Exception exception)
+        private void LogVerificationIssue(string action, RegistrationRuleException error)
         {
-            LogAccountPersistenceFailure(exception);
-            return new FaultException(ServiceFailureReason);
+            if (error.Issue == RegistrationIssue.VerificationMailRejected ||
+                error.Issue == RegistrationIssue.VerificationMailUncertain ||
+                error.Issue == RegistrationIssue.VerificationUnavailable)
+            {
+                _logger.LogWarning("{Action} failed. Issue: {Issue}. SMTP: {SmtpStatus}. Stack: {StackTrace}",
+                    action, error.Issue, error.Data["SmtpStatus"], error.StackTrace);
+                return;
+            }
+
+            _logger.LogDebug("{Action} rejected. Verification issue: {Issue}.", action, error.Issue);
         }
 
-        private void LogAccountPersistenceFailure(Exception exception)
+        private FaultException AccountPersistenceFault(Exception error, string action)
         {
-            _logger.LogError("Account persistence failed. Error type: {ErrorType}.", exception.GetType().Name);
+            // Provider messages can include personal data or values from unique indexes.
+            Exception cause = error.GetBaseException();
+            _logger.LogError("{Action} persistence failure. Type: {Type}. Cause: {Cause}. SQL: {Number}. " +
+                "Procedure: {Procedure}. Line: {Line}. Stack: {StackTrace}",
+                action, error.GetType().Name, cause.GetType().Name, (cause as SqlException)?.Number,
+                (cause as SqlException)?.Procedure, (cause as SqlException)?.LineNumber, error.StackTrace);
+            return new FaultException(ServiceFailureReason);
         }
 
         /// <inheritdoc/>
