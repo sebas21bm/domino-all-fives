@@ -1,6 +1,7 @@
 ﻿using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
+
 using DominoAllFives.Client.WPF.ViewModels;
 
 namespace DominoAllFives.Client.WPF.Controls
@@ -13,39 +14,56 @@ namespace DominoAllFives.Client.WPF.Controls
         {
             InitializeComponent();
             DataContextChanged += OnDataContextChanged;
+            Loaded += OnLoaded;
             Unloaded += OnUnloaded;
         }
 
-        private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        private void OnDataContextChanged(
+            object sender,
+            DependencyPropertyChangedEventArgs eventArgs)
+        {
+            AttachMessages(eventArgs.NewValue as ChatViewModel);
+        }
+
+        private void OnLoaded(object sender, RoutedEventArgs eventArgs)
+        {
+            AttachMessages(DataContext as ChatViewModel);
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs eventArgs)
         {
             DetachMessages();
-            if (e.NewValue is ChatViewModel viewModel)
+        }
+
+        private void OnMessagesChanged(object sender, NotifyCollectionChangedEventArgs eventArgs)
+        {
+            if (eventArgs.Action == NotifyCollectionChangedAction.Add)
             {
-                _observedMessages = viewModel.Messages;
-                _observedMessages.CollectionChanged += OnMessagesChanged;
+                scrMessages.ScrollToEnd();
             }
         }
 
-        private void OnUnloaded(object sender, RoutedEventArgs e)
+        private void AttachMessages(ChatViewModel viewModel)
         {
             DetachMessages();
-        }
-
-        private void OnMessagesChanged(object sender, NotifyCollectionChangedEventArgs e)
-        {
-            if (e.Action == NotifyCollectionChangedAction.Add)
+            if (viewModel == null)
             {
-                svMessages.ScrollToEnd();
+                return;
             }
+
+            _observedMessages = viewModel.Messages;
+            _observedMessages.CollectionChanged += OnMessagesChanged;
         }
 
         private void DetachMessages()
         {
-            if (_observedMessages != null)
+            if (_observedMessages == null)
             {
-                _observedMessages.CollectionChanged -= OnMessagesChanged;
-                _observedMessages = null;
+                return;
             }
+
+            _observedMessages.CollectionChanged -= OnMessagesChanged;
+            _observedMessages = null;
         }
     }
 }

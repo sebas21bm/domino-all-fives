@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ServiceModel;
+
 using ChatService;
 using DominoAllFives.Client.WPF.Services.Wcf.Callbacks;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
@@ -16,7 +17,6 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
         private readonly ChatCallbackHandler _callback;
         private ChatServiceClient _service;
-        private EventHandler _connectionEnded;
         private bool _disposed;
 
         public ChatClient()
@@ -35,28 +35,33 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             }
 
             ResetConnection();
+            ChatServiceClient service = new ChatServiceClient(
+                new InstanceContext(_callback),
+                EndpointName);
+            ICommunicationObject channel = service;
+            bool opened = false;
             try
             {
-                ChatServiceClient service = new ChatServiceClient(
-                    new InstanceContext(_callback),
-                    EndpointName);
-                ConnectionNotification notification = new ConnectionNotification(this, service);
-                _service = service;
-                ICommunicationObject channel = service;
-                _connectionEnded = notification.OnConnectionEnded;
-                channel.Faulted += _connectionEnded;
-                channel.Closed += _connectionEnded;
                 service.OpenChatSession(sessionKey);
+                channel.Faulted += OnConnectionEnded;
+                channel.Closed += OnConnectionEnded;
+                if (channel.State == CommunicationState.Closed
+                    || channel.State == CommunicationState.Faulted)
+                {
+                    throw new CommunicationException("The chat channel is unavailable.");
+                }
+
+                _service = service;
+                opened = true;
             }
-            catch (CommunicationException)
+            finally
             {
-                ResetConnection();
-                throw;
-            }
-            catch (TimeoutException)
-            {
-                ResetConnection();
-                throw;
+                if (!opened)
+                {
+                    channel.Faulted -= OnConnectionEnded;
+                    channel.Closed -= OnConnectionEnded;
+                    Close(channel);
+                }
             }
         }
 
@@ -126,6 +131,14 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             MessageReceived?.Invoke(message);
         }
 
+        private void OnConnectionEnded(object sender, EventArgs eventArgs)
+        {
+            if (!_disposed && _service != null)
+            {
+                ConnectionLost?.Invoke();
+            }
+        }
+
         private void ResetConnection()
         {
             ICommunicationObject channel = _service;
@@ -135,35 +148,9 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                 return;
             }
 
-            channel.Faulted -= _connectionEnded;
-            channel.Closed -= _connectionEnded;
-            _connectionEnded = null;
+            channel.Faulted -= OnConnectionEnded;
+            channel.Closed -= OnConnectionEnded;
             Close(channel);
-        }
-
-        private void NotifyConnectionLost(ChatServiceClient service)
-        {
-            if (ReferenceEquals(service, _service))
-            {
-                ConnectionLost?.Invoke();
-            }
-        }
-
-        private sealed class ConnectionNotification
-        {
-            private readonly ChatClient _owner;
-            private readonly ChatServiceClient _service;
-
-            public ConnectionNotification(ChatClient owner, ChatServiceClient service)
-            {
-                _owner = owner;
-                _service = service;
-            }
-
-            public void OnConnectionEnded(object sender, EventArgs eventArgs)
-            {
-                _owner.NotifyConnectionLost(_service);
-            }
         }
     }
 }

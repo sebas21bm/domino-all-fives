@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ServiceModel;
+
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Services;
 using Microsoft.Extensions.Logging;

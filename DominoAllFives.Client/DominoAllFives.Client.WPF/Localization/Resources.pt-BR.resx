@@ -1406,9 +1406,6 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
   <data name="History_btnRetry" xml:space="preserve">
     <value>TENTAR NOVAMENTE</value>
   </data>
-  <data name="Chat_msgGuestRestricted" xml:space="preserve">
-    <value>Entre com uma conta registrada para usar o chat.</value>
-  </data>
   <data name="Chat_msgEmpty" xml:space="preserve">
     <value>Escreva uma mensagem antes de enviar.</value>
   </data>

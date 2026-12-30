@@ -2,6 +2,7 @@
 using System.Collections.ObjectModel;
 using System.ServiceModel;
 using System.Windows.Threading;
+
 using ChatService;
 using DominoAllFives.Client.WPF.Commands;
 using DominoAllFives.Client.WPF.Models;
@@ -18,13 +19,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private const int MaximumMessageLength = 150;
         private const int MaximumVisibleMessages = 100;
 
+        private readonly ILogger<ChatViewModel> _logger =
+            LoggerFactoryProvider.CreateLogger<ChatViewModel>();
         private readonly ChatScope _scope;
         private readonly int _contextId;
         private readonly string _sessionKey;
         private readonly IChatClient _client;
         private readonly Dispatcher _dispatcher;
-        private readonly ILogger<ChatViewModel> _logger;
-        private readonly bool _isRegisteredPlayer;
         private bool _isConnected;
         private bool _isBusy;
         private bool _connectionLost;
@@ -54,8 +55,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 {
                     StatusMessage = string.Empty;
                 }
-
-                SendCommand.RaiseCanExecuteChanged();
             }
         }
 
@@ -76,7 +75,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             get
             {
-                return _isRegisteredPlayer && _isConnected && !_disposed;
+                return _isConnected && !_disposed;
             }
         }
 
@@ -84,7 +83,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             get
             {
-                return _isRegisteredPlayer && _connectionLost && !_disposed;
+                return _connectionLost && !_disposed;
             }
         }
 
@@ -100,10 +99,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _scope = scope;
             _contextId = contextId;
             _sessionKey = playerSession.SessionKey;
-            _isRegisteredPlayer = playerSession.HasAccountSession;
             _client = client;
             _dispatcher = Dispatcher.CurrentDispatcher;
-            _logger = LoggerFactoryProvider.CreateLogger<ChatViewModel>();
             _client.MessageReceived += OnMessageReceived;
             _client.ConnectionLost += OnConnectionLost;
             SendCommand = new RelayCommand(Send, CanSend);
@@ -112,12 +109,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public void Initialize()
         {
-            if (!_isRegisteredPlayer || _isConnected || _isBusy || _disposed)
+            if (_isConnected || _isBusy || _disposed)
             {
                 return;
             }
 
-            StartOperation(new ChatOperation(OperationKind.Open));
+            StartOpen();
         }
 
         public void Dispose()
@@ -155,7 +152,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanSend()
         {
-            return IsInputEnabled && !_isBusy && !string.IsNullOrWhiteSpace(MessageText);
+            return IsInputEnabled && !_isBusy;
         }
 
         private bool CanReconnect()
@@ -165,7 +162,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void Send()
         {
-            if (!IsInputEnabled || _isBusy)
+            if (!CanSend())
             {
                 return;
             }
@@ -190,7 +187,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 ContextId = _contextId,
                 Content = trimmed
             };
-            StartOperation(new ChatOperation(OperationKind.Send) { Message = message });
+            StartSend(message);
         }
 
         private void Reconnect()
@@ -201,10 +198,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             StatusMessage = string.Empty;
-            StartOperation(new ChatOperation(OperationKind.Open));
+            StartOpen();
         }
 
-        private void StartOperation(ChatOperation operation)
+        private void StartOpen()
         {
             if (_disposed || _isBusy)
             {
@@ -213,32 +210,44 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             _isBusy = true;
             NotifyStateChanged();
-            BackgroundJob<ChatOperation, bool> job = new BackgroundJob<ChatOperation, bool>(
-                ExecuteOperation,
-                operation,
-                OnOperationCompleted,
-                OnOperationFailed);
+            BackgroundJob<string, bool> job = new BackgroundJob<string, bool>(
+                OpenOnWorker,
+                _sessionKey,
+                OnOpenCompleted,
+                OnOpenFailed);
             BackgroundWork.Start(job);
         }
 
-        private bool ExecuteOperation(ChatOperation operation)
+        private void StartSend(ChatMessage message)
         {
-            switch (operation.Kind)
+            if (_disposed || _isBusy)
             {
-                case OperationKind.Open:
-                    _client.Open(_sessionKey);
-                    break;
-                case OperationKind.Send:
-                    _client.SendMessage(operation.Message);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(operation));
+                return;
             }
 
+            _isBusy = true;
+            NotifyStateChanged();
+            BackgroundJob<ChatMessage, bool> job = new BackgroundJob<ChatMessage, bool>(
+                SendOnWorker,
+                message,
+                OnSendCompleted,
+                OnSendFailed);
+            BackgroundWork.Start(job);
+        }
+
+        private bool OpenOnWorker(string sessionKey)
+        {
+            _client.Open(sessionKey);
             return true;
         }
 
-        private void OnOperationCompleted(bool result, ChatOperation operation)
+        private bool SendOnWorker(ChatMessage message)
+        {
+            _client.SendMessage(message);
+            return true;
+        }
+
+        private void OnOpenCompleted(bool result, string sessionKey)
         {
             _isBusy = false;
             if (_disposed)
@@ -247,22 +256,37 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (operation.Kind == OperationKind.Open)
-            {
-                _isConnected = true;
-                _connectionLost = false;
-                StatusMessage = string.Empty;
-            }
-            else if (operation.Kind == OperationKind.Send)
-            {
-                MessageText = string.Empty;
-                StatusMessage = string.Empty;
-            }
-
+            _isConnected = true;
+            _connectionLost = false;
+            StatusMessage = string.Empty;
             NotifyStateChanged();
         }
 
-        private void OnOperationFailed(Exception ex, ChatOperation operation)
+        private void OnSendCompleted(bool result, ChatMessage message)
+        {
+            _isBusy = false;
+            if (_disposed)
+            {
+                BeginClientDisposal();
+                return;
+            }
+
+            MessageText = string.Empty;
+            StatusMessage = string.Empty;
+            NotifyStateChanged();
+        }
+
+        private void OnOpenFailed(Exception ex, string sessionKey)
+        {
+            HandleOperationFailed(ex);
+        }
+
+        private void OnSendFailed(Exception ex, ChatMessage message)
+        {
+            HandleOperationFailed(ex);
+        }
+
+        private void HandleOperationFailed(Exception ex)
         {
             _isBusy = false;
             if (_disposed)
@@ -272,20 +296,27 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            FaultException<ChatIssue> chatFault = ex as FaultException<ChatIssue>;
-            FaultException<AccessIssue> accessFault = ex as FaultException<AccessIssue>;
-            if (chatFault != null)
+            if (ex is FaultException<ChatIssue> chatFault)
             {
                 _logger.LogDebug(ex, "Chat message rejected with {ChatIssue}.", chatFault.Detail);
                 HandleChatFault(chatFault.Detail);
             }
-            else if (accessFault != null)
+            else if (ex is FaultException<AccessIssue> accessFault)
             {
                 _logger.LogDebug(
                     ex,
                     "Chat operation rejected with {AccessIssue}.",
                     accessFault.Detail);
-                HandleAccessFault(accessFault.Detail);
+                _isConnected = false;
+                if (accessFault.Detail == AccessIssue.SessionRequired)
+                {
+                    StatusMessage = GetText("Chat_msgSessionRequired");
+                }
+                else
+                {
+                    _connectionLost = true;
+                    StatusMessage = GetText("Chat_msgConnectionLost");
+                }
             }
             else if (ex is CommunicationException || ex is TimeoutException)
             {
@@ -322,24 +353,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 default:
                     StatusMessage = GetText("Chat_msgSendFailed");
                     break;
-            }
-        }
-
-        private void HandleAccessFault(AccessIssue issue)
-        {
-            _isConnected = false;
-            if (issue == AccessIssue.RegisteredAccountRequired)
-            {
-                StatusMessage = GetText("Chat_msgGuestRestricted");
-            }
-            else if (issue == AccessIssue.SessionRequired)
-            {
-                StatusMessage = GetText("Chat_msgSessionRequired");
-            }
-            else
-            {
-                _connectionLost = true;
-                StatusMessage = GetText("Chat_msgConnectionLost");
             }
         }
 
@@ -411,23 +424,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
             OnPropertyChanged(nameof(ShowReconnectButton));
             SendCommand.RaiseCanExecuteChanged();
             ReconnectCommand.RaiseCanExecuteChanged();
-        }
-
-        private enum OperationKind
-        {
-            Open,
-            Send
-        }
-
-        private sealed class ChatOperation
-        {
-            public OperationKind Kind { get; }
-            public ChatMessage Message { get; set; }
-
-            public ChatOperation(OperationKind kind)
-            {
-                Kind = kind;
-            }
         }
     }
 }

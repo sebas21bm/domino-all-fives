@@ -2,9 +2,6 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization">
-    <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-    </UserControl.Resources>
     <UserControl.Style>
         <Style TargetType="UserControl">
             <Style.Triggers>
@@ -32,13 +29,13 @@
                         Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Match_btnReconnect]}"
                         Command="{Binding ReconnectCommand}"
                         Style="{StaticResource PrimaryButton}"
-                        FontSize="8"
+                        FontSize="9"
                         Padding="8,4"
-                        Height="26"
+                        Height="28"
                         Visibility="{Binding ShowReconnectButton, Converter={StaticResource BoolToVis}}"/>
                 <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblChat]}"
                            Style="{StaticResource TextGray}"
-                           FontSize="12"
+                           FontSize="14"
                            VerticalAlignment="Center"/>
             </DockPanel>
 
@@ -46,41 +43,53 @@
                     BorderBrush="{StaticResource HeaderLineBrush}"
                     BorderThickness="0,1,0,1"
                     Padding="2,6">
-                <Grid>
-                    <ScrollViewer x:Name="svMessages"
-                                  VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding Messages}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" FontSize="9">
-                                        <Run Text="{Binding SenderUsername, Mode=OneWay}"
-                                             Foreground="{StaticResource PrimaryRedBrush}"
-                                             FontFamily="{StaticResource PressStartFont}"/>
-                                        <Run Text=": "
-                                             Foreground="{StaticResource PrimaryRedBrush}"
-                                             FontFamily="{StaticResource PressStartFont}"/>
-                                        <Run Text="{Binding Content, Mode=OneWay}"
-                                             Foreground="{StaticResource CreamLightBrush}"
-                                             FontFamily="{StaticResource PressStartFont}"/>
-                                    </TextBlock>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-
-                </Grid>
+                <ScrollViewer x:Name="scrMessages"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Messages}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap"
+                                           Margin="0,0,4,8"
+                                           FontSize="11"
+                                           LineHeight="19"
+                                           LineStackingStrategy="BlockLineHeight">
+                                    <Run Text="{Binding SenderUsername, Mode=OneWay}"
+                                         Foreground="{StaticResource PrimaryRedBrush}"
+                                         FontFamily="{StaticResource PressStartFont}"/><Run
+                                         Text=": "
+                                         Foreground="{StaticResource PrimaryRedBrush}"
+                                         FontFamily="{StaticResource PressStartFont}"/><Run
+                                         Text="{Binding Content, Mode=OneWay}"
+                                         Foreground="{StaticResource CreamLightBrush}"
+                                         FontFamily="{StaticResource PressStartFont}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
             </Border>
 
             <TextBlock Grid.Row="2"
                        Text="{Binding StatusMessage}"
-                       Style="{StaticResource TextRed}"
-                       FontSize="8"
+                       FontSize="9"
+                       LineHeight="15"
+                       LineStackingStrategy="BlockLineHeight"
                        TextWrapping="Wrap"
                        Margin="0,6,0,4"
-                       AutomationProperties.LiveSetting="Polite"/>
+                       AutomationProperties.LiveSetting="Polite">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource TextRed}">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
 
-            <Grid Grid.Row="3" Margin="0,2,0,0">
+            <Grid Grid.Row="3" Margin="0,6,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -92,8 +101,9 @@
                          Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}"
                          IsEnabled="{Binding IsInputEnabled}"
                          MaxLength="150"
-                         Height="32"
-                         FontSize="10"
+                         Height="38"
+                         Padding="8,3"
+                         FontSize="11"
                          VerticalContentAlignment="Center"
                          Margin="0,0,6,0">
                     <TextBox.InputBindings>
@@ -106,9 +116,9 @@
                         Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_btnSend]}"
                         Command="{Binding SendCommand}"
                         Style="{StaticResource PrimaryButton}"
-                        FontSize="9"
-                        Padding="10,4"
-                        Height="32"/>
+                        FontSize="10"
+                        Padding="12,4"
+                        Height="38"/>
             </Grid>
         </Grid>
     </Border>

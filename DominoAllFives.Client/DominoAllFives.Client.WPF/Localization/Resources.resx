@@ -1405,9 +1405,6 @@ Los dominios válidos son: gmail, hotmail, outlook</value>
   <data name="History_btnRetry" xml:space="preserve">
     <value>REINTENTAR</value>
   </data>
-  <data name="Chat_msgGuestRestricted" xml:space="preserve">
-    <value>Inicia sesión con una cuenta registrada para usar el chat.</value>
-  </data>
   <data name="Chat_msgEmpty" xml:space="preserve">
     <value>Escribe un mensaje antes de enviar.</value>
   </data>
