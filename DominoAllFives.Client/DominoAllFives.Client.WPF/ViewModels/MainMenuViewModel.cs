@@ -102,7 +102,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             if (CanExitGame())
             {
-                Application.Current.MainWindow.Close();
+                _sessionLifecycle.Logout();
             }
         }
     }

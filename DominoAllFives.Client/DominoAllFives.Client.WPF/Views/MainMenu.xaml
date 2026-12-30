@@ -107,7 +107,7 @@
                         <Button x:Name="btnExitGame"
                             Style="{StaticResource DarkButton}"
                             Visibility="{Binding IsGuest, Converter={StaticResource BoolToVis}}"
-                            Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_btnExitGame]}"
+                            Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Settings_btnLogout]}"
                             MinHeight="54"
                             Command="{Binding ExitGameCommand}"/>
                     </StackPanel>

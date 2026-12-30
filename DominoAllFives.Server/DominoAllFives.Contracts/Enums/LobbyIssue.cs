@@ -23,6 +23,9 @@ namespace DominoAllFives.Contracts.Enums
         [EnumMember]
         InsufficientPlayers,
         [EnumMember]
-        SelfExpulsionNotAllowed
+        SelfExpulsionNotAllowed,
+
+        [EnumMember]
+        AlreadyStarted = 11
     }
 }

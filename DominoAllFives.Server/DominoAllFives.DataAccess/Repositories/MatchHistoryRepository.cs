@@ -68,7 +68,7 @@ namespace DominoAllFives.DataAccess.Repositories
         }
 
         public void Complete(int gameId, DateTime finishedAt, bool guestWon,
-            List<MatchParticipant> participants)
+            List<MatchParticipant> participants, Action beforeCommit = null)
         {
             using (DbContextTransaction transaction = _context.Database.BeginTransaction())
             {
@@ -92,6 +92,7 @@ namespace DominoAllFives.DataAccess.Repositories
                     UpdateStatistics(participant, finishedAt);
                 }
                 _context.SaveChanges();
+                beforeCommit?.Invoke();
                 transaction.Commit();
             }
         }

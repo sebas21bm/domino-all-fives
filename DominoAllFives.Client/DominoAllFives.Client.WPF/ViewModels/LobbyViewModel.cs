@@ -193,6 +193,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _disposed = true;
             _monitor.Stop();
             _monitor.Tick -= CheckConnection;
+            if (_sessionLifecycle != null && _sessionLifecycle.LobbySessionKey == _sessionKey)
+            {
+                _sessionLifecycle.LobbySessionKey = null;
+            }
             if (_client != null)
             {
                 _client.LobbyChanged -= OnLobbyChanged;
@@ -213,6 +217,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
         internal void ConfigureSessionLifecycle(SessionLifecycle sessionLifecycle)
         {
             _sessionLifecycle = sessionLifecycle;
+            if (_sessionLifecycle != null)
+            {
+                _sessionLifecycle.LobbySessionKey = _sessionKey;
+            }
         }
 
         private bool CanKick(object parameter)
@@ -365,10 +373,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 _monitor.Stop();
                 SetBusy(true);
-                _dialogService.ShowDialog(new DialogRequest { Type = DialogType.Warning,
-                    TitleKey = "Global_msgConnectionErrorTitle", MessageKey = "Lobby_msgReservationLost" });
                 BackgroundWork.Start(new BackgroundJob<object, bool>(ResetLobbyOnWorker, null,
-                    (result, state) => _navigation.NavigateAsRoot<MainMenuViewModel>(), OnLeaveLobbyFailed));
+                    (result, state) => ReturnAfterReservationLoss(), (error, state) =>
+                    {
+                        _logger.LogWarning(error, "Unable to reset the expired lobby channel.");
+                        ReturnAfterReservationLoss();
+                    }));
                 return;
             }
 
@@ -377,6 +387,22 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 _reconnecting = false;
                 ApplyLobby(_client.CurrentLobby);
             }
+        }
+
+        private void ReturnAfterReservationLoss()
+        {
+            if (_disposed || _playerSession.SessionKey != _sessionKey)
+            {
+                return;
+            }
+
+            _navigation.NavigateAsRoot<MainMenuViewModel>();
+            _dialogService.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Warning,
+                TitleKey = "Global_msgConnectionErrorTitle",
+                MessageKey = "Lobby_msgReservationLost"
+            });
         }
 
         private void FailCheck(Exception error, Lobby lobby)

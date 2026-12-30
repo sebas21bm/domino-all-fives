@@ -65,8 +65,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
                     player.PlayerStats.GamesWon,
                     player.PlayerStats.TotalPointsScored,
                     player.PlayerStats.GamesPlayed);
-                byte[] pictureData = _profilePictureStorage.GetProfilePictureData(
-                    player.ProfilePicture);
+                byte[] pictureData = string.IsNullOrWhiteSpace(player.ProfilePicture)
+                    ? null : _profilePictureStorage.GetProfilePictureData(player.ProfilePicture);
                 ProfilePicture picture = ProfilePicture.FromStoredContent(pictureData);
                 return PlayerProfile.FromStoredProfile(player.Username, statistics, picture);
             }

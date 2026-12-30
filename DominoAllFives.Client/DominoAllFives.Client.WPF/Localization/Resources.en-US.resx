@@ -1101,7 +1101,7 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
     <value>The operation could not be completed. Check your connection and rejoin the lobby.</value>
   </data>
   <data name="Lobby_msgStarted" xml:space="preserve">
-    <value>Start notification received. The match is not available yet.</value>
+    <value>The match has already started.</value>
   </data>
   <data name="Lobby_msgStartRequested" xml:space="preserve">
     <value>Start requested.</value>
@@ -1383,7 +1383,7 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
     <value>SAVING RESULT…</value>
   </data>
   <data name="Match_msgSaveFailed" xml:space="preserve">
-    <value>The match ended, but a server problem prevented the result from being saved.</value>
+    <value>The match ended, but the server could not save the result. Match history and statistics will not be updated.</value>
   </data>
   <data name="Match_msgSaveUnconfirmed" xml:space="preserve">
     <value>The server could not confirm the save. Check your match history later.</value>
@@ -1467,9 +1467,47 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
     <value>Email cannot be empty.</value>
   </data>
   <data name="Lobby_lblDisconnected" xml:space="preserve"><value>DISCONNECTED</value></data>
-  <data name="Lobby_msgReservationLost" xml:space="preserve"><value>Your seat could not be recovered. You returned to the main menu.</value></data>
-  <data name="Lobby_msgSessionLost" xml:space="preserve"><value>Your session ended because the server connection was lost. Sign in again.</value></data>
+  <data name="Lobby_msgReservationLost" xml:space="preserve">
+    <value>The reconnection period expired and you lost your seat in the lobby.</value></data>
+  <data name="Lobby_msgSessionLost" xml:space="preserve">
+    <value>The server connection was lost. Your session ended and you lost your seat. Sign in again.</value></data>
   <data name="Lobby_msgReconnecting" xml:space="preserve"><value>Reconnecting to the lobby…</value></data>
   <data name="Lobby_msgWaitingForPlayer" xml:space="preserve"><value>Waiting for players to reconnect.</value></data>
   <data name="History_btnMore" xml:space="preserve"><value>SHOW MORE</value></data>
+  <data name="Lobby_msgFull" xml:space="preserve">
+    <value>The lobby is full.</value>
+  </data>
+  <data name="Lobby_msgEmptyCode" xml:space="preserve">
+    <value>Enter the lobby code.</value>
+  </data>
+  <data name="Lobby_msgCodeLength" xml:space="preserve">
+    <value>The lobby code must contain 6 characters.</value>
+  </data>
+  <data name="Lobby_msgInvalidFormat" xml:space="preserve">
+    <value>Use only digits 0–9 and letters A–F.</value>
+  </data>
+  <data name="Recovery_msgUnknownEmailTitle" xml:space="preserve">
+    <value>INVALID EMAIL ADDRESS</value>
+  </data>
+  <data name="Recovery_msgUnknownEmail" xml:space="preserve">
+    <value>This email address is not registered. The account cannot be recovered.</value>
+  </data>
+  <data name="Recovery_msgUnavailableTitle" xml:space="preserve">
+    <value>ACCOUNT UNAVAILABLE</value>
+  </data>
+  <data name="Recovery_msgUnavailable" xml:space="preserve">
+    <value>The account associated with this email is inactive and cannot be recovered.</value>
+  </data>
+  <data name="Match_msgSaveFailedTitle" xml:space="preserve">
+    <value>MATCH SAVE FAILED</value>
+  </data>
+  <data name="Match_msgSaveUnconfirmedTitle" xml:space="preserve">
+    <value>SAVE NOT CONFIRMED</value>
+  </data>
+  <data name="Recovery_msgBannedTitle" xml:space="preserve">
+    <value>ACCOUNT BANNED</value>
+  </data>
+  <data name="Recovery_msgBanned" xml:space="preserve">
+    <value>The account linked to this email address is banned and cannot be recovered.</value>
+  </data>
 </root>

@@ -369,6 +369,27 @@ namespace DominoAllFives.Server.Tests
             Assert.That(manager.CheckConnections(now.AddSeconds(45)), Is.Empty);
         }
 
+        [TestCase(false, LobbyIssue.Full)]
+        [TestCase(true, LobbyIssue.AlreadyStarted)]
+        public void JoinLobby_FullOrInProgress_ReturnsSpecificIssue(bool started, LobbyIssue expected)
+        {
+            // Arrange
+            var controller = CreateController();
+            Lobby lobby = controller.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            controller.JoinLobby(CreatePlayer(2), lobby.LobbyCode);
+            if (started)
+            {
+                controller.PrepareLobbyForMatch(1);
+                controller.ConfirmMatchStarted(1);
+            }
+
+            // Act
+            TestDelegate join = () => controller.JoinLobby(CreatePlayer(3), lobby.LobbyCode);
+
+            // Assert
+            Assert.That(join, Throws.TypeOf<LobbyRuleException>().With.Property("Issue").EqualTo(expected));
+        }
+
         [Test]
         public void FinishMatch_UnexpectedSaveFailure_ReleasesAllParticipants()
         {

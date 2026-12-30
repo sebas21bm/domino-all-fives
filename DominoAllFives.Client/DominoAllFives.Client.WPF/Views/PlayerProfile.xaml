@@ -98,7 +98,7 @@
 
                         <Ellipse Fill="{StaticResource DarkBgBrush}"/>
 
-                        <Image x:Name="imgProfileAvatar"
+                        <Image x:Name="imgProfileAvatar" Style="{StaticResource ProfileAvatar}"
                                Width="352"
                                Height="352"
                                Source="{Binding AvatarSource}"

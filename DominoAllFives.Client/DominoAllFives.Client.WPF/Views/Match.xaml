@@ -105,7 +105,7 @@
                         Style="{StaticResource TextGray}"
                                FontSize="9" Margin="0,8,0,0"/>
                     <TextBlock
-                        x:Name="txbTurnAction"
+                        x:Name="txbTurnAction" Margin="0,7,0,0"
                         Text="{Binding TurnActionText}"
                         Style="{StaticResource TextCream}"
                                FontSize="10" TextWrapping="Wrap"/>

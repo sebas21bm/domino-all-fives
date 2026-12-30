@@ -109,11 +109,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 return MatchSaveStatus.InvalidResult;
             }
 
+            bool commitRequested = false;
             for (int attempt = 1; attempt <= 2; attempt++)
             {
                 try
                 {
-                    Save(result, finishedAt);
+                    Save(result, finishedAt, () => commitRequested = true);
                     return MatchSaveStatus.Saved;
                 }
                 catch (Exception ex) when (IsPersistenceFailure(ex))
@@ -125,7 +126,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                     }
                 }
             }
-            return ResolveOutcome();
+            return ResolveOutcome(commitRequested);
         }
 
         internal static bool HasValidWinner(MatchResult result)
@@ -142,17 +143,17 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 result.Scores.Any(score => score.PlayerId == result.WinnerIds[0] && score.Points == highest);
         }
 
-        private void Save(MatchResult result, DateTime finishedAt)
+        private void Save(MatchResult result, DateTime finishedAt, Action beforeCommit)
         {
             using (Models.DominoAllFivesEntities context = new Models.DominoAllFivesEntities())
             {
                 MatchHistoryRepository repository = new MatchHistoryRepository(context);
                 repository.Complete(_gameId, finishedAt, !_accounts.Contains(result.WinnerIds[0]),
-                    GetParticipants(result.Scores, _accounts));
+                    GetParticipants(result.Scores, _accounts), beforeCommit);
             }
         }
 
-        private MatchSaveStatus ResolveOutcome()
+        private MatchSaveStatus ResolveOutcome(bool commitRequested)
         {
             try
             {
@@ -175,8 +176,13 @@ namespace DominoAllFives.BusinessLogic.Controllers
             catch (Exception ex) when (IsPersistenceFailure(ex))
             {
                 _logger.LogError(ex, "Unable to confirm the result of game {GameId}.", _gameId);
-                return MatchSaveStatus.Unconfirmed;
+                return UnreachableSaveStatus(commitRequested);
             }
+        }
+
+        internal static MatchSaveStatus UnreachableSaveStatus(bool commitRequested)
+        {
+            return commitRequested ? MatchSaveStatus.Unconfirmed : MatchSaveStatus.Failed;
         }
 
         public void Cancel()

@@ -31,6 +31,7 @@ namespace DominoAllFives.Client.WPF.Services
         private bool _stopped;
 
         internal event Action<bool> HeartbeatCompleted;
+        internal string LobbySessionKey { get; set; }
 
         internal bool IsLoggingOut
         {
@@ -243,6 +244,13 @@ namespace DominoAllFives.Client.WPF.Services
                 return;
             }
 
+            if (LobbySessionKey == sessionKey && (messageKey == "MessageAuthentication_msgSessionExpired"
+                || messageKey == "MessageAuthentication_msgHeartbeatLost"))
+            {
+                messageKey = "Lobby_msgSessionLost";
+            }
+
+            LobbySessionKey = null;
             _session.Clear();
             LanguageManager.Instance.RestoreDeviceLanguage();
             _navigation.NavigateAsRoot<HomePageViewModel>();

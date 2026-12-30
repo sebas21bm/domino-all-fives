@@ -101,6 +101,9 @@ namespace LobbyService
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         SelfExpulsionNotAllowed = 10,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AlreadyStarted = 11,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]

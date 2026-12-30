@@ -42,6 +42,9 @@ namespace DominoAllFives.Contracts.Enums
         InvalidSession = 11,
 
         [EnumMember]
-        GuestNotAllowed = 12
+        GuestNotAllowed = 12,
+
+        [EnumMember]
+        RecoveryUnavailable = 13
     }
 }

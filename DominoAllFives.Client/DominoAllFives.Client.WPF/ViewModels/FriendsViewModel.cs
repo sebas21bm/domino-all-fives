@@ -184,7 +184,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
                 if (_searchJob != null)
                 {
-                    return LanguageManager.Instance["Friends_lblSearching"];
+                    return string.Empty;
                 }
 
                 return _searchCompleted && SearchResults.Count == 0
@@ -521,7 +521,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private BitmapImage GetAvatar(byte[] content)
         {
-            if (content != null && content.Length > 0)
+            if (content != null)
             {
                 return _pictures.GetProfilePicture(content);
             }

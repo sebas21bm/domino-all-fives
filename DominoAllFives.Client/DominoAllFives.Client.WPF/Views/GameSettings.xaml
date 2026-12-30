@@ -1,4 +1,4 @@
-﻿<Page x:Class="DominoAllFives.Client.WPF.Views.GameSettings"
+﻿<Page xmlns:controls="clr-namespace:DominoAllFives.Client.WPF.Controls" x:Class="DominoAllFives.Client.WPF.Views.GameSettings"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -15,7 +15,7 @@
 
     <Grid Background="{StaticResource DarkBgBrush}">
 
-        <Viewbox Stretch="Uniform">
+        <Viewbox x:Name="pageContent" Stretch="Uniform">
 
             <Grid Width="1600"
                   Height="900"
@@ -355,13 +355,13 @@
             </Grid>
         </Viewbox>
 
-        <Grid x:Name="grdModalOverlay" 
+        <controls:ModalLayer ContentBelow="{Binding ElementName=pageContent}" x:Name="grdModalOverlay"
             Visibility="{Binding IsModalVisible, Converter={StaticResource BoolToVis}}"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Stretch">
             <ContentControl Content="{Binding CurrentModal}" 
                     HorizontalAlignment="Center" 
                     VerticalAlignment="Center"/>
-        </Grid>
+        </controls:ModalLayer>
     </Grid>
 </Page>

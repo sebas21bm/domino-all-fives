@@ -22,6 +22,88 @@ namespace DominoAllFives.Client.Tests
     [Apartment(ApartmentState.STA)]
     public sealed class SocialPresentationTests
     {
+        [TestCase(AccountIssue.Banned, "Recovery_msgBanned")]
+        [TestCase(AccountIssue.RecoveryUnavailable, "Recovery_msgUnavailable")]
+        [TestCase(AccountIssue.PlayerNotFound, "Recovery_msgUnknownEmail")]
+        public void Recovery_AccountRejected_SelectsSpecificMessage(AccountIssue issue, string expected)
+        {
+            Assert.That(VerifyEmailViewModel.RecoveryFailureKey(issue), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void ModalLayers_CloseInOrder_OnlyRestoreTheirOwnContent()
+        {
+            WpfTestHost.Invoke(() =>
+            {
+                // Arrange
+                var page = new Button();
+                var form = new WPF.Controls.ModalLayer { ContentBelow = page, Visibility = Visibility.Collapsed };
+                var frame = new Grid { Children = { page, form } };
+                var alert = new WPF.Controls.ModalLayer { ContentBelow = frame, Visibility = Visibility.Collapsed };
+                var root = new Grid { Children = { frame, alert } };
+                var settings = new System.Windows.Interop.HwndSourceParameters("Modal test") { WindowStyle = 0 };
+                using (var source = new System.Windows.Interop.HwndSource(settings))
+                {
+                    source.RootVisual = root;
+
+                    // Act
+                    form.Visibility = Visibility.Visible;
+                    alert.Visibility = Visibility.Visible;
+
+                    // Assert
+                    Assert.That(frame.IsEnabled, Is.False);
+                    Assert.That(form.IsEnabled, Is.False);
+                    Assert.That(alert.IsEnabled, Is.True);
+                    alert.Visibility = Visibility.Collapsed;
+                    Assert.That(form.IsEnabled, Is.True);
+                    Assert.That(page.IsEnabled, Is.False);
+                    form.Visibility = Visibility.Collapsed;
+                    Assert.That(page.IsEnabled, Is.True);
+                }
+            });
+        }
+
+        [TestCase(0, false, false)]
+        [TestCase(1048576, true, false)]
+        [TestCase(1048577, false, true)]
+        [TestCase(3000000, false, true)]
+        public void PictureSelection_ChecksLengthBeforeReading(int length, bool accepted, bool tooLarge)
+        {
+            // Arrange
+            using (var stream = new System.IO.MemoryStream(new byte[length]))
+            {
+                // Act
+                var selection = ProfilePictureFileService.ReadSelection(stream, "photo.png");
+
+                // Assert
+                Assert.That(selection.IsSuccessful, Is.EqualTo(accepted));
+                Assert.That(selection.TooLarge, Is.EqualTo(tooLarge));
+                Assert.That(stream.Position, Is.EqualTo(accepted ? length : 0));
+            }
+        }
+
+        [Test]
+        public void ProfilePicture_MissingAndCorruptData_DisplayUnavailableResource()
+        {
+            WpfTestHost.Invoke(() =>
+            {
+                // Arrange
+                var pictures = new ProfilePictureImageService(new TestLogger<ProfilePictureImageService>());
+
+                // Act
+                var missing = pictures.GetProfilePicture(Array.Empty<byte>());
+                var corrupt = pictures.GetProfilePicture(new byte[] { 1, 2, 3 });
+
+                // Assert
+                Assert.That(missing, Is.SameAs(ProfilePictureImageService.UnavailablePicture));
+                Assert.That(missing.PixelWidth, Is.GreaterThan(0));
+                Assert.That(corrupt, Is.SameAs(missing));
+                var defaultPicture = pictures.GetProfilePicture(null);
+                Assert.That(defaultPicture, Is.Not.SameAs(missing));
+                Assert.That(defaultPicture.PixelWidth, Is.GreaterThan(0));
+            });
+        }
+
         [Test]
         public void SocialPages_UseTheLiveCollectionsAndCommands()
         {

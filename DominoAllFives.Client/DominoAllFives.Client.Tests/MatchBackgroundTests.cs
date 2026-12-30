@@ -21,6 +21,36 @@ namespace DominoAllFives.Client.Tests
         }
 
         [Test]
+        public void PeriodicCheck_Pending_KeepsBackEnabledAndSerializesLeave()
+        {
+            // Arrange
+            var client = new MatchWorkerClient();
+            var navigation = new MatchWorkerNavigation();
+            var model = CreateModel(client, navigation);
+            try
+            {
+                InitializeModel(model);
+                client.BlockedOperation = MatchWorkerOperation.GetMatch;
+                Assert.That(client.WorkEntered.Wait(TimeSpan.FromSeconds(8)), Is.True);
+
+                // Act
+                Assert.That(WpfTestHost.Invoke(() => model.LeaveCommand.CanExecute(null)), Is.True);
+                WpfTestHost.Invoke(() => model.LeaveCommand.Execute(null));
+                Assert.That(client.LeaveCalls, Is.Zero);
+                client.ReleaseWork.Set();
+
+                // Assert
+                WaitUntil(() => WpfTestHost.Invoke(() => navigation.RootNavigations == 1));
+                Assert.That(client.LeaveCalls, Is.EqualTo(1));
+            }
+            finally
+            {
+                client.ReleaseWork.Set();
+                DisposeModel(model, client);
+            }
+        }
+
+        [Test]
         public void Initialize_PendingCall_KeepsUiResponsiveAndPreventsOverlappingRequests()
         {
             // Arrange

@@ -1101,7 +1101,7 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
     <value>Não foi possível concluir a operação. Verifique a conexão e entre na sala novamente.</value>
   </data>
   <data name="Lobby_msgStarted" xml:space="preserve">
-    <value>Sinal de início recebido. A partida ainda não está disponível.</value>
+    <value>A partida já começou.</value>
   </data>
   <data name="Lobby_msgStartRequested" xml:space="preserve">
     <value>Início solicitado.</value>
@@ -1383,7 +1383,7 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
     <value>SALVANDO RESULTADO…</value>
   </data>
   <data name="Match_msgSaveFailed" xml:space="preserve">
-    <value>A partida terminou, mas um problema no servidor impediu que o resultado fosse salvo.</value>
+    <value>A partida terminou, mas o servidor não conseguiu salvar o resultado. O histórico e as estatísticas não serão atualizados.</value>
   </data>
   <data name="Match_msgSaveUnconfirmed" xml:space="preserve">
     <value>O servidor não conseguiu confirmar o salvamento. Consulte seu histórico mais tarde.</value>
@@ -1467,9 +1467,47 @@ Somente é possível utilizar: .png, .jpg, .jpeg</value>
     <value>O e-mail não pode estar vazio.</value>
   </data>
   <data name="Lobby_lblDisconnected" xml:space="preserve"><value>DESCONECTADO</value></data>
-  <data name="Lobby_msgReservationLost" xml:space="preserve"><value>Não foi possível recuperar seu lugar na sala. Você voltou ao menu principal.</value></data>
-  <data name="Lobby_msgSessionLost" xml:space="preserve"><value>Sua sessão terminou porque a conexão com o servidor foi perdida. Entre novamente.</value></data>
+  <data name="Lobby_msgReservationLost" xml:space="preserve">
+    <value>O prazo de reconexão expirou e você perdeu seu lugar na sala.</value></data>
+  <data name="Lobby_msgSessionLost" xml:space="preserve">
+    <value>A conexão com o servidor foi perdida. Sua sessão terminou e você perdeu seu lugar na sala. Entre novamente.</value></data>
   <data name="Lobby_msgReconnecting" xml:space="preserve"><value>Reconectando à sala…</value></data>
   <data name="Lobby_msgWaitingForPlayer" xml:space="preserve"><value>Aguardando a reconexão dos jogadores.</value></data>
   <data name="History_btnMore" xml:space="preserve"><value>VER MAIS</value></data>
+  <data name="Lobby_msgFull" xml:space="preserve">
+    <value>A sala está cheia.</value>
+  </data>
+  <data name="Lobby_msgEmptyCode" xml:space="preserve">
+    <value>Digite o código da sala.</value>
+  </data>
+  <data name="Lobby_msgCodeLength" xml:space="preserve">
+    <value>O código da sala deve ter 6 caracteres.</value>
+  </data>
+  <data name="Lobby_msgInvalidFormat" xml:space="preserve">
+    <value>Use apenas números de 0 a 9 e letras de A a F.</value>
+  </data>
+  <data name="Recovery_msgUnknownEmailTitle" xml:space="preserve">
+    <value>E-MAIL INVÁLIDO</value>
+  </data>
+  <data name="Recovery_msgUnknownEmail" xml:space="preserve">
+    <value>O e-mail não está cadastrado. Não é possível recuperar a conta.</value>
+  </data>
+  <data name="Recovery_msgUnavailableTitle" xml:space="preserve">
+    <value>CONTA INDISPONÍVEL</value>
+  </data>
+  <data name="Recovery_msgUnavailable" xml:space="preserve">
+    <value>A conta associada ao e-mail não está ativa. Não é possível recuperá-la.</value>
+  </data>
+  <data name="Match_msgSaveFailedTitle" xml:space="preserve">
+    <value>ERRO AO SALVAR A PARTIDA</value>
+  </data>
+  <data name="Match_msgSaveUnconfirmedTitle" xml:space="preserve">
+    <value>SALVAMENTO NÃO CONFIRMADO</value>
+  </data>
+  <data name="Recovery_msgBannedTitle" xml:space="preserve">
+    <value>CONTA BANIDA</value>
+  </data>
+  <data name="Recovery_msgBanned" xml:space="preserve">
+    <value>A conta vinculada a este e-mail foi banida e n&#227;o pode ser recuperada.</value>
+  </data>
 </root>

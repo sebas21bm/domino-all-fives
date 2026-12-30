@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Extensions.Logging;
 
@@ -14,11 +13,11 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
     public class ProfilePictureImageService
     {
         private const string DefaultProfilePictureUri =
-            "pack://application:,,,/Assets/Images/ProfilePictures/defaultProfilePic.png";
+            "pack://application:,,,/DominoAllFives.Client.WPF;component/Assets/Images/ProfilePictures/defaultProfilePic.png";
         private readonly ILogger<ProfilePictureImageService> _logger;
 
         /// <summary>Shared marker for participants whose stored picture could not be displayed.</summary>
-        public static ImageSource UnavailablePicture { get; } = CreateUnavailablePicture();
+        public static BitmapImage UnavailablePicture { get; } = CreateUnavailablePicture();
 
         public ProfilePictureImageService(ILogger<ProfilePictureImageService> logger)
         {
@@ -32,31 +31,17 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
         /// The profile picture data.
         /// </param>
         /// <returns>
-        /// The profile picture, or the default profile picture when
-        /// the provided data is not available or cannot be loaded.
+        /// The profile picture, the default avatar for an absent file, or the unavailable marker for a read failure.
         /// </returns>
         public BitmapImage GetProfilePicture(byte[] profilePictureData)
         {
-            if (profilePictureData == null || profilePictureData.Length == 0)
-            {
-                return GetDefaultProfilePicture();
-            }
-
-            try
-            {
-                return DecodePicture(profilePictureData);
-            }
-            catch (Exception ex) when (IsPictureError(ex))
-            {
-                _logger.LogWarning(ex, "Unable to decode the profile picture.");
-                return GetDefaultProfilePicture();
-            }
+            return GetParticipantPicture(profilePictureData);
         }
 
         /// <summary>Loads the avatar shared by the lobby and the match result.</summary>
         /// <param name="imageData">Null for no picture, empty for an unreadable stored file.</param>
         /// <returns>The avatar, default picture or unavailable marker.</returns>
-        public ImageSource GetParticipantPicture(byte[] imageData)
+        public BitmapImage GetParticipantPicture(byte[] imageData)
         {
             if (imageData == null)
             {
@@ -104,17 +89,10 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
                 || error is COMException;
         }
 
-        private static DrawingImage CreateUnavailablePicture()
+        private static BitmapImage CreateUnavailablePicture()
         {
-            DrawingGroup icon = new DrawingGroup();
-            using (DrawingContext drawing = icon.Open())
-            {
-                drawing.DrawRectangle(Brushes.Transparent, null, new System.Windows.Rect(0, 0, 32, 32));
-                drawing.DrawGeometry(null, new Pen(Brushes.Ivory, 1.5),
-                    Geometry.Parse("M7,10 H25 V22 H7 Z M7,20 L12,15 16,19 20,15 25,20"));
-                drawing.DrawGeometry(null, new Pen(Brushes.Firebrick, 2.5), Geometry.Parse("M6,6 L26,26"));
-            }
-            DrawingImage image = new DrawingImage(icon);
+            var image = new BitmapImage(new Uri(
+                "pack://application:,,,/DominoAllFives.Client.WPF;component/Assets/Images/ProfilePictures/unavailableProfilePic.png"));
             image.Freeze();
             return image;
         }

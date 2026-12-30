@@ -29,6 +29,16 @@
         </Style.Triggers>
     </Style>
 
+    <Style x:Key="ProfileAvatar" TargetType="Image">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Source, RelativeSource={RelativeSource Self}}"
+                         Value="{x:Static pictures:ProfilePictureImageService.UnavailablePicture}">
+                <Setter Property="ToolTip"
+                        Value="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Profile_msgPictureUnavailable]}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Plantilla base de botones -->
     <ControlTemplate x:Key="StandardButtonTemplate" TargetType="{x:Type Button}">
         <Border x:Name="borButton"
@@ -436,7 +446,7 @@
     </Style>
 
     <!-- Avatar pequeño -->
-    <Style x:Key="SmallAvatarImageStyle" TargetType="Image">
+    <Style x:Key="SmallAvatarImageStyle" TargetType="Image" BasedOn="{StaticResource ProfileAvatar}">
         <Setter Property="Width" Value="54"/>
         <Setter Property="Height" Value="54"/>
         <Setter Property="Stretch" Value="UniformToFill"/>

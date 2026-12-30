@@ -208,6 +208,9 @@ namespace DominoAllFivesService
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         GuestNotAllowed = 12,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RecoveryUnavailable = 13,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]

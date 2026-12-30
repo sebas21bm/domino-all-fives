@@ -98,6 +98,11 @@ namespace DominoAllFives.BusinessLogic.Managers
             {
                 ValidatePlayerCanEnterLobby(player.PlayerId);
                 Lobby lobby = GetRegisteredLobby(lobbyCode);
+                if (lobby.State == LobbyState.InProgress)
+                {
+                    throw new LobbyRuleException(LobbyIssue.AlreadyStarted);
+                }
+
                 ValidateLobbyIsWaiting(lobby);
                 foreach (Player kickedPlayer in lobby.KickedPlayers)
                 {

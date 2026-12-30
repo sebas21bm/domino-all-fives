@@ -85,9 +85,14 @@ namespace DominoAllFives.BusinessLogic.Storage
         }
 
         /// <summary>Creates a bounded preview from the existing stored picture.</summary>
-        public byte[] GetProfileThumbnail(string profilePictureFileName, int maximumDimension = 48)
+        public byte[] GetProfileThumbnail(string profilePictureFileName, int maximumDimension = 96)
         {
             const int MaximumSourceDimension = 4096;
+            if (string.IsNullOrWhiteSpace(profilePictureFileName))
+            {
+                return null;
+            }
+
             byte[] imageData = GetProfilePictureData(profilePictureFileName);
             if (imageData.Length == 0)
             {

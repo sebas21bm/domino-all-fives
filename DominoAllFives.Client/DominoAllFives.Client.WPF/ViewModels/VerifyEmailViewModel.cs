@@ -143,7 +143,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             SetBusy(false);
             if (ex is FaultException<AccountIssue> accountFault)
             {
-                if (IsRecovery && accountFault.Detail == AccountIssue.PlayerNotFound)
+                if (IsRecovery && RecoveryFailureKey(accountFault.Detail) != null)
                 {
                     GoBack();
                 }
@@ -285,8 +285,26 @@ namespace DominoAllFives.Client.WPF.ViewModels
             BackgroundWork.Start(job);
         }
 
+        internal static string RecoveryFailureKey(AccountIssue issue)
+        {
+            switch (issue)
+            {
+                case AccountIssue.PlayerNotFound: return "Recovery_msgUnknownEmail";
+                case AccountIssue.RecoveryUnavailable: return "Recovery_msgUnavailable";
+                case AccountIssue.Banned: return "Recovery_msgBanned";
+                default: return null;
+            }
+        }
+
         private void ShowAccountIssue(AccountIssue issue)
         {
+            string reason = IsRecovery ? RecoveryFailureKey(issue) : null;
+            if (reason != null)
+            {
+                _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning, reason + "Title", reason));
+                return;
+            }
+
             if (issue == AccountIssue.PlayerNotFound)
             {
                 _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,

@@ -187,7 +187,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                 byte[] picture = null;
                 if (!string.IsNullOrWhiteSpace(stored.ProfilePicture))
                 {
-                    picture = pictureStorage.GetProfileThumbnail(stored.ProfilePicture, 96);
+                    picture = pictureStorage.GetProfileThumbnail(stored.ProfilePicture, 256);
                 }
 
                 return new Player
