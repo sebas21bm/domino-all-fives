@@ -111,3 +111,22 @@ namespace MatchService
         }
     }
 }
+
+namespace ChatService
+{
+    public partial class ChatServiceClientBase
+    {
+        public ChatServiceClientBase(InstanceContext callback, string endpointName)
+            : base(callback, endpointName)
+        {
+        }
+    }
+
+    public partial class ChatServiceClient
+    {
+        public ChatServiceClient(InstanceContext callback, string endpointName)
+            : base(callback, endpointName)
+        {
+        }
+    }
+}

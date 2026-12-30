@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.BusinessLogic.Resources;
@@ -9,6 +10,7 @@ using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.DataAccess.Models;
 using DominoAllFives.DataAccess.Repositories;
+
 using Player = DominoAllFives.Contracts.Domain.Player;
 using StoredPlayer = DominoAllFives.DataAccess.Models.Player;
 

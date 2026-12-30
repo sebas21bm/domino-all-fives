@@ -206,7 +206,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             Chat?.Dispose();
-
         }
 
         public void ConfigureLogger(ILogger<LobbyViewModel> logger)

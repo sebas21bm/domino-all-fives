@@ -61,7 +61,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cambiar contraseña.
+        ///   Looks up a localized string similar to CAMBIAR CONTRASEÑA.
         /// </summary>
         public static string ChangePassword_btnChangePassword {
             get {
@@ -70,7 +70,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Nueva contraseña.
+        ///   Looks up a localized string similar to NUEVA CONTRASEÑA.
         /// </summary>
         public static string ChangePassword_lblNewPassword {
             get {
@@ -102,15 +102,6 @@ namespace DominoAllFives.Client.WPF.Localization {
         public static string Chat_msgEmpty {
             get {
                 return ResourceManager.GetString("Chat_msgEmpty", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Inicia sesión con una cuenta registrada para usar el chat..
-        /// </summary>
-        public static string Chat_msgGuestRestricted {
-            get {
-                return ResourceManager.GetString("Chat_msgGuestRestricted", resourceCulture);
             }
         }
         
@@ -151,7 +142,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Crear.
+        ///   Looks up a localized string similar to CREAR.
         /// </summary>
         public static string CreateGame_btnCreate {
             get {
@@ -160,7 +151,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Número de jugadores.
+        ///   Looks up a localized string similar to NÚMERO DE JUGADORES.
         /// </summary>
         public static string CreateGame_lblNumberOfPlayers {
             get {
@@ -169,7 +160,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Crea tu partida.
+        ///   Looks up a localized string similar to CREA TU PARTIDA.
         /// </summary>
         public static string CreateGame_lblTitle {
             get {
@@ -178,7 +169,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Puntuación ganadora.
+        ///   Looks up a localized string similar to PUNTUACIÓN GANADORA.
         /// </summary>
         public static string CreateGame_lblWinningScore {
             get {
@@ -187,7 +178,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Contraseña actual.
+        ///   Looks up a localized string similar to CONTRASEÑA ACTUAL.
         /// </summary>
         public static string DeleteAccount_lblCurrentPassword {
             get {
@@ -214,7 +205,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cambiar foto de perfil.
+        ///   Looks up a localized string similar to CAMBIAR FOTO DE PERFIL.
         /// </summary>
         public static string EditProfile_btnChangePicture {
             get {
@@ -223,7 +214,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Eliminar imagen.
+        ///   Looks up a localized string similar to ELIMINAR IMAGEN.
         /// </summary>
         public static string EditProfile_btnRemovePicture {
             get {
@@ -232,7 +223,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Guardar cambios.
+        ///   Looks up a localized string similar to GUARDAR CAMBIOS.
         /// </summary>
         public static string EditProfile_btnSaveChanges {
             get {
@@ -241,7 +232,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Editar perfil.
+        ///   Looks up a localized string similar to EDITAR PERFIL.
         /// </summary>
         public static string EditProfile_lblTitle {
             get {
@@ -250,7 +241,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Agregar amigos.
+        ///   Looks up a localized string similar to AGREGAR AMIGOS.
         /// </summary>
         public static string Friends_btnAddFriends {
             get {
@@ -259,7 +250,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Rechazar.
+        ///   Looks up a localized string similar to RECHAZAR.
         /// </summary>
         public static string Friends_btnDeclineRequest {
             get {
@@ -268,7 +259,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Lista de amigos.
+        ///   Looks up a localized string similar to LISTA DE AMIGOS.
         /// </summary>
         public static string Friends_btnFriendList {
             get {
@@ -277,7 +268,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Actualizar.
+        ///   Looks up a localized string similar to ACTUALIZAR.
         /// </summary>
         public static string Friends_btnRefresh {
             get {
@@ -286,7 +277,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Eliminar amigo.
+        ///   Looks up a localized string similar to ELIMINAR AMIGO.
         /// </summary>
         public static string Friends_btnRemoveFriend {
             get {
@@ -295,7 +286,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitudes de amistad.
+        ///   Looks up a localized string similar to SOLICITUDES DE AMISTAD.
         /// </summary>
         public static string Friends_btnRequests {
             get {
@@ -304,7 +295,16 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Introduce un nombre de usuario válido para buscar..
+        ///   Looks up a localized string similar to VER PERFIL.
+        /// </summary>
+        public static string Friends_btnViewProfile {
+            get {
+                return ResourceManager.GetString("Friends_btnViewProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to INTRODUCE UN NOMBRE DE USUARIO VÁLIDO PARA BUSCAR..
         /// </summary>
         public static string Friends_lblInvalidSearch {
             get {
@@ -313,7 +313,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cargando….
+        ///   Looks up a localized string similar to CARGANDO….
         /// </summary>
         public static string Friends_lblLoading {
             get {
@@ -322,7 +322,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No has recibido solicitudes de amistad.
+        ///   Looks up a localized string similar to NO HAS RECIBIDO SOLICITUDES DE AMISTAD.
         /// </summary>
         public static string Friends_lblNoReceivedFriendRequests {
             get {
@@ -331,7 +331,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No tienes solicitudes de amistad enviadas pendientes.
+        ///   Looks up a localized string similar to NO TIENES SOLICITUDES DE AMISTAD ENVIADAS PENDIENTES.
         /// </summary>
         public static string Friends_lblNoSentFriendRequests {
             get {
@@ -340,7 +340,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to El jugador no fue encontrado.
+        ///   Looks up a localized string similar to EL JUGADOR NO FUE ENCONTRADO.
         /// </summary>
         public static string Friends_lblPlayerNotFound {
             get {
@@ -349,7 +349,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitudes de amistad recibidas.
+        ///   Looks up a localized string similar to SOLICITUDES RECIBIDAS.
         /// </summary>
         public static string Friends_lblReceivedRequests {
             get {
@@ -358,7 +358,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Amigos.
+        ///   Looks up a localized string similar to AMIGOS.
         /// </summary>
         public static string Friends_lblRelationshipFriends {
             get {
@@ -367,7 +367,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitud recibida.
+        ///   Looks up a localized string similar to SOLICITUD RECIBIDA.
         /// </summary>
         public static string Friends_lblRelationshipIncoming {
             get {
@@ -376,7 +376,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sin relación.
+        ///   Looks up a localized string similar to SIN RELACIÓN.
         /// </summary>
         public static string Friends_lblRelationshipNone {
             get {
@@ -385,7 +385,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitud enviada.
+        ///   Looks up a localized string similar to SOLICITUD ENVIADA.
         /// </summary>
         public static string Friends_lblRelationshipOutgoing {
             get {
@@ -394,7 +394,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No se pudo completar la búsqueda de jugadores..
+        ///   Looks up a localized string similar to NO SE PUDO COMPLETAR LA BÚSQUEDA DE JUGADORES..
         /// </summary>
         public static string Friends_lblSearchFailure {
             get {
@@ -403,7 +403,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Buscando….
+        ///   Looks up a localized string similar to BUSCANDO….
         /// </summary>
         public static string Friends_lblSearching {
             get {
@@ -412,7 +412,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Nombre de usuario.
+        ///   Looks up a localized string similar to NOMBRE DE USUARIO.
         /// </summary>
         public static string Friends_lblSearchUsername {
             get {
@@ -421,7 +421,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitudes enviadas.
+        ///   Looks up a localized string similar to SOLICITUDES ENVIADAS.
         /// </summary>
         public static string Friends_lblSentRequests {
             get {
@@ -430,7 +430,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Amigos.
+        ///   Looks up a localized string similar to AMIGOS.
         /// </summary>
         public static string Friends_lblTitle {
             get {
@@ -439,7 +439,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Las actualizaciones automáticas están interrumpidas. Puedes actualizar la lista..
+        ///   Looks up a localized string similar to LAS ACTUALIZACIONES AUTOMÁTICAS ESTÁN INTERRUMPIDAS. PUEDES ACTUALIZAR LA LISTA..
         /// </summary>
         public static string Friends_lblUpdatesUnavailable {
             get {
@@ -448,7 +448,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pozo.
+        ///   Looks up a localized string similar to POZO.
         /// </summary>
         public static string GameBoard_btnBoneyard {
             get {
@@ -457,7 +457,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pasar.
+        ///   Looks up a localized string similar to PASAR.
         /// </summary>
         public static string GameBoard_btnPass {
             get {
@@ -475,7 +475,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Meta.
+        ///   Looks up a localized string similar to META.
         /// </summary>
         public static string GameBoard_lblGoal {
             get {
@@ -484,7 +484,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Aceptar.
+        ///   Looks up a localized string similar to ACEPTAR.
         /// </summary>
         public static string Global_btnAccept {
             get {
@@ -493,7 +493,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Regresar.
+        ///   Looks up a localized string similar to REGRESAR.
         /// </summary>
         public static string Global_btnBack {
             get {
@@ -502,7 +502,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Volver.
+        ///   Looks up a localized string similar to VOLVER.
         /// </summary>
         public static string Global_btnBackToolTip {
             get {
@@ -511,7 +511,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cancelar.
+        ///   Looks up a localized string similar to CANCELAR.
         /// </summary>
         public static string Global_btnCancel {
             get {
@@ -520,7 +520,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cerrar.
+        ///   Looks up a localized string similar to CERRAR.
         /// </summary>
         public static string Global_btnClose {
             get {
@@ -529,7 +529,16 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Descartar cambios.
+        ///   Looks up a localized string similar to CONFIRMAR.
+        /// </summary>
+        public static string Global_btnConfirm {
+            get {
+                return ResourceManager.GetString("Global_btnConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DESCARTAR CAMBIOS.
         /// </summary>
         public static string Global_btnDiscard {
             get {
@@ -538,7 +547,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Salir del juego.
+        ///   Looks up a localized string similar to SALIR DEL JUEGO.
         /// </summary>
         public static string Global_btnExitGame {
             get {
@@ -547,7 +556,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Iniciar sesión.
+        ///   Looks up a localized string similar to INICIAR SESIÓN.
         /// </summary>
         public static string Global_btnLogin {
             get {
@@ -556,7 +565,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ver repetición de partida.
+        ///   Looks up a localized string similar to VER REPETICIÓN DE PARTIDA.
         /// </summary>
         public static string Global_btnMatchReplay {
             get {
@@ -565,7 +574,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Atender.
+        ///   Looks up a localized string similar to ATENDER.
         /// </summary>
         public static string Global_btnResolve {
             get {
@@ -574,7 +583,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Guardar.
+        ///   Looks up a localized string similar to GUARDAR.
         /// </summary>
         public static string Global_btnSave {
             get {
@@ -583,7 +592,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Buscar.
+        ///   Looks up a localized string similar to BUSCAR.
         /// </summary>
         public static string Global_btnSearch {
             get {
@@ -592,7 +601,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enviar.
+        ///   Looks up a localized string similar to ENVIAR.
         /// </summary>
         public static string Global_btnSend {
             get {
@@ -601,7 +610,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enviar solicitud de amistad.
+        ///   Looks up a localized string similar to ENVIAR SOLICITUD DE AMISTAD.
         /// </summary>
         public static string Global_btnSendFriendRequest {
             get {
@@ -619,7 +628,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Configuración.
+        ///   Looks up a localized string similar to CONFIGURACIÓN.
         /// </summary>
         public static string Global_btnSettings {
             get {
@@ -646,7 +655,16 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Chat.
+        ///   Looks up a localized string similar to DOMINO ALL FIVES.
+        /// </summary>
+        public static string Global_lblApplication {
+            get {
+                return ResourceManager.GetString("Global_lblApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CHAT.
         /// </summary>
         public static string Global_lblChat {
             get {
@@ -655,7 +673,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Confirmar contraseña.
+        ///   Looks up a localized string similar to CONFIRMAR CONTRASEÑA.
         /// </summary>
         public static string Global_lblConfirmPassword {
             get {
@@ -664,7 +682,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fecha.
+        ///   Looks up a localized string similar to FECHA.
         /// </summary>
         public static string Global_lblDate {
             get {
@@ -682,7 +700,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Correo electrónico.
+        ///   Looks up a localized string similar to CORREO ELECTRÓNICO.
         /// </summary>
         public static string Global_lblEmail {
             get {
@@ -691,7 +709,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to El correo no puede estar vacío.
+        ///   Looks up a localized string similar to EL CORREO NO PUEDE ESTAR VACÍO.
         /// </summary>
         public static string Global_lblEmailRequired {
             get {
@@ -700,7 +718,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Puntuaciones finales.
+        ///   Looks up a localized string similar to PUNTUACIONES FINALES.
         /// </summary>
         public static string Global_lblFinalScores {
             get {
@@ -709,7 +727,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No tienes amigos agregados.
+        ///   Looks up a localized string similar to NO TIENES AMIGOS AGREGADOS.
         /// </summary>
         public static string Global_lblNoFriends {
             get {
@@ -718,7 +736,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Desconectados.
+        ///   Looks up a localized string similar to DESCONECTADOS.
         /// </summary>
         public static string Global_lblOffline {
             get {
@@ -727,7 +745,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to En línea.
+        ///   Looks up a localized string similar to EN LÍNEA.
         /// </summary>
         public static string Global_lblOnline {
             get {
@@ -736,7 +754,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Participantes.
+        ///   Looks up a localized string similar to PARTICIPANTES.
         /// </summary>
         public static string Global_lblParticipants {
             get {
@@ -745,7 +763,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Contraseña.
+        ///   Looks up a localized string similar to CONTRASEÑA.
         /// </summary>
         public static string Global_lblPassword {
             get {
@@ -754,7 +772,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to La contraseña no puede estar vacía.
+        ///   Looks up a localized string similar to LA CONTRASEÑA NO PUEDE ESTAR VACÍA.
         /// </summary>
         public static string Global_lblPasswordRequired {
             get {
@@ -763,7 +781,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Jugadores.
+        ///   Looks up a localized string similar to JUGADORES.
         /// </summary>
         public static string Global_lblPlayers {
             get {
@@ -781,7 +799,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Puntuación.
+        ///   Looks up a localized string similar to PUNTUACIÓN.
         /// </summary>
         public static string Global_lblScore {
             get {
@@ -790,7 +808,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ganador.
+        ///   Looks up a localized string similar to GANADOR.
         /// </summary>
         public static string Global_lblWinner {
             get {
@@ -808,7 +826,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error de conexión.
+        ///   Looks up a localized string similar to ERROR DE CONEXIÓN.
         /// </summary>
         public static string Global_msgConnectionErrorTitle {
             get {
@@ -826,7 +844,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error.
+        ///   Looks up a localized string similar to ERROR.
         /// </summary>
         public static string Global_msgDefaultErrorTitle {
             get {
@@ -844,11 +862,20 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Jugador no encontrado.
+        ///   Looks up a localized string similar to JUGADOR NO ENCONTRADO.
         /// </summary>
         public static string Global_msgNotFoundTitle {
             get {
                 return ResourceManager.GetString("Global_msgNotFoundTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo iniciar la aplicación. Se cerrará..
+        /// </summary>
+        public static string Global_msgStartup {
+            get {
+                return ResourceManager.GetString("Global_msgStartup", resourceCulture);
             }
         }
         
@@ -862,7 +889,43 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Jugar como invitado.
+        ///   Looks up a localized string similar to REINTENTAR.
+        /// </summary>
+        public static string History_btnRetry {
+            get {
+                return ResourceManager.GetString("History_btnRetry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GUEST.
+        /// </summary>
+        public static string History_lblGuest {
+            get {
+                return ResourceManager.GetString("History_lblGuest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Todavía no tienes partidas finalizadas..
+        /// </summary>
+        public static string History_msgEmpty {
+            get {
+                return ResourceManager.GetString("History_msgEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo consultar el historial por un problema del servidor..
+        /// </summary>
+        public static string History_msgError {
+            get {
+                return ResourceManager.GetString("History_msgError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to JUGAR COMO INVITADO.
         /// </summary>
         public static string HomePage_btnGuest {
             get {
@@ -871,7 +934,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Por un turno, no se puede colocar otra ficha y los puntos de ese extremo no se suman..
+        ///   Looks up a localized string similar to POR UN TURNO, NO SE PUEDE COLOCAR OTRA FICHA Y LOS PUNTOS DE ESE EXTREMO NO SE SUMAN..
         /// </summary>
         public static string HowToPlay_lblBlockEnd {
             get {
@@ -880,7 +943,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Bloquea un extremo.
+        ///   Looks up a localized string similar to BLOQUEA UN EXTREMO.
         /// </summary>
         public static string HowToPlay_lblBlockEndTitle {
             get {
@@ -889,7 +952,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to En caso de sumar múltiplo de 5..
+        ///   Looks up a localized string similar to EN CASO DE SUMAR MÚLTIPLO DE 5..
         /// </summary>
         public static string HowToPlay_lblDoublePoints {
             get {
@@ -898,7 +961,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Puntos dobles.
+        ///   Looks up a localized string similar to PUNTOS DOBLES.
         /// </summary>
         public static string HowToPlay_lblDoublePointsTitle {
             get {
@@ -907,7 +970,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Para colocar una ficha, uno de los dos lados de la ficha debe tener los mismos puntos que algún extremo.
+        ///   Looks up a localized string similar to PARA COLOCAR UNA FICHA, UNO DE LOS DOS LADOS DE LA FICHA DEBE TENER LOS MISMOS PUNTOS QUE ALGÚN EXTREMO.
         /// </summary>
         public static string HowToPlay_lblPlaceTile {
             get {
@@ -916,7 +979,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reglas del juego.
+        ///   Looks up a localized string similar to REGLAS DEL JUEGO.
         /// </summary>
         public static string HowToPlay_lblRules {
             get {
@@ -925,7 +988,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Si los extremos de las fichas del tablero suman un múltiplo de 5. ¡Se suma esa cantidad a tu puntaje!.
+        ///   Looks up a localized string similar to SI LOS EXTREMOS DE LAS FICHAS DEL TABLERO SUMAN UN MÚLTIPLO DE 5. ¡SE SUMA ESA CANTIDAD A TU PUNTAJE!.
         /// </summary>
         public static string HowToPlay_lblScoreMultipleFive {
             get {
@@ -934,7 +997,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to ¿Cómo jugar?.
+        ///   Looks up a localized string similar to ¿CÓMO JUGAR?.
         /// </summary>
         public static string HowToPlay_lblTitle {
             get {
@@ -943,7 +1006,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Comodines.
+        ///   Looks up a localized string similar to COMODINES.
         /// </summary>
         public static string HowToPlay_lblWildcards {
             get {
@@ -952,7 +1015,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to El primero en llegar a la puntuación ganadora, ¡gana toda la partida!.
+        ///   Looks up a localized string similar to EL PRIMERO EN LLEGAR A LA PUNTUACIÓN GANADORA, ¡GANA TODA LA PARTIDA!.
         /// </summary>
         public static string HowToPlay_lblWinningScore {
             get {
@@ -979,7 +1042,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enviando invitación….
+        ///   Looks up a localized string similar to ENVIANDO INVITACIÓN….
         /// </summary>
         public static string InviteByEmail_msgSending {
             get {
@@ -997,7 +1060,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Invitar a sala.
+        ///   Looks up a localized string similar to INVITAR A SALA.
         /// </summary>
         public static string InviteFriends_btnInvite {
             get {
@@ -1006,7 +1069,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Aceptar invitación.
+        ///   Looks up a localized string similar to ACEPTAR INVITACIÓN.
         /// </summary>
         public static string JoinGame_btnAcceptInvitation {
             get {
@@ -1015,7 +1078,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Invitaciones.
+        ///   Looks up a localized string similar to INVITACIONES.
         /// </summary>
         public static string JoinGame_btnInvitations {
             get {
@@ -1024,7 +1087,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unirse por código.
+        ///   Looks up a localized string similar to UNIRSE POR CÓDIGO.
         /// </summary>
         public static string JoinGame_btnJoinByCode {
             get {
@@ -1033,7 +1096,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unirse a sala.
+        ///   Looks up a localized string similar to UNIRSE A SALA.
         /// </summary>
         public static string JoinGame_btnJoinRoom {
             get {
@@ -1042,7 +1105,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Debes ingresar el código de la sala.
+        ///   Looks up a localized string similar to DEBES INGRESAR EL CÓDIGO DE LA SALA.
         /// </summary>
         public static string JoinGame_lblEmptyRoomCode {
             get {
@@ -1051,7 +1114,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Código de sala.
+        ///   Looks up a localized string similar to CÓDIGO DE SALA.
         /// </summary>
         public static string JoinGame_lblRoomCode {
             get {
@@ -1059,9 +1122,35 @@ namespace DominoAllFives.Client.WPF.Localization {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to ENGLISH.
+        /// </summary>
+        public static string Language_lblEnglish {
+            get {
+                return ResourceManager.GetString("Language_lblEnglish", resourceCulture);
+            }
+        }
         
         /// <summary>
-        ///   Looks up a localized string similar to Invitar por correo.
+        ///   Looks up a localized string similar to PORTUGUÊS.
+        /// </summary>
+        public static string Language_lblPortuguese {
+            get {
+                return ResourceManager.GetString("Language_lblPortuguese", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ESPAÑOL.
+        /// </summary>
+        public static string Language_lblSpanish {
+            get {
+                return ResourceManager.GetString("Language_lblSpanish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to INVITAR AMIGOS.
         /// </summary>
         public static string Lobby_btnInviteByEmail {
             get {
@@ -1070,7 +1159,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Invitar amigos.
+        ///   Looks up a localized string similar to INVITAR AMIGOS.
         /// </summary>
         public static string Lobby_btnInviteFriends {
             get {
@@ -1097,7 +1186,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to ¡A jugar!.
+        ///   Looks up a localized string similar to ¡A JUGAR!.
         /// </summary>
         public static string Lobby_btnStartGame {
             get {
@@ -1124,7 +1213,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Código de la sala.
+        ///   Looks up a localized string similar to CÓDIGO DE LA SALA.
         /// </summary>
         public static string Lobby_lblRoomCode {
             get {
@@ -1142,7 +1231,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sala de espera.
+        ///   Looks up a localized string similar to SALA DE ESPERA.
         /// </summary>
         public static string Lobby_lblTitle {
             get {
@@ -1268,6 +1357,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No se pudo iniciar la partida por un problema con el servidor. Inténtalo de nuevo..
+        /// </summary>
+        public static string Lobby_msgStartServerFailure {
+            get {
+                return ResourceManager.GetString("Lobby_msgStartServerFailure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to La sala está llena o ya inició..
         /// </summary>
         public static string Lobby_msgUnavailable {
@@ -1286,7 +1384,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Crear cuenta.
+        ///   Looks up a localized string similar to CREAR CUENTA.
         /// </summary>
         public static string Login_btnCreateAccount {
             get {
@@ -1295,7 +1393,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Olvidé mi contraseña.
+        ///   Looks up a localized string similar to OLVIDÉ MI CONTRASEÑA.
         /// </summary>
         public static string Login_btnForgotPassword {
             get {
@@ -1304,7 +1402,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Correo electrónico o Usuario.
+        ///   Looks up a localized string similar to CORREO ELECTRÓNICO O USUARIO.
         /// </summary>
         public static string Login_lblIdentifier {
             get {
@@ -1313,7 +1411,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Crear partida.
+        ///   Looks up a localized string similar to CREAR PARTIDA.
         /// </summary>
         public static string MainMenu_btnCreateGame {
             get {
@@ -1322,7 +1420,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Amigos.
+        ///   Looks up a localized string similar to AMIGOS.
         /// </summary>
         public static string MainMenu_btnFriends {
             get {
@@ -1331,7 +1429,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cómo jugar.
+        ///   Looks up a localized string similar to CÓMO JUGAR.
         /// </summary>
         public static string MainMenu_btnHowToPlay {
             get {
@@ -1340,7 +1438,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unirse a partida.
+        ///   Looks up a localized string similar to UNIRSE A PARTIDA.
         /// </summary>
         public static string MainMenu_btnJoinGame {
             get {
@@ -1349,7 +1447,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Puntuaciones.
+        ///   Looks up a localized string similar to RANKING.
         /// </summary>
         public static string MainMenu_btnScores {
             get {
@@ -1367,7 +1465,16 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Comer del pozo.
+        ///   Looks up a localized string similar to CONTINUAR.
+        /// </summary>
+        public static string Match_btnContinue {
+            get {
+                return ResourceManager.GetString("Match_btnContinue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to COMER DEL POZO.
         /// </summary>
         public static string Match_btnDraw {
             get {
@@ -1466,7 +1573,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Extremo.
+        ///   Looks up a localized string similar to EXTREMO.
         /// </summary>
         public static string Match_lblEnd {
             get {
@@ -1493,7 +1600,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Empieza {0}.
+        ///   Looks up a localized string similar to EMPIEZA {0}.
         /// </summary>
         public static string Match_lblOpener {
             get {
@@ -1502,7 +1609,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fichas reveladas al terminar la ronda anterior.
+        ///   Looks up a localized string similar to FICHAS REVELADAS AL TERMINAR LA RONDA ANTERIOR.
         /// </summary>
         public static string Match_lblPreviousRound {
             get {
@@ -1511,7 +1618,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Jugador {0}: {1}.
+        ///   Looks up a localized string similar to JUGADOR {0}: {1}.
         /// </summary>
         public static string Match_lblRevealed {
             get {
@@ -1520,7 +1627,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ronda {0} · Pozo: {1}.
+        ///   Looks up a localized string similar to RONDA {0} · POZO: {1}.
         /// </summary>
         public static string Match_lblRound {
             get {
@@ -1538,7 +1645,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Jugador {0}: {1} puntos · {2} fichas.
+        ///   Looks up a localized string similar to JUGADOR {0}: {1} PUNTOS · {2} FICHAS.
         /// </summary>
         public static string Match_lblScore {
             get {
@@ -1574,7 +1681,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Turno del jugador {0}.
+        ///   Looks up a localized string similar to TURNO DEL JUGADOR {0}.
         /// </summary>
         public static string Match_lblTurn {
             get {
@@ -1619,11 +1726,20 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} tomó del pozo.
+        ///   Looks up a localized string similar to {0} TOMÓ DEL POZO.
         /// </summary>
         public static string Match_msgDrew {
             get {
                 return ResourceManager.GetString("Match_msgDrew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El servidor no pudo validar el resultado. La partida no se guardó..
+        /// </summary>
+        public static string Match_msgInvalidResult {
+            get {
+                return ResourceManager.GetString("Match_msgInvalidResult", resourceCulture);
             }
         }
         
@@ -1637,7 +1753,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} pasó el turno.
+        ///   Looks up a localized string similar to {0} PASÓ EL TURNO.
         /// </summary>
         public static string Match_msgPassed {
             get {
@@ -1646,7 +1762,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reconectando….
+        ///   Looks up a localized string similar to RECONECTANDO….
         /// </summary>
         public static string Match_msgReconnecting {
             get {
@@ -1664,7 +1780,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} gana {1} puntos.
+        ///   Looks up a localized string similar to {0} GANA {1} PUNTOS.
         /// </summary>
         public static string Match_msgRoundAward {
             get {
@@ -1673,7 +1789,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ronda empatada. No se otorgan puntos..
+        ///   Looks up a localized string similar to RONDA EMPATADA. NO SE OTORGAN PUNTOS..
         /// </summary>
         public static string Match_msgRoundTied {
             get {
@@ -1682,7 +1798,43 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Historial de partidas.
+        ///   Looks up a localized string similar to La partida terminó, pero un problema del servidor impidió guardar el resultado..
+        /// </summary>
+        public static string Match_msgSaveFailed {
+            get {
+                return ResourceManager.GetString("Match_msgSaveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El servidor no pudo confirmar el guardado. Consulta tu historial más tarde..
+        /// </summary>
+        public static string Match_msgSaveUnconfirmed {
+            get {
+                return ResourceManager.GetString("Match_msgSaveUnconfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GUARDANDO RESULTADO….
+        /// </summary>
+        public static string Match_msgSaving {
+            get {
+                return ResourceManager.GetString("Match_msgSaving", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La partida ya no está disponible. Si terminó, consulta el resultado en tu historial..
+        /// </summary>
+        public static string Match_msgUnavailable {
+            get {
+                return ResourceManager.GetString("Match_msgUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to HISTORIAL DE PARTIDAS.
         /// </summary>
         public static string MatchHistory_lblTitle {
             get {
@@ -1691,7 +1843,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Movimiento.
+        ///   Looks up a localized string similar to MOVIMIENTO.
         /// </summary>
         public static string MatchReplay_lblMove {
             get {
@@ -1718,7 +1870,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cuenta creada.
+        ///   Looks up a localized string similar to CUENTA CREADA.
         /// </summary>
         public static string MessageAccount_msgAccountCreatedTitle {
             get {
@@ -1736,7 +1888,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Creación de cuenta fallida.
+        ///   Looks up a localized string similar to CREACIÓN DE CUENTA FALLIDA.
         /// </summary>
         public static string MessageAccount_msgAccountCreationErrorTitle {
             get {
@@ -1754,7 +1906,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cuenta no disponible.
+        ///   Looks up a localized string similar to CUENTA NO DISPONIBLE.
         /// </summary>
         public static string MessageAccount_msgAccountNotFoundTitle {
             get {
@@ -1772,7 +1924,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Confirmar.
+        ///   Looks up a localized string similar to CONFIRMAR.
         /// </summary>
         public static string MessageAccount_msgConfirmEliminationTitle {
             get {
@@ -1781,7 +1933,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Eliminar cuenta.
+        ///   Looks up a localized string similar to ELIMINAR CUENTA.
         /// </summary>
         public static string MessageAccount_msgDeleteAccountTitle {
             get {
@@ -1817,7 +1969,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cuenta Eliminada.
+        ///   Looks up a localized string similar to CUENTA ELIMINADA.
         /// </summary>
         public static string MessageAccount_msgDeleteSuccessTitle {
             get {
@@ -1844,6 +1996,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to El correo electrónico no puede estar vacío..
+        /// </summary>
+        public static string MessageAccount_msgEmailRequired {
+            get {
+                return ResourceManager.GetString("MessageAccount_msgEmailRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ingresa un correo distinto al actual..
         /// </summary>
         public static string MessageAccount_msgEmailUnchanged {
@@ -1853,7 +2014,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to El correo no cambió.
+        ///   Looks up a localized string similar to EL CORREO NO CAMBIÓ.
         /// </summary>
         public static string MessageAccount_msgEmailUnchangedTitle {
             get {
@@ -1871,7 +2032,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Correo en uso.
+        ///   Looks up a localized string similar to CORREO EN USO.
         /// </summary>
         public static string MessageAccount_msgEmailUsedTitle {
             get {
@@ -1889,7 +2050,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al cambiar contraseña.
+        ///   Looks up a localized string similar to ERROR AL CAMBIAR CONTRASEÑA.
         /// </summary>
         public static string MessageAccount_msgErrorChangingPasswordTitle {
             get {
@@ -1907,7 +2068,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Campos no coinciden.
+        ///   Looks up a localized string similar to CAMPOS NO COINCIDEN.
         /// </summary>
         public static string MessageAccount_msgIncorrectPasswordTitle {
             get {
@@ -1925,7 +2086,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Datos inválidos.
+        ///   Looks up a localized string similar to DATOS INVÁLIDOS.
         /// </summary>
         public static string MessageAccount_msgInvalidDataTitle {
             get {
@@ -1944,7 +2105,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Correo electrónico inválido.
+        ///   Looks up a localized string similar to CORREO ELECTRÓNICO INVÁLIDO.
         /// </summary>
         public static string MessageAccount_msgInvalidEmailTitle {
             get {
@@ -1962,7 +2123,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Usuario inválido.
+        ///   Looks up a localized string similar to USUARIO INVÁLIDO.
         /// </summary>
         public static string MessageAccount_msgInvalidUsernameTitle {
             get {
@@ -1980,7 +2141,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Contraseña cambiada.
+        ///   Looks up a localized string similar to CONTRASEÑA CAMBIADA.
         /// </summary>
         public static string MessageAccount_msgPasswordChangedTitle {
             get {
@@ -2052,7 +2213,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Contraseña no válida.
+        ///   Looks up a localized string similar to CONTRASEÑA NO VÁLIDA.
         /// </summary>
         public static string MessageAccount_msgSamePasswordTitle {
             get {
@@ -2070,7 +2231,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Contraseña insegura.
+        ///   Looks up a localized string similar to CONTRASEÑA INSEGURA.
         /// </summary>
         public static string MessageAccount_msgUnsafePasswordTitle {
             get {
@@ -2088,7 +2249,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Usuario en uso.
+        ///   Looks up a localized string similar to USUARIO EN USO.
         /// </summary>
         public static string MessageAccount_msgUsernameUsedTitle {
             get {
@@ -2106,7 +2267,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Contraseña incorrecta.
+        ///   Looks up a localized string similar to CONTRASEÑA INCORRECTA.
         /// </summary>
         public static string MessageAccount_msgWrongCurrentPasswordTitle {
             get {
@@ -2124,7 +2285,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cuenta baneada.
+        ///   Looks up a localized string similar to CUENTA BANEADA.
         /// </summary>
         public static string MessageAuthentication_msgBannedAccountTitle {
             get {
@@ -2160,7 +2321,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Credenciales incorrectas.
+        ///   Looks up a localized string similar to CREDENCIALES INCORRECTAS.
         /// </summary>
         public static string MessageAuthentication_msgInvalidCredentialsTitle {
             get {
@@ -2214,7 +2375,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Suspensión.
+        ///   Looks up a localized string similar to SUSPENSIÓN.
         /// </summary>
         public static string MessageAuthentication_msgSuspendedAccountTitle {
             get {
@@ -2232,7 +2393,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Amistad existente.
+        ///   Looks up a localized string similar to AMISTAD EXISTENTE.
         /// </summary>
         public static string MessageFriends_msgAlreadyFriendsTitle {
             get {
@@ -2250,7 +2411,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Rechazar solicitud de amistad.
+        ///   Looks up a localized string similar to RECHAZAR SOLICITUD DE AMISTAD.
         /// </summary>
         public static string MessageFriends_msgConfirmRejectionTitle {
             get {
@@ -2277,7 +2438,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cancelar solicitud de amistad.
+        ///   Looks up a localized string similar to CANCELAR SOLICITUD DE AMISTAD.
         /// </summary>
         public static string MessageFriends_msgDeleteFriendRequestTitle {
             get {
@@ -2286,7 +2447,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Eliminar amigo.
+        ///   Looks up a localized string similar to ELIMINAR AMIGO.
         /// </summary>
         public static string MessageFriends_msgDeleteFriendTitle {
             get {
@@ -2304,7 +2465,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Límite de amigos.
+        ///   Looks up a localized string similar to LÍMITE DE AMIGOS.
         /// </summary>
         public static string MessageFriends_msgEitherFriendLimitTitle {
             get {
@@ -2322,7 +2483,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error de solicitud.
+        ///   Looks up a localized string similar to ERROR DE SOLICITUD.
         /// </summary>
         public static string MessageFriends_msgErrorFriendRequestTitle {
             get {
@@ -2340,7 +2501,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al establecer la amistad.
+        ///   Looks up a localized string similar to ERROR AL ESTABLECER LA AMISTAD.
         /// </summary>
         public static string MessageFriends_msgErrorFriendshipTitle {
             get {
@@ -2358,7 +2519,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Amistad existente.
+        ///   Looks up a localized string similar to AMISTAD EXISTENTE.
         /// </summary>
         public static string MessageFriends_msgExistingFriendshipTitle {
             get {
@@ -2376,7 +2537,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Jugador agregado.
+        ///   Looks up a localized string similar to JUGADOR AGREGADO.
         /// </summary>
         public static string MessageFriends_msgFriendAddedTitle {
             get {
@@ -2394,7 +2555,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Límite de amigos.
+        ///   Looks up a localized string similar to LÍMITE DE AMIGOS.
         /// </summary>
         public static string MessageFriends_msgFriendLimitTitle {
             get {
@@ -2412,7 +2573,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Nueva amistad.
+        ///   Looks up a localized string similar to NUEVA AMISTAD.
         /// </summary>
         public static string MessageFriends_msgFriendshipTitle {
             get {
@@ -2430,7 +2591,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Amistad no disponible.
+        ///   Looks up a localized string similar to AMISTAD NO DISPONIBLE.
         /// </summary>
         public static string MessageFriends_msgFriendshipUnavailableTitle {
             get {
@@ -2448,7 +2609,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al consultar amigos.
+        ///   Looks up a localized string similar to ERROR AL CONSULTAR AMIGOS.
         /// </summary>
         public static string MessageFriends_msgLoadFriendsErrorTitle {
             get {
@@ -2466,7 +2627,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al consultar solicitudes.
+        ///   Looks up a localized string similar to ERROR AL CONSULTAR SOLICITUDES.
         /// </summary>
         public static string MessageFriends_msgLoadRequestsErrorTitle {
             get {
@@ -2493,7 +2654,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Límite de solicitudes.
+        ///   Looks up a localized string similar to LÍMITE DE SOLICITUDES.
         /// </summary>
         public static string MessageFriends_msgOutgoingLimitTitle {
             get {
@@ -2511,7 +2672,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitud a sí mismo.
+        ///   Looks up a localized string similar to SOLICITUD A SÍ MISMO.
         /// </summary>
         public static string MessageFriends_msgOwnRequestTitle {
             get {
@@ -2529,7 +2690,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitud pendiente.
+        ///   Looks up a localized string similar to SOLICITUD PENDIENTE.
         /// </summary>
         public static string MessageFriends_msgPendingFriendRequestTitle {
             get {
@@ -2556,7 +2717,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitud rechazada.
+        ///   Looks up a localized string similar to SOLICITUD RECHAZADA.
         /// </summary>
         public static string MessageFriends_msgRequestRejectedTitle {
             get {
@@ -2574,7 +2735,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitud enviada.
+        ///   Looks up a localized string similar to SOLICITUD ENVIADA.
         /// </summary>
         public static string MessageFriends_msgRequestSentTitle {
             get {
@@ -2592,7 +2753,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitud no disponible.
+        ///   Looks up a localized string similar to SOLICITUD NO DISPONIBLE.
         /// </summary>
         public static string MessageFriends_msgRequestUnavailableTitle {
             get {
@@ -2610,7 +2771,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicitud existente.
+        ///   Looks up a localized string similar to SOLICITUD EXISTENTE.
         /// </summary>
         public static string MessageFriends_msgSentFriendRequestTitle {
             get {
@@ -2673,7 +2834,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error.
+        ///   Looks up a localized string similar to ERROR.
         /// </summary>
         public static string MessageGeneral_msgErrorTitle {
             get {
@@ -2700,7 +2861,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Jugador ya invitado.
+        ///   Looks up a localized string similar to JUGADOR YA INVITADO.
         /// </summary>
         public static string MessageLobby_msgAlreadyInvitedTitle {
             get {
@@ -2718,7 +2879,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Salir de la sala.
+        ///   Looks up a localized string similar to SALIR DE LA SALA.
         /// </summary>
         public static string MessageLobby_msgCloseLobbyTitle {
             get {
@@ -2736,7 +2897,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al invitar por correo.
+        ///   Looks up a localized string similar to ERROR AL INVITAR POR CORREO.
         /// </summary>
         public static string MessageLobby_msgEmailInvitationFailedTitle {
             get {
@@ -2754,7 +2915,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al invitar.
+        ///   Looks up a localized string similar to ERROR AL INVITAR.
         /// </summary>
         public static string MessageLobby_msgInvitationFailedTitle {
             get {
@@ -2781,7 +2942,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Expulsión fallida.
+        ///   Looks up a localized string similar to EXPULSIÓN FALLIDA.
         /// </summary>
         public static string MessageLobby_msgKickFailedTitle {
             get {
@@ -2790,7 +2951,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Expulsión.
+        ///   Looks up a localized string similar to EXPULSIÓN.
         /// </summary>
         public static string MessageLobby_msgKickTitle {
             get {
@@ -2808,7 +2969,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sin jugadores suficientes.
+        ///   Looks up a localized string similar to SIN JUGADORES SUFICIENTES.
         /// </summary>
         public static string MessageLobby_msgNotEnoughPlayersTitle {
             get {
@@ -2835,7 +2996,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al iniciar partida.
+        ///   Looks up a localized string similar to ERROR AL INICIAR PARTIDA.
         /// </summary>
         public static string MessageLobby_msgStartErrorTitle {
             get {
@@ -2844,7 +3005,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Iniciar partida.
+        ///   Looks up a localized string similar to INICIAR PARTIDA.
         /// </summary>
         public static string MessageLobby_msgStartTitle {
             get {
@@ -2862,7 +3023,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al subir foto.
+        ///   Looks up a localized string similar to ERROR AL SUBIR FOTO.
         /// </summary>
         public static string MessageProfile_msgPhotoCannotBeUploadedTitle {
             get {
@@ -2889,7 +3050,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Extensión inválida.
+        ///   Looks up a localized string similar to EXTENSIÓN INVÁLIDA.
         /// </summary>
         public static string MessageProfile_msgPhotoInvalidFormatTitle {
             get {
@@ -2898,7 +3059,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Foto de perfil inválida.
+        ///   Looks up a localized string similar to FOTO DE PERFIL INVÁLIDA.
         /// </summary>
         public static string MessageProfile_msgPhotoInvalidTitle {
             get {
@@ -2916,7 +3077,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tamaño del archivo.
+        ///   Looks up a localized string similar to TAMAÑO DEL ARCHIVO.
         /// </summary>
         public static string MessageProfile_msgPhotoTooLargeTitle {
             get {
@@ -2934,7 +3095,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error de consulta.
+        ///   Looks up a localized string similar to ERROR DE CONSULTA.
         /// </summary>
         public static string MessageProfile_msgProfileErrorTitle {
             get {
@@ -2952,7 +3113,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Perfil actualizado.
+        ///   Looks up a localized string similar to PERFIL ACTUALIZADO.
         /// </summary>
         public static string MessageProfile_msgProfileUpdatedTitle {
             get {
@@ -2970,7 +3131,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Eliminar imagen de perfil.
+        ///   Looks up a localized string similar to ELIMINAR IMAGEN DE PERFIL.
         /// </summary>
         public static string MessageProfile_msgRemovePictureTitle {
             get {
@@ -2988,7 +3149,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al actualizar.
+        ///   Looks up a localized string similar to ERROR AL ACTUALIZAR.
         /// </summary>
         public static string MessageProfile_msgUpdateProfileErrorTitle {
             get {
@@ -3168,7 +3329,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al crear partida.
+        ///   Looks up a localized string similar to ERROR AL CREAR PARTIDA.
         /// </summary>
         public static string MessageRooms_msgErrorCreateGameTitle {
             get {
@@ -3186,7 +3347,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al unirse a partida.
+        ///   Looks up a localized string similar to ERROR AL UNIRSE A PARTIDA.
         /// </summary>
         public static string MessageRooms_msgErrorJoiningRoomTitle {
             get {
@@ -3204,7 +3365,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Expulsado.
+        ///   Looks up a localized string similar to EXPULSADO.
         /// </summary>
         public static string MessageRooms_msgPreviouslyKickedTitle {
             get {
@@ -3222,7 +3383,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Límite de jugadores de la sala.
+        ///   Looks up a localized string similar to LÍMITE DE JUGADORES DE LA SALA.
         /// </summary>
         public static string MessageRooms_msgRoomCapacityTitle {
             get {
@@ -3240,7 +3401,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sala llena.
+        ///   Looks up a localized string similar to SALA LLENA.
         /// </summary>
         public static string MessageRooms_msgRoomFullTitle {
             get {
@@ -3258,7 +3419,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sala no encontrada.
+        ///   Looks up a localized string similar to SALA NO ENCONTRADA.
         /// </summary>
         public static string MessageRooms_msgRoomNotFoundTitle {
             get {
@@ -3276,7 +3437,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sala no disponible.
+        ///   Looks up a localized string similar to SALA NO DISPONIBLE.
         /// </summary>
         public static string MessageRooms_msgUnavailableRoomTitle {
             get {
@@ -3339,7 +3500,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Intentos agotados.
+        ///   Looks up a localized string similar to INTENTOS AGOTADOS.
         /// </summary>
         public static string MessageVerification_msgAttemptsExceededTitle {
             get {
@@ -3357,7 +3518,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Código enviado.
+        ///   Looks up a localized string similar to CÓDIGO ENVIADO.
         /// </summary>
         public static string MessageVerification_msgCodeSentTitle {
             get {
@@ -3375,7 +3536,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error al enviar correo.
+        ///   Looks up a localized string similar to ERROR AL ENVIAR CORREO.
         /// </summary>
         public static string MessageVerification_msgEmailServiceErrorTitle {
             get {
@@ -3393,7 +3554,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Correo verificado.
+        ///   Looks up a localized string similar to CORREO VERIFICADO.
         /// </summary>
         public static string MessageVerification_msgEmailVerifiedTitle {
             get {
@@ -3411,7 +3572,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Código expirado.
+        ///   Looks up a localized string similar to CÓDIGO EXPIRADO.
         /// </summary>
         public static string MessageVerification_msgExpiredCodeTitle {
             get {
@@ -3429,7 +3590,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Código inválido.
+        ///   Looks up a localized string similar to CÓDIGO INVÁLIDO.
         /// </summary>
         public static string MessageVerification_msgInvalidCodeTitle {
             get {
@@ -3465,7 +3626,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Envío sin confirmar.
+        ///   Looks up a localized string similar to ENVÍO SIN CONFIRMAR.
         /// </summary>
         public static string MessageVerification_msgMailUncertainTitle {
             get {
@@ -3483,7 +3644,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Espera para reenviar.
+        ///   Looks up a localized string similar to ESPERA PARA REENVIAR.
         /// </summary>
         public static string MessageVerification_msgResendWaitTitle {
             get {
@@ -3510,7 +3671,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error con el código.
+        ///   Looks up a localized string similar to ERROR CON EL CÓDIGO.
         /// </summary>
         public static string MessageVerification_msgVerificationCodeErrorTitle {
             get {
@@ -3528,7 +3689,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Solicita un código.
+        ///   Looks up a localized string similar to SOLICITA UN CÓDIGO.
         /// </summary>
         public static string MessageVerification_msgVerificationRequiredTitle {
             get {
@@ -3546,7 +3707,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Historial de partidas.
+        ///   Looks up a localized string similar to HISTORIAL DE PARTIDAS.
         /// </summary>
         public static string Profile_btnMatchHistory {
             get {
@@ -3555,7 +3716,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Partidas jugadas.
+        ///   Looks up a localized string similar to PARTIDAS JUGADAS.
         /// </summary>
         public static string Profile_lblGamesPlayed {
             get {
@@ -3564,7 +3725,16 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Perfil.
+        ///   Looks up a localized string similar to Archivos de imagen.
+        /// </summary>
+        public static string Profile_lblImageFiles {
+            get {
+                return ResourceManager.GetString("Profile_lblImageFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PERFIL.
         /// </summary>
         public static string Profile_lblTitle {
             get {
@@ -3573,7 +3743,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Puntos totales.
+        ///   Looks up a localized string similar to PUNTOS TOTALES.
         /// </summary>
         public static string Profile_lblTotalPoints {
             get {
@@ -3582,16 +3752,16 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Victorias.
+        ///   Looks up a localized string similar to VICTORIAS.
         /// </summary>
         public static string Profile_lblWins {
             get {
                 return ResourceManager.GetString("Profile_lblWins", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Busca una cadena traducida similar a No se pudo cargar la foto de perfil..
+        ///   Looks up a localized string similar to No se pudo cargar la foto de perfil..
         /// </summary>
         public static string Profile_msgPictureUnavailable {
             get {
@@ -3600,7 +3770,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ranking de partidas ganadas.
+        ///   Looks up a localized string similar to RANKING DE PARTIDAS GANADAS.
         /// </summary>
         public static string Rankings_lblTitle {
             get {
@@ -3609,7 +3779,16 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tu ranking:.
+        ///   Looks up a localized string similar to TOP 10.
+        /// </summary>
+        public static string Rankings_lblTopTen {
+            get {
+                return ResourceManager.GetString("Rankings_lblTopTen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TU RANKING:.
         /// </summary>
         public static string Rankings_lblYourRank {
             get {
@@ -3618,7 +3797,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enviar código de verificación.
+        ///   Looks up a localized string similar to ENVIAR CÓDIGO DE VERIFICACIÓN.
         /// </summary>
         public static string RecoverAccount_btnSendVerificationCode {
             get {
@@ -3627,7 +3806,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Recuperar cuenta.
+        ///   Looks up a localized string similar to RECUPERAR CUENTA.
         /// </summary>
         public static string RecoverAccount_lblTitle {
             get {
@@ -3636,7 +3815,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Registrarse.
+        ///   Looks up a localized string similar to REGISTRARSE.
         /// </summary>
         public static string RegisterAccount_btnRegister {
             get {
@@ -3645,7 +3824,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Crear cuenta.
+        ///   Looks up a localized string similar to CREAR CUENTA.
         /// </summary>
         public static string RegisterAccount_lblTitle {
             get {
@@ -3654,7 +3833,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Usuario.
+        ///   Looks up a localized string similar to USUARIO.
         /// </summary>
         public static string RegisterAccount_lblUsername {
             get {
@@ -3663,7 +3842,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to El usuario no puede estar vacío.
+        ///   Looks up a localized string similar to EL USUARIO NO PUEDE ESTAR VACÍO.
         /// </summary>
         public static string RegisterAccount_lblUsernameRequired {
             get {
@@ -3789,7 +3968,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cuenta.
+        ///   Looks up a localized string similar to CUENTA.
         /// </summary>
         public static string Settings_btnAccount {
             get {
@@ -3798,7 +3977,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cambiar.
+        ///   Looks up a localized string similar to CAMBIAR.
         /// </summary>
         public static string Settings_btnChange {
             get {
@@ -3807,7 +3986,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Eliminar cuenta.
+        ///   Looks up a localized string similar to ELIMINAR CUENTA.
         /// </summary>
         public static string Settings_btnDeleteAccount {
             get {
@@ -3816,7 +3995,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Idioma.
+        ///   Looks up a localized string similar to IDIOMA.
         /// </summary>
         public static string Settings_btnLanguage {
             get {
@@ -3825,7 +4004,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cerrar sesión.
+        ///   Looks up a localized string similar to CERRAR SESIÓN.
         /// </summary>
         public static string Settings_btnLogout {
             get {
@@ -3834,7 +4013,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Configuración.
+        ///   Looks up a localized string similar to CONFIGURACIÓN.
         /// </summary>
         public static string Settings_lblTitle {
             get {
@@ -3843,7 +4022,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Agregar.
+        ///   Looks up a localized string similar to AGREGAR.
         /// </summary>
         public static string UploadProfilePicture_btnAddPhoto {
             get {
@@ -3852,7 +4031,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Omitir.
+        ///   Looks up a localized string similar to OMITIR.
         /// </summary>
         public static string UploadProfilePicture_btnSkipPhoto {
             get {
@@ -3861,7 +4040,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Selecciona foto de perfil.
+        ///   Looks up a localized string similar to SELECCIONAR FOTO DE PERFIL.
         /// </summary>
         public static string UploadProfilePicture_lblInstruction {
             get {
@@ -3870,7 +4049,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Foto de perfil.
+        ///   Looks up a localized string similar to FOTO DE PERFIL.
         /// </summary>
         public static string UploadProfilePicture_lblProfilePhoto {
             get {
@@ -3879,7 +4058,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reenviar código.
+        ///   Looks up a localized string similar to REENVIAR CÓDIGO.
         /// </summary>
         public static string VerifyEmail_btnResend {
             get {
@@ -3888,7 +4067,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Verificar.
+        ///   Looks up a localized string similar to VERIFICAR.
         /// </summary>
         public static string VerifyEmail_btnVerify {
             get {
@@ -3897,7 +4076,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Código de verificación.
+        ///   Looks up a localized string similar to CÓDIGO DE VERIFICACIÓN.
         /// </summary>
         public static string VerifyEmail_lblCode {
             get {
@@ -3906,7 +4085,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Verificar correo.
+        ///   Looks up a localized string similar to VERIFICAR CORREO.
         /// </summary>
         public static string VerifyEmail_lblTitle {
             get {
