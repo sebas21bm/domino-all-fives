@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:DominoAllFives.Client.WPF.Views"
         mc:Ignorable="d"
         xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization;assembly=DominoAllFives.Client.WPF"
-        Title="MainMenu"
+        Title="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblApplication]}"
         Background="{x:Null}">
 
     <Grid Background="{StaticResource DarkBgBrush}">
@@ -99,10 +99,17 @@
                             Margin="0,0,0,10"/>
 
                         <Button x:Name="btnLogout"
+                            Visibility="{Binding AccountFeaturesVisibility}"
                             Style="{StaticResource DarkButton}" 
                             Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Settings_btnLogout]}" 
                             MinHeight="54"
                             Command="{Binding LogoutCommand}"/>
+                        <Button x:Name="btnExitGame"
+                            Style="{StaticResource DarkButton}"
+                            Visibility="{Binding IsGuest, Converter={StaticResource BoolToVis}}"
+                            Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_btnExitGame]}"
+                            MinHeight="54"
+                            Command="{Binding ExitGameCommand}"/>
                     </StackPanel>
                 </StackPanel>
 

@@ -61,8 +61,9 @@ namespace DominoAllFives.Server.AdditionalTest
                 Proxy.AccountIssue? rejected = ReadRenewalIssue(client, key);
 
                 bool guestNameAssigned = guest.Username.StartsWith("GUEST_", StringComparison.Ordinal);
-                Assert.That((guest.GuestId != Guid.Empty, guestNameAssigned, rejected, SessionManager.IsActive(key)),
-                    Is.EqualTo((true, true, (Proxy.AccountIssue?)Proxy.AccountIssue.InvalidSession, false)));
+                Assert.That((guest.GuestId != Guid.Empty, guestNameAssigned, guest.ParticipationId < 0,
+                    rejected, SessionManager.IsActive(key)),
+                    Is.EqualTo((true, true, true, (Proxy.AccountIssue?)Proxy.AccountIssue.InvalidSession, false)));
             }
             finally
             {

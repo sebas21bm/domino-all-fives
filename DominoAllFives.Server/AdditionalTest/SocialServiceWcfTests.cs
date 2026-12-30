@@ -26,7 +26,6 @@ namespace DominoAllFives.Server.AdditionalTest
                         () => client.OpenSocialSession(guestKey),
                         () => client.GetSocialSnapshot(guestKey),
                         () => client.SearchPlayers(guestKey, "alex"),
-                        () => client.GetPublicProfile(guestKey, 1),
                         () => client.SendFriendRequest(guestKey, 1),
                         () => client.AcceptFriendRequest(guestKey, 1),
                         () => client.RejectFriendRequest(guestKey, 1),
@@ -47,6 +46,50 @@ namespace DominoAllFives.Server.AdditionalTest
                     service.Logout(guestKey);
                 }
             }
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void GetPublicProfile_GuestWithInvalidTarget_ReturnsPlayerNotFound(int target)
+        {
+            // Arrange
+            DominoService service = new DominoService();
+            string key = service.LoginAsGuest().SessionKey;
+            using (SocialCallbackProbe probe = new SocialCallbackProbe())
+            using (SocialWcfHost host = new SocialWcfHost())
+            {
+                Proxy.SocialServiceClientBase client = host.CreateClient(probe);
+                try
+                {
+                    // Act
+                    TestDelegate read = () => client.GetPublicProfile(key, target);
+
+                    // Assert
+                    Assert.That(read, Throws.TypeOf<FaultException<Proxy.ProfileIssue>>()
+                        .With.Property("Detail").EqualTo(Proxy.ProfileIssue.PlayerNotFound));
+                }
+                finally
+                {
+                    client.Abort();
+                    service.Logout(key);
+                }
+            }
+        }
+
+        [Test]
+        public void GetPublicProfile_ExpiredGuest_RequiresSessionBeforeReadingTarget()
+        {
+            // Arrange
+            DominoService service = new DominoService();
+            string key = service.LoginAsGuest().SessionKey;
+            service.Logout(key);
+
+            // Act
+            TestDelegate read = () => service.GetPublicProfile(key, 0);
+
+            // Assert
+            Assert.That(read, Throws.TypeOf<FaultException<Contracts.Enums.AccessIssue>>()
+                .With.Property("Detail").EqualTo(Contracts.Enums.AccessIssue.SessionRequired));
         }
 
         private static Proxy.AccessIssue? GetAccessIssue(Action operation)

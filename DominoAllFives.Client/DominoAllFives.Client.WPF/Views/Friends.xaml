@@ -6,7 +6,7 @@
         xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization"
         xmlns:controls="clr-namespace:DominoAllFives.Client.WPF.Controls"
         mc:Ignorable="d"
-        Title="Domino All Fives"
+        Title="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Friends_lblTitle]}"
         KeepAlive="True"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
@@ -69,7 +69,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                                      Value="Presence">
-                                            <Setter Property="Text" Value="{Binding PresenceText}"/>
+                                            <Setter Property="Visibility" Value="Collapsed"/>
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                                      Value="Relationship">
@@ -238,8 +238,10 @@
                             <Button x:Name="btnRefresh"
                                     Grid.Column="1"
                                     HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Padding="18,12" MinHeight="44"
-                                    Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Friends_btnRefresh]}"
+                                    Width="48" Height="44" Padding="0" FontSize="24"
+                                    FontFamily="Segoe UI Symbol" Content="⟳"
+                                    ToolTip="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Friends_btnRefresh]}"
+                                    AutomationProperties.Name="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Friends_btnRefresh]}"
                                     Command="{Binding RefreshCommand}"
                                     Style="{StaticResource OutlineButton}"/>
                         </Grid>
@@ -250,7 +252,7 @@
                             <StackPanel Margin="0,10,10,0">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,16">
                                     <Button x:Name="btnViewFriendProfile" Padding="18,12" MinHeight="44" Margin="0,0,16,0"
-                                            Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Lobby_btnViewProfile]}"
+                                            Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Friends_btnViewProfile]}"
                                             Command="{Binding ViewProfileCommand}" CommandParameter="{Binding SelectedFriend}"
                                             Style="{StaticResource OutlineButton}"/>
                                     <Button x:Name="btnRemoveFriend" Padding="18,12" MinHeight="44"
@@ -262,7 +264,18 @@
                                          Tag="Presence"
                                          ItemsSource="{Binding Friends}"
                                          ItemTemplate="{StaticResource SocialPlayerTemplate}"
-                                         SelectedItem="{Binding SelectedFriend}"/>
+                                         SelectedItem="{Binding SelectedFriend}">
+                                    <ListBox.GroupStyle>
+                                        <GroupStyle>
+                                            <GroupStyle.HeaderTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Name}" Margin="0,20,0,12"
+                                                               Style="{StaticResource SectionTitleText}"/>
+                                                </DataTemplate>
+                                            </GroupStyle.HeaderTemplate>
+                                        </GroupStyle>
+                                    </ListBox.GroupStyle>
+                                </ListBox>
                                 <TextBlock x:Name="txbNoFriends"
                                            Margin="0,40,0,0"
                                            Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblNoFriends]}"
@@ -298,7 +311,7 @@
                                            Style="{StaticResource TextGray}" FontSize="13" TextAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,18">
                                     <Button x:Name="btnViewSearchProfile" Padding="18,12" MinHeight="48" Margin="0,0,16,0"
-                                            Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Lobby_btnViewProfile]}"
+                                            Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Friends_btnViewProfile]}"
                                             Command="{Binding ViewProfileCommand}" CommandParameter="{Binding SelectedResult}"
                                             Style="{StaticResource OutlineButton}"/>
                                     <Button x:Name="btnSendFriendRequest" Padding="18,12" MinHeight="48"

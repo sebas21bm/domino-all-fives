@@ -24,16 +24,37 @@ namespace DominoAllFives.Server.AdditionalTest
         [TestCase(4)]
         public void GeneratedClients_PlayMatchAndRecoverSharedStateAfterTransportLoss(int count)
         {
+            PlayAndReconnect(count, false);
+        }
+
+        [TestCase(2)]
+        [TestCase(4)]
+        public void GeneratedClients_GuestsRecoverPrivateHandsAndFinishMixedMatch(int count)
+        {
+            PlayAndReconnect(count, true);
+        }
+
+        private static void PlayAndReconnect(int count, bool includeGuests)
+        {
             const int MaximumActions = 600;
             int matchId = Interlocked.Increment(ref nextMatchId);
             int[] players = Enumerable.Range(matchId * 10, count).ToArray();
-            CreateMatch(matchId, players, 100);
-            string[] keys = players.Select(SessionManager.CreateSession).ToArray();
+            string[] keys = new string[count];
             Proxy.MatchServiceClientBase[] clients = new Proxy.MatchServiceClientBase[count];
             using (ServiceHost host = CreateHost())
             {
                 try
                 {
+                    keys[0] = SessionManager.CreateSession(players[0]);
+                    for (int index = 1; index < count; index++)
+                    {
+                        keys[index] = includeGuests
+                            ? SessionManager.CreateGuestSession().SessionKey
+                            : SessionManager.CreateSession(players[index]);
+                        players[index] = SessionManager.GetParticipationId(keys[index]);
+                    }
+
+                    CreateMatch(matchId, players, 100);
                     host.Open();
                     EndpointAddress address = host.Description.Endpoints[0].Address;
                     for (int index = 0; index < count; index++)
@@ -45,9 +66,12 @@ namespace DominoAllFives.Server.AdditionalTest
                     }
 
                     Proxy.MatchView initial = clients[0].GetMatch(matchId);
-                    clients[0].Abort();
-                    clients[0] = OpenGeneratedClient(address, keys[0], matchId);
-                    Assert.That(clients[0].GetHand(matchId).Version, Is.EqualTo(initial.Version));
+                    int reconnect = includeGuests ? 1 : 0;
+                    clients[reconnect].Abort();
+                    clients[reconnect] = OpenGeneratedClient(address, keys[reconnect], matchId);
+                    Proxy.PlayerHand recovered = clients[reconnect].GetHand(matchId);
+                    Assert.That((recovered.PlayerId, recovered.Version),
+                        Is.EqualTo((players[reconnect], initial.Version)));
 
                     int starter = Array.IndexOf(players, initial.CurrentPlayerId.Value);
                     Proxy.DominoTile opening = clients[starter].GetHand(matchId).Tiles
@@ -100,7 +124,7 @@ namespace DominoAllFives.Server.AdditionalTest
                     }
 
                     host.Abort();
-                    foreach (string key in keys)
+                    foreach (string key in keys.Where(key => key != null))
                     {
                         SessionManager.RemoveSession(key);
                     }

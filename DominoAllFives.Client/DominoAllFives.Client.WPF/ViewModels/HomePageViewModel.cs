@@ -81,17 +81,17 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 new LanguageOption
                 {
                     Code = "es-MX",
-                    DisplayName = "Español (MX)"
+                    DisplayName = LanguageManager.Instance["Language_lblSpanish"]
                 },
                 new LanguageOption
                 {
                     Code = "en-US",
-                    DisplayName = "English (USA)"
+                    DisplayName = LanguageManager.Instance["Language_lblEnglish"]
                 },
                 new LanguageOption
                 {
                     Code = "pt-BR",
-                    DisplayName = "Português (BR)"
+                    DisplayName = LanguageManager.Instance["Language_lblPortuguese"]
                 }
             };
             _selectedLanguage = LanguageManager.Instance.CurrentLanguageCode;
@@ -139,7 +139,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void CompleteGuestSignIn(GuestSession guest, ISessionClient client)
         {
             SetGuestSignInInProgress(false);
-            if (guest == null || guest.GuestId == Guid.Empty
+            if (guest == null || guest.GuestId == Guid.Empty || guest.ParticipationId >= 0
                 || string.IsNullOrWhiteSpace(guest.Username)
                 || string.IsNullOrWhiteSpace(guest.SessionKey))
             {
@@ -148,7 +148,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            _playerSession.StartGuest(guest.GuestId, guest.Username, guest.SessionKey);
+            _playerSession.StartGuest(guest.GuestId, guest.Username, guest.SessionKey, guest.ParticipationId);
             OnLoginSuccess();
         }
 
@@ -248,7 +248,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void OpenRecoveryVerification(string email)
         {
-            VerifyEmailViewModel verification = _viewModelFactory.CreateRecoveryVerification(email, OpenLoginModal);
+            VerifyEmailViewModel verification = _viewModelFactory.CreateRecoveryVerification(
+                email, OpenLoginModal, OpenRecoverModal);
             CurrentModal = verification;
             verification.ResendCodeCommand.Execute(null);
         }

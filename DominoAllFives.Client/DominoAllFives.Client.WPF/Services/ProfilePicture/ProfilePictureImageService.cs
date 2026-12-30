@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Extensions.Logging;
 
@@ -14,6 +16,10 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
         private const string DefaultProfilePictureUri =
             "pack://application:,,,/Assets/Images/ProfilePictures/defaultProfilePic.png";
         private readonly ILogger<ProfilePictureImageService> _logger;
+
+        /// <summary>Shared marker for participants whose stored picture could not be displayed.</summary>
+        public static ImageSource UnavailablePicture { get; } = CreateUnavailablePicture();
+
         public ProfilePictureImageService(ILogger<ProfilePictureImageService> logger)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -38,49 +44,79 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
 
             try
             {
-                using (MemoryStream stream = new MemoryStream(profilePictureData))
-                {
-                    BitmapImage profilePicture = new BitmapImage();
-                    profilePicture.BeginInit();
-                    profilePicture.CacheOption = BitmapCacheOption.OnLoad;
-                    profilePicture.StreamSource = stream;
-                    profilePicture.EndInit();
-                    profilePicture.Freeze();
-                    return profilePicture;
-                }
+                return DecodePicture(profilePictureData);
             }
-            catch (ArgumentException ex)
+            catch (Exception ex) when (IsPictureError(ex))
             {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to create a profile picture from the provided image data.");
+                _logger.LogWarning(ex, "Unable to decode the profile picture.");
                 return GetDefaultProfilePicture();
             }
-            catch (InvalidOperationException ex)
+        }
+
+        /// <summary>Loads the avatar shared by the lobby and the match result.</summary>
+        /// <param name="imageData">Null for no picture, empty for an unreadable stored file.</param>
+        /// <returns>The avatar, default picture or unavailable marker.</returns>
+        public ImageSource GetParticipantPicture(byte[] imageData)
+        {
+            if (imageData == null)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to create a profile picture from the provided image data.");
-                return GetDefaultProfilePicture();
-            }
-            catch (NotSupportedException ex)
-            {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to create a profile picture from the provided image data.");
-                return GetDefaultProfilePicture();
-            }
-            catch (FileFormatException ex)
-            {
-                _logger.LogWarning(ex, "Profile picture content has an invalid image format.");
-                return GetDefaultProfilePicture();
-            }
-            catch (IOException ex)
-            {
-                _logger.LogWarning(ex, "Profile picture content could not be decoded.");
                 return GetDefaultProfilePicture();
             }
 
+            if (imageData.Length == 0)
+            {
+                _logger.LogWarning("The participant's stored picture was unavailable.");
+                return UnavailablePicture;
+            }
+
+            try
+            {
+                return DecodePicture(imageData);
+            }
+            catch (Exception ex) when (IsPictureError(ex))
+            {
+                _logger.LogWarning(ex, "Unable to decode the participant's picture.");
+                return UnavailablePicture;
+            }
+        }
+
+        private static BitmapImage DecodePicture(byte[] imageData)
+        {
+            using (MemoryStream stream = new MemoryStream(imageData))
+            {
+                BitmapImage picture = new BitmapImage();
+                picture.BeginInit();
+                picture.CacheOption = BitmapCacheOption.OnLoad;
+                picture.StreamSource = stream;
+                picture.EndInit();
+                picture.Freeze();
+                return picture;
+            }
+        }
+
+        private static bool IsPictureError(Exception error)
+        {
+            return error is ArgumentException
+                || error is InvalidOperationException
+                || error is NotSupportedException
+                || error is FormatException
+                || error is IOException
+                || error is COMException;
+        }
+
+        private static DrawingImage CreateUnavailablePicture()
+        {
+            DrawingGroup icon = new DrawingGroup();
+            using (DrawingContext drawing = icon.Open())
+            {
+                drawing.DrawRectangle(Brushes.Transparent, null, new System.Windows.Rect(0, 0, 32, 32));
+                drawing.DrawGeometry(null, new Pen(Brushes.Ivory, 1.5),
+                    Geometry.Parse("M7,10 H25 V22 H7 Z M7,20 L12,15 16,19 20,15 25,20"));
+                drawing.DrawGeometry(null, new Pen(Brushes.Firebrick, 2.5), Geometry.Parse("M6,6 L26,26"));
+            }
+            DrawingImage image = new DrawingImage(icon);
+            image.Freeze();
+            return image;
         }
 
         private BitmapImage GetDefaultProfilePicture()

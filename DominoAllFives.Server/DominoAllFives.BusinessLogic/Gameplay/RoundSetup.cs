@@ -42,10 +42,10 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             List<MatchPlayer> players = new List<MatchPlayer>();
             foreach (int playerId in playerIds)
             {
-                if (playerId <= 0 || !uniqueIds.Add(playerId))
+                if (playerId == 0 || !uniqueIds.Add(playerId))
                 {
                     throw new ArgumentException(
-                        "Distinct positive players are required.",
+                        "Distinct nonzero participant identifiers are required.",
                         nameof(playerIds));
                 }
 

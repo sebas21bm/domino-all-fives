@@ -222,6 +222,8 @@ namespace DominoAllFivesService
         
         private string SessionKeyField;
         
+        private int ParticipationIdField;
+
         [System.Runtime.Serialization.DataMemberAttribute()]
         public System.Guid GuestId
         {
@@ -258,6 +260,19 @@ namespace DominoAllFivesService
             set
             {
                 this.SessionKeyField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=3)]
+        public int ParticipationId
+        {
+            get
+            {
+                return this.ParticipationIdField;
+            }
+            set
+            {
+                this.ParticipationIdField = value;
             }
         }
     }
@@ -1307,8 +1322,15 @@ namespace DominoAllFivesService
     {
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecovery", ReplyAction="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
         int RequestPasswordRecovery(string email, System.Guid verificationContext);
         
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCode", ReplyAction="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCodeResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCodeRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCodeAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        void VerifyRecoveryCode(string email, System.Guid verificationContext, string code);
+
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RecoverPassword", ReplyAction="urn:domino-all-fives:services/IAccountService/RecoverPasswordResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordRegistrationIssueFau" +
             "lt", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
@@ -1403,6 +1425,11 @@ namespace DominoAllFivesService
             return base.Channel.RequestPasswordRecovery(email, verificationContext);
         }
         
+        public void VerifyRecoveryCode(string email, System.Guid verificationContext, string code)
+        {
+            base.Channel.VerifyRecoveryCode(email, verificationContext, code);
+        }
+
         public void RecoverPassword(string email, System.Guid verificationContext, string code, string newPassword)
         {
             base.Channel.RecoverPassword(email, verificationContext, code, newPassword);

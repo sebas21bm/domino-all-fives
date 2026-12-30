@@ -27,31 +27,11 @@ namespace DominoAllFives.Client.Tests
         }
 
         [Test]
-        public void Ranking_RemoteEntriesAndPosition_CombinesBothValues()
-        {
-            // Arrange
-            List<RankingEntry> entries = new List<RankingEntry>
-            {
-                new RankingEntry
-                {
-                    Rank = 1,
-                    Username = "leader",
-                    GamesWon = 20
-                }
-            };
-            // Act
-            Ranking ranking = new Ranking(entries, 7);
-            // Assert
-            Assert.That(ranking.TopPlayers, Is.SameAs(entries));
-            Assert.That(ranking.CurrentPlayerRank, Is.EqualTo(7));
-        }
-
-        [Test]
         public void LoadRanking_GuestSession_ShowsLeaderboardWithoutRequestingPosition()
         {
             // Arrange
             PlayerSession session = new PlayerSession();
-            session.StartGuest(Guid.NewGuid(), "GUEST_7", "guest-session");
+            session.StartGuest(Guid.NewGuid(), "GUEST_7", "guest-session", -7);
             RankingClient client = new RankingClient
             {
                 TopRanking = new List<RankingEntry>

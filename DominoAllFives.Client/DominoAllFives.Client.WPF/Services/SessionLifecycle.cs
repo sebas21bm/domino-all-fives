@@ -217,6 +217,25 @@ namespace DominoAllFives.Client.WPF.Services
             EndSession(sessionKey, "MessageAuthentication_msgLogoutUnconfirmed");
         }
 
+        internal bool HandleExpiredGuestSession(string sessionKey, Exception error)
+        {
+            if (!_session.IsGuest || _session.SessionKey != sessionKey)
+            {
+                return false;
+            }
+
+            bool sessionRequired = error is FaultException<LobbyService.AccessIssue> lobbyFault
+                    && lobbyFault.Detail == LobbyService.AccessIssue.SessionRequired
+                || error is FaultException<MatchService.AccessIssue> matchFault
+                    && matchFault.Detail == MatchService.AccessIssue.SessionRequired;
+            if (sessionRequired)
+            {
+                EndSession(sessionKey, "MessageAuthentication_msgSessionExpired");
+            }
+
+            return sessionRequired;
+        }
+
         internal void EndSession(string sessionKey, string messageKey)
         {
             if (_stopped || _session.SessionKey != sessionKey)

@@ -1,4 +1,5 @@
 using System;
+using DominoAllFives.Client.WPF.Localization;
 using System.ComponentModel;
 using System.Windows;
 using DominoAllFives.Client.WPF.Models;
@@ -35,8 +36,8 @@ namespace DominoAllFives.Client.WPF
                     "An error occurred while initializing the application.");
 
                 MessageBox.Show(
-                    "The application could not be initialized and will close.",
-                    "Error",
+                    LanguageManager.Instance["Global_msgStartup"],
+                    LanguageManager.Instance["Global_msgDefaultErrorTitle"],
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
 

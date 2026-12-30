@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization"
         mc:Ignorable="d"
-        Title="Domino All Fives"
+        Title="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Profile_lblTitle]}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
 

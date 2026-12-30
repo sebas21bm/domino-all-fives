@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DominoAllFives.BusinessLogic.Gameplay;
 using NUnit.Framework;
 
@@ -9,7 +10,6 @@ namespace DominoAllFives.Server.Tests
     public sealed class RoundSetupTests
     {
         [TestCase(0)]
-        [TestCase(-1)]
         [TestCase(1)]
         public void Prepare_InvalidPlayerId_RejectsWithoutChangingInputs(int secondId)
         {
@@ -35,6 +35,21 @@ namespace DominoAllFives.Server.Tests
                     failure?.ParamName, ids, deck
                 },
                 Is.EqualTo(new object[] { "playerIds", new[] { 1, secondId }, previousDeck }));
+        }
+
+        [Test]
+        public void Prepare_ThreeGuests_DealsSeparateHandsWithStableIds()
+        {
+            // Arrange
+            RoundSetup setup = new RoundSetup();
+            List<int> ids = new List<int> { 1, -1, -2, -3 };
+
+            // Act
+            PreparedRound round = setup.Prepare(ids, MatchTestDeck.Ordered());
+
+            // Assert
+            Assert.That(round.Players.Select(player => (player.PlayerId, player.Tiles.Count)),
+                Is.EquivalentTo(new[] { (1, 5), (-1, 5), (-2, 5), (-3, 5) }));
         }
 
         [Test]

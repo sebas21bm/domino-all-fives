@@ -36,6 +36,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         public RelayCommand GoToFriendsCommand { get; }
         public RelayCommand GoToSettingsCommand { get; }
         public RelayCommand LogoutCommand { get; }
+        public RelayCommand ExitGameCommand { get; }
         public RelayCommand ShowHowToPlayCommand { get; }
         public RelayCommand ShowLeaderboardCommand { get; }
         public RelayCommand GoToCreateGameCommand { get; }
@@ -59,6 +60,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             GoToJoinRoomCommand = new RelayCommand(
                 () => _navigationService.NavigateTo<JoinGameViewModel>(), CanUseMenu);
             LogoutCommand = new RelayCommand(Logout, CanLogout);
+            ExitGameCommand = new RelayCommand(ExitGame, CanExitGame);
         }
 
         internal void Initialize(IFrameNavigationService navigationService, SessionLifecycle sessionLifecycle)
@@ -80,12 +82,28 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanLogout()
         {
-            return _sessionLifecycle != null && _sessionLifecycle.CanLogout();
+            return _playerSession.HasAccountSession && _sessionLifecycle?.CanLogout() == true;
         }
 
         private void Logout()
         {
-            _sessionLifecycle?.Logout();
+            if (CanLogout())
+            {
+                _sessionLifecycle.Logout();
+            }
+        }
+
+        private bool CanExitGame()
+        {
+            return IsGuest && CanUseMenu();
+        }
+
+        private void ExitGame()
+        {
+            if (CanExitGame())
+            {
+                Application.Current.MainWindow.Close();
+            }
         }
     }
 }

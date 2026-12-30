@@ -71,7 +71,7 @@ namespace DominoAllFives.Server.AdditionalTest
         }
 
         [Test]
-        public void RequestPasswordRecovery_ReturnsSameAcknowledgementThroughProxy()
+        public void RequestPasswordRecovery_InvalidAddress_ReturnsFaultThroughProxy()
         {
             Uri address = new Uri("net.pipe://localhost/account/" + Guid.NewGuid().ToString("N"));
             NetNamedPipeBinding binding = new NetNamedPipeBinding(NetNamedPipeSecurityMode.None);
@@ -81,9 +81,9 @@ namespace DominoAllFives.Server.AdditionalTest
             try
             {
                 host.Open();
-                int withAddress = client.RequestPasswordRecovery("account@gmail.com", Guid.Empty);
-                int withoutAddress = client.RequestPasswordRecovery(null, Guid.Empty);
-                Assert.That((withAddress, withoutAddress), Is.EqualTo((120, 120)));
+                Assert.That(() => client.RequestPasswordRecovery(null, Guid.NewGuid()),
+                    Throws.TypeOf<FaultException<Proxy.RegistrationIssue>>()
+                        .With.Property("Detail").EqualTo(Proxy.RegistrationIssue.InvalidEmail));
             }
             finally
             {

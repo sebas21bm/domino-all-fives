@@ -60,41 +60,21 @@ namespace DominoAllFives.BusinessLogic.Storage
                 return Array.Empty<byte>();
             }
 
-            string profilePicturePath = GetProfilePicturePath(profilePictureFileName);
-            if (!File.Exists(profilePicturePath))
-            {
-                return Array.Empty<byte>();
-            }
-
             try
             {
-                return File.ReadAllBytes(profilePicturePath);
+                string profilePicturePath = GetProfilePicturePath(profilePictureFileName);
+                byte[] content = File.ReadAllBytes(profilePicturePath);
+                if (content.Length == 0)
+                {
+                    _logger.LogWarning("Stored profile picture {ProfilePictureFileName} is empty.",
+                        profilePictureFileName);
+                }
+                return content;
             }
-            catch (UnauthorizedAccessException ex)
-            {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to read profile picture file {ProfilePictureFileName}.",
-                    profilePictureFileName);
-                return Array.Empty<byte>();
-            }
-            catch (PathTooLongException ex)
-            {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to read profile picture file {ProfilePictureFileName}.",
-                    profilePictureFileName);
-                return Array.Empty<byte>();
-            }
-            catch (DirectoryNotFoundException ex)
-            {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to read profile picture file {ProfilePictureFileName}.",
-                    profilePictureFileName);
-                return Array.Empty<byte>();
-            }
-            catch (IOException ex)
+            catch (Exception ex) when (ex is IOException
+                || ex is UnauthorizedAccessException
+                || ex is NotSupportedException
+                || ex is ArgumentException)
             {
                 _logger.LogWarning(
                     ex,

@@ -88,8 +88,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccountAccessStatusTests.cs" />
+    <Compile Include="ChatControllerTests.cs" />
     <Compile Include="AccountRuleExceptionTests.cs" />
     <Compile Include="AuthenticationControllerTests.cs" />
+    <Compile Include="ChatEventPublisherTests.cs" />
     <Compile Include="CredentialsTests.cs" />
     <Compile Include="GameplayTests.cs" />
     <Compile Include="DeckGeneratorTests.cs" />
@@ -127,6 +129,10 @@
     <ProjectReference Include="..\DominoAllFives.BusinessLogic\DominoAllFives.BusinessLogic.csproj" />
     <ProjectReference Include="..\DominoAllFives.Contracts\DominoAllFives.Contracts.csproj" />
     <ProjectReference Include="..\DominoAllFives.DataAccess\DominoAllFives.DataAccess.csproj" />
+    <ProjectReference Include="..\DominoAllFives.Server\DominoAllFives.Server.csproj">
+      <Project>{3d5037b2-404c-4821-8ee9-d66df252b097}</Project>
+      <Name>DominoAllFives.Server</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

@@ -266,11 +266,15 @@ namespace DominoAllFives.Server.Tests
                 Parallel.For(0, GuestCount, guestIndex => guests.Add(SessionManager.CreateGuestSession()));
                 int distinctIds = guests.Select(guest => guest.GuestId).Distinct().Count();
                 int distinctNames = guests.Select(guest => guest.Username).Distinct().Count();
+                int distinctParticipants = guests.Select(guest => guest.ParticipationId).Distinct().Count();
                 bool allValid = guests.All(guest => guest.GuestId != Guid.Empty
+                    && guest.ParticipationId < 0
+                    && SessionManager.GetParticipationId(guest.SessionKey) == guest.ParticipationId
                     && guest.Username.StartsWith("GUEST_", StringComparison.Ordinal)
                     && SessionManager.IsGuest(guest.SessionKey));
                 // Assert
-                Assert.That((distinctIds, distinctNames, allValid), Is.EqualTo((GuestCount, GuestCount, true)));
+                Assert.That((distinctIds, distinctNames, distinctParticipants, allValid),
+                    Is.EqualTo((GuestCount, GuestCount, GuestCount, true)));
             }
             finally
             {

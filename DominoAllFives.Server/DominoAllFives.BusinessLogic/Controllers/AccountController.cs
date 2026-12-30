@@ -28,32 +28,44 @@ namespace DominoAllFives.BusinessLogic.Controllers
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public void SendRecoveryCode(string email, Guid verificationContext)
+        public int SendRecoveryCode(string email, Guid verificationContext)
         {
-            if (!RegistrationValidator.IsDeliveryAddress(email) || verificationContext == Guid.Empty)
-            {
-                return;
-            }
-
+            ValidateEmail(email);
+            EmailVerification.ValidateContext(verificationContext);
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
                 Player player = new PlayerRepository(context).GetByEmail(email);
-                if (CanVerify(player))
+                if (!CanVerify(player))
                 {
-                    SendAccountCode(player.Email, verificationContext, player);
+                    _logger.LogDebug("Recovery email skipped: {Reason}.",
+                        player == null ? "account not found" : "account ineligible");
+                    throw new AccountRuleException(AccountIssue.PlayerNotFound);
                 }
+
+                return SendAccountCode(player.Email, verificationContext, player);
             }
+        }
+
+        /// <summary>Checks the challenge without consuming a valid code.</summary>
+        public void VerifyRecoveryCode(string email, Guid verificationContext, string code)
+        {
+            ProcessRecovery(email, verificationContext, code, null);
         }
 
         public void RecoverPassword(string email, Guid verificationContext, string code, string newPassword)
         {
-            ValidateEmail(email);
-            EmailVerification.ValidateContext(verificationContext);
             if (!AccountValidator.IsPasswordValid(newPassword))
             {
                 throw new AccountRuleException(AccountIssue.InvalidPassword);
             }
 
+            ProcessRecovery(email, verificationContext, code, newPassword);
+        }
+
+        private static void ProcessRecovery(string email, Guid verificationContext, string code, string newPassword)
+        {
+            ValidateEmail(email);
+            EmailVerification.ValidateContext(verificationContext);
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
@@ -73,6 +85,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 VerificationCodeRepository codes = new VerificationCodeRepository(context);
                 VerificationCode challenge = VerifyAccountCode(context, transaction, codes,
                     player.IdPlayer, player.Email, RecoveryPurpose, verificationContext, code);
+                if (newPassword == null)
+                {
+                    transaction.Commit();
+                    return;
+                }
+
                 player.PasswordHash = PasswordHasher.HashPassword(newPassword);
                 challenge.IsUsed = true;
                 codes.InvalidateAccountChallenges(player.IdPlayer);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.Entity.Core;
 using System.Data.SqlClient;
 using System.ServiceModel;
+
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -66,10 +67,6 @@ namespace DominoAllFives.Server
             {
                 logger.LogDebug(ex, "The chat session could not resolve the player.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-            catch (AccountRuleException ex) when (ex.Issue == AccountIssue.GuestNotAllowed)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
             }
             catch (SqlException ex)
             {
@@ -142,11 +139,6 @@ namespace DominoAllFives.Server
         public void SendMessage(ChatMessage message)
         {
             ValidateSession(_sessionKey);
-            if (_player == null)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-
             try
             {
                 List<int> recipientIds = controller.SendMessage(_player, message);
@@ -168,22 +160,6 @@ namespace DominoAllFives.Server
                     "Chat message was denied for guest player {PlayerId}.",
                     _player.PlayerId);
                 throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
-            }
-            catch (ArgumentNullException ex)
-            {
-                logger.LogError(
-                    ex,
-                    "Chat message request was null for player {PlayerId}.",
-                    _player.PlayerId);
-                throw new FaultException("The service could not complete the operation.");
-            }
-            catch (ArgumentOutOfRangeException ex)
-            {
-                logger.LogError(
-                    ex,
-                    "Chat message request had an invalid context or scope for player {PlayerId}.",
-                    _player.PlayerId);
-                throw new FaultException("The service could not complete the operation.");
             }
             catch (ArgumentException ex)
             {

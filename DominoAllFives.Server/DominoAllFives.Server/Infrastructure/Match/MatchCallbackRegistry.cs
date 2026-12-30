@@ -104,7 +104,7 @@ namespace DominoAllFives.Server.Infrastructure
                 throw new ArgumentOutOfRangeException(nameof(matchId));
             }
 
-            if (playerId <= 0)
+            if (playerId == 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(playerId));
             }

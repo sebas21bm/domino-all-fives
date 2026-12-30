@@ -35,6 +35,11 @@ namespace DominoAllFives.BusinessLogic.Managers
                 throw new ArgumentNullException(nameof(host));
             }
 
+            if (host.IsGuest || host.PlayerId <= 0)
+            {
+                throw new UnauthorizedAccessException();
+            }
+
             if (settings == null)
             {
                 throw new ArgumentNullException(nameof(settings));
@@ -167,6 +172,27 @@ namespace DominoAllFives.BusinessLogic.Managers
                 lobby.Participants.Remove(FindPlayer(lobby.Participants, playerId));
                 _playerLobbyCodes.Remove(playerId);
                 return CreateSnapshot(lobby);
+            }
+        }
+
+        /// <summary>Releases an expired guest in a waiting lobby.</summary>
+        public bool TryReleaseWaitingGuest(int participationId, out Lobby snapshot)
+        {
+            lock (_syncRoot)
+            {
+                snapshot = null;
+                if (participationId >= 0
+                    || !_playerLobbyCodes.TryGetValue(participationId, out string code)
+                    || !_lobbies.TryGetValue(code, out Lobby lobby)
+                    || lobby.State != LobbyState.Waiting)
+                {
+                    return false;
+                }
+
+                lobby.Participants.Remove(FindPlayer(lobby.Participants, participationId));
+                _playerLobbyCodes.Remove(participationId);
+                snapshot = CreateSnapshot(lobby);
+                return true;
             }
         }
 
@@ -304,7 +330,10 @@ namespace DominoAllFives.BusinessLogic.Managers
                 List<int> recipientIds = new List<int>(lobby.Participants.Count);
                 foreach (Player participant in lobby.Participants)
                 {
-                    recipientIds.Add(participant.PlayerId);
+                    if (!participant.IsGuest)
+                    {
+                        recipientIds.Add(participant.PlayerId);
+                    }
                 }
 
                 return recipientIds;
@@ -368,12 +397,11 @@ namespace DominoAllFives.BusinessLogic.Managers
 
         private static Player CopyPlayer(Player player)
         {
-            byte[] picture = player.Picture?.ImageData ?? new byte[0];
             return new Player
             {
                 PlayerId = player.PlayerId,
                 Username = player.Username,
-                Picture = ProfilePicture.FromStoredContent(picture),
+                Picture = player.Picture,
                 Presence = player.Presence,
                 IsGuest = player.IsGuest
             };

@@ -49,7 +49,7 @@ namespace DominoAllFives.Client.Tests
 
             try
             {
-                session.StartGuest(Guid.NewGuid(), "Guest", "guest-session");
+                session.StartGuest(Guid.NewGuid(), "Guest", "guest-session", -1);
                 Assert.That(menu.ShowHowToPlayCommand.CanExecute(null), Is.True);
                 Assert.That(menu.GoToFriendsCommand.CanExecute(null), Is.False);
 
@@ -128,6 +128,58 @@ namespace DominoAllFives.Client.Tests
             Assert.That(uncertain.MessageKey, Is.EqualTo("MessageFriends_msgOutcomeUnknown"));
             Assert.That(stale.MessageKey, Is.EqualTo("MessageFriends_msgRequestUnavailable"));
             Assert.That(guest.MessageKey, Is.EqualTo("MessageAuthentication_msgSessionExpired"));
+        }
+
+        [Test]
+        public void Recovery_VerifiedCode_ShowsPasswordWithoutSavingIt()
+        {
+            // Arrange
+            string checkedCode = null;
+            bool saved = false;
+            var model = WpfTestHost.Invoke(() => new VerifyEmailViewModel(
+                "test@example.com", true, (context, password) => 120,
+                (context, code, password) => saved = true, () => { }, () => { },
+                (context, code) => checkedCode = code));
+            WpfTestHost.Invoke(() => model.ResendCodeCommand.Execute(null));
+            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
+                model.CancelCommand.CanExecute(null)), TimeSpan.FromSeconds(5)), Is.True);
+
+            // Act
+            WpfTestHost.Invoke(() =>
+            {
+                for (int index = 0; index < model.Digits.Count; index++)
+                {
+                    model.Digits[index] = "1";
+                }
+
+                model.VerifyCodeCommand.Execute(null);
+            });
+
+            // Assert
+            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
+                model.ShowNewPassword), TimeSpan.FromSeconds(5)), Is.True);
+            Assert.That((checkedCode, saved, model.ShowCode), Is.EqualTo(("111111", false, false)));
+            WpfTestHost.Invoke(() => model.CancelCommand.Execute(null));
+        }
+
+        [Test]
+        public void EmailChange_AfterPasswordAccepted_OnlyShowsCode()
+        {
+            // Arrange
+            var model = WpfTestHost.Invoke(() => new VerifyEmailViewModel(
+                "test@example.com", false, (context, password) => 120,
+                (context, code, password) => { }, () => { }, () => { }));
+            Assert.That((model.ShowCurrentPassword, model.ShowCode), Is.EqualTo((true, false)));
+
+            // Act
+            WpfTestHost.Invoke(() => model.ResendCodeCommand.Execute(
+                new PasswordBox { Password = "test-password" }));
+
+            // Assert
+            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
+                model.ShowCode), TimeSpan.FromSeconds(5)), Is.True);
+            Assert.That((model.ShowCurrentPassword, model.ShowNewPassword), Is.EqualTo((false, false)));
+            WpfTestHost.Invoke(() => model.CancelCommand.Execute(null));
         }
 
         private static void VerifyPageBindings()

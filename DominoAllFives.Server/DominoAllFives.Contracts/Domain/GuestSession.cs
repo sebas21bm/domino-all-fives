@@ -16,11 +16,21 @@ namespace DominoAllFives.Contracts.Domain
         [DataMember(Order = 3)]
         public string SessionKey { get; private set; }
 
-        public GuestSession(Guid guestId, string username, string sessionKey)
+        /// <summary>Negative identifier used only for lobby and match participation.</summary>
+        [DataMember(Order = 4)]
+        public int ParticipationId { get; private set; }
+
+        public GuestSession(Guid guestId, string username, string sessionKey, int participationId)
         {
+            if (participationId >= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(participationId));
+            }
+
             GuestId = guestId;
             Username = username;
             SessionKey = sessionKey;
+            ParticipationId = participationId;
         }
     }
 }

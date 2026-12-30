@@ -231,6 +231,8 @@ namespace DominoAllFives.Server.AdditionalTest
             string password = Guid.NewGuid().ToString("N") + "Aa1!";
             AccountController controller = CreateAccountController();
 
+            controller.VerifyRecoveryCode(request.Email, proof.Context, proof.Code);
+            Assert.That(SessionManager.GetPlayerId(account.SessionKey), Is.EqualTo(account.PlayerId));
             controller.RecoverPassword(request.Email, proof.Context, proof.Code, password);
 
             Assert.That(() => SessionManager.GetPlayerId(account.SessionKey),
@@ -322,6 +324,10 @@ namespace DominoAllFives.Server.AdditionalTest
                 context.SaveChanges();
             }
 
+            Assert.That(() => new DominoService().RequestPasswordRecovery(request.Email, Guid.NewGuid()),
+                Throws.TypeOf<FaultException<AccountIssue>>()
+                    .With.Property("Detail").EqualTo(AccountIssue.PlayerNotFound));
+
             Assert.That(() => CreateAccountController()
                 .RecoverPassword(request.Email, proof.Context, proof.Code, request.Password),
                 Throws.TypeOf<RegistrationRuleException>().With.Property("Issue")
@@ -386,22 +392,11 @@ namespace DominoAllFives.Server.AdditionalTest
         }
 
         [Test]
-        public void RequestPasswordRecovery_ExistingAndAbsentAccount_ReturnSameAcknowledgement()
+        public void RequestPasswordRecovery_AbsentAccount_RejectsBeforeSending()
         {
-            if (Environment.GetEnvironmentVariable("DOMINO_GMAIL_ADDRESS") != "unconfigured"
-                || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOMINO_GMAIL_APP_PASSWORD")))
-            {
-                Assert.Ignore("Run this test with SMTP explicitly unconfigured in the disposable host.");
-            }
-
-            AccountRegistration existing = NewRequest();
-            CreateVerifiedAccount(existing);
-            DominoService service = new DominoService();
-
-            int eligible = service.RequestPasswordRecovery(existing.Email, Guid.NewGuid());
-            int unknown = service.RequestPasswordRecovery(NewRequest().Email, Guid.NewGuid());
-
-            Assert.That((eligible, unknown), Is.EqualTo((120, 120)));
+            Assert.That(() => new DominoService().RequestPasswordRecovery(NewRequest().Email, Guid.NewGuid()),
+                Throws.TypeOf<FaultException<AccountIssue>>()
+                    .With.Property("Detail").EqualTo(AccountIssue.PlayerNotFound));
         }
 
         [Test]
