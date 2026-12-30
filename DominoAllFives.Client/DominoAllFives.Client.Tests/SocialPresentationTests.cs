@@ -25,7 +25,16 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void SocialPages_UseTheLiveCollectionsAndCommands()
         {
-            WpfTestHost.Invoke(VerifyPageBindings);
+            bool verified = false;
+
+            void ExecuteVerification()
+            {
+                VerifyPageBindings();
+                verified = true;
+            }
+
+            WpfTestHost.Invoke(ExecuteVerification);
+            Assert.That(verified, Is.True);
         }
 
         [Test]
