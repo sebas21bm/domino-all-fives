@@ -16,7 +16,7 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
             int playerId,
             SessionCallbackRegistration<ILobbyCallback> registration)
         {
-            if (playerId <= 0)
+            if (playerId == 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(playerId));
             }
@@ -48,7 +48,7 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
             int playerId,
             out SessionCallbackRegistration<ILobbyCallback> registration)
         {
-            if (playerId <= 0)
+            if (playerId == 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(playerId));
             }

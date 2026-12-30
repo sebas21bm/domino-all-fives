@@ -107,7 +107,9 @@
                                             </ContextMenu>
                                         </Grid.ContextMenu>
 
-                                        <Ellipse x:Name="ellPlayerAvatar" Width="210" Height="210" Stroke="{StaticResource CreamLightBrush}" StrokeThickness="4">
+                                        <Ellipse x:Name="ellPlayerAvatar" Width="210" Height="210"
+                                                 Style="{StaticResource ParticipantAvatar}"
+                                                 Stroke="{StaticResource CreamLightBrush}" StrokeThickness="4">
                                             <Ellipse.Fill>
                                                 <ImageBrush ImageSource="{Binding AvatarImage}"/>
                                             </Ellipse.Fill>
@@ -146,6 +148,7 @@
                             Margin="0,0,45,0">
 
                     <Button x:Name="btnInviteByEmail"
+                            Visibility="{Binding ShowInvitations, Converter={StaticResource BoolToVis}}"
                             Content="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Lobby_btnInviteByEmail]}"
                             Style="{StaticResource DarkButton}" 
                             Width="300" Height="60" 

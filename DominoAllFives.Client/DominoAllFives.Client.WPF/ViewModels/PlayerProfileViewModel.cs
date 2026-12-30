@@ -79,7 +79,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         internal void Activate()
         {
-            if (_active || !_session.HasAccountSession || _session.SessionKey != _sessionKey)
+            if (_active || !_session.HasServerSession || _session.SessionKey != _sessionKey)
             {
                 return;
             }
@@ -132,6 +132,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _profile = profile;
             AvatarSource = _pictures.GetProfilePicture(profile.Picture.ImageData);
             NotifyProfileChanged();
+            if (_session.IsGuest)
+            {
+                SetStatus(null);
+                return;
+            }
+
             LoadRelationship();
         }
 
@@ -206,7 +212,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanChangeRelationship()
         {
-            return CanReload() && HasRelationship
+            return _session.HasAccountSession && CanReload() && HasRelationship
                 && (_relationship.Relationship == SocialRelationship.None
                     || (_relationship.Relationship == SocialRelationship.Incoming
                         && _relationship.RequestId.HasValue));

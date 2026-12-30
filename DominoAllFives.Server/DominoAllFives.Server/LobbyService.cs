@@ -51,6 +51,15 @@ namespace DominoAllFives.Server
             logger = LoggerFactoryProvider.CreateLogger<LobbyService>();
             pictureStorage = new ProfilePictureStorage(
                 LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
+            SessionManager.GuestSessionEnded += ReleaseWaitingGuest;
+        }
+
+        private static void ReleaseWaitingGuest(int participationId)
+        {
+            if (LobbyManager.Instance.TryReleaseWaitingGuest(participationId, out Lobby lobby))
+            {
+                publisher.PublishLobbyChanged(lobby);
+            }
         }
 
         public void OpenLobbySession(string sessionKey)
@@ -74,10 +83,6 @@ namespace DominoAllFives.Server
             {
                 logger.LogDebug(ex, "The lobby session could not resolve the player.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-            catch (AccountRuleException ex) when (ex.Issue == AccountIssue.GuestNotAllowed)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
             }
             catch (SqlException ex)
             {
@@ -151,7 +156,7 @@ namespace DominoAllFives.Server
         {
             try
             {
-                Player player = GetPlayer();
+                Player player = GetRegisteredPlayer();
                 Lobby lobby = controller.CreateLobby(player, settings);
                 publisher.PublishLobbyChanged(lobby);
             }
@@ -167,6 +172,19 @@ namespace DominoAllFives.Server
             {
                 Player player = GetPlayer();
                 Lobby lobby = controller.JoinLobby(player, lobbyCode);
+                if (player.IsGuest)
+                {
+                    if (!SessionManager.IsActive(_sessionKey))
+                    {
+                        ReleaseWaitingGuest(player.PlayerId);
+                        throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+                    }
+
+                    logger.LogInformation(
+                        "Guest {Username} ({ParticipationId}) joined lobby {LobbyId}.",
+                        player.Username, player.PlayerId, lobby.LobbyId);
+                }
+
                 publisher.PublishLobbyChanged(lobby);
             }
             catch (LobbyRuleException ex)
@@ -177,7 +195,7 @@ namespace DominoAllFives.Server
 
         public void SendLobbyInvitation(string recipientEmail)
         {
-            int playerId = GetPlayer().PlayerId;
+            int playerId = GetRegisteredPlayer().PlayerId;
             Lobby lobby;
             try
             {
@@ -279,8 +297,8 @@ namespace DominoAllFives.Server
 
         public void KickPlayer(int lobbyId, int targetPlayerId)
         {
-            int hostId = GetPlayer().PlayerId;
-            if (targetPlayerId <= 0)
+            int hostId = GetRegisteredPlayer().PlayerId;
+            if (targetPlayerId == 0)
             {
                 throw new FaultException<LobbyIssue>(LobbyIssue.PlayerNotInLobby);
             }
@@ -325,7 +343,7 @@ namespace DominoAllFives.Server
 
         public void StartMatch()
         {
-            Player player = GetPlayer();
+            Player player = GetRegisteredPlayer();
             Lobby startingLobby = null;
             bool matchCreated = false;
             MatchHistoryController history = null;
@@ -372,6 +390,14 @@ namespace DominoAllFives.Server
                         history.Cancel();
                     }
                     controller.RestoreLobbyAfterMatchStartFailure(player.PlayerId);
+                    foreach (Player participant in startingLobby.Participants)
+                    {
+                        if (participant.IsGuest
+                            && SessionManager.GetPresence(participant.PlayerId) == PlayerPresence.Offline)
+                        {
+                            ReleaseWaitingGuest(participant.PlayerId);
+                        }
+                    }
                 }
             }
         }
@@ -380,7 +406,7 @@ namespace DominoAllFives.Server
         {
             try
             {
-                Player player = GetPlayer();
+                Player player = GetRegisteredPlayer();
                 Lobby lobby = controller.CloseLobby(player.PlayerId);
                 publisher.PublishLobbyClosed(lobby);
             }
@@ -393,6 +419,17 @@ namespace DominoAllFives.Server
                 logger.LogDebug(ex, "The player was denied permission to close the lobby.");
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
+        }
+
+        private Player GetRegisteredPlayer()
+        {
+            Player player = GetPlayer();
+            if (player.IsGuest)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+
+            return player;
         }
 
         private Player GetPlayer()

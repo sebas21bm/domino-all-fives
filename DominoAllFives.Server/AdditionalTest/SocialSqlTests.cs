@@ -175,6 +175,28 @@ namespace DominoAllFives.Server.AdditionalTest
         }
 
         [Test]
+        public void GetPublicProfile_ActiveGuest_ReadsAccountStatistics()
+        {
+            // Arrange
+            StoredPlayer player = AddPlayer("Public");
+            DominoService service = new DominoService();
+            GuestSession guest = service.LoginAsGuest();
+            try
+            {
+                // Act
+                PlayerProfile profile = service.GetPublicProfile(guest.SessionKey, player.IdPlayer);
+
+                // Assert
+                Assert.That((profile.Username, profile.Statistics.GamesWon),
+                    Is.EqualTo((player.Username, 2)));
+            }
+            finally
+            {
+                service.Logout(guest.SessionKey);
+            }
+        }
+
+        [Test]
         public void GetPublicProfile_ExistingPlayer_SerializesOnlyPublicProfileData()
         {
             StoredPlayer viewer = AddPlayer("Viewer");

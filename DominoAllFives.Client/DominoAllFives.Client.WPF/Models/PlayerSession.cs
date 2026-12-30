@@ -5,6 +5,7 @@ namespace DominoAllFives.Client.WPF.Models
     public class PlayerSession
     {
         public int? PlayerId { get; private set; }
+        public int? ParticipationId { get; private set; }
         public Guid? GuestId { get; private set; }
         public string Username { get; private set; }
         public string PreferredLanguageId { get; private set; }
@@ -62,6 +63,7 @@ namespace DominoAllFives.Client.WPF.Models
             }
 
             PlayerId = playerId;
+            ParticipationId = playerId;
             GuestId = null;
             Username = username;
             PreferredLanguageId = preferredLanguageId;
@@ -91,6 +93,7 @@ namespace DominoAllFives.Client.WPF.Models
             }
 
             PlayerId = playerId;
+            ParticipationId = playerId;
             GuestId = null;
             Username = username;
             PreferredLanguageId = preferredLanguageId;
@@ -98,11 +101,16 @@ namespace DominoAllFives.Client.WPF.Models
             SessionChanged?.Invoke();
         }
 
-        public void StartGuest(Guid guestId, string username, string sessionKey)
+        public void StartGuest(Guid guestId, string username, string sessionKey, int participationId)
         {
             if (guestId == Guid.Empty)
             {
                 throw new ArgumentException(null, nameof(guestId));
+            }
+
+            if (participationId >= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(participationId));
             }
 
             if (string.IsNullOrWhiteSpace(username))
@@ -116,6 +124,7 @@ namespace DominoAllFives.Client.WPF.Models
             }
 
             PlayerId = null;
+            ParticipationId = participationId;
             GuestId = guestId;
             Username = username;
             PreferredLanguageId = null;
@@ -141,6 +150,7 @@ namespace DominoAllFives.Client.WPF.Models
         public void Clear()
         {
             PlayerId = null;
+            ParticipationId = null;
             GuestId = null;
             Username = null;
             PreferredLanguageId = null;

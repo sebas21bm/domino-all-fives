@@ -1280,9 +1280,6 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   <data name="MessageAuthentication_msgHeartbeatLost" xml:space="preserve">
     <value>The server connection was lost and you were signed out on this device.</value>
   </data>
-  <data name="JoinGame_msgGuestJoinPending" xml:space="preserve">
-    <value>Guest access to games by code will be available when lobby integration is complete.</value>
-  </data>
   <data name="Friends_btnRefresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
@@ -1432,5 +1429,8 @@ Only the following are allowed: .png, .jpg, .jpeg.</value>
   </data>
   <data name="Chat_msgSendFailed" xml:space="preserve">
     <value>The message could not be sent.</value>
+  </data>
+  <data name="Profile_msgPictureUnavailable" xml:space="preserve">
+    <value>The profile picture could not be loaded.</value>
   </data>
 </root>

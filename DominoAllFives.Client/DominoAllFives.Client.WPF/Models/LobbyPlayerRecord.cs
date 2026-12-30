@@ -1,5 +1,5 @@
 using System;
-using System.Windows.Media.Imaging;
+using System.Windows.Media;
 
 namespace DominoAllFives.Client.WPF.Models
 {
@@ -7,13 +7,13 @@ namespace DominoAllFives.Client.WPF.Models
     {
         public int PlayerId { get; }
         public string Username { get; }
-        public BitmapImage AvatarImage { get; }
+        public ImageSource AvatarImage { get; }
         public bool IsHost { get; }
         public bool IsCurrentPlayer { get; }
 
         public LobbyPlayerRecord(
             LobbyService.Player player,
-            BitmapImage avatarImage,
+            ImageSource avatarImage,
             int? hostPlayerId,
             int? currentPlayerId)
         {
@@ -24,7 +24,7 @@ namespace DominoAllFives.Client.WPF.Models
 
             int playerId = player.PlayerId;
             string username = player.Username;
-            if (playerId <= 0)
+            if (player.IsGuest ? playerId >= 0 : playerId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(playerId));
             }

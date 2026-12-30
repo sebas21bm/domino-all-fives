@@ -72,14 +72,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
-        public bool IsGuestRestricted
-        {
-            get
-            {
-                return !_isRegisteredPlayer;
-            }
-        }
-
         public bool IsInputEnabled
         {
             get

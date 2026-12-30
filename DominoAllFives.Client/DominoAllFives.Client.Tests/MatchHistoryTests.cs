@@ -46,7 +46,7 @@ namespace DominoAllFives.Client.Tests
         {
             // Arrange
             PlayerSession session = new PlayerSession();
-            session.StartGuest(Guid.NewGuid(), "GUEST", "guest-session");
+            session.StartGuest(Guid.NewGuid(), "GUEST", "guest-session", -1);
             HistoryClient client = new HistoryClient();
 
             // Act

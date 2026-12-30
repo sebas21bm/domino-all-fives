@@ -220,7 +220,10 @@ namespace DominoAllFives.BusinessLogic.Managers
                         isParticipant = true;
                     }
 
-                    recipientIds.Add(player.PlayerId);
+                    if (player.PlayerId > 0)
+                    {
+                        recipientIds.Add(player.PlayerId);
+                    }
                 }
 
                 if (!isParticipant)

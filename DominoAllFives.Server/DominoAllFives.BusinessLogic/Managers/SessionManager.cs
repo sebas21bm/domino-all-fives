@@ -33,10 +33,13 @@ namespace DominoAllFives.BusinessLogic.Managers
             new Timer(RemoveExpiredSessions, null, cleanupInterval, cleanupInterval);
 
         private static int cleanupRunning;
-        private static long lastGuestNumber;
+        private static int lastGuestNumber;
 
         /// <summary>Notifies local callback registries after a key is removed.</summary>
         public static event Action<string> SessionEnded;
+
+        /// <summary>Releases a waiting guest's place even if the lobby channel was already lost.</summary>
+        public static event Action<int> GuestSessionEnded;
 
         /// <summary>Signals a change to the presence of a registered player.</summary>
         public static event Action<int> RegisteredPresenceChanged;
@@ -82,13 +85,15 @@ namespace DominoAllFives.BusinessLogic.Managers
             string sessionKey = GenerateSessionKey();
             lock (sessionLock)
             {
-                lastGuestNumber++;
+                lastGuestNumber = checked(lastGuestNumber + 1);
                 string username = string.Format(
                     CultureInfo.InvariantCulture, GuestNameFormat, lastGuestNumber);
-                GuestSession guest = new GuestSession(Guid.NewGuid(), username, sessionKey);
+                GuestSession guest = new GuestSession(
+                    Guid.NewGuid(), username, sessionKey, -lastGuestNumber);
                 long expiresAt = Stopwatch.GetTimestamp() + sessionDurationTicks;
                 Session session = new Session(sessionKey, expiresAt, null, guest);
                 sessions.Add(sessionKey, session);
+                playerSessions.Add(guest.ParticipationId, session);
                 return guest;
             }
         }
@@ -132,6 +137,12 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
+        /// <summary>Resolves a participant for gameplay without granting account permissions.</summary>
+        public static int GetParticipationId(string sessionKey)
+        {
+            return GetActiveSession(sessionKey).ParticipationId;
+        }
+
         public static int GetPlayerId(string sessionKey)
         {
             Session session = GetActiveSession(sessionKey);
@@ -150,7 +161,20 @@ namespace DominoAllFives.BusinessLogic.Managers
                 throw new ArgumentNullException(nameof(pictureStorage));
             }
 
-            int playerId = GetPlayerId(sessionKey);
+            Session session = GetActiveSession(sessionKey);
+            if (session.Guest != null)
+            {
+                return new Player
+                {
+                    PlayerId = session.Guest.ParticipationId,
+                    Username = session.Guest.Username,
+                    Picture = ProfilePicture.FromStoredContent(null),
+                    Presence = PlayerPresence.Online,
+                    IsGuest = true
+                };
+            }
+
+            int playerId = session.PlayerId.Value;
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
                 StoredPlayer stored = new PlayerRepository(context).GetById(playerId);
@@ -160,12 +184,17 @@ namespace DominoAllFives.BusinessLogic.Managers
                     throw new KeyNotFoundException();
                 }
 
+                byte[] picture = null;
+                if (!string.IsNullOrWhiteSpace(stored.ProfilePicture))
+                {
+                    picture = pictureStorage.GetProfilePictureData(stored.ProfilePicture);
+                }
+
                 return new Player
                 {
                     PlayerId = stored.IdPlayer,
                     Username = stored.Username,
-                    Picture = ProfilePicture.FromStoredContent(
-                        pictureStorage.GetProfilePictureData(stored.ProfilePicture)),
+                    Picture = ProfilePicture.FromStoredContent(picture),
                     Presence = GetPresence(playerId),
                     IsGuest = false
                 };
@@ -201,8 +230,7 @@ namespace DominoAllFives.BusinessLogic.Managers
             return sessionKey != null && RemoveSession(sessionKey);
         }
 
-        // Identify the exact session while the account row is locked. A login
-        // with new credentials after commit must keep its own, different key.
+        // Capture the exact session. A later login must keep its own, different key.
         internal static string FindPlayerSessionKey(int playerId)
         {
             lock (sessionLock)
@@ -286,15 +314,16 @@ namespace DominoAllFives.BusinessLogic.Managers
             {
                 RegisteredPresenceChanged?.Invoke(session.PlayerId.Value);
             }
+            else
+            {
+                GuestSessionEnded?.Invoke(session.ParticipationId);
+            }
         }
 
         private static void RemoveSessionInternal(Session session)
         {
             sessions.Remove(session.Key);
-            if (session.PlayerId.HasValue)
-            {
-                playerSessions.Remove(session.PlayerId.Value);
-            }
+            playerSessions.Remove(session.ParticipationId);
         }
 
         private static string GenerateSessionKey()
@@ -314,6 +343,7 @@ namespace DominoAllFives.BusinessLogic.Managers
             public long ExpiresAt { get; set; }
             public int? PlayerId { get; }
             public GuestSession Guest { get; }
+            public int ParticipationId => PlayerId ?? Guest.ParticipationId;
 
             public Session(string key, long expiresAt, int? playerId, GuestSession guest)
             {
