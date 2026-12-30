@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:DominoAllFives.Client.WPF.Views"
         mc:Ignorable="d"
         xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization;assembly=DominoAllFives.Client.WPF"
-        Title="MainMenu"
+        Title="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblApplication]}"
         Background="{x:Null}">
 
     <Grid Background="{StaticResource DarkBgBrush}">

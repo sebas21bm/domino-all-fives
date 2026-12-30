@@ -109,8 +109,8 @@ namespace DominoAllFives.Client.Tests
             MatchHistoryEntry entry = new MatchHistoryEntry(record, culture);
 
             // Assert
-            Assert.That(entry.MatchDate, Is.EqualTo(
-                local.ToString("d", culture) + Environment.NewLine + "17:04"));
+            Assert.That(entry.MatchDate, Is.EqualTo(local.ToString("d", culture)));
+            Assert.That(entry.MatchTime, Is.EqualTo("17:04"));
         }
 
         private sealed class HistoryClient : IMatchHistoryClient

@@ -9,6 +9,8 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
     public interface IAccountClient
     {
         int RequestPasswordRecovery(string email, Guid verificationContext);
+        void VerifyRecoveryCode(string email, Guid verificationContext, string code);
+
         void RecoverPassword(string email, Guid verificationContext, string code, string newPassword);
         int SendEmailChangeCode(string sessionKey, string email, string password, Guid verificationContext);
         void ChangeEmail(string sessionKey, string email, string password, Guid verificationContext, string code);

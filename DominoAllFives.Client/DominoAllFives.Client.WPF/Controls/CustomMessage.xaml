@@ -40,7 +40,7 @@
                            Margin="0,0,20,0"/>
 
                     <TextBlock x:Name="txbDialogTitle" 
-                               Text="{Binding Title}" 
+                               Text="{Binding Title}" TextWrapping="Wrap" MaxWidth="390"
                                Style="{StaticResource SectionTitleText}"
                                Foreground="{StaticResource DarkBgBrush}"
                                VerticalAlignment="Center"/>

@@ -45,8 +45,8 @@ namespace DominoAllFives.Client.WPF.Services
                 message = string.Format(CultureInfo.CurrentCulture, message, request.MessageArguments);
             }
 
-            string acceptText = LanguageManager.Instance["Global_btnAccept"] ?? "Accept";
-            string cancelText = LanguageManager.Instance["Global_btnCancel"] ?? "Cancel";
+            string acceptText = LanguageManager.Instance["Global_btnAccept"];
+            string cancelText = LanguageManager.Instance["Global_btnCancel"];
             string iconPath = GetIconPath(request.Type);
             string resolvedCancelText = null;
             Action resolvedCancelAction = null;

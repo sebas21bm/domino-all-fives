@@ -6,7 +6,7 @@
       xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization"
       mc:Ignorable="d" 
       d:DesignHeight="900" d:DesignWidth="1600"
-      Title="Match History"
+      Title="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[MatchHistory_lblTitle]}"
       UseLayoutRounding="True"
       SnapsToDevicePixels="True">
 
@@ -86,7 +86,10 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <TextBlock Grid.Column="0" Text="{Binding MatchDate}" VerticalAlignment="Center" FontSize="22" Foreground="{StaticResource CreamLightBrush}" HorizontalAlignment="Left"/>
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding MatchDate}" FontSize="18" Foreground="{StaticResource CreamLightBrush}"/>
+                                                <TextBlock Text="{Binding MatchTime}" FontSize="13" Margin="0,9,0,0" Foreground="{StaticResource CreamLightBrush}"/>
+                                            </StackPanel>
 
                                             <ItemsControl Grid.Column="1" Grid.ColumnSpan="2"
                                                           ItemsSource="{Binding Participants}">

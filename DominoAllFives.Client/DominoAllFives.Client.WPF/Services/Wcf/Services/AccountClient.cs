@@ -14,7 +14,19 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         {
             return WcfInvoker.Invoke<AccountServiceClient, int>(
                 () => new AccountServiceClient(EndpointName),
-                proxy => proxy.RequestPasswordRecovery(email, verificationContext));
+                proxy =>
+                {
+                    proxy.InnerChannel.OperationTimeout = TimeSpan.FromSeconds(25);
+                    return proxy.RequestPasswordRecovery(email, verificationContext);
+                });
+        }
+
+        /// <inheritdoc/>
+        public void VerifyRecoveryCode(string email, Guid verificationContext, string code)
+        {
+            WcfInvoker.Invoke<AccountServiceClient>(
+                () => new AccountServiceClient(EndpointName),
+                proxy => proxy.VerifyRecoveryCode(email, verificationContext, code));
         }
 
         /// <inheritdoc/>
