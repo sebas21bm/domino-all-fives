@@ -43,8 +43,11 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Domain\InvitableFriend.cs" />
+    <Compile Include="Domain\LobbyInvitation.cs" />
     <Compile Include="Services\IChatCallback.cs" />
     <Compile Include="Services\IChatService.cs" />
+    <Compile Include="Services\IInvitationService.cs" />
     <Compile Include="Services\ISessionService.cs" />
     <Compile Include="Services\IRegistrationService.cs" />
     <Compile Include="Services\IProfileService.cs" />
