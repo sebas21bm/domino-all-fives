@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.ServiceModel;
 using System.Threading;
@@ -247,7 +248,7 @@ namespace DominoAllFives.Client.Tests
         }
 
         [Test]
-        public void ConnectionLost_ActiveChat_ShowsReconnectButton()
+        public void ConnectionLost_ActiveChat_DisplaysConnectionLostMessage()
         {
             // Arrange
             InitializeViewModel();
@@ -256,7 +257,9 @@ namespace DominoAllFives.Client.Tests
             RunAndWaitForStateNotifications(TriggerConnectionLost, 1);
 
             // Assert
-            Assert.That(WpfTestHost.Invoke(GetShowReconnectButton), Is.True);
+            Assert.That(
+                WpfTestHost.Invoke(GetStatusMessage),
+                Is.EqualTo(LanguageManager.Instance["Chat_msgConnectionLost"]));
         }
 
         [Test]
@@ -273,31 +276,117 @@ namespace DominoAllFives.Client.Tests
         }
 
         [Test]
-        public void ReconnectCommand_AfterConnectionLost_ReenablesInput()
+        public void RecoverConnection_AfterConnectionLost_ReenablesInput()
         {
             // Arrange
             InitializeViewModel();
             RunAndWaitForStateNotifications(TriggerConnectionLost, 1);
 
             // Act
-            RunAndWaitForStateNotifications(ExecuteReconnect, 2);
+            RunAndWaitForStateNotifications(ExecuteRecoverConnection, 2);
 
             // Assert
             Assert.That(WpfTestHost.Invoke(GetIsInputEnabled), Is.True);
         }
 
         [Test]
-        public void ReconnectCommand_AfterConnectionLost_HidesReconnectButton()
+        public void RecoverConnection_AfterConnectionLost_ClearsStatusMessage()
         {
             // Arrange
             InitializeViewModel();
             RunAndWaitForStateNotifications(TriggerConnectionLost, 1);
 
             // Act
-            RunAndWaitForStateNotifications(ExecuteReconnect, 2);
+            RunAndWaitForStateNotifications(ExecuteRecoverConnection, 2);
 
             // Assert
-            Assert.That(WpfTestHost.Invoke(GetShowReconnectButton), Is.False);
+            Assert.That(WpfTestHost.Invoke(GetStatusMessage), Is.Empty);
+        }
+
+        [Test]
+        public void RecoverConnection_WithMissedMessages_RequestsAfterLastSequenceAndAddsMessages()
+        {
+            // Arrange
+            InitializeViewModel();
+            _client.RaiseMessageReceived(
+                CreateIncomingMessage(ChatScope.Lobby, LobbyContextId, "Primero", 1));
+            FlushDispatcher();
+            RunAndWaitForStateNotifications(TriggerConnectionLost, 1);
+            _client.MissedMessages = new List<ChatMessage>
+            {
+                CreateIncomingMessage(ChatScope.Lobby, LobbyContextId, "Segundo", 2),
+                CreateIncomingMessage(ChatScope.Lobby, LobbyContextId, "Tercero", 3)
+            };
+
+            // Act
+            RunAndWaitForStateNotifications(ExecuteRecoverConnection, 2);
+
+            // Assert
+            Assert.That(_client.LastRequestedSequenceNumber, Is.EqualTo(1));
+            Assert.That(
+                WpfTestHost.Invoke(GetMessageContents),
+                Is.EqualTo(new List<string> { "Primero", "Segundo", "Tercero" }));
+        }
+
+        [Test]
+        public void RecoverConnection_DuplicateAndOutOfOrderMessages_DeduplicatesAndPreservesOrder()
+        {
+            // Arrange
+            InitializeViewModel();
+            _client.RaiseMessageReceived(
+                CreateIncomingMessage(ChatScope.Lobby, LobbyContextId, "Primero", 1));
+            FlushDispatcher();
+            RunAndWaitForStateNotifications(TriggerConnectionLost, 1);
+            _client.RaiseMessageReceived(
+                CreateIncomingMessage(ChatScope.Lobby, LobbyContextId, "Tercero", 3));
+            FlushDispatcher();
+            _client.MissedMessages = new List<ChatMessage>
+            {
+                CreateIncomingMessage(ChatScope.Lobby, LobbyContextId, "Segundo", 2),
+                CreateIncomingMessage(ChatScope.Lobby, LobbyContextId, "Tercero", 3)
+            };
+
+            // Act
+            RunAndWaitForStateNotifications(ExecuteRecoverConnection, 2);
+
+            // Assert
+            Assert.That(_client.LastRequestedSequenceNumber, Is.EqualTo(1));
+            Assert.That(
+                WpfTestHost.Invoke(GetMessageContents),
+                Is.EqualTo(new List<string> { "Primero", "Segundo", "Tercero" }));
+        }
+
+        [Test]
+        public void RecoverConnection_ConnectedWithoutForce_DoesNotReopen()
+        {
+            // Arrange
+            InitializeViewModel();
+
+            // Act
+            WpfTestHost.Invoke(ExecuteRecoverConnection);
+
+            // Assert
+            Assert.That(_client.OpenCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void RecoverConnection_ForceReconnect_ReopensAndRecoversMessages()
+        {
+            // Arrange
+            InitializeViewModel();
+            _client.MissedMessages = new List<ChatMessage>
+            {
+                CreateIncomingMessage(ChatScope.Lobby, LobbyContextId, "Recuperado", 1)
+            };
+
+            // Act
+            RunAndWaitForStateNotifications(ExecuteForceRecoverConnection, 2);
+
+            // Assert
+            Assert.That(_client.OpenCount, Is.EqualTo(2));
+            Assert.That(
+                WpfTestHost.Invoke(GetMessageContents),
+                Is.EqualTo(new List<string> { "Recuperado" }));
         }
 
         [TestCase(ChatScope.Match, LobbyContextId)]
@@ -343,10 +432,12 @@ namespace DominoAllFives.Client.Tests
         private static ChatMessage CreateIncomingMessage(
             ChatScope scope,
             int contextId,
-            string content)
+            string content,
+            int sequenceNumber = 0)
         {
             return new ChatMessage
             {
+                SequenceNumber = sequenceNumber,
                 Scope = scope,
                 ContextId = contextId,
                 SenderId = 2,
@@ -367,6 +458,7 @@ namespace DominoAllFives.Client.Tests
 
         private static void NoOp()
         {
+            // Empty action used to drain queued UI dispatcher work.
         }
 
         private ChatViewModel CreateViewModel()
@@ -401,9 +493,14 @@ namespace DominoAllFives.Client.Tests
             _viewModel.SendCommand.Execute(null);
         }
 
-        private void ExecuteReconnect()
+        private void ExecuteRecoverConnection()
         {
-            _viewModel.ReconnectCommand.Execute(null);
+            _viewModel.RecoverConnection();
+        }
+
+        private void ExecuteForceRecoverConnection()
+        {
+            _viewModel.RecoverConnection(true);
         }
 
         private void TriggerConnectionLost()
@@ -421,11 +518,6 @@ namespace DominoAllFives.Client.Tests
             return _viewModel.IsInputEnabled;
         }
 
-        private bool GetShowReconnectButton()
-        {
-            return _viewModel.ShowReconnectButton;
-        }
-
         private string GetMessageText()
         {
             return _viewModel.MessageText;
@@ -439,6 +531,17 @@ namespace DominoAllFives.Client.Tests
         private int GetMessageCount()
         {
             return _viewModel.Messages.Count;
+        }
+
+        private List<string> GetMessageContents()
+        {
+            List<string> contents = new List<string>();
+            foreach (ChatMessage message in _viewModel.Messages)
+            {
+                contents.Add(message.Content);
+            }
+
+            return contents;
         }
 
         private void RunAndWaitForStateNotifications(Action action, int expectedNotifications)
@@ -492,7 +595,10 @@ namespace DominoAllFives.Client.Tests
 
             public Exception OpenError { get; set; }
             public Exception SendError { get; set; }
+            public List<ChatMessage> MissedMessages { get; set; } = new List<ChatMessage>();
+            public int OpenCount { get; private set; }
             public int SendCount { get; private set; }
+            public int LastRequestedSequenceNumber { get; private set; } = -1;
             public ChatMessage LastSentMessage { get; private set; }
 
             public ManualResetEventSlim DisposedSignal
@@ -508,6 +614,7 @@ namespace DominoAllFives.Client.Tests
 
             public void Open(string sessionKey)
             {
+                OpenCount++;
                 if (OpenError != null)
                 {
                     throw OpenError;
@@ -522,6 +629,15 @@ namespace DominoAllFives.Client.Tests
                 {
                     throw SendError;
                 }
+            }
+
+            public List<ChatMessage> GetMissedMessages(
+                ChatScope scope,
+                int contextId,
+                int lastSequenceNumber)
+            {
+                LastRequestedSequenceNumber = lastSequenceNumber;
+                return new List<ChatMessage>(MissedMessages);
             }
 
             public void RaiseMessageReceived(ChatMessage message)

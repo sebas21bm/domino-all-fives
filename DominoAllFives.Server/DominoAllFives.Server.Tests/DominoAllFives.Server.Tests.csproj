@@ -91,6 +91,7 @@
     <Compile Include="AccountRuleExceptionTests.cs" />
     <Compile Include="AuthenticationControllerTests.cs" />
     <Compile Include="ChatEventPublisherTests.cs" />
+    <Compile Include="ChatMessageHistoryTests.cs" />
     <Compile Include="CredentialsTests.cs" />
     <Compile Include="GameplayTests.cs" />
     <Compile Include="DeckGeneratorTests.cs" />
