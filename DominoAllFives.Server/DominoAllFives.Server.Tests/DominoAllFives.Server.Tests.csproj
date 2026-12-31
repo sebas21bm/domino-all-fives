@@ -96,6 +96,7 @@
     <Compile Include="GameplayTests.cs" />
     <Compile Include="DeckGeneratorTests.cs" />
     <Compile Include="LobbyEventPublisherTests.cs" />
+    <Compile Include="LobbyInvitationManagerTests.cs" />
     <Compile Include="RoundSetupTests.cs" />
     <Compile Include="RoundResolutionTests.cs" />
     <Compile Include="LobbyContractTests.cs" />

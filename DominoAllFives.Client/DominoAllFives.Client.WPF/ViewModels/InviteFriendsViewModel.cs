@@ -37,6 +37,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private string _statusMessage = string.Empty;
         private bool _isBusy;
         private bool _refreshQueued;
+        private bool _preserveStatusOnRefresh;
         private bool _disposed;
 
         public ObservableCollection<FriendRecord> OnlineFriends { get; } =
@@ -293,7 +294,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 }
             }
 
-            StatusMessage = string.Empty;
+            if (_preserveStatusOnRefresh)
+            {
+                _preserveStatusOnRefresh = false;
+            }
+            else
+            {
+                StatusMessage = string.Empty;
+            }
+
             SendInviteCommand.RaiseCanExecuteChanged();
             if (_refreshQueued)
             {
@@ -312,6 +321,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _logger.LogWarning(
                 "Invitable friends could not load ({ErrorType}).",
                 ex.GetType().Name);
+            _preserveStatusOnRefresh = false;
             StatusMessage = LanguageManager.Instance[GetFailureMessageKey(ex)];
         }
 
@@ -347,6 +357,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             IsBusy = true;
+            _preserveStatusOnRefresh = false;
             StatusMessage = string.Empty;
             _sendJob = new BackgroundJob<FriendRecord, bool>(
                 SendInviteOnWorker,
@@ -392,6 +403,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             IsBusy = false;
             if (ex is FaultException<LobbyIssue>)
             {
+                _preserveStatusOnRefresh = true;
                 RefreshFriends();
             }
         }
