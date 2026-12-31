@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using DominoAllFives.Rules;
 
 namespace DominoAllFives.BusinessLogic.Gameplay
 {
     internal static class PlayScoring
     {
-        private const int ScoringMultiple = 5;
         private const int DoublePointsMultiplier = 2;
 
         public static PlayScore Evaluate(Board board, int turnNumber)
@@ -34,7 +34,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             }
 
             int basePoints = 0;
-            if (total % ScoringMultiple == 0)
+            if (total % MatchRules.ScoringMultiple == 0)
             {
                 basePoints = total;
             }

@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using DominoAllFives.DataAccess.Models;
+using DominoAllFives.Rules;
 
 namespace DominoAllFives.DataAccess.Repositories
 {
@@ -40,8 +41,8 @@ namespace DominoAllFives.DataAccess.Repositories
         {
             IQueryable<MatchHistory> games = _context.MatchHistory.AsNoTracking()
                 .Include(game => game.MatchParticipant.Select(entry => entry.Player))
-                .Where(game => game.Status == Completed &&
-                    game.MatchParticipant.Any(entry => entry.IdPlayer == playerId));
+                .Where(game => game.Status == Completed)
+                .Where(game => game.MatchParticipant.Any(entry => entry.IdPlayer == playerId));
             if (beforeMatchId != 0)
             {
                 IQueryable<MatchHistory> cursor = games.Where(row => row.IdGame == beforeMatchId);
@@ -51,7 +52,7 @@ namespace DominoAllFives.DataAccess.Repositories
 
             return games.OrderByDescending(game => game.MatchDate)
                 .ThenByDescending(game => game.IdGame)
-                .Take(11)
+                .Take(ServiceLimits.HistoryPageSize + 1)
                 .ToList();
         }
 
@@ -68,15 +69,18 @@ namespace DominoAllFives.DataAccess.Repositories
                 .Select(game => game.Status).Single();
         }
 
-        public void Complete(int gameId, DateTime finishedAt, bool guestWon,
-            List<MatchParticipant> participants, Action beforeCommit = null)
+        public void Complete(
+            int gameId,
+            DateTime finishedAt,
+            (bool GuestWon, List<MatchParticipant> Participants) result,
+            Action beforeCommit = null)
         {
             using (DbContextTransaction transaction = _context.Database.BeginTransaction())
             {
                 int changed = _context.Database.ExecuteSqlCommand(
                     "UPDATE dbo.MatchHistory SET Status = @p0, MatchDate = @p1, GuestWon = @p2 " +
                     "WHERE IdGame = @p3 AND Status = @p4",
-                    Completed, finishedAt, guestWon, gameId, InProgress);
+                    Completed, finishedAt, result.GuestWon, gameId, InProgress);
                 if (changed == 0)
                 {
                     if (GetStatus(gameId) != Completed)
@@ -86,7 +90,7 @@ namespace DominoAllFives.DataAccess.Repositories
                     return;
                 }
 
-                foreach (MatchParticipant participant in participants.OrderBy(
+                foreach (MatchParticipant participant in result.Participants.OrderBy(
                     item => item.IdPlayer))
                 {
                     participant.IdGame = gameId;

@@ -27,7 +27,7 @@
             <Viewbox Grid.Row="0" Margin="4">
                 <Grid x:Name="grdTopPips" Width="30" Height="30">
                     <Ellipse
-                        x:Name="pipTopTL"
+                        x:Name="ellTopPipUpperLeft"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Left"
@@ -35,7 +35,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipTopTR"
+                        x:Name="ellTopPipUpperRight"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Right"
@@ -43,7 +43,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipTopML"
+                        x:Name="ellTopPipMiddleLeft"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Left"
@@ -51,7 +51,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipTopC"
+                        x:Name="ellTopPipCenter"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Center"
@@ -59,7 +59,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipTopMR"
+                        x:Name="ellTopPipMiddleRight"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Right"
@@ -67,7 +67,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipTopBL"
+                        x:Name="ellTopPipLowerLeft"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Left"
@@ -75,7 +75,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipTopBR"
+                        x:Name="ellTopPipLowerRight"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Right"
@@ -92,7 +92,7 @@
             <Viewbox Grid.Row="2" Margin="4">
                 <Grid x:Name="grdBottomPips" Width="30" Height="30">
                     <Ellipse
-                        x:Name="pipBottomTL"
+                        x:Name="ellBottomPipUpperLeft"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Left"
@@ -100,7 +100,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipBottomTR"
+                        x:Name="ellBottomPipUpperRight"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Right"
@@ -108,7 +108,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipBottomML"
+                        x:Name="ellBottomPipMiddleLeft"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Left"
@@ -116,7 +116,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipBottomC"
+                        x:Name="ellBottomPipCenter"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Center"
@@ -124,7 +124,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipBottomMR"
+                        x:Name="ellBottomPipMiddleRight"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Right"
@@ -132,7 +132,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipBottomBL"
+                        x:Name="ellBottomPipLowerLeft"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Left"
@@ -140,7 +140,7 @@
                         Fill="{Binding PipBrush,
                             RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <Ellipse
-                        x:Name="pipBottomBR"
+                        x:Name="ellBottomPipLowerRight"
                         Width="6"
                         Height="6"
                         HorizontalAlignment="Right"

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DominoAllFives.Rules;
 
 namespace DominoAllFives.BusinessLogic.Validation
 {
@@ -9,8 +10,6 @@ namespace DominoAllFives.BusinessLogic.Validation
     /// </summary>
     public static class ProfilePictureValidator
     {
-        private const long MaximumFileSizeInBytes = 1024 * 1024;
-
         private static readonly HashSet<string> allowedExtensions =
             new HashSet<string>(
             StringComparer.OrdinalIgnoreCase)
@@ -43,7 +42,7 @@ namespace DominoAllFives.BusinessLogic.Validation
         {
             return imageData != null
                 && imageData.Length > 0
-                && imageData.Length <= MaximumFileSizeInBytes;
+                && imageData.Length <= ServiceLimits.ProfilePictureBytes;
         }
 
         /// <summary>

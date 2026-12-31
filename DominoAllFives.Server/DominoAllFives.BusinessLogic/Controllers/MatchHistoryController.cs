@@ -6,6 +6,7 @@ using System.Linq;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Gameplay;
 using DominoAllFives.DataAccess.Repositories;
+using DominoAllFives.Rules;
 using Microsoft.Extensions.Logging;
 using Models = DominoAllFives.DataAccess.Models;
 
@@ -14,6 +15,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
     /// <summary>Records a match once and retrieves the authenticated player's history.</summary>
     public sealed class MatchHistoryController
     {
+        private const int MaximumSaveAttempts = 2;
+
         private readonly int _gameId;
         private readonly HashSet<int> _accounts;
         private readonly ILogger _logger;
@@ -80,7 +83,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 return MatchSaveStatus.Saved;
             }
 
-            for (int attempt = 1; attempt <= 2; attempt++)
+            for (int attempt = 1; attempt <= MaximumSaveAttempts; attempt++)
             {
                 bool retry = false;
 
@@ -88,7 +91,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 {
                     _logger.LogError(
                         error, "Game {GameId} save attempt {Attempt} failed.", _gameId, attempt);
-                    retry = IsTransient(error);
+                    retry = SqlErrors.IsTransient(error);
                     return MatchSaveStatus.Unconfirmed;
                 }
 
@@ -169,33 +172,41 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
         internal static bool HasValidWinner(MatchResult result)
         {
-            bool HasInvalidScore(PlayerScore score)
-            {
-                return score == null || score.Points < 0 || score.Points > short.MaxValue;
-            }
-
-            if (result?.Phase != MatchStatus.Completed || result.WinnerIds?.Count != 1 ||
-                result.Scores == null || result.Scores.Count < 2 ||
-                result.Scores.Any(HasInvalidScore) ||
-                result.Scores.Select(
-                    score => score.PlayerId).Distinct().Count() != result.Scores.Count)
+            if (result?.Phase != MatchStatus.Completed || result.WinnerIds?.Count != 1
+                || !HasValidScores(result.Scores))
             {
                 return false;
             }
+
             int highest = result.Scores.Max(score => score.Points);
-
-            bool IsWinningScore(PlayerScore score)
-            {
-                return score.PlayerId == result.WinnerIds[0] && score.Points == highest;
-            }
-
-            return result.Scores.Count(score => score.Points == highest) == 1 &&
-                result.Scores.Any(IsWinningScore);
+            int winnerId = result.WinnerIds[0];
+            return result.Scores.Count(score => score.Points == highest) == 1
+                && result.Scores.Single(score => score.Points == highest).PlayerId == winnerId;
         }
 
         internal static MatchSaveStatus UnreachableSaveStatus(bool commitRequested)
         {
             return commitRequested ? MatchSaveStatus.Unconfirmed : MatchSaveStatus.Failed;
+        }
+
+        private static bool HasValidScores(IReadOnlyCollection<PlayerScore> scores)
+        {
+            if (scores == null || scores.Count < MatchRules.MinimumPlayers)
+            {
+                return false;
+            }
+
+            HashSet<int> players = new HashSet<int>();
+            foreach (PlayerScore score in scores)
+            {
+                if (score == null || score.Points < 0 || score.Points > short.MaxValue
+                    || !players.Add(score.PlayerId))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static T RunPersistence<T>(Func<T> operation, Func<Exception, T> onFailure)
@@ -222,22 +233,15 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
         }
 
-        private static bool IsTransient(Exception error)
-        {
-            Exception cause = error.GetBaseException();
-            SqlException sql = cause as SqlException;
-            return cause is TimeoutException || (sql != null &&
-                (sql.Number == -2 || sql.Number == 1205
-                    || sql.Number == 10054 || sql.Number == 64));
-        }
-
         private void Save(MatchResult result, DateTime finishedAt, Action beforeCommit)
         {
             using (Models.DominoAllFivesEntities context = new Models.DominoAllFivesEntities())
             {
                 MatchHistoryRepository repository = new MatchHistoryRepository(context);
-                repository.Complete(_gameId, finishedAt, !_accounts.Contains(result.WinnerIds[0]),
-                    GetParticipants(result.Scores, _accounts), beforeCommit);
+                bool guestWon = !_accounts.Contains(result.WinnerIds[0]);
+                List<Models.MatchParticipant> participants = GetParticipants(
+                    result.Scores, _accounts);
+                repository.Complete(_gameId, finishedAt, (guestWon, participants), beforeCommit);
             }
         }
 

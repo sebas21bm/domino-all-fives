@@ -187,6 +187,48 @@ namespace DominoAllFives.Client.Tests
         }
 
         [Test]
+        public void CreateGame_AllowedOptions_DisplaysPlayerCountsAndScoreTargets()
+        {
+            // Arrange
+            int[] ReadOptions()
+            {
+                ResourceDictionary styles = new ResourceDictionary
+                {
+                    Source = new Uri(
+                        "/DominoAllFives.Client.WPF;component/Styles/GlobalStyles.xaml",
+                        UriKind.Relative)
+                };
+                Application.Current.Resources.MergedDictionaries.Add(styles);
+                try
+                {
+                    Page page = new WPF.Views.CreateGame();
+                    int ReadValue(string control)
+                    {
+                        return (int)((RadioButton)page.FindName(control)).Content;
+                    }
+
+                    return new[]
+                    {
+                        ReadValue("rdoPlayers2"), ReadValue("rdoPlayers3"),
+                        ReadValue("rdoPlayers4"), ReadValue("rdoPoints100"),
+                        ReadValue("rdoPoints150"), ReadValue("rdoPoints200"),
+                        ReadValue("rdoPoints250")
+                    };
+                }
+                finally
+                {
+                    Application.Current.Resources.MergedDictionaries.Remove(styles);
+                }
+            }
+
+            // Act
+            int[] values = WpfTestHost.Invoke(ReadOptions);
+
+            // Assert
+            Assert.That(values, Is.EqualTo(new[] { 2, 3, 4, 100, 150, 200, 250 }));
+        }
+
+        [Test]
         public void SocialPages_UseTheLiveCollectionsAndCommands()
         {
             bool verified = false;
@@ -339,9 +381,11 @@ namespace DominoAllFives.Client.Tests
         {
             VerifyEmailViewModel CreateRecoveryOnUi()
             {
-                VerifyEmailViewModel recovery = new VerifyEmailViewModel("test@example.com", true,
-                    RejectCode,
-                    IgnoreUpdate, IgnoreNavigation, IgnoreNavigation, IgnoreCode);
+                VerifyEmailViewModel recovery = new VerifyEmailViewModel(
+                    "test@example.com",
+                    (RejectCode, IgnoreUpdate),
+                    (IgnoreNavigation, IgnoreNavigation),
+                    IgnoreCode);
                 recovery.Initialize(null, new MainWindowViewModel().DialogService,
                     new TestLogger<VerifyEmailViewModel>());
                 recovery.ResendCodeCommand.Execute(null);
@@ -399,8 +443,9 @@ namespace DominoAllFives.Client.Tests
             VerifyEmailViewModel CreateRecoveryOnUi()
             {
                 return new VerifyEmailViewModel(
-                    "test@example.com", true, SendCode,
-                    SavePassword, IgnoreNavigation, IgnoreNavigation,
+                    "test@example.com",
+                    (SendCode, SavePassword),
+                    (IgnoreNavigation, IgnoreNavigation),
                     RecordCode);
             }
 
@@ -483,8 +528,9 @@ namespace DominoAllFives.Client.Tests
             VerifyEmailViewModel CreateVerificationOnUi()
             {
                 return new VerifyEmailViewModel(
-                    "test@example.com", false, SendCode,
-                    IgnoreUpdate, IgnoreNavigation, IgnoreNavigation);
+                    "test@example.com",
+                    (SendCode, IgnoreUpdate),
+                    (IgnoreNavigation, IgnoreNavigation));
             }
 
             int SendCode(Guid context, string password)

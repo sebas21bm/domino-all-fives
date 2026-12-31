@@ -9,24 +9,27 @@ using System.Security.Cryptography;
 using System.Text;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.DataAccess.Models;
+using DominoAllFives.Rules;
 
 namespace DominoAllFives.BusinessLogic.Security
 {
     /// <summary>Generates codes and checks persisted, purpose-bound challenges.</summary>
     internal static class EmailVerification
     {
-        internal const int LifetimeSeconds = 120;
         private const int MaximumAttempts = 3;
-        private const int CodeLength = 6;
-        private const int UniformByteLimit = 250;
+        private const int DecimalDigitCount = 10;
+        private const int UniformByteLimit = (byte.MaxValue + 1) / DecimalDigitCount
+            * DecimalDigitCount;
         private const int MinimumKeyBytes = 32;
         private const string KeyVariable = "DOMINO_VERIFICATION_HMAC_KEY";
 
         internal static int Send(
-            string email, string purpose, string language, Guid verificationContext,
-            Func<DominoAllFivesEntities, Player> validateOwner = null, Action beforeReserve = null)
+            VerificationTarget target,
+            string language,
+            Func<DominoAllFivesEntities, Player> validateOwner = null,
+            Action beforeReserve = null)
         {
-            ValidateContext(verificationContext);
+            ValidateContext(target.Context);
             GmailTransport transport = CreateMailTransport();
             beforeReserve?.Invoke();
             Guid reservation = Guid.NewGuid();
@@ -36,28 +39,29 @@ namespace DominoAllFives.BusinessLogic.Security
             try
             {
                 VerificationCode previous = ReserveSend(
-                    email, purpose, verificationContext, reservation, validateOwner);
+                    target, reservation, validateOwner);
                 code = EmailVerification.GenerateReplacementCode(previous, key);
                 verifier = EmailVerification.ProtectCode(
-                    key, email, purpose, verificationContext, code);
+                    key, target, code);
             }
             finally
             {
                 Array.Clear(key, 0, key.Length);
             }
 
-            SendCode(transport, email, language, code);
-            ActivateCode(email, purpose, verificationContext, reservation, verifier, validateOwner);
-            return EmailVerification.LifetimeSeconds;
+            SendCode(transport, target.Email, language, code);
+            ActivateCode(target, reservation, verifier, validateOwner);
+            return ServiceLimits.VerificationLifetimeSeconds;
         }
 
         internal static void VerifyChallenge(
-            DominoAllFivesEntities context, DbContextTransaction transaction,
-            VerificationCode challenge, string email,
-                string purpose, Guid verificationContext, string code)
+            (DominoAllFivesEntities Context, DbContextTransaction Transaction) store,
+            VerificationCode challenge,
+            VerificationTarget target,
+            string code)
         {
             RegistrationIssue? issue = EmailVerification.CheckState(
-                challenge, email, purpose, verificationContext, DateTime.UtcNow);
+                challenge, target, DateTime.UtcNow);
             if (issue.HasValue)
             {
                 throw new RegistrationRuleException(issue.Value);
@@ -75,8 +79,8 @@ namespace DominoAllFives.BusinessLogic.Security
 
             if (issue.HasValue)
             {
-                context.SaveChanges();
-                transaction.Commit();
+                store.Context.SaveChanges();
+                store.Transaction.Commit();
                 throw new RegistrationRuleException(issue.Value);
             }
         }
@@ -108,7 +112,7 @@ namespace DominoAllFives.BusinessLogic.Security
 
         internal static string GenerateCode()
         {
-            byte[] randomBytes = new byte[CodeLength];
+            byte[] randomBytes = new byte[ServiceLimits.VerificationCodeLength];
             using (RandomNumberGenerator generator = RandomNumberGenerator.Create())
             {
                 do
@@ -118,20 +122,20 @@ namespace DominoAllFives.BusinessLogic.Security
                 while (randomBytes.Any(value => value >= UniformByteLimit));
             }
 
-            char[] digits = new char[CodeLength];
+            char[] digits = new char[ServiceLimits.VerificationCodeLength];
             for (int index = 0; index < digits.Length; index++)
             {
-                digits[index] = (char)('0' + randomBytes[index] % 10);
+                digits[index] = (char)('0' + randomBytes[index] % DecimalDigitCount);
             }
 
             return new string(digits);
         }
 
         internal static string ProtectCode(
-            byte[] key, string email, string purpose, Guid verificationContext, string code)
+            byte[] key, VerificationTarget target, string code)
         {
             string input = string.Join(
-                "\n", purpose, email, verificationContext.ToString("N"), code);
+                "\n", target.Purpose, target.Email, target.Context.ToString("N"), code);
             using (HMACSHA256 hmac = new HMACSHA256(key))
             {
                 return Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(input)));
@@ -146,20 +150,18 @@ namespace DominoAllFives.BusinessLogic.Security
                 code = GenerateCode();
             }
             while (previous.VerificationContext.HasValue && Matches(
-                ProtectCode(key, previous.TargetEmail, previous.Purpose,
-                    previous.VerificationContext.Value, code),
+                ProtectCode(key, GetTarget(previous), code),
                 previous.CodeHash));
 
             return code;
         }
 
         internal static RegistrationIssue? CheckState(
-            VerificationCode challenge, string email, string purpose, Guid verificationContext,
-            DateTime nowUtc)
+            VerificationCode challenge, VerificationTarget target, DateTime nowUtc)
         {
-            if (challenge == null || challenge.VerificationContext != verificationContext
-                || !string.Equals(challenge.TargetEmail, email, StringComparison.Ordinal)
-                || !string.Equals(challenge.Purpose, purpose, StringComparison.Ordinal))
+            if (challenge == null || challenge.VerificationContext != target.Context
+                || !string.Equals(challenge.TargetEmail, target.Email, StringComparison.Ordinal)
+                || !string.Equals(challenge.Purpose, target.Purpose, StringComparison.Ordinal))
             {
                 return RegistrationIssue.VerificationRequired;
             }
@@ -190,10 +192,10 @@ namespace DominoAllFives.BusinessLogic.Security
                 return digit >= '0' && digit <= '9';
             }
 
-            if (code != null && code.Length == CodeLength && code.All(IsDecimalDigit))
+            if (code != null && code.Length == ServiceLimits.VerificationCodeLength
+                && code.All(IsDecimalDigit))
             {
-                string verifier = ProtectCode(key, challenge.TargetEmail, challenge.Purpose,
-                    challenge.VerificationContext.Value, code);
+                string verifier = ProtectCode(key, GetTarget(challenge), code);
                 if (Matches(verifier, challenge.CodeHash))
                 {
                     return null;
@@ -215,14 +217,13 @@ namespace DominoAllFives.BusinessLogic.Security
         }
 
         internal static void Activate(
-            VerificationCode challenge, string email, Guid verificationContext,
-            string verifier, DateTime nowUtc)
+            VerificationCode challenge, VerificationTarget target, string verifier, DateTime nowUtc)
         {
-            challenge.TargetEmail = email;
-            challenge.VerificationContext = verificationContext;
+            challenge.TargetEmail = target.Email;
+            challenge.VerificationContext = target.Context;
             challenge.CodeHash = verifier;
             challenge.CreatedAt = nowUtc;
-            challenge.ExpiresAt = nowUtc.AddSeconds(LifetimeSeconds);
+            challenge.ExpiresAt = nowUtc.AddSeconds(ServiceLimits.VerificationLifetimeSeconds);
             challenge.ResendAfter = challenge.ExpiresAt;
             challenge.SendReservation = null;
             challenge.IsUsed = false;
@@ -230,8 +231,15 @@ namespace DominoAllFives.BusinessLogic.Security
             challenge.IdPlayer = null;
         }
 
+        private static VerificationTarget GetTarget(VerificationCode challenge)
+        {
+            return new VerificationTarget(
+                challenge.TargetEmail, challenge.Purpose, challenge.VerificationContext.Value);
+        }
+
         private static VerificationCode ReserveSend(
-            string email, string purpose, Guid verificationContext, Guid reservation,
+            VerificationTarget target,
+            Guid reservation,
             Func<DominoAllFivesEntities, Player> validateOwner)
         {
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
@@ -241,28 +249,30 @@ namespace DominoAllFives.BusinessLogic.Security
                     Player owner = validateOwner?.Invoke(context);
                     VerificationCodeRepository codes = new VerificationCodeRepository(context);
                     VerificationCode challenge = codes.FindForUpdate(
-                        email, purpose);
+                        target.Email, target.Purpose);
                     DateTime nowUtc = DateTime.UtcNow;
                     if (!EmailVerification.CanSend(challenge, nowUtc))
                     {
                         throw new RegistrationRuleException(RegistrationIssue.VerificationWait);
                     }
 
-                    if (challenge?.VerificationContext == verificationContext)
+                    if (challenge?.VerificationContext == target.Context)
                     {
                         throw new RegistrationRuleException(
                             RegistrationIssue.VerificationUnavailable);
                     }
 
+                    DateTime expiresAt = nowUtc.AddSeconds(
+                        ServiceLimits.VerificationLifetimeSeconds);
                     if (challenge == null)
                     {
                         challenge = new VerificationCode
                         {
-                            TargetEmail = email,
-                            Purpose = purpose,
+                            TargetEmail = target.Email,
+                            Purpose = target.Purpose,
                             CodeHash = string.Empty,
                             CreatedAt = nowUtc,
-                            ExpiresAt = nowUtc.AddSeconds(EmailVerification.LifetimeSeconds),
+                            ExpiresAt = expiresAt,
                             IsUsed = true
                         };
                         codes.Add(challenge);
@@ -273,7 +283,7 @@ namespace DominoAllFives.BusinessLogic.Security
                     {
                         challenge.IdPlayer = owner.IdPlayer;
                     }
-                    challenge.ResendAfter = nowUtc.AddSeconds(EmailVerification.LifetimeSeconds);
+                    challenge.ResendAfter = expiresAt;
                     context.SaveChanges();
                     transaction.Commit();
                     return challenge;
@@ -282,8 +292,9 @@ namespace DominoAllFives.BusinessLogic.Security
         }
 
         private static void ActivateCode(
-            string email, string purpose,
-                Guid verificationContext, Guid reservation, string verifier,
+            VerificationTarget target,
+            Guid reservation,
+            string verifier,
             Func<DominoAllFivesEntities, Player> validateOwner)
         {
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
@@ -291,7 +302,7 @@ namespace DominoAllFives.BusinessLogic.Security
             {
                 Player owner = validateOwner?.Invoke(context);
                 VerificationCode challenge = new VerificationCodeRepository(context)
-                    .FindForUpdate(email, purpose);
+                    .FindForUpdate(target.Email, target.Purpose);
                 DateTime nowUtc = DateTime.UtcNow;
                 if (challenge == null || challenge.SendReservation != reservation
                     || EmailVerification.CanSend(challenge, nowUtc))
@@ -300,7 +311,7 @@ namespace DominoAllFives.BusinessLogic.Security
                         RegistrationIssue.VerificationMailUncertain);
                 }
 
-                EmailVerification.Activate(challenge, email, verificationContext, verifier, nowUtc);
+                EmailVerification.Activate(challenge, target, verifier, nowUtc);
                 challenge.IdPlayer = owner?.IdPlayer;
                 context.SaveChanges();
                 transaction.Commit();

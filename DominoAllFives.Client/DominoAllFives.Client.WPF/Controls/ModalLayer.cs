@@ -54,14 +54,7 @@ namespace DominoAllFives.Client.WPF.Controls
         {
             if (_disabledContent != null && (!IsVisible || _disabledContent != ContentBelow))
             {
-                _disabledContent.SetCurrentValue(IsEnabledProperty, true);
-                _disabledContent = null;
-                if (_previousFocus is UIElement previous
-                    && previous.IsVisible && previous.IsEnabled)
-                {
-                    previous.Focus();
-                }
-                _previousFocus = null;
+                RestoreContent();
             }
 
             if (IsVisible && ContentBelow != null
@@ -71,17 +64,29 @@ namespace DominoAllFives.Client.WPF.Controls
                 _disabledContent = ContentBelow;
                 _disabledContent.SetCurrentValue(IsEnabledProperty, false);
 
-                void FocusContent()
-                {
-                    if (IsVisible && IsEnabled && !IsKeyboardFocusWithin)
-                    {
-                        Focus();
-                        MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
-                    }
-                }
-
                 Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusContent));
             }
+        }
+
+        private void FocusContent()
+        {
+            if (IsVisible && IsEnabled && !IsKeyboardFocusWithin)
+            {
+                Focus();
+                MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+            }
+        }
+
+        private void RestoreContent()
+        {
+            _disabledContent.SetCurrentValue(IsEnabledProperty, true);
+            _disabledContent = null;
+            if (_previousFocus is UIElement previous
+                && previous.IsVisible && previous.IsEnabled)
+            {
+                previous.Focus();
+            }
+            _previousFocus = null;
         }
     }
 }

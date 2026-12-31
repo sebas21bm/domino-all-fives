@@ -345,7 +345,7 @@ namespace DominoAllFives.Server.AdditionalTest
             AccountController controller = CreateAccountController();
 
             controller.ChangeEmail(
-                account.SessionKey, target.Email, request.Password, proof.Context, proof.Code);
+                account.SessionKey, target.Email, request.Password, proof);
 
             Assert.That(SessionManager.GetPlayerId(account.SessionKey),
                 Is.EqualTo(account.PlayerId));
@@ -454,7 +454,7 @@ namespace DominoAllFives.Server.AdditionalTest
             {
                 CreateAccountController()
                     .ChangeEmail(account.SessionKey,
-                        target.Email, request.Password, proof.Context, proof.Code);
+                        target.Email, request.Password, proof);
             }
 
             Assert.That(ChangeEmail,
@@ -497,7 +497,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 try
                 {
                     CreateAccountController().ChangeEmail(account.SessionKey, target.Email,
-                        request.Password, changeProof.Context, changeProof.Code);
+                        request.Password, changeProof);
                     return null;
                 }
                 catch (RegistrationRuleException ex)

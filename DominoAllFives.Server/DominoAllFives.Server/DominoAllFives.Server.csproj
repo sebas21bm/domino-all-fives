@@ -28,6 +28,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\Rules\ServiceLimits.cs">
+      <Link>Rules\ServiceLimits.cs</Link>
+    </Compile>
     <Compile Include="..\..\Shared\Logging\SafeLogFormatter.cs">
       <Link>Logging\SafeLogFormatter.cs</Link>
     </Compile>

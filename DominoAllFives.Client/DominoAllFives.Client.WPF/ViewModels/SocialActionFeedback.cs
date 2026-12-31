@@ -39,6 +39,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
                     return Success(action);
                 case SocialOutcome.PlayerUnavailable:
                     return ProfileFailureDialogs.ProfileNotFound();
+                default:
+                    return ForRelationshipOutcome(outcome);
+            }
+        }
+
+        private static DialogRequest ForRelationshipOutcome(SocialOutcome outcome)
+        {
+            switch (outcome)
+            {
                 case SocialOutcome.CannotAddSelf:
                     return Feedback(DialogType.Warning, "MessageFriends_msgOwnRequest");
                 case SocialOutcome.AlreadyFriends:

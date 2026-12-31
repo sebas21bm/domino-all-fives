@@ -19,6 +19,7 @@ namespace DominoAllFives.BusinessLogic.Managers
     /// <summary>Owns the live identities and leases of the current server process.</summary>
     public static class SessionManager
     {
+        private const int SessionAvatarMaximumDimension = 256;
         private const int SessionKeySizeInBytes = 32;
         private const string GuestNameFormat = "GUEST_{0}";
         private const int SessionDurationSeconds = 90;
@@ -194,7 +195,8 @@ namespace DominoAllFives.BusinessLogic.Managers
                 byte[] picture = null;
                 if (!string.IsNullOrWhiteSpace(stored.ProfilePicture))
                 {
-                    picture = pictureStorage.GetProfileThumbnail(stored.ProfilePicture, 256);
+                    picture = pictureStorage.GetProfileThumbnail(
+                        stored.ProfilePicture, SessionAvatarMaximumDimension);
                 }
 
                 return new Player

@@ -11,13 +11,13 @@ using DominoAllFives.Client.WPF.Services;
 using DominoAllFives.Client.WPF.Services.Threading;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFives.Client.WPF.ViewModels.Base;
+using DominoAllFives.Rules;
 using Microsoft.Extensions.Logging;
 
 namespace DominoAllFives.Client.WPF.ViewModels
 {
     public sealed class ChatViewModel : ViewModelBase, IDisposable
     {
-        private const int MaximumMessageLength = 150;
         private const int MaximumVisibleMessages = 100;
 
         private readonly ILogger<ChatViewModel> _logger =
@@ -38,6 +38,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public ObservableCollection<ChatMessage> Messages { get; } =
             new ObservableCollection<ChatMessage>();
+
+        public int MaximumMessageLength
+        {
+            get
+            {
+                return ServiceLimits.ChatMessageLength;
+            }
+        }
 
         public string MessageText
         {
@@ -181,7 +189,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (trimmed.Length > MaximumMessageLength)
+            if (trimmed.Length > ServiceLimits.ChatMessageLength)
             {
                 StatusMessage = GetText("Chat_msgTooLong");
                 return;

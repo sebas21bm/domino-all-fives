@@ -35,8 +35,11 @@ namespace DominoAllFives.Server.Tests
                 TargetEmail = Email,
                 Purpose = RegistrationController.VerificationPurpose,
                 VerificationContext = context,
-                CodeHash = EmailVerification.ProtectCode(_key, Email,
-                    RegistrationController.VerificationPurpose, context, _code),
+                CodeHash = EmailVerification.ProtectCode(
+                    _key,
+                    new VerificationTarget(
+                        Email, RegistrationController.VerificationPurpose, context),
+                    _code),
                 CreatedAt = created,
                 ExpiresAt = created.AddMinutes(2),
                 ResendAfter = created.AddMinutes(2)
@@ -134,7 +137,7 @@ namespace DominoAllFives.Server.Tests
                 ? Guid.NewGuid() : _challenge.VerificationContext.Value;
 
             RegistrationIssue? issue = EmailVerification.CheckState(
-                _challenge, email, purpose, context, _challenge.CreatedAt);
+                _challenge, new VerificationTarget(email, purpose, context), _challenge.CreatedAt);
 
             Assert.That(issue, Is.EqualTo(RegistrationIssue.VerificationRequired));
         }
@@ -155,13 +158,16 @@ namespace DominoAllFives.Server.Tests
             Guid nextContext = Guid.NewGuid();
             DateTime issuedAt = _challenge.ExpiresAt;
             string replacement = EmailVerification.GenerateReplacementCode(_challenge, _key);
-            string verifier = EmailVerification.ProtectCode(_key, Email, _challenge.Purpose,
-                nextContext, replacement);
+            VerificationTarget next = new VerificationTarget(
+                Email, _challenge.Purpose, nextContext);
+            string verifier = EmailVerification.ProtectCode(_key, next, replacement);
 
-            EmailVerification.Activate(_challenge, Email, nextContext, verifier, issuedAt);
+            EmailVerification.Activate(_challenge, next, verifier, issuedAt);
 
             RegistrationIssue? oldContext = EmailVerification.CheckState(
-                _challenge, Email, _challenge.Purpose, previousContext, issuedAt);
+                _challenge,
+                new VerificationTarget(Email, _challenge.Purpose, previousContext),
+                issuedAt);
             RegistrationIssue? oldDigits = EmailVerification.CheckCode(_challenge, _key, _code);
             Assert.That((oldContext, oldDigits, _challenge.ExpiresAt), Is.EqualTo(
                 ((RegistrationIssue?)RegistrationIssue.VerificationRequired,
@@ -171,9 +177,11 @@ namespace DominoAllFives.Server.Tests
 
         private RegistrationIssue? CheckAt(DateTime now)
         {
-            return EmailVerification.CheckState(_challenge, Email,
+            VerificationTarget target = new VerificationTarget(
+                Email,
                 RegistrationController.VerificationPurpose,
-                    _challenge.VerificationContext.Value, now);
+                _challenge.VerificationContext.Value);
+            return EmailVerification.CheckState(_challenge, target, now);
         }
     }
 }

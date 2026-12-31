@@ -15,6 +15,45 @@ namespace DominoAllFives.Server.Tests
     [TestFixture]
     public sealed class LobbyManagerTests
     {
+        [TestCase(2, 100)]
+        [TestCase(3, 150)]
+        [TestCase(4, 200)]
+        [TestCase(4, 250)]
+        public void CreateLobby_AllowedTarget_PreservesSettings(int players, int points)
+        {
+            // Arrange
+            LobbyController controller = CreateController();
+            LobbySettings settings = CreateSettings(players, points);
+
+            // Act
+            Lobby lobby = controller.CreateLobby(CreatePlayer(1), settings);
+
+            // Assert
+            Assert.That((lobby.Settings.MaxPlayers, lobby.Settings.TargetPoints),
+                Is.EqualTo((players, points)));
+        }
+
+        [TestCase(99)]
+        [TestCase(125)]
+        [TestCase(251)]
+        public void CreateLobby_UnsupportedTarget_RejectsPoints(int points)
+        {
+            // Arrange
+            LobbyController controller = CreateController();
+            LobbySettings settings = CreateSettings(2, points);
+
+            // Act
+            void CreateLobby()
+            {
+                controller.CreateLobby(CreatePlayer(1), settings);
+            }
+
+            // Assert
+            Assert.That(CreateLobby, Throws.TypeOf<LobbyRuleException>()
+                .With.Property(nameof(LobbyRuleException.Issue))
+                .EqualTo(LobbyIssue.InvalidTargetPoints));
+        }
+
         [Test]
         public void CreateLobby_ValidSettings_ReturnsHostSnapshot()
         {
@@ -497,8 +536,7 @@ namespace DominoAllFives.Server.Tests
                 id,
                 lobby.LobbyId,
                 "session",
-                now.AddSeconds(45),
-                out Lobby _);
+                now.AddSeconds(45)).Retained;
 
             // Assert
             Assert.That(
@@ -522,14 +560,12 @@ namespace DominoAllFives.Server.Tests
                 2,
                 lobby.LobbyId,
                 "other",
-                now.AddSeconds(43),
-                out Lobby _);
-            bool restored = manager.RenewConnection(
+                now.AddSeconds(43)).Retained;
+            (bool restored, Lobby snapshot) = manager.RenewConnection(
                 2,
                 lobby.LobbyId,
                 "session",
-                now.AddSeconds(44),
-                out Lobby snapshot);
+                now.AddSeconds(44));
             List<Lobby> expired = manager.CheckConnections(now.AddSeconds(45));
 
             // Assert

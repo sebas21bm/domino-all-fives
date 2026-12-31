@@ -5,6 +5,12 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\Rules\MatchRules.cs">
+      <Link>Rules\MatchRules.cs</Link>
+    </Compile>
+    <Compile Include="..\..\Shared\Rules\ServiceLimits.cs">
+      <Link>Rules\ServiceLimits.cs</Link>
+    </Compile>
     <Compile Include="..\..\Shared\Logging\SafeLogFormatter.cs">
       <Link>Logging\SafeLogFormatter.cs</Link>
     </Compile>

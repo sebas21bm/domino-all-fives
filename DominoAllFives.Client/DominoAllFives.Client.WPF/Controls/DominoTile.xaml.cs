@@ -196,23 +196,23 @@ namespace DominoAllFives.Client.WPF.Controls
 
             Ellipse[] topPips =
             {
-                pipTopTL,
-                pipTopTR,
-                pipTopML,
-                pipTopC,
-                pipTopMR,
-                pipTopBL,
-                pipTopBR
+                ellTopPipUpperLeft,
+                ellTopPipUpperRight,
+                ellTopPipMiddleLeft,
+                ellTopPipCenter,
+                ellTopPipMiddleRight,
+                ellTopPipLowerLeft,
+                ellTopPipLowerRight
             };
             Ellipse[] bottomPips =
             {
-                pipBottomTL,
-                pipBottomTR,
-                pipBottomML,
-                pipBottomC,
-                pipBottomMR,
-                pipBottomBL,
-                pipBottomBR
+                ellBottomPipUpperLeft,
+                ellBottomPipUpperRight,
+                ellBottomPipMiddleLeft,
+                ellBottomPipCenter,
+                ellBottomPipMiddleRight,
+                ellBottomPipLowerLeft,
+                ellBottomPipLowerRight
             };
             RenderPips(TopValue, topPips);
             RenderPips(BottomValue, bottomPips);

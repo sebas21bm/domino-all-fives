@@ -90,11 +90,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
         }
 
         public void ChangeEmail(
-            string sessionKey, string email, string password, Guid verificationContext, string code)
+            string sessionKey, string email, string password,
+            (Guid Context, string Code) proof)
         {
             int playerId = SessionManager.GetPlayerId(sessionKey);
             ValidateEmail(email);
-            EmailVerification.ValidateContext(verificationContext);
+            EmailVerification.ValidateContext(proof.Context);
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
@@ -103,8 +104,11 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 SessionManager.GetPlayerId(sessionKey);
                 ValidateCurrentPassword(player, password);
                 VerificationCodeRepository codes = new VerificationCodeRepository(context);
-                VerificationCode challenge = VerifyAccountCode(context, transaction, codes,
-                    playerId, email, ChangeEmailPurpose, verificationContext, code);
+                VerificationTarget target = new VerificationTarget(
+                    email, ChangeEmailPurpose, proof.Context);
+                VerificationCode challenge = GetAccountChallenge(codes, playerId, target);
+                EmailVerification.VerifyChallenge(
+                    (context, transaction), challenge, target, proof.Code);
                 ValidateNewEmail(players, player, email);
                 player.Email = email;
                 challenge.IsUsed = true;
@@ -116,8 +120,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
                     transaction.Commit();
                 }
                 catch (DbUpdateException ex) when (ex.GetBaseException() is SqlException sql
-                    && (sql.Number == 2601 || sql.Number == 2627)
-                    && sql.Message.Contains("'UQ_Player_Email_Active'"))
+                    && SqlErrors.IsUniqueViolation(sql)
+                    && sql.Message.Contains(SqlErrors.ActiveEmailConstraint))
                 {
                     throw new RegistrationRuleException(RegistrationIssue.EmailAlreadyExists);
                 }
@@ -242,8 +246,10 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 }
 
                 VerificationCodeRepository codes = new VerificationCodeRepository(context);
-                VerificationCode challenge = VerifyAccountCode(context, transaction, codes,
-                    player.IdPlayer, player.Email, RecoveryPurpose, verificationContext, code);
+                VerificationTarget target = new VerificationTarget(
+                    player.Email, RecoveryPurpose, verificationContext);
+                VerificationCode challenge = GetAccountChallenge(codes, player.IdPlayer, target);
+                EmailVerification.VerifyChallenge((context, transaction), challenge, target, code);
                 if (newPassword == null)
                 {
                     transaction.Commit();
@@ -286,23 +292,20 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             return EmailVerification.Send(
-                email, purpose, snapshot.PreferredLanguageId, verificationContext,
+                new VerificationTarget(email, purpose, verificationContext),
+                snapshot.PreferredLanguageId,
                 LoadAccountForVerification);
         }
 
-        private static VerificationCode VerifyAccountCode(
-            DominoAllFivesEntities context,
-                DbContextTransaction transaction, VerificationCodeRepository codes,
-            int playerId, string email, string purpose, Guid verificationContext, string code)
+        private static VerificationCode GetAccountChallenge(
+            VerificationCodeRepository codes, int playerId, VerificationTarget target)
         {
-            VerificationCode challenge = codes.FindForUpdate(email, purpose);
+            VerificationCode challenge = codes.FindForUpdate(target.Email, target.Purpose);
             if (challenge?.IdPlayer != playerId)
             {
                 throw new RegistrationRuleException(RegistrationIssue.VerificationRequired);
             }
 
-            EmailVerification.VerifyChallenge(
-                context, transaction, challenge, email, purpose, verificationContext, code);
             return challenge;
         }
 

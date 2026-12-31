@@ -1,5 +1,6 @@
 using System;
 using DominoAllFives.Client.WPF.Localization;
+using DominoAllFives.Rules;
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
@@ -62,13 +63,12 @@ namespace DominoAllFives.Client.WPF.Services
 
         internal static ProfilePictureFileResult ReadSelection(Stream stream, string fileName)
         {
-            const int MaximumBytes = 1024 * 1024;
             long length = stream.Length;
-            if (length == 0 || length > MaximumBytes)
+            if (length == 0 || length > ServiceLimits.ProfilePictureBytes)
             {
                 return new ProfilePictureFileResult
                 {
-                    TooLarge = length > MaximumBytes
+                    TooLarge = length > ServiceLimits.ProfilePictureBytes
                 };
             }
 

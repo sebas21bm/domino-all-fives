@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:DominoAllFives.Client.WPF.Views"
+      xmlns:rules="clr-namespace:DominoAllFives.Rules"
       xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization"
       mc:Ignorable="d" 
       d:DesignHeight="900" d:DesignWidth="1600"
@@ -61,10 +61,30 @@
                                Margin="0,0,0,20"/>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,50">
-                        <RadioButton x:Name="rdoPoints100" Content="100" GroupName="PointsGroup" Style="{StaticResource SelectableButtonStyle}" Width="120" Height="45" Margin="0,0,15,0" IsChecked="{Binding Is100PointsSelected}"/>
-                        <RadioButton x:Name="rdoPoints150" Content="150" GroupName="PointsGroup" Style="{StaticResource SelectableButtonStyle}" Width="120" Height="45" Margin="0,0,15,0" IsChecked="{Binding Is150PointsSelected}"/>
-                        <RadioButton x:Name="rdoPoints200" Content="200" GroupName="PointsGroup" Style="{StaticResource SelectableButtonStyle}" Width="120" Height="45" Margin="0,0,15,0" IsChecked="{Binding Is200PointsSelected}"/>
-                        <RadioButton x:Name="rdoPoints250" Content="250" GroupName="PointsGroup" Style="{StaticResource SelectableButtonStyle}" Width="120" Height="45" IsChecked="{Binding Is250PointsSelected}"/>
+                        <RadioButton x:Name="rdoPoints100"
+                                     Content="{x:Static rules:MatchRules.Target100}"
+                                     GroupName="PointsGroup"
+                                     Style="{StaticResource SelectableButtonStyle}"
+                                     Width="120" Height="45" Margin="0,0,15,0"
+                                     IsChecked="{Binding Is100PointsSelected}"/>
+                        <RadioButton x:Name="rdoPoints150"
+                                     Content="{x:Static rules:MatchRules.Target150}"
+                                     GroupName="PointsGroup"
+                                     Style="{StaticResource SelectableButtonStyle}"
+                                     Width="120" Height="45" Margin="0,0,15,0"
+                                     IsChecked="{Binding Is150PointsSelected}"/>
+                        <RadioButton x:Name="rdoPoints200"
+                                     Content="{x:Static rules:MatchRules.Target200}"
+                                     GroupName="PointsGroup"
+                                     Style="{StaticResource SelectableButtonStyle}"
+                                     Width="120" Height="45" Margin="0,0,15,0"
+                                     IsChecked="{Binding Is200PointsSelected}"/>
+                        <RadioButton x:Name="rdoPoints250"
+                                     Content="{x:Static rules:MatchRules.Target250}"
+                                     GroupName="PointsGroup"
+                                     Style="{StaticResource SelectableButtonStyle}"
+                                     Width="120" Height="45"
+                                     IsChecked="{Binding Is250PointsSelected}"/>
                     </StackPanel>
 
                     <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[CreateGame_lblNumberOfPlayers]}" 
@@ -75,9 +95,24 @@
                                Margin="0,0,0,20"/>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,80">
-                        <RadioButton x:Name="rdoPlayers2" Content="2" GroupName="PlayersGroup" Style="{StaticResource SelectableButtonStyle}" Width="120" Height="45" Margin="0,0,15,0" IsChecked="{Binding Is2PlayersSelected}"/>
-                        <RadioButton x:Name="rdoPlayers3" Content="3" GroupName="PlayersGroup" Style="{StaticResource SelectableButtonStyle}" Width="120" Height="45" Margin="0,0,15,0" IsChecked="{Binding Is3PlayersSelected}"/>
-                        <RadioButton x:Name="rdoPlayers4" Content="4" GroupName="PlayersGroup" Style="{StaticResource SelectableButtonStyle}" Width="120" Height="45" IsChecked="{Binding Is4PlayersSelected}"/>
+                        <RadioButton x:Name="rdoPlayers2"
+                                     Content="{x:Static rules:MatchRules.MinimumPlayers}"
+                                     GroupName="PlayersGroup"
+                                     Style="{StaticResource SelectableButtonStyle}"
+                                     Width="120" Height="45" Margin="0,0,15,0"
+                                     IsChecked="{Binding Is2PlayersSelected}"/>
+                        <RadioButton x:Name="rdoPlayers3"
+                                     Content="{x:Static rules:MatchRules.ThreePlayers}"
+                                     GroupName="PlayersGroup"
+                                     Style="{StaticResource SelectableButtonStyle}"
+                                     Width="120" Height="45" Margin="0,0,15,0"
+                                     IsChecked="{Binding Is3PlayersSelected}"/>
+                        <RadioButton x:Name="rdoPlayers4"
+                                     Content="{x:Static rules:MatchRules.MaximumPlayers}"
+                                     GroupName="PlayersGroup"
+                                     Style="{StaticResource SelectableButtonStyle}"
+                                     Width="120" Height="45"
+                                     IsChecked="{Binding Is4PlayersSelected}"/>
                     </StackPanel>
 
                     <Button x:Name="btnCreateGame"

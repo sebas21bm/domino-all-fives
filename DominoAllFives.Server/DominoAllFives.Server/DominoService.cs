@@ -365,7 +365,7 @@ namespace DominoAllFives.Server
             bool UpdateEmail()
             {
                 CreateAccountController().ChangeEmail(
-                    sessionKey, email, password, verificationContext, code);
+                    sessionKey, email, password, (verificationContext, code));
                 return true;
             }
 
@@ -375,7 +375,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void ChangePreferredLanguage(string sessionKey, string preferredLanguageId)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Preferred language change could not complete persistence.";
             int playerId = GetSessionPlayerId(sessionKey);
             try
@@ -393,19 +393,19 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (InvalidOperationException ex)
             {
@@ -417,7 +417,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void ChangePassword(string sessionKey, string currentPassword, string newPassword)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Password change could not complete persistence.";
             ValidateSessionKey(sessionKey);
             try
@@ -438,26 +438,26 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
         }
 
         /// <inheritdoc/>
         public void DeleteAccount(string sessionKey, string password)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Account deletion could not complete persistence.";
             ValidateSessionKey(sessionKey);
             try
@@ -482,19 +482,19 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
         }
 
@@ -583,7 +583,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void UpdateProfileName(string sessionKey, string username)
         {
-            const string persistenceFailureMessage = "Profile update could not access persistence.";
+            const string PersistenceFailureMessage = "Profile update could not access persistence.";
             int playerId = GetSessionPlayerId(sessionKey);
             try
             {
@@ -602,15 +602,15 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
@@ -624,7 +624,7 @@ namespace DominoAllFives.Server
             string username,
             ProfilePicture picture)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Profile and picture update could not access persistence.";
             int playerId = GetSessionPlayerId(sessionKey);
             if (picture == null)
@@ -650,15 +650,15 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
@@ -681,7 +681,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void SetProfilePicture(string sessionKey, ProfilePicture picture)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Picture replacement could not access persistence.";
             int playerId = GetSessionPlayerId(sessionKey);
             try
@@ -707,15 +707,15 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
@@ -738,7 +738,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void RemoveProfilePicture(string sessionKey)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Picture removal could not access persistence.";
             int playerId = GetSessionPlayerId(sessionKey);
             try
@@ -758,15 +758,15 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
@@ -786,7 +786,7 @@ namespace DominoAllFives.Server
 
         private PlayerProfile GetPlayerProfile(int playerId, bool publicView)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Profile retrieval could not access persistence.";
             try
             {
@@ -807,15 +807,15 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (InvalidOperationException ex)
             {

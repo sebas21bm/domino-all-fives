@@ -478,8 +478,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void VerifyConnection(object sender, EventArgs args)
         {
-            if (_disposed || !_opened || _isBusy
-                || _verifying || ShowConnectionAlert || IsMatchResultVisible)
+            if (ShouldSkipConnectionCheck())
             {
                 return;
             }
@@ -495,6 +494,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 Version = _match?.Version ?? UnrestrictedVersion
             });
+        }
+
+        private bool ShouldSkipConnectionCheck()
+        {
+            return _disposed || !_opened || _isBusy || _verifying
+                || ShowConnectionAlert || IsMatchResultVisible;
         }
 
         private void RetryConnection(object sender, EventArgs eventArgs)
@@ -717,13 +722,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             RaiseCommands();
-            if (queued != null && !ShowConnectionAlert && !IsMatchResultVisible && !_waitingForSave)
+            if (HandleQueuedOperation(queued))
             {
-                if (queued.Kind == OperationKind.Leave
-                    || (!IsRoundSummaryVisible && queued.Version == _match?.Version))
-                {
-                    StartOperation(queued);
-                }
                 return;
             }
 
@@ -735,6 +735,22 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 NavigateToMenu();
             }
+        }
+
+        private bool HandleQueuedOperation(MatchOperation queued)
+        {
+            if (queued == null || ShowConnectionAlert || IsMatchResultVisible || _waitingForSave)
+            {
+                return false;
+            }
+
+            if (queued.Kind == OperationKind.Leave
+                || (!IsRoundSummaryVisible && queued.Version == _match?.Version))
+            {
+                StartOperation(queued);
+            }
+
+            return true;
         }
 
         private void OnOperationFailed(Exception ex, MatchOperation operation)
@@ -752,45 +768,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (ex is FaultException<AccessIssue> access
-                && access.Detail == AccessIssue.SessionRequired
-                && _sessionLifecycle != null)
-            {
-                _verificationTimer.Stop();
-                _reconnectTimer.Stop();
-                _sessionLifecycle.EndSession(
-                    _context.SessionKey, "MessageAuthentication_msgHeartbeatLost");
-                return;
-            }
-
-            if (ex is FaultException<AccessIssue> denied
-                && denied.Detail == AccessIssue.PermissionDenied
-                && operation.Kind != OperationKind.Open
-                && operation.Kind != OperationKind.Reconnect)
-            {
-                ReportConnectionFailure(ex);
-                return;
-            }
-
-            if (_sessionLifecycle?.HandleExpiredGuestSession(_context.SessionKey, ex) == true)
+            if (HandleAccessFailure(ex, operation))
             {
                 return;
             }
 
             FaultException<MatchIssue> fault = ex as FaultException<MatchIssue>;
-            if (fault?.Detail == MatchIssue.MatchNotFound
-                || fault?.Detail == MatchIssue.PlayerNotInMatch
-                || ex is FaultException<AccessIssue>)
+            if (IsUnavailable(fault) || ex is FaultException<AccessIssue>)
             {
-                _logger.LogWarning("Match {MatchId} is no longer available.", _context.MatchId);
-                _reconnectTimer.Stop();
-                NavigateToMenu();
-                _dialogs?.ShowDialog(new DialogRequest
-                {
-                    Type = DialogType.Warning,
-                    TitleKey = "Global_msgDefaultErrorTitle",
-                    MessageKey = "Match_msgUnavailable"
-                });
+                ShowUnavailableMatch();
                 return;
             }
 
@@ -816,6 +802,50 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             NotifyConnectionState();
+        }
+
+        private bool HandleAccessFailure(Exception ex, MatchOperation operation)
+        {
+            if (ex is FaultException<AccessIssue> access
+                && access.Detail == AccessIssue.SessionRequired
+                && _sessionLifecycle != null)
+            {
+                _verificationTimer.Stop();
+                _reconnectTimer.Stop();
+                _sessionLifecycle.EndSession(
+                    _context.SessionKey, "MessageAuthentication_msgHeartbeatLost");
+                return true;
+            }
+
+            if (ex is FaultException<AccessIssue> denied
+                && denied.Detail == AccessIssue.PermissionDenied
+                && operation.Kind != OperationKind.Open
+                && operation.Kind != OperationKind.Reconnect)
+            {
+                ReportConnectionFailure(ex);
+                return true;
+            }
+
+            return _sessionLifecycle?.HandleExpiredGuestSession(_context.SessionKey, ex) == true;
+        }
+
+        private static bool IsUnavailable(FaultException<MatchIssue> fault)
+        {
+            return fault?.Detail == MatchIssue.MatchNotFound
+                || fault?.Detail == MatchIssue.PlayerNotInMatch;
+        }
+
+        private void ShowUnavailableMatch()
+        {
+            _logger.LogWarning("Match {MatchId} is no longer available.", _context.MatchId);
+            _reconnectTimer.Stop();
+            NavigateToMenu();
+            _dialogs?.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Warning,
+                TitleKey = "Global_msgDefaultErrorTitle",
+                MessageKey = "Match_msgUnavailable"
+            });
         }
 
         private void BeginClientDisposal()
@@ -981,21 +1011,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (ShowConnectionAlert && view.Result != null
-                && view.Result.SaveStatus != MatchSaveStatus.Pending)
-            {
-                _reconnectTimer.Stop();
-                _showConnectionAlert = false;
-                NotifyConnectionState();
-            }
-
-            if (view.Phase == MatchStatus.Cancelled && IsRoundSummaryVisible)
-            {
-                RoundPlayers = null;
-                OnPropertyChanged(nameof(RoundPlayers));
-                OnPropertyChanged(nameof(IsRoundSummaryVisible));
-            }
-
+            UpdateSnapshotVisibility(view);
             if (ShowConnectionAlert || IsRoundSummaryVisible)
             {
                 return;
@@ -1023,6 +1039,24 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             DisplaySnapshot(view, hand);
+        }
+
+        private void UpdateSnapshotVisibility(MatchView view)
+        {
+            if (ShowConnectionAlert && view.Result != null
+                && view.Result.SaveStatus != MatchSaveStatus.Pending)
+            {
+                _reconnectTimer.Stop();
+                _showConnectionAlert = false;
+                NotifyConnectionState();
+            }
+
+            if (view.Phase == MatchStatus.Cancelled && IsRoundSummaryVisible)
+            {
+                RoundPlayers = null;
+                OnPropertyChanged(nameof(RoundPlayers));
+                OnPropertyChanged(nameof(IsRoundSummaryVisible));
+            }
         }
 
         private bool TryGetSnapshot(out MatchView view, out PlayerHand hand)

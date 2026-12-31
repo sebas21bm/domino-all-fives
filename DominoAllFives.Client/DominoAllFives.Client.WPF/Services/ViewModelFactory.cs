@@ -79,10 +79,7 @@ namespace DominoAllFives.Client.WPF.Services
         {
             LoginViewModel viewModel = new LoginViewModel(
                 _playerSession,
-                onLoginSuccess,
-                onCancel,
-                onGoToRegister,
-                onGoToRecover);
+                (onLoginSuccess, onCancel, onGoToRegister, onGoToRecover));
             viewModel.Initialize(
                 _dialogService,
                 _loginClient,
@@ -103,7 +100,7 @@ namespace DominoAllFives.Client.WPF.Services
             AccountRegistration registration, Action onRegistered, Action onBack, Action onLogin)
         {
             VerifyEmailViewModel viewModel = new VerifyEmailViewModel(
-                registration, _playerSession, onRegistered, onBack, onLogin);
+                registration, _playerSession, (onRegistered, onBack, onLogin));
             viewModel.Initialize(_registrationClient, _dialogService,
                 LoggerFactoryProvider.CreateLogger<VerifyEmailViewModel>());
             return viewModel;
@@ -166,10 +163,10 @@ namespace DominoAllFives.Client.WPF.Services
                 _accountClient.VerifyRecoveryCode(email, context, code);
             }
 
-            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(email, true,
-                SendRecoveryCode,
-                RecoverPassword,
-                onLogin, onBack,
+            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(
+                email,
+                (SendRecoveryCode, RecoverPassword),
+                (onLogin, onBack),
                 VerifyRecoveryCode);
             viewModel.Initialize(_registrationClient, _dialogService,
                 LoggerFactoryProvider.CreateLogger<VerifyEmailViewModel>());
@@ -191,10 +188,10 @@ namespace DominoAllFives.Client.WPF.Services
                 _accountClient.ChangeEmail(sessionKey, email, password, context, code);
             }
 
-            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(email, false,
-                SendEmailChangeCode,
-                ChangeEmail,
-                onComplete, onBack);
+            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(
+                email,
+                (SendEmailChangeCode, ChangeEmail),
+                (onComplete, onBack));
             viewModel.Initialize(_registrationClient, _dialogService,
                 LoggerFactoryProvider.CreateLogger<VerifyEmailViewModel>());
             return viewModel;
@@ -217,13 +214,7 @@ namespace DominoAllFives.Client.WPF.Services
                     viewModel = mainMenu;
                     break;
                 case nameof(RankingsViewModel):
-                    RankingsViewModel rankings = new RankingsViewModel(_playerSession);
-                    rankings.Initialize(
-                        _navigationService,
-                        _rankingClient,
-                        _profilePictureImageService,
-                        _dialogService);
-                    viewModel = rankings;
+                    viewModel = CreateRankings();
                     break;
                 case nameof(CreateGameViewModel):
                     CreateGameViewModel createGame = new CreateGameViewModel(_playerSession);
@@ -287,6 +278,17 @@ namespace DominoAllFives.Client.WPF.Services
         {
             return new PlayerProfileViewModel(playerId, _playerSession, _navigationService,
                 _socialClient, _dialogService, _profilePictureImageService);
+        }
+
+        private RankingsViewModel CreateRankings()
+        {
+            RankingsViewModel rankings = new RankingsViewModel(_playerSession);
+            rankings.Initialize(
+                _navigationService,
+                _rankingClient,
+                _profilePictureImageService,
+                _dialogService);
+            return rankings;
         }
 
         private static bool ClosePreviousLobbyClient(LobbyClient client)

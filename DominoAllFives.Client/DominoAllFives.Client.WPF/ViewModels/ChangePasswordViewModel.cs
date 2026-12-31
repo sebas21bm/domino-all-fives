@@ -14,6 +14,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
     /// <summary>Handles the password change dialog for an authenticated account.</summary>
     public class ChangePasswordViewModel : ViewModelBase
     {
+        private const int RequiredPasswordBoxes = 3;
         private readonly PlayerSession _playerSession;
         private readonly Action _onSuccess;
         private readonly Action _onCancel;
@@ -125,8 +126,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (!(parameter is PasswordBox[] passwordBoxes) || passwordBoxes.Length != 3
-                || passwordBoxes[0] == null || passwordBoxes[1] == null || passwordBoxes[2] == null)
+            if (!(parameter is PasswordBox[] passwordBoxes) || !HasPasswordInputs(passwordBoxes))
             {
                 _logger.LogError("Password boxes were missing for the password change.");
                 return;
@@ -154,6 +154,22 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            StartPasswordChange(passwordBoxes, currentPassword, newPassword);
+        }
+
+        private static bool HasPasswordInputs(PasswordBox[] boxes)
+        {
+            return boxes.Length == RequiredPasswordBoxes && !Array.Exists(boxes, IsMissing);
+        }
+
+        private static bool IsMissing(PasswordBox box)
+        {
+            return box == null;
+        }
+
+        private void StartPasswordChange(
+            PasswordBox[] passwordBoxes, string currentPassword, string newPassword)
+        {
             string sessionKey = _playerSession.SessionKey;
 
             bool ChangePassword(

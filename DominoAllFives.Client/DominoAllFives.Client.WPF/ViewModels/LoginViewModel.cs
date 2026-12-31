@@ -85,16 +85,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public LoginViewModel(
             PlayerSession playerSession,
-            Action onLoginSuccess,
-            Action onCancel,
-            Action onGoToRegister,
-            Action onGoToRecover)
+            (Action Success, Action Cancel, Action Register, Action Recover) navigation)
         {
             _playerSession = playerSession;
-            _onLoginSuccess = onLoginSuccess;
-            _onCancel = onCancel;
-            _onGoToRegister = onGoToRegister;
-            _onGoToRecover = onGoToRecover;
+            _onLoginSuccess = navigation.Success;
+            _onCancel = navigation.Cancel;
+            _onGoToRegister = navigation.Register;
+            _onGoToRecover = navigation.Recover;
             _email = string.Empty;
             _password = string.Empty;
             _isEmailRequiredVisible = false;

@@ -8,6 +8,7 @@ using DominoAllFives.Client.WPF.Services;
 using DominoAllFives.Client.WPF.Services.Threading;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFives.Client.WPF.ViewModels.Base;
+using DominoAllFives.Rules;
 using DominoAllFivesService;
 using Microsoft.Extensions.Logging;
 
@@ -16,8 +17,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
     /// <summary>Loads completed matches for the signed-in player's profile.</summary>
     public sealed class MatchHistoryViewModel : ViewModelBase
     {
-        private const int PageSize = 10;
-
         private readonly PlayerSession _session;
         private readonly IMatchHistoryClient _client;
         private readonly Action<string, string> _endSession;
@@ -124,7 +123,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             List<MatchHistoryEntry> entries = new List<MatchHistoryEntry>(MatchHistoryEntries);
             foreach (MatchRecord match in history.Matches)
             {
-                if (entries.Count - MatchHistoryEntries.Count == PageSize)
+                if (entries.Count - MatchHistoryEntries.Count == ServiceLimits.HistoryPageSize)
                 {
                     HasMore = true;
                     break;

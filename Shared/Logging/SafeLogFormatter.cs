@@ -76,6 +76,11 @@ namespace DominoAllFives.Logging
                 return value is Enum || value is int;
             }
 
+            return IsTechnicalText(text);
+        }
+
+        private static bool IsTechnicalText(string text)
+        {
             foreach (char character in text)
             {
                 if (!char.IsLetterOrDigit(character) && character != '.'

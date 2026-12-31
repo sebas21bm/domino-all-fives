@@ -37,9 +37,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 }
             }
 
-            return EmailVerification.Send(registrationData.Email, VerificationPurpose,
+            VerificationTarget target = new VerificationTarget(
+                registrationData.Email, VerificationPurpose, verificationContext);
+            return EmailVerification.Send(
+                target,
                 registrationData.PreferredLanguageId,
-                    verificationContext, beforeReserve: ValidateRegistrationBeforeReservation);
+                beforeReserve: ValidateRegistrationBeforeReservation);
         }
 
         /// <summary>
@@ -67,9 +70,10 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 VerificationCodeRepository codes = new VerificationCodeRepository(context);
                 VerificationCode challenge = codes.FindForUpdate(
                     registrationData.Email, VerificationPurpose);
+                VerificationTarget target = new VerificationTarget(
+                    registrationData.Email, VerificationPurpose, verificationContext);
                 EmailVerification.VerifyChallenge(
-                    context, transaction, challenge, registrationData.Email,
-                    VerificationPurpose, verificationContext, verificationCode);
+                    (context, transaction), challenge, target, verificationCode);
 
                 IPlayerRepository playerRepository = new PlayerRepository(context);
                 IPlayerStatsRepository playerStatsRepository = new PlayerStatsRepository(context);
@@ -89,30 +93,36 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 challenge.Player = player;
                 SaveRegistration(context);
 
-                AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
-                    player.IsDeleted,
-                    player.IsBanned);
-                PlayerAccount account = PlayerAccount.FromStoredAccount(
-                    player.IdPlayer,
-                    player.Username,
-                    player.PreferredLanguageId,
-                    accessStatus);
-                // Reserve the session while the new account is still locked by the insert.
-                string sessionKey = SessionManager.CreateSession(player.IdPlayer);
-                bool committed = false;
-                try
+                return CommitRegistration(player, transaction);
+            }
+        }
+
+        private static PlayerAccount CommitRegistration(
+            Player player, DbContextTransaction transaction)
+        {
+            AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
+                player.IsDeleted,
+                player.IsBanned);
+            PlayerAccount account = PlayerAccount.FromStoredAccount(
+                player.IdPlayer,
+                player.Username,
+                player.PreferredLanguageId,
+                accessStatus);
+            // Reserve the session while the new account is still locked by the insert.
+            string sessionKey = SessionManager.CreateSession(player.IdPlayer);
+            bool committed = false;
+            try
+            {
+                account.SetSessionKey(sessionKey);
+                transaction.Commit();
+                committed = true;
+                return account;
+            }
+            finally
+            {
+                if (!committed)
                 {
-                    account.SetSessionKey(sessionKey);
-                    transaction.Commit();
-                    committed = true;
-                    return account;
-                }
-                finally
-                {
-                    if (!committed)
-                    {
-                        SessionManager.RemoveSession(sessionKey);
-                    }
+                    SessionManager.RemoveSession(sessionKey);
                 }
             }
         }
@@ -124,14 +134,14 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 context.SaveChanges();
             }
             catch (DbUpdateException ex) when (ex.GetBaseException() is SqlException sql
-                && (sql.Number == 2601 || sql.Number == 2627))
+                && SqlErrors.IsUniqueViolation(sql))
             {
-                if (sql.Message.IndexOf("'UQ_Player_Username'", StringComparison.Ordinal) >= 0)
+                if (sql.Message.Contains(SqlErrors.UsernameConstraint))
                 {
                     throw new RegistrationRuleException(RegistrationIssue.UsernameAlreadyExists);
                 }
 
-                if (sql.Message.IndexOf("'UQ_Player_Email_Active'", StringComparison.Ordinal) >= 0)
+                if (sql.Message.Contains(SqlErrors.ActiveEmailConstraint))
                 {
                     throw new RegistrationRuleException(RegistrationIssue.EmailAlreadyExists);
                 }

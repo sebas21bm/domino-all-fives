@@ -37,6 +37,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
                     return Warning("MessageAccount_msgUsernameUsed");
                 case RegistrationIssue.EmailAlreadyExists:
                     return Warning("MessageAccount_msgEmailUsed");
+                default:
+                    return ForVerificationIssue(issue);
+            }
+        }
+
+        private static DialogRequest ForVerificationIssue(RegistrationIssue issue)
+        {
+            switch (issue)
+            {
                 case RegistrationIssue.VerificationIncorrect:
                     return Warning("MessageVerification_msgInvalidCode");
                 case RegistrationIssue.VerificationExpired:

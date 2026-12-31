@@ -250,8 +250,8 @@ namespace DominoAllFives.Client.Tests
                 _navigations++;
             }
 
-            LoginViewModel viewModel = new LoginViewModel(_session, CountNavigation,
-                NoOperation, NoOperation, NoOperation)
+            LoginViewModel viewModel = new LoginViewModel(
+                _session, (CountNavigation, NoOperation, NoOperation, NoOperation))
             {
                 Email = " player ",
                 Password = "password"

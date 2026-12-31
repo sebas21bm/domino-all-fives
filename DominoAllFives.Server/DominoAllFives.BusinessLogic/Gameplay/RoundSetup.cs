@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
+using DominoAllFives.Rules;
 
 namespace DominoAllFives.BusinessLogic.Gameplay
 {
     internal sealed class RoundSetup
     {
-        private const int MinimumPlayers = 2;
-        private const int MaximumPlayers = 4;
         private const int TwoPlayerHandSize = 7;
         private const int MultiplayerHandSize = 5;
         private const int DeckSize = 28;
@@ -21,7 +20,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
                 throw new ArgumentNullException(nameof(playerIds));
             }
 
-            if (playerIds.Count < MinimumPlayers || playerIds.Count > MaximumPlayers)
+            if (!MatchRules.IsValidPlayerCount(playerIds.Count))
             {
                 throw new ArgumentException("Two to four players are required.", nameof(playerIds));
             }
@@ -61,7 +60,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
         private static void DealHands(List<MatchPlayer> players, Queue<Tile> stock)
         {
             int handSize = MultiplayerHandSize;
-            if (players.Count == MinimumPlayers)
+            if (players.Count == MatchRules.MinimumPlayers)
             {
                 handSize = TwoPlayerHandSize;
             }

@@ -49,18 +49,7 @@ namespace DominoAllFives.Server
 
         public MatchView OpenMatchSession(string sessionKey, int matchId)
         {
-            if (_sessionKey != null)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-            }
-
-            int playerId = GetAuthenticatedPlayerId(sessionKey);
-            GetMatchView(matchId, playerId);
-            if (!MatchManager.Instance.AcceptsSession(matchId, playerId, sessionKey))
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-            }
-
+            int playerId = ValidateMatchAccess(sessionKey, matchId);
             IMatchCallback callback = OperationContext.Current.GetCallbackChannel<IMatchCallback>();
             MatchCallbackRegistration registration =
                 new MatchCallbackRegistration(matchId, playerId, callback, sessionKey);
@@ -202,6 +191,23 @@ namespace DominoAllFives.Server
             MatchHistoryController history)
         {
             controller.CreateMatch(matchId, players, target, history);
+        }
+
+        private int ValidateMatchAccess(string sessionKey, int matchId)
+        {
+            if (_sessionKey != null)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+
+            int playerId = GetAuthenticatedPlayerId(sessionKey);
+            GetMatchView(matchId, playerId);
+            if (!MatchManager.Instance.AcceptsSession(matchId, playerId, sessionKey))
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+
+            return playerId;
         }
 
         private static void CheckConnections(object state)

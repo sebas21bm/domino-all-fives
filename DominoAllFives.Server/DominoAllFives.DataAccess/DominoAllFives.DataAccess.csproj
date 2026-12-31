@@ -53,6 +53,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\Rules\ServiceLimits.cs">
+      <Link>Rules\ServiceLimits.cs</Link>
+    </Compile>
     <Compile Include="Interfaces\ILanguagePreferenceStore.cs" />
     <Compile Include="Repositories\LanguagePreferenceStore.cs" />
     <Compile Include="Interfaces\IPlayerRepository.cs" />

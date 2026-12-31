@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
+using DominoAllFives.Rules;
 
 namespace DominoAllFives.BusinessLogic.Gameplay
 {
     internal static class RoundResolution
     {
-        private const int MinimumPlayers = 2;
-        private const int MaximumPlayers = 4;
-        private const int ScoringMultiple = 5;
-        private const int RoundingOffset = 2;
+        private const int RoundingOffset = MatchRules.ScoringMultiple / 2;
 
         public static RoundSummary ResolvePlayedOut(
             IReadOnlyList<MatchPlayer> players,
@@ -73,7 +71,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
                 throw new ArgumentNullException(nameof(players));
             }
 
-            if (players.Count < MinimumPlayers || players.Count > MaximumPlayers)
+            if (!MatchRules.IsValidPlayerCount(players.Count))
             {
                 throw new ArgumentException("Two to four players are required.", nameof(players));
             }
@@ -119,7 +117,8 @@ namespace DominoAllFives.BusinessLogic.Gameplay
 
         private static int CalculateRoundedPoints(int totalRemainingPips)
         {
-            return ((totalRemainingPips + RoundingOffset) / ScoringMultiple) * ScoringMultiple;
+            int multiples = (totalRemainingPips + RoundingOffset) / MatchRules.ScoringMultiple;
+            return multiples * MatchRules.ScoringMultiple;
         }
     }
 }

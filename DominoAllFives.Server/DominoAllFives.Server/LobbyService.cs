@@ -15,6 +15,7 @@ using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Services;
+using DominoAllFives.Rules;
 using DominoAllFives.Server.Infrastructure;
 using DominoAllFives.Server.Infrastructure.Lobby;
 using DominoAllFives.Server.Logging;
@@ -28,8 +29,7 @@ namespace DominoAllFives.Server
         IncludeExceptionDetailInFaults = false)]
     public sealed class LobbyService : ILobbyService
     {
-        private const int MaximumEmailLength = 254;
-
+        private static readonly TimeSpan checkInterval = TimeSpan.FromSeconds(1);
         private static readonly TimeSpan invitationInterval = TimeSpan.FromSeconds(5);
         private static readonly LobbyController controller;
         private static readonly LobbyCallbackRegistry callbacks;
@@ -60,47 +60,12 @@ namespace DominoAllFives.Server
             pictureStorage = new ProfilePictureStorage(
                 LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
             SessionManager.SessionEnded += CheckEndedSession;
-            connectionTimer = new Timer(CheckWaitingPlayers, null, 1000, 1000);
+            connectionTimer = new Timer(CheckWaitingPlayers, null, checkInterval, checkInterval);
         }
 
         public void OpenLobbySession(string sessionKey)
         {
-            if (_sessionKey != null)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-            }
-
-            if (string.IsNullOrWhiteSpace(sessionKey))
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-
-            Player player;
-            try
-            {
-                player = controller.GetAuthenticatedPlayer(sessionKey, pictureStorage);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                logger.LogDebug(ex, "The lobby session could not resolve the player.");
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-            catch (SqlException ex)
-            {
-                logger.LogError(ex, "Lobby session could not resolve player.");
-                throw new FaultException("The service could not complete the operation.");
-            }
-            catch (EntityException ex)
-            {
-                logger.LogError(ex, "Lobby session could not resolve player.");
-                throw new FaultException("The service could not complete the operation.");
-            }
-            catch (DbUpdateException ex)
-            {
-                logger.LogError(ex, "Lobby session could not resolve player.");
-                throw new FaultException("The service could not complete the operation.");
-            }
-
+            Player player = ResolveSessionPlayer(sessionKey);
             OperationContext operationContext = OperationContext.Current;
             ILobbyCallback callback = operationContext.GetCallbackChannel<ILobbyCallback>();
             int playerId = player.PlayerId;
@@ -345,12 +310,11 @@ namespace DominoAllFives.Server
         public bool RenewLobby(int lobbyId)
         {
             Player player = GetPlayer();
-            bool retained = LobbyManager.Instance.RenewConnection(
+            (bool retained, Lobby restored) = LobbyManager.Instance.RenewConnection(
                 player.PlayerId,
                 lobbyId,
                 _sessionKey,
-                DateTime.UtcNow,
-                out Lobby restored);
+                DateTime.UtcNow);
             if (restored != null)
             {
                 publisher.PublishLobbyChanged(restored);
@@ -428,22 +392,7 @@ namespace DominoAllFives.Server
             {
                 if (startingLobby != null && !matchCreated)
                 {
-                    if (history != null)
-                    {
-                        MatchManager.Instance.RemoveMatch(startingLobby.LobbyId);
-                        history.Cancel();
-                    }
-
-                    controller.RestoreLobbyAfterMatchStartFailure(player.PlayerId);
-                    foreach (Player participant in startingLobby.Participants)
-                    {
-                        if (participant.IsGuest
-                            && SessionManager.GetPresence(
-                                participant.PlayerId) == PlayerPresence.Offline)
-                        {
-                            ReleaseWaitingGuest(participant.PlayerId);
-                        }
-                    }
+                    RestoreFailedStart(player.PlayerId, startingLobby, history);
                 }
             }
         }
@@ -465,6 +414,68 @@ namespace DominoAllFives.Server
                 logger.LogDebug(ex, "The player was denied permission to close the lobby.");
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
+        }
+
+        private static void RestoreFailedStart(
+            int hostId, Lobby startingLobby, MatchHistoryController history)
+        {
+            if (history != null)
+            {
+                MatchManager.Instance.RemoveMatch(startingLobby.LobbyId);
+                history.Cancel();
+            }
+
+            controller.RestoreLobbyAfterMatchStartFailure(hostId);
+            foreach (Player participant in startingLobby.Participants)
+            {
+                if (participant.IsGuest
+                    && SessionManager.GetPresence(
+                        participant.PlayerId) == PlayerPresence.Offline)
+                {
+                    ReleaseWaitingGuest(participant.PlayerId);
+                }
+            }
+        }
+
+        private Player ResolveSessionPlayer(string sessionKey)
+        {
+            if (_sessionKey != null)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+
+            if (string.IsNullOrWhiteSpace(sessionKey))
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+
+            Player player;
+            try
+            {
+                player = controller.GetAuthenticatedPlayer(sessionKey, pictureStorage);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                logger.LogDebug(ex, "The lobby session could not resolve the player.");
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+            catch (SqlException ex)
+            {
+                logger.LogError(ex, "Lobby session could not resolve player.");
+                throw new FaultException("The service could not complete the operation.");
+            }
+            catch (EntityException ex)
+            {
+                logger.LogError(ex, "Lobby session could not resolve player.");
+                throw new FaultException("The service could not complete the operation.");
+            }
+            catch (DbUpdateException ex)
+            {
+                logger.LogError(ex, "Lobby session could not resolve player.");
+                throw new FaultException("The service could not complete the operation.");
+            }
+
+            return player;
         }
 
         private static void CheckWaitingPlayers(object state)
@@ -541,7 +552,7 @@ namespace DominoAllFives.Server
         private static MailAddress ParseInvitationAddress(string recipientEmail)
         {
             string address = recipientEmail?.Trim();
-            if (!string.IsNullOrEmpty(address) && address.Length <= MaximumEmailLength)
+            if (!string.IsNullOrEmpty(address) && address.Length <= ServiceLimits.EmailLength)
             {
                 try
                 {
