@@ -12,21 +12,26 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         /// <inheritdoc/>
         public int RequestPasswordRecovery(string email, Guid verificationContext)
         {
+            int InvokeRequestPasswordRecovery(AccountServiceClient proxy)
+            {
+                proxy.InnerChannel.OperationTimeout = WcfOperationTimeouts.emailDelivery;
+                return proxy.RequestPasswordRecovery(email, verificationContext);
+            }
+
             return WcfInvoker.Invoke<AccountServiceClient, int>(
-                () => new AccountServiceClient(EndpointName),
-                proxy =>
-                {
-                    proxy.InnerChannel.OperationTimeout = TimeSpan.FromSeconds(25);
-                    return proxy.RequestPasswordRecovery(email, verificationContext);
-                });
+                CreateProxy, InvokeRequestPasswordRecovery);
         }
 
         /// <inheritdoc/>
         public void VerifyRecoveryCode(string email, Guid verificationContext, string code)
         {
+            void InvokeVerifyRecoveryCode(AccountServiceClient proxy)
+            {
+                proxy.VerifyRecoveryCode(email, verificationContext, code);
+            }
+
             WcfInvoker.Invoke<AccountServiceClient>(
-                () => new AccountServiceClient(EndpointName),
-                proxy => proxy.VerifyRecoveryCode(email, verificationContext, code));
+                CreateProxy, InvokeVerifyRecoveryCode);
         }
 
         /// <inheritdoc/>
@@ -36,9 +41,13 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             string code,
             string newPassword)
         {
+            void InvokeRecoverPassword(AccountServiceClient proxy)
+            {
+                proxy.RecoverPassword(email, verificationContext, code, newPassword);
+            }
+
             WcfInvoker.Invoke<AccountServiceClient>(
-                () => new AccountServiceClient(EndpointName),
-                proxy => proxy.RecoverPassword(email, verificationContext, code, newPassword));
+                CreateProxy, InvokeRecoverPassword);
         }
 
         /// <inheritdoc/>
@@ -48,13 +57,14 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             string password,
             Guid verificationContext)
         {
+            int InvokeSendEmailChangeCode(AccountServiceClient proxy)
+            {
+                proxy.InnerChannel.OperationTimeout = WcfOperationTimeouts.emailDelivery;
+                return proxy.SendEmailChangeCode(sessionKey, email, password, verificationContext);
+            }
+
             return WcfInvoker.Invoke<AccountServiceClient, int>(
-                () => new AccountServiceClient(EndpointName),
-                proxy =>
-                {
-                    proxy.InnerChannel.OperationTimeout = TimeSpan.FromSeconds(25);
-                    return proxy.SendEmailChangeCode(sessionKey, email, password, verificationContext);
-                });
+                CreateProxy, InvokeSendEmailChangeCode);
         }
 
         /// <inheritdoc/>
@@ -65,33 +75,54 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             Guid verificationContext,
             string code)
         {
+            void InvokeChangeEmail(AccountServiceClient proxy)
+            {
+                proxy.ChangeEmail(sessionKey, email, password, verificationContext, code);
+            }
+
             WcfInvoker.Invoke<AccountServiceClient>(
-                () => new AccountServiceClient(EndpointName),
-                proxy => proxy.ChangeEmail(sessionKey, email, password, verificationContext, code));
+                CreateProxy, InvokeChangeEmail);
         }
 
         /// <inheritdoc/>
         public void ChangePassword(string sessionKey, string currentPassword, string newPassword)
         {
+            void InvokeChangePassword(AccountServiceClient proxy)
+            {
+                proxy.ChangePassword(sessionKey, currentPassword, newPassword);
+            }
+
             WcfInvoker.Invoke<AccountServiceClient>(
-                () => new AccountServiceClient(EndpointName),
-                proxy => proxy.ChangePassword(sessionKey, currentPassword, newPassword));
+                CreateProxy, InvokeChangePassword);
         }
 
         /// <inheritdoc/>
         public void DeleteAccount(string sessionKey, string password)
         {
+            void InvokeDeleteAccount(AccountServiceClient proxy)
+            {
+                proxy.DeleteAccount(sessionKey, password);
+            }
+
             WcfInvoker.Invoke<AccountServiceClient>(
-                () => new AccountServiceClient(EndpointName),
-                proxy => proxy.DeleteAccount(sessionKey, password));
+                CreateProxy, InvokeDeleteAccount);
         }
 
         /// <inheritdoc/>
         public void ChangePreferredLanguage(string sessionKey, string preferredLanguageId)
         {
+            void InvokeChangePreferredLanguage(AccountServiceClient proxy)
+            {
+                proxy.ChangePreferredLanguage(sessionKey, preferredLanguageId);
+            }
+
             WcfInvoker.Invoke<AccountServiceClient>(
-                () => new AccountServiceClient(EndpointName),
-                proxy => proxy.ChangePreferredLanguage(sessionKey, preferredLanguageId));
+                CreateProxy, InvokeChangePreferredLanguage);
+        }
+
+        private static AccountServiceClient CreateProxy()
+        {
+            return new AccountServiceClient(EndpointName);
         }
     }
 }

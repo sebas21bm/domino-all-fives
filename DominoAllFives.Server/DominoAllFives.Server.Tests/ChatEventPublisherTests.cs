@@ -47,6 +47,28 @@ namespace DominoAllFives.Server.Tests
         }
 
         [Test]
+        public void RemoveCallback_PreviousRegistration_KeepsReplacement()
+        {
+            // Arrange
+            string key = SessionManager.CreateSession(FirstPlayerId);
+            _activeSessions.Add(key);
+            SessionCallbackRegistration<IChatCallback> previous =
+                new SessionCallbackRegistration<IChatCallback>(new FakeChatCallback(), key);
+            SessionCallbackRegistration<IChatCallback> replacement =
+                new SessionCallbackRegistration<IChatCallback>(new FakeChatCallback(), key);
+            _registry.RegisterCallback(FirstPlayerId, previous);
+            _registry.RegisterCallback(FirstPlayerId, replacement);
+
+            // Act
+            _registry.RemoveCallback(FirstPlayerId, previous);
+            _registry.TryGetRegistration(
+                FirstPlayerId, out SessionCallbackRegistration<IChatCallback> current);
+
+            // Assert
+            Assert.That(current, Is.SameAs(replacement));
+        }
+
+        [Test]
         public void PublishMessageReceived_ActiveRecipients_DeliversToAllCallbacks()
         {
             // Arrange

@@ -85,6 +85,11 @@ namespace DominoAllFives.Client.WPF.Services
 
         internal string StopMonitoring()
         {
+            if (_stopped)
+            {
+                return null;
+            }
+
             _stopped = true;
             _session.SessionChanged -= UpdateHeartbeat;
             _heartbeat.Tick -= RenewCurrentSession;

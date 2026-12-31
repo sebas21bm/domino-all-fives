@@ -7,20 +7,30 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     /// <summary>Invokes profile operations through a generated proxy per request.</summary>
     public sealed class ProfileClient : IProfileClient
     {
+        private const string EndpointName = "PlayerProfileEndpoint";
+
         /// <inheritdoc/>
         public PlayerProfile GetMyProfile(string sessionKey)
         {
+            PlayerProfile InvokeGetMyProfile(ProfileServiceClient proxy)
+            {
+                return proxy.GetMyProfile(sessionKey);
+            }
+
             return WcfInvoker.Invoke<ProfileServiceClient, PlayerProfile>(
-                () => new ProfileServiceClient("PlayerProfileEndpoint"),
-                proxy => proxy.GetMyProfile(sessionKey));
+                CreateProxy, InvokeGetMyProfile);
         }
 
         /// <inheritdoc/>
         public void UpdateProfileName(string sessionKey, string username)
         {
+            void InvokeUpdateProfileName(ProfileServiceClient proxy)
+            {
+                proxy.UpdateProfileName(sessionKey, username);
+            }
+
             WcfInvoker.Invoke<ProfileServiceClient>(
-                () => new ProfileServiceClient("PlayerProfileEndpoint"),
-                proxy => proxy.UpdateProfileName(sessionKey, username));
+                CreateProxy, InvokeUpdateProfileName);
         }
 
         /// <inheritdoc/>
@@ -29,25 +39,42 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             string username,
             RemotePicture picture)
         {
+            void InvokeUpdateProfileWithPicture(ProfileServiceClient proxy)
+            {
+                proxy.UpdateProfileWithPicture(sessionKey, username, picture);
+            }
+
             WcfInvoker.Invoke<ProfileServiceClient>(
-                () => new ProfileServiceClient("PlayerProfileEndpoint"),
-                proxy => proxy.UpdateProfileWithPicture(sessionKey, username, picture));
+                CreateProxy, InvokeUpdateProfileWithPicture);
         }
 
         /// <inheritdoc/>
         public void SetProfilePicture(string sessionKey, RemotePicture picture)
         {
+            void InvokeSetProfilePicture(ProfileServiceClient proxy)
+            {
+                proxy.SetProfilePicture(sessionKey, picture);
+            }
+
             WcfInvoker.Invoke<ProfileServiceClient>(
-                () => new ProfileServiceClient("PlayerProfileEndpoint"),
-                proxy => proxy.SetProfilePicture(sessionKey, picture));
+                CreateProxy, InvokeSetProfilePicture);
         }
 
         /// <inheritdoc/>
         public void RemoveProfilePicture(string sessionKey)
         {
+            void InvokeRemoveProfilePicture(ProfileServiceClient proxy)
+            {
+                proxy.RemoveProfilePicture(sessionKey);
+            }
+
             WcfInvoker.Invoke<ProfileServiceClient>(
-                () => new ProfileServiceClient("PlayerProfileEndpoint"),
-                proxy => proxy.RemoveProfilePicture(sessionKey));
+                CreateProxy, InvokeRemoveProfilePicture);
+        }
+
+        private static ProfileServiceClient CreateProxy()
+        {
+            return new ProfileServiceClient(EndpointName);
         }
     }
 }

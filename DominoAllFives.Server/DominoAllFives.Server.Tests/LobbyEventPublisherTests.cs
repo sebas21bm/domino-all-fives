@@ -45,6 +45,28 @@ namespace DominoAllFives.Server.Tests
             _activeSessions.Clear();
         }
 
+        [Test]
+        public void RemoveCallback_PreviousRegistration_KeepsReplacement()
+        {
+            // Arrange
+            string key = SessionManager.CreateSession(HostPlayerId);
+            _activeSessions.Add(key);
+            SessionCallbackRegistration<ILobbyCallback> previous =
+                new SessionCallbackRegistration<ILobbyCallback>(new FakeLobbyCallback(), key);
+            SessionCallbackRegistration<ILobbyCallback> replacement =
+                new SessionCallbackRegistration<ILobbyCallback>(new FakeLobbyCallback(), key);
+            _registry.RegisterCallback(HostPlayerId, previous);
+            _registry.RegisterCallback(HostPlayerId, replacement);
+
+            // Act
+            _registry.RemoveCallback(HostPlayerId, previous);
+            _registry.TryGetRegistration(
+                HostPlayerId, out SessionCallbackRegistration<ILobbyCallback> current);
+
+            // Assert
+            Assert.That(current, Is.SameAs(replacement));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void PublishPlayerExpelled_ActiveRegistration_NotifiesExpulsionStatus(bool banned)

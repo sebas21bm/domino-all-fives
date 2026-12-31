@@ -9,14 +9,19 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     /// </summary>
     public sealed class RegistrationClient : IRegistrationClient
     {
+        private const string EndpointName = "RegistrationEndpoint";
+
         /// <inheritdoc/>
         public PlayerAccount Register(
             AccountRegistration registrationData, Guid verificationContext, string verificationCode)
         {
+            PlayerAccount InvokeRegister(RegistrationServiceClient proxy)
+            {
+                return proxy.Register(registrationData, verificationContext, verificationCode);
+            }
+
             return WcfInvoker.Invoke<RegistrationServiceClient, PlayerAccount>(
-                () => new RegistrationServiceClient(
-                "RegistrationEndpoint"),
-                proxy => proxy.Register(registrationData, verificationContext, verificationCode));
+                CreateProxy, InvokeRegister);
         }
 
         /// <inheritdoc/>
@@ -24,13 +29,19 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             AccountRegistration registrationData,
             Guid verificationContext)
         {
+            int InvokeSendRegistrationCode(RegistrationServiceClient proxy)
+            {
+                proxy.InnerChannel.OperationTimeout = WcfOperationTimeouts.emailDelivery;
+                return proxy.SendRegistrationCode(registrationData, verificationContext);
+            }
+
             return WcfInvoker.Invoke<RegistrationServiceClient, int>(
-                () => new RegistrationServiceClient("RegistrationEndpoint"),
-                proxy =>
-                {
-                    proxy.InnerChannel.OperationTimeout = TimeSpan.FromSeconds(25);
-                    return proxy.SendRegistrationCode(registrationData, verificationContext);
-                });
+                CreateProxy, InvokeSendRegistrationCode);
+        }
+
+        private static RegistrationServiceClient CreateProxy()
+        {
+            return new RegistrationServiceClient(EndpointName);
         }
     }
 }
