@@ -27,6 +27,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
         private readonly LobbyManager _lobbyManager;
         private readonly MatchManager _matchManager;
+        private readonly ChatMessageHistory _messageHistory = new ChatMessageHistory();
 
         static ChatController()
         {
@@ -81,28 +82,65 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 throw new UnauthorizedAccessException();
             }
 
-            List<int> recipientIds;
-            switch (message.Scope)
-            {
-                case ChatScope.Lobby:
-                    recipientIds = _lobbyManager.GetChatRecipientIds(
-                        message.ContextId,
-                        sender.PlayerId);
-                    break;
-                case ChatScope.Match:
-                    recipientIds = _matchManager.GetChatRecipientIds(
-                        message.ContextId,
-                        sender.PlayerId);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(message));
-            }
-
+            List<int> recipientIds = GetAuthorizedRecipientIds(
+                message.Scope,
+                message.ContextId,
+                sender.PlayerId,
+                nameof(message));
             string normalizedContent = ValidateAndNormalizeContent(message.Content);
             message.SenderId = sender.PlayerId;
             message.SenderUsername = sender.Username;
             message.Content = normalizedContent;
+            _messageHistory.AddMessage(message);
             return recipientIds;
+        }
+
+        public List<ChatMessage> GetMissedMessages(
+            Player player,
+            ChatScope scope,
+            int contextId,
+            int lastSequenceNumber)
+        {
+            ValidatePlayer(player);
+            if (contextId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(contextId));
+            }
+
+            if (lastSequenceNumber < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(lastSequenceNumber));
+            }
+
+            if (player.IsGuest)
+            {
+                throw new UnauthorizedAccessException();
+            }
+
+            GetAuthorizedRecipientIds(scope, contextId, player.PlayerId, nameof(scope));
+            return _messageHistory.GetMessagesAfter(scope, contextId, lastSequenceNumber);
+        }
+
+        public void ClearContext(ChatScope scope, int contextId)
+        {
+            _messageHistory.ClearContext(scope, contextId);
+        }
+
+        private List<int> GetAuthorizedRecipientIds(
+            ChatScope scope,
+            int contextId,
+            int playerId,
+            string scopeParameterName)
+        {
+            switch (scope)
+            {
+                case ChatScope.Lobby:
+                    return _lobbyManager.GetChatRecipientIds(contextId, playerId);
+                case ChatScope.Match:
+                    return _matchManager.GetChatRecipientIds(contextId, playerId);
+                default:
+                    throw new ArgumentOutOfRangeException(scopeParameterName);
+            }
         }
 
         private static void ValidatePlayer(Player player)

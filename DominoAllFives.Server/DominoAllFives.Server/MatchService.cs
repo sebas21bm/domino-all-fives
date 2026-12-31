@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading;
+
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.Contracts.Enums;
@@ -25,6 +26,7 @@ namespace DominoAllFives.Server
         private static readonly MatchEventPublisher publisher;
         private static readonly ILogger<MatchService> logger;
         private static readonly Timer connectionTimer;
+
         private MatchCallbackRegistration _registration;
         private string _sessionKey;
         private int _playerId;
@@ -40,22 +42,9 @@ namespace DominoAllFives.Server
             publisher = new MatchEventPublisher(callbacks, publisherLogger);
             logger = LoggerFactoryProvider.CreateLogger<MatchService>();
             publisher.MatchEnded += LobbyManager.Instance.ReleaseMatch;
+            publisher.MatchEnded += ReleaseMatchChat;
             TimeSpan interval = TimeSpan.FromSeconds(1);
             connectionTimer = new Timer(CheckConnections, null, interval, interval);
-        }
-
-        internal static void CreateMatch(int matchId, List<int> players, int target,
-            MatchHistoryController history)
-        {
-            controller.CreateMatch(matchId, players, target, history);
-        }
-
-        private static void CheckConnections(object state)
-        {
-            foreach (MatchUpdate cancellation in MatchManager.Instance.CancelExpiredMatches())
-            {
-                publisher.PublishPending(cancellation);
-            }
         }
 
         public MatchView OpenMatchSession(string sessionKey, int matchId)
@@ -206,6 +195,15 @@ namespace DominoAllFives.Server
             }
         }
 
+        internal static void CreateMatch(
+            int matchId,
+            List<int> players,
+            int target,
+            MatchHistoryController history)
+        {
+            controller.CreateMatch(matchId, players, target, history);
+        }
+
         private void ValidateSessionCanAccessMatch(int matchId)
         {
             if (GetAuthenticatedPlayerId(_sessionKey) != _playerId || matchId != _matchId
@@ -214,6 +212,19 @@ namespace DominoAllFives.Server
             {
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
+        }
+
+        private static void CheckConnections(object state)
+        {
+            foreach (MatchUpdate cancellation in MatchManager.Instance.CancelExpiredMatches())
+            {
+                publisher.PublishPending(cancellation);
+            }
+        }
+
+        private static void ReleaseMatchChat(int matchId)
+        {
+            ChatService.ClearContext(ChatScope.Match, matchId);
         }
 
         private static int GetAuthenticatedPlayerId(string sessionKey)

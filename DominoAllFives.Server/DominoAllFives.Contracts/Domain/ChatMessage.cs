@@ -1,4 +1,5 @@
 using System.Runtime.Serialization;
+
 using DominoAllFives.Contracts.Enums;
 
 namespace DominoAllFives.Contracts.Domain
@@ -9,6 +10,9 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class ChatMessage
     {
+        [DataMember]
+        public int SequenceNumber { get; set; }
+
         [DataMember]
         public int ContextId { get; set; }
 

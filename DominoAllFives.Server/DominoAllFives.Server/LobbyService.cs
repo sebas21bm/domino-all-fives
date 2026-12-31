@@ -5,6 +5,8 @@ using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.Net.Mail;
 using System.ServiceModel;
+using System.Threading;
+
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -26,20 +28,22 @@ namespace DominoAllFives.Server
     public sealed class LobbyService : ILobbyService
     {
         private const int MaximumEmailLength = 254;
+
         private static readonly TimeSpan invitationInterval = TimeSpan.FromSeconds(5);
         private static readonly LobbyController controller;
         private static readonly LobbyCallbackRegistry callbacks;
         private static readonly LobbyEventPublisher publisher;
         private static readonly ILogger<LobbyService> logger;
         private static readonly ProfilePictureStorage pictureStorage;
-        private static readonly System.Threading.Timer connectionTimer;
+        private static readonly Timer connectionTimer;
         private static int checkingConnections;
+
+        private readonly HashSet<string> _invitedAddresses =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private SessionCallbackRegistration<ILobbyCallback> _registration;
         private string _sessionKey;
         private Player _player;
         private int _invitationLobbyId;
-        private readonly HashSet<string> _invitedAddresses =
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private DateTime _lastInvitationAttemptUtc;
 
         static LobbyService()
@@ -55,51 +59,7 @@ namespace DominoAllFives.Server
             pictureStorage = new ProfilePictureStorage(
                 LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
             SessionManager.SessionEnded += CheckEndedSession;
-            connectionTimer = new System.Threading.Timer(CheckWaitingPlayers, null, 1000, 1000);
-        }
-
-        private static void CheckWaitingPlayers(object state)
-        {
-            if (System.Threading.Interlocked.Exchange(ref checkingConnections, 1) != 0)
-            {
-                return;
-            }
-
-            try
-            {
-                CheckEndedSession(null);
-            }
-            catch (Exception error)
-            {
-                logger.LogError(error, "Waiting lobby connection check failed.");
-            }
-            finally
-            {
-                System.Threading.Interlocked.Exchange(ref checkingConnections, 0);
-            }
-        }
-
-        private static void CheckEndedSession(string sessionKey)
-        {
-            foreach (Lobby lobby in LobbyManager.Instance.CheckConnections(DateTime.UtcNow, sessionKey))
-            {
-                if (lobby.State == LobbyState.Closed)
-                {
-                    publisher.PublishLobbyClosed(lobby);
-                }
-                else
-                {
-                    publisher.PublishLobbyChanged(lobby);
-                }
-            }
-        }
-
-        private static void ReleaseWaitingGuest(int participationId)
-        {
-            if (LobbyManager.Instance.TryReleaseWaitingGuest(participationId, out Lobby lobby))
-            {
-                publisher.PublishLobbyChanged(lobby);
-            }
+            connectionTimer = new Timer(CheckWaitingPlayers, null, 1000, 1000);
         }
 
         public void OpenLobbySession(string sessionKey)
@@ -199,12 +159,17 @@ namespace DominoAllFives.Server
             {
                 Player player = GetRegisteredPlayer();
                 Lobby lobby = controller.CreateLobby(player, settings);
-                LobbyManager.Instance.TrackConnection(player.PlayerId, lobby.LobbyId, _sessionKey, DateTime.UtcNow);
+                LobbyManager.Instance.TrackConnection(
+                    player.PlayerId,
+                    lobby.LobbyId,
+                    _sessionKey,
+                    DateTime.UtcNow);
                 if (!SessionManager.IsActive(_sessionKey))
                 {
                     CheckEndedSession(_sessionKey);
                     throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
                 }
+
                 publisher.PublishLobbyChanged(lobby);
             }
             catch (LobbyRuleException ex)
@@ -219,17 +184,24 @@ namespace DominoAllFives.Server
             {
                 Player player = GetPlayer();
                 Lobby lobby = controller.JoinLobby(player, lobbyCode);
-                LobbyManager.Instance.TrackConnection(player.PlayerId, lobby.LobbyId, _sessionKey, DateTime.UtcNow);
+                LobbyManager.Instance.TrackConnection(
+                    player.PlayerId,
+                    lobby.LobbyId,
+                    _sessionKey,
+                    DateTime.UtcNow);
                 if (!SessionManager.IsActive(_sessionKey))
                 {
                     CheckEndedSession(_sessionKey);
                     throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
                 }
+
                 if (player.IsGuest)
                 {
                     logger.LogInformation(
                         "Guest {Username} ({ParticipationId}) joined lobby {LobbyId}.",
-                        player.Username, player.PlayerId, lobby.LobbyId);
+                        player.Username,
+                        player.PlayerId,
+                        lobby.LobbyId);
                 }
 
                 publisher.PublishLobbyChanged(lobby);
@@ -284,7 +256,9 @@ namespace DominoAllFives.Server
             }
             catch (SmtpException ex)
             {
-                logger.LogWarning("Gmail rejected a lobby invitation. SMTP status: {Status}.", ex.StatusCode);
+                logger.LogWarning(
+                    "Gmail rejected a lobby invitation. SMTP status: {Status}.",
+                    ex.StatusCode);
                 throw new FaultException("The invitation email could not be sent.");
             }
             catch (FormatException)
@@ -299,28 +273,6 @@ namespace DominoAllFives.Server
             }
         }
 
-        private static MailAddress ParseInvitationAddress(string recipientEmail)
-        {
-            string address = recipientEmail?.Trim();
-            if (!string.IsNullOrEmpty(address) && address.Length <= MaximumEmailLength)
-            {
-                try
-                {
-                    MailAddress recipient = new MailAddress(address);
-                    if (string.Equals(recipient.Address, address, StringComparison.Ordinal))
-                    {
-                        return recipient;
-                    }
-                }
-                catch (FormatException)
-                {
-                    throw new FaultException("Enter a valid recipient email address.");
-                }
-            }
-
-            throw new FaultException("Enter a valid recipient email address.");
-        }
-
         public void LeaveLobby()
         {
             try
@@ -329,7 +281,7 @@ namespace DominoAllFives.Server
                 Lobby lobby = controller.LeaveLobby(player.PlayerId);
                 if (lobby.State == LobbyState.Closed)
                 {
-                    publisher.PublishLobbyClosed(lobby);
+                    PublishLobbyClosed(lobby);
                 }
                 else
                 {
@@ -352,7 +304,9 @@ namespace DominoAllFives.Server
 
             try
             {
-                callbacks.TryGetRegistration(targetPlayerId, out var registration);
+                callbacks.TryGetRegistration(
+                    targetPlayerId,
+                    out SessionCallbackRegistration<ILobbyCallback> registration);
                 controller.KickPlayer(hostId, lobbyId, targetPlayerId, (lobby, banned) =>
                 {
                     publisher.PublishPlayerExpelled(targetPlayerId, registration, banned);
@@ -367,11 +321,21 @@ namespace DominoAllFives.Server
             {
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
-            catch (Exception ex) when (ex is SqlException || ex is EntityException
-                || ex is DbUpdateException || ex is TimeoutException)
+            catch (SqlException ex)
             {
-                logger.LogError(ex, "The expulsion could not be confirmed.");
-                throw new FaultException("The service could not complete the operation.");
+                throw CreateExpulsionPersistenceFault(ex);
+            }
+            catch (EntityException ex)
+            {
+                throw CreateExpulsionPersistenceFault(ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw CreateExpulsionPersistenceFault(ex);
+            }
+            catch (TimeoutException ex)
+            {
+                throw CreateExpulsionPersistenceFault(ex);
             }
         }
 
@@ -379,7 +343,11 @@ namespace DominoAllFives.Server
         {
             Player player = GetPlayer();
             bool retained = LobbyManager.Instance.RenewConnection(
-                player.PlayerId, lobbyId, _sessionKey, DateTime.UtcNow, out Lobby restored);
+                player.PlayerId,
+                lobbyId,
+                _sessionKey,
+                DateTime.UtcNow,
+                out Lobby restored);
             if (restored != null)
             {
                 publisher.PublishLobbyChanged(restored);
@@ -420,15 +388,20 @@ namespace DominoAllFives.Server
                 MatchService.CreateMatch(
                     startingLobby.LobbyId,
                     playerIds,
-                    startingLobby.Settings.TargetPoints, history);
+                    startingLobby.Settings.TargetPoints,
+                    history);
                 Lobby lobby = controller.ConfirmMatchStarted(player.PlayerId);
                 matchCreated = true;
+                ChatService.ClearContext(ChatScope.Lobby, lobby.LobbyId);
                 publisher.PublishLobbyChanged(lobby);
                 publisher.PublishMatchStarted(lobby, lobby.LobbyId);
             }
             catch (Exception ex) when (!matchCreated && MatchHistoryController.IsPersistenceFailure(ex))
             {
-                logger.LogError(ex, "Match initialization failed for lobby {LobbyId}.", startingLobby?.LobbyId);
+                logger.LogError(
+                    ex,
+                    "Match initialization failed for lobby {LobbyId}.",
+                    startingLobby?.LobbyId);
                 throw new FaultException("The service could not start the match.");
             }
             catch (LobbyRuleException ex)
@@ -449,6 +422,7 @@ namespace DominoAllFives.Server
                         MatchManager.Instance.RemoveMatch(startingLobby.LobbyId);
                         history.Cancel();
                     }
+
                     controller.RestoreLobbyAfterMatchStartFailure(player.PlayerId);
                     foreach (Player participant in startingLobby.Participants)
                     {
@@ -468,7 +442,7 @@ namespace DominoAllFives.Server
             {
                 Player player = GetRegisteredPlayer();
                 Lobby lobby = controller.CloseLobby(player.PlayerId);
-                publisher.PublishLobbyClosed(lobby);
+                PublishLobbyClosed(lobby);
             }
             catch (LobbyRuleException ex)
             {
@@ -495,13 +469,93 @@ namespace DominoAllFives.Server
         private Player GetPlayer()
         {
             ValidateSession(_sessionKey);
-            if (!callbacks.TryGetRegistration(_player.PlayerId, out var current)
+            if (!callbacks.TryGetRegistration(
+                    _player.PlayerId,
+                    out SessionCallbackRegistration<ILobbyCallback> current)
                 || !ReferenceEquals(current, _registration))
             {
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
 
             return _player;
+        }
+
+        private static void CheckWaitingPlayers(object state)
+        {
+            if (Interlocked.Exchange(ref checkingConnections, 1) != 0)
+            {
+                return;
+            }
+
+            try
+            {
+                CheckEndedSession(null);
+            }
+            catch (Exception error)
+            {
+                logger.LogError(error, "Waiting lobby connection check failed.");
+            }
+            finally
+            {
+                Interlocked.Exchange(ref checkingConnections, 0);
+            }
+        }
+
+        private static void CheckEndedSession(string sessionKey)
+        {
+            foreach (Lobby lobby in LobbyManager.Instance.CheckConnections(DateTime.UtcNow, sessionKey))
+            {
+                if (lobby.State == LobbyState.Closed)
+                {
+                    PublishLobbyClosed(lobby);
+                }
+                else
+                {
+                    publisher.PublishLobbyChanged(lobby);
+                }
+            }
+        }
+
+        private static void PublishLobbyClosed(Lobby lobby)
+        {
+            ChatService.ClearContext(ChatScope.Lobby, lobby.LobbyId);
+            publisher.PublishLobbyClosed(lobby);
+        }
+
+        private static void ReleaseWaitingGuest(int participationId)
+        {
+            if (LobbyManager.Instance.TryReleaseWaitingGuest(participationId, out Lobby lobby))
+            {
+                publisher.PublishLobbyChanged(lobby);
+            }
+        }
+
+        private static MailAddress ParseInvitationAddress(string recipientEmail)
+        {
+            string address = recipientEmail?.Trim();
+            if (!string.IsNullOrEmpty(address) && address.Length <= MaximumEmailLength)
+            {
+                try
+                {
+                    MailAddress recipient = new MailAddress(address);
+                    if (string.Equals(recipient.Address, address, StringComparison.Ordinal))
+                    {
+                        return recipient;
+                    }
+                }
+                catch (FormatException)
+                {
+                    throw new FaultException("Enter a valid recipient email address.");
+                }
+            }
+
+            throw new FaultException("Enter a valid recipient email address.");
+        }
+
+        private static FaultException CreateExpulsionPersistenceFault(Exception ex)
+        {
+            logger.LogError(ex, "The expulsion could not be confirmed.");
+            return new FaultException("The service could not complete the operation.");
         }
 
         private static void ValidateSession(string sessionKey)

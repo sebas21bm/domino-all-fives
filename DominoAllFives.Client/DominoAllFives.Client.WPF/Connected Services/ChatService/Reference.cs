@@ -43,6 +43,8 @@ namespace ChatService
         
         private string SenderUsernameField;
         
+        private int SequenceNumberField;
+        
         [System.Runtime.Serialization.DataMemberAttribute()]
         public string Content
         {
@@ -107,6 +109,19 @@ namespace ChatService
                 this.SenderUsernameField = value;
             }
         }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int SequenceNumber
+        {
+            get
+            {
+                return this.SequenceNumberField;
+            }
+            set
+            {
+                this.SequenceNumberField = value;
+            }
+        }
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
@@ -152,6 +167,11 @@ namespace ChatService
         [System.ServiceModel.FaultContractAttribute(typeof(ChatService.AccessIssue), Action="urn:domino-all-fives:services/IChatService/SendMessageAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
         [System.ServiceModel.FaultContractAttribute(typeof(ChatService.ChatIssue), Action="urn:domino-all-fives:services/IChatService/SendMessageChatIssueFault", Name="ChatIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
         void SendMessage(ChatService.ChatMessage message);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IChatService/GetMissedMessages", ReplyAction="urn:domino-all-fives:services/IChatService/GetMissedMessagesResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ChatService.AccessIssue), Action="urn:domino-all-fives:services/IChatService/GetMissedMessagesAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ChatService.ChatIssue), Action="urn:domino-all-fives:services/IChatService/GetMissedMessagesChatIssueFault", Name="ChatIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        System.Collections.Generic.List<ChatService.ChatMessage> GetMissedMessages(ChatService.ChatScope scope, int contextId, int lastSequenceNumber);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
@@ -220,6 +240,11 @@ namespace ChatService
         public void SendMessage(ChatService.ChatMessage message)
         {
             base.Channel.SendMessage(message);
+        }
+        
+        public System.Collections.Generic.List<ChatService.ChatMessage> GetMissedMessages(ChatService.ChatScope scope, int contextId, int lastSequenceNumber)
+        {
+            return base.Channel.GetMissedMessages(scope, contextId, lastSequenceNumber);
         }
         
         public virtual System.Threading.Tasks.Task OpenAsync()
