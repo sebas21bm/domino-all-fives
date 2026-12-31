@@ -1,6 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.ServiceModel;
+
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Services;
 using Microsoft.Extensions.Logging;
@@ -44,7 +44,9 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
         }
 
         public void PublishPlayerExpelled(
-            int playerId, SessionCallbackRegistration<ILobbyCallback> registration, bool banned)
+            int playerId,
+            SessionCallbackRegistration<ILobbyCallback> registration,
+            bool banned)
         {
             if (registration == null)
             {
@@ -56,10 +58,17 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
             {
                 registration.Callback.OnPlayerExpelled(banned);
             }
-            catch (Exception ex) when (ex is CommunicationException
-                || ex is TimeoutException || ex is ObjectDisposedException)
+            catch (CommunicationException ex)
             {
-                _logger.LogDebug(ex, "Expulsion callback failed for player {PlayerId}.", playerId);
+                LogExpulsionCallbackFailure(playerId, ex);
+            }
+            catch (TimeoutException ex)
+            {
+                LogExpulsionCallbackFailure(playerId, ex);
+            }
+            catch (ObjectDisposedException ex)
+            {
+                LogExpulsionCallbackFailure(playerId, ex);
             }
         }
 
@@ -117,6 +126,14 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
                 default:
                     throw new ArgumentOutOfRangeException(nameof(callbackEvent));
             }
+        }
+
+        private void LogExpulsionCallbackFailure(int playerId, Exception ex)
+        {
+            _logger.LogDebug(
+                ex,
+                "Expulsion callback failed for player {PlayerId}.",
+                playerId);
         }
 
         private void RemoveFailedCallback(

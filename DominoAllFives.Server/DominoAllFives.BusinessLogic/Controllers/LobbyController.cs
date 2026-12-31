@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.BusinessLogic.Storage;
@@ -18,6 +19,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
         private const int PermanentBanThreshold = 5;
         private const int MinimumPlayers = 2;
         private const int MaximumPlayers = 4;
+
         private static readonly HashSet<int> validTargetPoints = new HashSet<int>
         {
             100,
@@ -25,6 +27,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
             200,
             250
         };
+
         private readonly LobbyManager _lobbyManager;
 
         public LobbyController(LobbyManager lobbyManager)
@@ -69,51 +72,40 @@ namespace DominoAllFives.BusinessLogic.Controllers
             return _lobbyManager.LeavePlayer(playerId);
         }
 
-        public void KickPlayer(int hostId, int lobbyId, int targetId, Action<Lobby, bool> publish)
+        public Lobby KickPlayer(
+            int hostId,
+            int lobbyId,
+            int expelledPlayerId,
+            out bool isBanned)
         {
-            bool isBanned = false;
-            _lobbyManager.KickPlayer(hostId, lobbyId, targetId, target =>
+            ValidatePlayerId(hostId);
+            Player expelledPlayer = _lobbyManager.BeginExpulsion(
+                hostId,
+                lobbyId,
+                expelledPlayerId);
+            bool completed = false;
+            isBanned = false;
+            try
             {
-                if (!target.IsGuest)
+                if (!expelledPlayer.IsGuest)
                 {
-                    isBanned = RecordExpulsion(target.PlayerId);
-                }
-            }, lobby => publish(lobby, isBanned));
-        }
-
-        private static bool RecordExpulsion(int playerId)
-        {
-            string sessionToRevoke = null;
-            bool banned;
-            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
-            using (DbContextTransaction transaction = context.Database.BeginTransaction())
-            {
-                PlayerRepository repository = new PlayerRepository(context);
-                StoredPlayer player = repository.GetByIdForUpdate(playerId);
-                if (player == null || player.IsDeleted || player.IsGuest || player.IsBanned)
-                {
-                    throw new LobbyRuleException(LobbyIssue.Unavailable);
+                    isBanned = RecordExpulsion(expelledPlayer.PlayerId);
                 }
 
-                player.ExpulsionCount++;
-                banned = player.ExpulsionCount >= PermanentBanThreshold;
-                player.IsBanned = banned;
-                if (banned)
-                {
-                    // Login uses the same row lock when issuing a session.
-                    sessionToRevoke = SessionManager.FindPlayerSessionKey(playerId);
-                }
-
-                context.SaveChanges();
-                transaction.Commit();
+                Lobby snapshot = _lobbyManager.CompleteExpulsion(
+                    hostId,
+                    lobbyId,
+                    expelledPlayer.PlayerId);
+                completed = true;
+                return snapshot;
             }
-
-            if (sessionToRevoke != null)
+            finally
             {
-                SessionManager.RemoveSession(sessionToRevoke);
+                if (!completed)
+                {
+                    _lobbyManager.CancelExpulsion(lobbyId);
+                }
             }
-
-            return banned;
         }
 
         public Lobby PrepareLobbyForMatch(int playerId)
@@ -159,6 +151,41 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             return _lobbyManager.GetLobby(code.Trim());
+        }
+
+        private static bool RecordExpulsion(int playerId)
+        {
+            string sessionToRevoke = null;
+            bool banned;
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            using (DbContextTransaction transaction = context.Database.BeginTransaction())
+            {
+                PlayerRepository repository = new PlayerRepository(context);
+                StoredPlayer player = repository.GetByIdForUpdate(playerId);
+                if (player == null || player.IsDeleted || player.IsGuest || player.IsBanned)
+                {
+                    throw new LobbyRuleException(LobbyIssue.Unavailable);
+                }
+
+                player.ExpulsionCount++;
+                banned = player.ExpulsionCount >= PermanentBanThreshold;
+                player.IsBanned = banned;
+                if (banned)
+                {
+                    // Login uses the same row lock when issuing a session.
+                    sessionToRevoke = SessionManager.FindPlayerSessionKey(playerId);
+                }
+
+                context.SaveChanges();
+                transaction.Commit();
+            }
+
+            if (sessionToRevoke != null)
+            {
+                SessionManager.RemoveSession(sessionToRevoke);
+            }
+
+            return banned;
         }
 
         private static void ValidateSettings(LobbySettings settings)

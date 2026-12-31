@@ -307,11 +307,13 @@ namespace DominoAllFives.Server
                 callbacks.TryGetRegistration(
                     targetPlayerId,
                     out SessionCallbackRegistration<ILobbyCallback> registration);
-                controller.KickPlayer(hostId, lobbyId, targetPlayerId, (lobby, banned) =>
-                {
-                    publisher.PublishPlayerExpelled(targetPlayerId, registration, banned);
-                    publisher.PublishLobbyChanged(lobby);
-                });
+                Lobby lobby = controller.KickPlayer(
+                    hostId,
+                    lobbyId,
+                    targetPlayerId,
+                    out bool banned);
+                publisher.PublishPlayerExpelled(targetPlayerId, registration, banned);
+                publisher.PublishLobbyChanged(lobby);
             }
             catch (LobbyRuleException ex)
             {
