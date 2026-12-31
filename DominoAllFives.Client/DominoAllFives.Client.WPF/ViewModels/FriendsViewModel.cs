@@ -21,8 +21,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
     /// <summary>Loads and updates the signed-in player's social lists.</summary>
     public sealed class FriendsViewModel : ViewModelBase
     {
-        private enum Section { Friends, Search, Received }
-
         private readonly PlayerSession _session;
         private readonly string _sessionKey;
         private readonly SocialClient _client;
@@ -61,25 +59,78 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public ObservableCollection<SocialPlayerRow> Friends { get; } =
             new ObservableCollection<SocialPlayerRow>();
+
         public ObservableCollection<SocialPlayerRow> SearchResults { get; } =
             new ObservableCollection<SocialPlayerRow>();
+
         public ObservableCollection<SocialPlayerRow> SentRequests { get; } =
             new ObservableCollection<SocialPlayerRow>();
+
         public ObservableCollection<SocialPlayerRow> ReceivedRequests { get; } =
             new ObservableCollection<SocialPlayerRow>();
 
-        public bool IsFriendsListVisible => _section == Section.Friends;
-        public bool IsAddFriendsVisible => _section == Section.Search;
-        public bool IsFriendRequestsVisible => _section == Section.Received;
-        public bool HasNoFriends => _snapshotLoaded && Friends.Count == 0;
-        public bool HasNoSentRequests => _snapshotLoaded && SentRequests.Count == 0;
-        public bool HasNoReceivedRequests => _snapshotLoaded && ReceivedRequests.Count == 0;
-        public bool HasSelectedReceivedRequest => SelectedReceivedRequest != null;
+        public bool IsFriendsListVisible
+        {
+            get
+            {
+                return _section == Section.Friends;
+            }
+        }
+
+        public bool IsAddFriendsVisible
+        {
+            get
+            {
+                return _section == Section.Search;
+            }
+        }
+
+        public bool IsFriendRequestsVisible
+        {
+            get
+            {
+                return _section == Section.Received;
+            }
+        }
+
+        public bool HasNoFriends
+        {
+            get
+            {
+                return _snapshotLoaded && Friends.Count == 0;
+            }
+        }
+
+        public bool HasNoSentRequests
+        {
+            get
+            {
+                return _snapshotLoaded && SentRequests.Count == 0;
+            }
+        }
+
+        public bool HasNoReceivedRequests
+        {
+            get
+            {
+                return _snapshotLoaded && ReceivedRequests.Count == 0;
+            }
+        }
+
+        public bool HasSelectedReceivedRequest
+        {
+            get
+            {
+                return SelectedReceivedRequest != null;
+            }
+        }
+
         public BitmapImage SelectedRequestAvatar
         {
             get
             {
-                if (SelectedReceivedRequest?.PlayerId == _picturePlayerId && _requestPicture != null)
+                if (SelectedReceivedRequest?.PlayerId == _picturePlayerId
+                    && _requestPicture != null)
                 {
                     return _requestPicture;
                 }
@@ -90,7 +141,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public string SearchText
         {
-            get => _searchText;
+            get
+            {
+                return _searchText;
+            }
             set
             {
                 if (SetProperty(ref _searchText, value))
@@ -102,7 +156,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public SocialPlayerRow SelectedFriend
         {
-            get => _selectedFriend;
+            get
+            {
+                return _selectedFriend;
+            }
             set
             {
                 if (SetProperty(ref _selectedFriend, value))
@@ -114,7 +171,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public SocialPlayerRow SelectedResult
         {
-            get => _selectedResult;
+            get
+            {
+                return _selectedResult;
+            }
             set
             {
                 if (SetProperty(ref _selectedResult, value))
@@ -127,7 +187,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public SocialPlayerRow SelectedReceivedRequest
         {
-            get => _selectedReceivedRequest;
+            get
+            {
+                return _selectedReceivedRequest;
+            }
             set
             {
                 if (SetProperty(ref _selectedReceivedRequest, value))
@@ -144,8 +207,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             get
             {
-                SocialRelationship relationship = SelectedResult?.Relationship ?? SocialRelationship.None;
-                return LanguageManager.Instance[SocialRelationshipLabels.RequestAction(relationship)];
+                SocialRelationship relationship =
+                    SelectedResult?.Relationship ?? SocialRelationship.None;
+                return LanguageManager.Instance[SocialRelationshipLabels.RequestAction(
+                    relationship)];
             }
         }
 
@@ -206,7 +271,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
         public RelayCommand RejectRequestCommand { get; }
 
         internal FriendsViewModel(
-            PlayerSession session, IFrameNavigationService navigation, SessionLifecycle sessionLifecycle,
+            PlayerSession session, IFrameNavigationService navigation,
+                SessionLifecycle sessionLifecycle,
             SocialClient client, IDialogService dialogs, ProfilePictureImageService pictures)
         {
             _session = session;
@@ -217,9 +283,27 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _dialogs = dialogs;
             _pictures = pictures;
             _logger = LoggerFactoryProvider.CreateLogger<FriendsViewModel>();
-            ShowFriendsListCommand = new RelayCommand(() => Show(Section.Friends));
-            ShowAddFriendsCommand = new RelayCommand(() => Show(Section.Search));
-            ShowFriendRequestsCommand = new RelayCommand(() => Show(Section.Received));
+
+            void ShowFriends()
+            {
+                Show(Section.Friends);
+            }
+
+            ShowFriendsListCommand = new RelayCommand(ShowFriends);
+
+            void ShowSearch()
+            {
+                Show(Section.Search);
+            }
+
+            ShowAddFriendsCommand = new RelayCommand(ShowSearch);
+
+            void ShowReceived()
+            {
+                Show(Section.Received);
+            }
+
+            ShowFriendRequestsCommand = new RelayCommand(ShowReceived);
             GoBackCommand = new RelayCommand(_navigation.GoBack, CanGoBack);
             RefreshCommand = new RelayCommand(Refresh, CanRefresh);
             SearchCommand = new RelayCommand(Search, CanSearch);
@@ -265,6 +349,47 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _picturePlayerId = null;
             _requestPicture = null;
             _confirmationOpen = false;
+        }
+
+        private static bool CloseSubscription(SocialSubscription subscription)
+        {
+            subscription.Close();
+            return true;
+        }
+
+        private static void CompleteClose(bool closed, SocialSubscription subscription)
+        {
+        }
+
+        private static SocialPlayerRow FindPlayer(
+            ObservableCollection<SocialPlayerRow> rows, int? playerId)
+        {
+            foreach (SocialPlayerRow row in rows)
+            {
+                if (row.PlayerId == playerId)
+                {
+                    return row;
+                }
+            }
+
+            return null;
+        }
+
+        private static string SocialReadError(Exception error)
+        {
+            if (error is FaultException<AccessIssue> access)
+            {
+                return SocialActionFeedback.AccessMessage(access.Detail);
+            }
+
+            return FailureDialogs.IsConnectionFailure(error)
+                ? "Global_msgConnectionError"
+                : "MessageFriends_msgLoadFriendsError";
+        }
+
+        private static void UpdateCommands()
+        {
+            CommandManager.InvalidateRequerySuggested();
         }
 
         private bool HasCurrentSession()
@@ -327,7 +452,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void FailSubscription(Exception error, SocialSubscription subscription)
         {
-            _logger.LogWarning("Social updates could not connect ({ErrorType}).", error.GetType().Name);
+            _logger.LogWarning("Social updates could not connect ({ErrorType}).",
+                error.GetType().Name);
             CompleteSubscription(false, subscription);
         }
 
@@ -346,24 +472,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _subscriptionJob?.Cancel();
             _subscriptionJob = null;
 
-            BackgroundJob<SocialSubscription, bool> cleanup = new BackgroundJob<SocialSubscription, bool>(
+            BackgroundJob<SocialSubscription, bool> cleanup =
+                new BackgroundJob<SocialSubscription, bool>(
                 CloseSubscription, subscription, CompleteClose, FailClose);
             BackgroundWork.Start(cleanup);
         }
 
-        private static bool CloseSubscription(SocialSubscription subscription)
-        {
-            subscription.Close();
-            return true;
-        }
-
-        private static void CompleteClose(bool closed, SocialSubscription subscription)
-        {
-        }
-
         private void FailClose(Exception error, SocialSubscription subscription)
         {
-            _logger.LogWarning("Social subscription could not close ({ErrorType}).", error.GetType().Name);
+            _logger.LogWarning("Social subscription could not close ({ErrorType}).",
+                error.GetType().Name);
         }
 
         private void QueueSocialChange(SocialSubscription subscription)
@@ -509,7 +627,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             UpdateCommands();
         }
 
-        private void FillPlayers(ObservableCollection<SocialPlayerRow> rows, IEnumerable<SocialPlayer> players)
+        private void FillPlayers(
+            ObservableCollection<SocialPlayerRow> rows, IEnumerable<SocialPlayer> players)
         {
             rows.Clear();
             foreach (SocialPlayer player in players)
@@ -518,7 +637,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
-        private void FillRequests(ObservableCollection<SocialPlayerRow> rows, IEnumerable<SocialRequest> requests)
+        private void FillRequests(
+            ObservableCollection<SocialPlayerRow> rows, IEnumerable<SocialRequest> requests)
         {
             rows.Clear();
             foreach (SocialRequest request in requests)
@@ -578,21 +698,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void FailRequestPicture(Exception error, int playerId)
         {
             _requestPictureJob = null;
-            _logger.LogDebug("Friend request avatar could not load ({ErrorType}).", error.GetType().Name);
-        }
-
-        private static SocialPlayerRow FindPlayer(
-            ObservableCollection<SocialPlayerRow> rows, int? playerId)
-        {
-            foreach (SocialPlayerRow row in rows)
-            {
-                if (row.PlayerId == playerId)
-                {
-                    return row;
-                }
-            }
-
-            return null;
+            _logger.LogDebug("Friend request avatar could not load ({ErrorType}).",
+                error.GetType().Name);
         }
 
         private SocialPlayerRow FindRequest(int? requestId)
@@ -803,7 +910,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanCancelRequest(object parameter)
         {
-            return CanChange() && parameter is SocialPlayerRow request && request.RequestId.HasValue;
+            return CanChange() && parameter is SocialPlayerRow request
+                && request.RequestId.HasValue;
         }
 
         private void CancelRequest(object parameter)
@@ -823,7 +931,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             if (CanResolveRequest())
             {
-                Change(SocialAction.Accept, SelectedReceivedRequest, SelectedReceivedRequest.RequestId.Value);
+                Change(SocialAction.Accept,
+                    SelectedReceivedRequest, SelectedReceivedRequest.RequestId.Value);
             }
         }
 
@@ -831,7 +940,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             if (CanResolveRequest())
             {
-                Change(SocialAction.Reject, SelectedReceivedRequest, SelectedReceivedRequest.RequestId.Value);
+                Change(SocialAction.Reject,
+                    SelectedReceivedRequest, SelectedReceivedRequest.RequestId.Value);
             }
         }
 
@@ -847,7 +957,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             _confirmationOpen = true;
             UpdateCommands();
-            confirmation.OnAccept = () => ConfirmChange(change);
+
+            void ConfirmFriendshipChange()
+            {
+                ConfirmChange(change);
+            }
+
+            confirmation.OnAccept = ConfirmFriendshipChange;
             confirmation.OnCancel = CloseConfirmation;
             _dialogs.ShowDialog(confirmation);
         }
@@ -915,22 +1031,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
-
-        private static string SocialReadError(Exception error)
+        private enum Section
         {
-            if (error is FaultException<AccessIssue> access)
-            {
-                return SocialActionFeedback.AccessMessage(access.Detail);
-            }
-
-            return FailureDialogs.IsConnectionFailure(error)
-                ? "Global_msgConnectionError"
-                : "MessageFriends_msgLoadFriendsError";
-        }
-
-        private static void UpdateCommands()
-        {
-            CommandManager.InvalidateRequerySuggested();
+            Friends,
+            Search,
+            Received
         }
     }
 }

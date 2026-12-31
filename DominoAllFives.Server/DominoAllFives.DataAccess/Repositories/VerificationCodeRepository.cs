@@ -22,8 +22,14 @@ namespace DominoAllFives.DataAccess.Repositories
                 (UPDLOCK, HOLDLOCK, INDEX(UX_VerificationCode_Delivery))
                 WHERE TargetEmail = @email AND Purpose = @purpose AND ResendAfter IS NOT NULL";
             return _context.VerificationCode.SqlQuery(Query,
-                new SqlParameter("@email", SqlDbType.NVarChar, 254) { Value = email },
-                new SqlParameter("@purpose", SqlDbType.VarChar, 50) { Value = purpose })
+                new SqlParameter("@email", SqlDbType.NVarChar, 254)
+                {
+                    Value = email
+                },
+                new SqlParameter("@purpose", SqlDbType.VarChar, 50)
+                {
+                    Value = purpose
+                })
                 .SingleOrDefault();
         }
 

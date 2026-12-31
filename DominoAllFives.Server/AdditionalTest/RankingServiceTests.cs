@@ -10,11 +10,14 @@ namespace DominoAllFives.Server.AdditionalTest
         [TestCase(-1)]
         public void GetWinsRankingPositionById_InvalidId_ReturnsSanitizedFault(int playerId)
         {
-            // Arrange
             DominoService service = new DominoService();
-            // Act
-            TestDelegate getRankingPosition = () => service.GetWinsRankingPositionById(playerId);
-            // Assert
+
+            void GetPosition()
+            {
+                service.GetWinsRankingPositionById(playerId);
+            }
+
+            TestDelegate getRankingPosition = GetPosition;
             Assert.That(getRankingPosition, Throws.TypeOf<FaultException>()
                 .With.Message.EqualTo("Invalid request."));
         }

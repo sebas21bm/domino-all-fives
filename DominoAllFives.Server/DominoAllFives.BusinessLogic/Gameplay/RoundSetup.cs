@@ -49,7 +49,10 @@ namespace DominoAllFives.BusinessLogic.Gameplay
                         nameof(playerIds));
                 }
 
-                players.Add(new MatchPlayer { PlayerId = playerId });
+                players.Add(new MatchPlayer
+                {
+                    PlayerId = playerId
+                });
             }
 
             return players;

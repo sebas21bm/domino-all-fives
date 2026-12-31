@@ -14,19 +14,16 @@ namespace DominoAllFives.Contracts.Gameplay
         /// </summary>
         [DataMember]
         public int MatchId { get; set; }
-
         /// <summary>
         /// Identifies the player associated with this record.
         /// </summary>
         [DataMember]
         public int PlayerId { get; set; }
-
         /// <summary>
         /// Tiles available to the owner of this hand.
         /// </summary>
         [DataMember]
         public List<DominoTile> Tiles { get; set; }
-
         /// <summary>
         /// Revision used to reconcile updates for the same match.
         /// </summary>

@@ -79,7 +79,14 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             }
         }
 
-        private void AbortFailedConnection(SocialServiceClient proxy, SocialCallbackHandler callback)
+        private static void LogAbortFailure(Exception error)
+        {
+            LoggerFactoryProvider.CreateLogger<SocialSubscription>().LogDebug(
+                "Social channel cleanup failed ({ErrorType}).", error.GetType().Name);
+        }
+
+        private void AbortFailedConnection(
+            SocialServiceClient proxy, SocialCallbackHandler callback)
         {
             lock (_stateLock)
             {
@@ -115,12 +122,6 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             channel.Closed -= PublishDisconnection;
             channel.Faulted -= PublishDisconnection;
             proxy.Abort();
-        }
-
-        private static void LogAbortFailure(Exception error)
-        {
-            LoggerFactoryProvider.CreateLogger<SocialSubscription>().LogDebug(
-                "Social channel cleanup failed ({ErrorType}).", error.GetType().Name);
         }
 
         private void PublishChange()

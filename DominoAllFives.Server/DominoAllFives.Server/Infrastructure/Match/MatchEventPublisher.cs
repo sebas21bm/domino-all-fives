@@ -46,6 +46,23 @@ namespace DominoAllFives.Server.Infrastructure
             }
         }
 
+        internal void FinishMatch(int matchId, Action saveResult)
+        {
+            try
+            {
+                saveResult();
+            }
+            catch (Exception error)
+            {
+                _logger.LogError(
+                    error, "Could not confirm persistence for match {MatchId}.", matchId);
+            }
+            finally
+            {
+                MatchEnded?.Invoke(matchId);
+            }
+        }
+
         private void DrainQueue(object state)
         {
             MatchUpdateQueue queue = (MatchUpdateQueue)state;
@@ -63,7 +80,8 @@ namespace DominoAllFives.Server.Infrastructure
                 }
                 catch (Exception error)
                 {
-                    _logger.LogError(error, "Match {MatchId} callback delivery failed.", notification.View.MatchId);
+                    _logger.LogError(error,
+                        "Match {MatchId} callback delivery failed.", notification.View.MatchId);
                 }
                 finally
                 {
@@ -72,22 +90,6 @@ namespace DominoAllFives.Server.Infrastructure
                         Release(notification.View.MatchId);
                     }
                 }
-            }
-        }
-
-        internal void FinishMatch(int matchId, Action saveResult)
-        {
-            try
-            {
-                saveResult();
-            }
-            catch (Exception error)
-            {
-                _logger.LogError(error, "Could not confirm persistence for match {MatchId}.", matchId);
-            }
-            finally
-            {
-                MatchEnded?.Invoke(matchId);
             }
         }
 

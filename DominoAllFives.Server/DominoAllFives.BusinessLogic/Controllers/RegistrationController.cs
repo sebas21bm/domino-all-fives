@@ -20,20 +20,26 @@ namespace DominoAllFives.BusinessLogic.Controllers
     {
         internal const string VerificationPurpose = "Registration";
 
-        /// <summary>Reserves a send, submits it to SMTP and activates it after acceptance.</summary>
-        public int SendRegistrationCode(AccountRegistration registrationData, Guid verificationContext)
+        /// <summary>
+        /// Reserves a send, submits it to SMTP and activates it after acceptance.
+        /// </summary>
+        public int SendRegistrationCode(
+            AccountRegistration registrationData, Guid verificationContext)
         {
             RegistrationValidator.Validate(registrationData);
             EmailVerification.ValidateContext(verificationContext);
-            // Check mail configuration before opening a database connection.
-            return EmailVerification.Send(registrationData.Email, VerificationPurpose,
-                registrationData.PreferredLanguageId, verificationContext, beforeReserve: () =>
+
+            void ValidateRegistrationBeforeReservation()
+            {
+                using (DominoAllFivesEntities context = new DominoAllFivesEntities())
                 {
-                    using (DominoAllFivesEntities context = new DominoAllFivesEntities())
-                    {
-                        ValidateAvailability(registrationData, new PlayerRepository(context));
-                    }
-                });
+                    ValidateAvailability(registrationData, new PlayerRepository(context));
+                }
+            }
+
+            return EmailVerification.Send(registrationData.Email, VerificationPurpose,
+                registrationData.PreferredLanguageId,
+                    verificationContext, beforeReserve: ValidateRegistrationBeforeReservation);
         }
 
         /// <summary>
@@ -61,7 +67,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 VerificationCodeRepository codes = new VerificationCodeRepository(context);
                 VerificationCode challenge = codes.FindForUpdate(
                     registrationData.Email, VerificationPurpose);
-                EmailVerification.VerifyChallenge(context, transaction, challenge, registrationData.Email,
+                EmailVerification.VerifyChallenge(
+                    context, transaction, challenge, registrationData.Email,
                     VerificationPurpose, verificationContext, verificationCode);
 
                 IPlayerRepository playerRepository = new PlayerRepository(context);

@@ -21,7 +21,8 @@ namespace DominoAllFives.Client.WPF.Views
             if (lstFriends.Items.GroupDescriptions.Count == 0)
             {
                 lstFriends.Items.SortDescriptions.Add(
-                    new SortDescription(nameof(SocialPlayerRow.IsOnline), ListSortDirection.Descending));
+                    new SortDescription(
+                        nameof(SocialPlayerRow.IsOnline), ListSortDirection.Descending));
                 lstFriends.Items.GroupDescriptions.Add(
                     new PropertyGroupDescription(nameof(SocialPlayerRow.PresenceText)));
             }

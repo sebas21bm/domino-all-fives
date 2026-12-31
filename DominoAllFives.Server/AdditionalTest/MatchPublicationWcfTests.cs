@@ -27,7 +27,6 @@ namespace DominoAllFives.Server.AdditionalTest
         public void LeaveMatch_DeferredPublication_DeliversOrderedFinishAndReleasesLobby(
             int scenario)
         {
-            // Arrange
             int firstPlayerId = Interlocked.Add(ref nextPlayerId, 2);
             int secondPlayerId = firstPlayerId + 1;
             string[] keys =
@@ -78,7 +77,6 @@ namespace DominoAllFives.Server.AdditionalTest
                     {
                         MatchManager.Instance.LeaveMatch(lobby.LobbyId, firstPlayerId);
                     }
-                    // Act
                     clients[0].LeaveMatch(lobby.LobbyId);
                     bool received = receivers[0].Finished.Wait(5000);
                     string[] expectedEvents =
@@ -104,7 +102,6 @@ namespace DominoAllFives.Server.AdditionalTest
                     MatchView after = MatchManager.Instance.GetMatchView(
                         lobby.LobbyId,
                         firstPlayerId);
-                    // Assert
                     Assert.That(
                         new object[] { received, events, released, privateHands, after.Version },
                         Is.EqualTo(new object[] { true, expected, true, true, 2L }));

@@ -16,14 +16,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
     /// <summary>Loads completed matches for the signed-in player's profile.</summary>
     public sealed class MatchHistoryViewModel : ViewModelBase
     {
+        private const int PageSize = 10;
+
         private readonly PlayerSession _session;
         private readonly IMatchHistoryClient _client;
         private readonly Action<string, string> _endSession;
         private readonly string _sessionKey;
         private BackgroundJob<string, MatchHistory> _request;
-
-        private const int PageSize = 10;
         private int _beforeMatchId;
+
         public bool HasMore { get; private set; }
         public RelayCommand MoreCommand { get; }
         public RelayCommand GoBackCommand { get; }
@@ -40,13 +41,28 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client = client;
             _endSession = endSession;
             _sessionKey = session.SessionKey;
-            GoBackCommand = new RelayCommand(() =>
+
+            void ReturnToMenu()
             {
                 _request?.Cancel();
                 navigation.GoBack();
-            });
-            MoreCommand = new RelayCommand(LoadHistory, () => HasMore);
-            RetryCommand = new RelayCommand(LoadHistory, () => CanRetry);
+            }
+
+            GoBackCommand = new RelayCommand(ReturnToMenu);
+
+            bool CanLoadMore()
+            {
+                return HasMore;
+            }
+
+            MoreCommand = new RelayCommand(LoadHistory, CanLoadMore);
+
+            bool CanRetryLoad()
+            {
+                return CanRetry;
+            }
+
+            RetryCommand = new RelayCommand(LoadHistory, CanRetryLoad);
             LoadHistory();
         }
 
@@ -67,8 +83,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
             OnPropertyChanged(nameof(HasMore));
             MoreCommand.RaiseCanExecuteChanged();
             SetStatus(string.Empty, false);
+
+            MatchHistory FetchHistory(string key)
+            {
+                return _client.GetMatchHistory(key, _beforeMatchId);
+            }
+
             _request = new BackgroundJob<string, MatchHistory>(
-                key => _client.GetMatchHistory(key, _beforeMatchId), _sessionKey, CompleteHistory, HandleFailure);
+                FetchHistory, _sessionKey, CompleteHistory, HandleFailure);
             BackgroundWork.Start(_request);
         }
 

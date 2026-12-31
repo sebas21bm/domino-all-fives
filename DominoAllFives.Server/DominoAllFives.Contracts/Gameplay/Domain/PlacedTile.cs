@@ -14,19 +14,16 @@ namespace DominoAllFives.Contracts.Gameplay
         /// </summary>
         [DataMember]
         public DominoTile Tile { get; set; }
-
         /// <summary>
         /// Direction of the branch on the board.
         /// </summary>
         [DataMember]
         public BoardEnd End { get; set; }
-
         /// <summary>
         /// Pip value matched against the previous end.
         /// </summary>
         [DataMember]
         public int ConnectingValue { get; set; }
-
         /// <summary>
         /// Pip value facing away from the connection.
         /// </summary>

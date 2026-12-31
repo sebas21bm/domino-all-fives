@@ -154,7 +154,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private static void OnClientDisposed(bool result, IChatClient client)
         {
-            // Disposal completes without requiring UI updates.
         }
 
         private static string GetText(string key)

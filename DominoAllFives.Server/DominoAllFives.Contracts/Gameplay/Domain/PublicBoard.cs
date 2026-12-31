@@ -14,7 +14,6 @@ namespace DominoAllFives.Contracts.Gameplay
         /// </summary>
         [DataMember]
         public List<PlacedTile> Tiles { get; set; }
-
         /// <summary>
         /// Branches exposed by the current layout.
         /// </summary>

@@ -14,13 +14,11 @@ namespace DominoAllFives.Contracts.Gameplay
         /// </summary>
         [DataMember]
         public int PlayerId { get; set; }
-
         /// <summary>
         /// Accumulated match score for this participant.
         /// </summary>
         [DataMember]
         public int Points { get; set; }
-
         /// <summary>
         /// Number of tiles left in this participant's hand.
         /// </summary>

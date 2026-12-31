@@ -12,13 +12,11 @@ namespace DominoAllFives.Contracts.Domain
         /// </summary>
         [DataMember(Order = 1)]
         public int IdRequest { get; set; }
-
         /// <summary>
         /// Account on the opposite side of this request.
         /// </summary>
         [DataMember(Order = 2)]
         public SocialPlayer Player { get; set; }
-
         /// <summary>
         /// Time recorded when the friendship request was created.
         /// </summary>

@@ -25,7 +25,8 @@ namespace DominoAllFives.Client.Tests
             // Act
             Ranking ranking = new Ranking(entries, 7);
             // Assert
-            Assert.That(ReferenceEquals(ranking.TopPlayers, entries) && ranking.CurrentPlayerRank == 7, Is.True);
+            Assert.That(ReferenceEquals(ranking.TopPlayers, entries)
+                && ranking.CurrentPlayerRank == 7, Is.True);
         }
 
         [Test]
@@ -47,11 +48,17 @@ namespace DominoAllFives.Client.Tests
             // Arrange
             List<RankingEntry> entries = null;
 
+            void CreateRanking()
+            {
+                new Ranking(entries, 0);
+            }
+
             // Act
-            TestDelegate create = () => new Ranking(entries, 0);
+            TestDelegate create = CreateRanking;
 
             // Assert
-            Assert.That(create, Throws.ArgumentNullException.With.Property("ParamName").EqualTo("topPlayers"));
+            Assert.That(create, Throws.ArgumentNullException.With.Property(
+                "ParamName").EqualTo("topPlayers"));
         }
     }
 }

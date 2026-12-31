@@ -105,7 +105,7 @@ namespace DominoAllFives.Client.Tests
             // Assert
             Assert.That(
                 WpfTestHost.Invoke(GetFriendshipActionText),
-                Is.EqualTo(LanguageManager.Instance["Global_btnSendFriendRequest"]));
+                Is.EqualTo(WpfTestHost.Invoke(GetSendRequestLabel)));
         }
 
         [Test]
@@ -128,32 +128,37 @@ namespace DominoAllFives.Client.Tests
                     WpfTestHost.Invoke(GetHasProfile),
                     WpfTestHost.Invoke(GetStatusMessage)
                 },
-                Is.EqualTo(new object[] { false, LanguageManager.Instance["Global_msgNotFound"] }));
+                Is.EqualTo(new object[] { false, WpfTestHost.Invoke(GetNotFoundMessage) }));
         }
 
         [TestCase(true)]
         [TestCase(false)]
-        public void Activate_ConnectionFailure_SetsConnectionErrorAndAllowsReload(
-            bool throwCommunicationException)
+        public void Activate_ConnectionFailure_ShowsConnectionError(bool throwCommunicationException)
         {
             // Arrange
-            Exception error = new TimeoutException("Profile request timed out.");
-            if (throwCommunicationException)
-            {
-                error = new CommunicationException("Channel faulted.");
-            }
-
-            _client = new FakePlayerProfileClient
-            {
-                ProfileError = error
-            };
-            InitializeViewModel(false);
+            PrepareConnectionFailure(throwCommunicationException);
 
             // Act
+            ActivateAndWaitForProfileFailure();
+
+            // Assert
+            Assert.That(
+                WpfTestHost.Invoke(GetStatusMessage),
+                Is.EqualTo(WpfTestHost.Invoke(GetConnectionError)));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Reload_AfterConnectionFailure_LoadsProfile(bool throwCommunicationException)
+        {
+            // Arrange
+            PrepareConnectionFailure(throwCommunicationException);
             ActivateAndWaitForProfileFailure();
             _client.ProfileError = null;
             _client.Profile = CreateProfile("Ana", 3, 120, 4);
             _client.Relationship = CreateRelationship(SocialRelationship.Friends, null);
+
+            // Act
             ReloadAndWaitForRelationshipLoad();
 
             // Assert
@@ -290,8 +295,48 @@ namespace DominoAllFives.Client.Tests
             };
         }
 
+        private static string GetSendRequestLabel()
+        {
+            return LanguageManager.Instance["Global_btnSendFriendRequest"];
+        }
+
+        private static string GetNotFoundMessage()
+        {
+            return LanguageManager.Instance["Global_msgNotFound"];
+        }
+
+        private static string GetConnectionError()
+        {
+            return LanguageManager.Instance["Global_msgConnectionError"];
+        }
+
         private static void NoOp()
         {
+        }
+
+        private static void FlushDispatcher()
+        {
+            void Drain()
+            {
+                Dispatcher.CurrentDispatcher.Invoke(NoOp, DispatcherPriority.Background);
+            }
+
+            WpfTestHost.Invoke(Drain);
+        }
+
+        private void PrepareConnectionFailure(bool throwCommunicationException)
+        {
+            Exception error = new TimeoutException("Profile request timed out.");
+            if (throwCommunicationException)
+            {
+                error = new CommunicationException("Channel faulted.");
+            }
+
+            _client = new FakePlayerProfileClient
+            {
+                ProfileError = error
+            };
+            InitializeViewModel(false);
         }
 
         private void InitializeViewModel(bool isGuest)
@@ -332,17 +377,23 @@ namespace DominoAllFives.Client.Tests
 
         private void ActivateAndWaitForRelationshipLoad()
         {
-            RunAndWaitForPropertyChange(ActivateViewModel, nameof(PlayerProfileViewModel.HasRelationship));
+            RunAndWaitForPropertyChange(
+                ActivateViewModel,
+                nameof(PlayerProfileViewModel.HasRelationship));
         }
 
         private void ActivateAndWaitForProfileFailure()
         {
-            RunAndWaitForPropertyChange(ActivateViewModel, nameof(PlayerProfileViewModel.StatusMessage));
+            RunAndWaitForPropertyChange(
+                ActivateViewModel,
+                nameof(PlayerProfileViewModel.StatusMessage));
         }
 
         private void ReloadAndWaitForRelationshipLoad()
         {
-            RunAndWaitForPropertyChange(ExecuteReload, nameof(PlayerProfileViewModel.HasRelationship));
+            RunAndWaitForPropertyChange(
+                ExecuteReload,
+                nameof(PlayerProfileViewModel.HasRelationship));
         }
 
         private void ExecuteActionAndWaitForReload()
@@ -358,7 +409,20 @@ namespace DominoAllFives.Client.Tests
             {
                 void OnPropertyChanged(object sender, PropertyChangedEventArgs args)
                 {
-                    if (args.PropertyName == propertyName)
+                    if (args.PropertyName != propertyName)
+                    {
+                        return;
+                    }
+
+                    bool finished = _viewModel.HasRelationship;
+                    if (propertyName == nameof(PlayerProfileViewModel.StatusMessage))
+                    {
+                        string loading = LanguageManager.Instance["Friends_lblLoading"];
+                        finished = !string.IsNullOrEmpty(_viewModel.StatusMessage)
+                            && _viewModel.StatusMessage != loading;
+                    }
+
+                    if (finished)
                     {
                         completed.Set();
                     }
@@ -454,16 +518,6 @@ namespace DominoAllFives.Client.Tests
         private string GetStatusMessage()
         {
             return _viewModel.StatusMessage;
-        }
-
-        private static void FlushDispatcher()
-        {
-            void Drain()
-            {
-                Dispatcher.CurrentDispatcher.Invoke(NoOp, DispatcherPriority.Background);
-            }
-
-            WpfTestHost.Invoke(Drain);
         }
 
         private sealed class FakePlayerProfileClient : IPlayerProfileClient

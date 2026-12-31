@@ -15,7 +15,6 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void OpenLobbySession_InvalidKey_ReturnsTypedAccessFaultOverNamedPipe()
         {
-            // Arrange
             string address = "net.pipe://localhost/DominoAllFives/LobbyTest/"
                 + Guid.NewGuid().ToString("N");
             NetNamedPipeBinding binding =
@@ -34,10 +33,12 @@ namespace DominoAllFives.Server.AdditionalTest
                 ILobbyService channel = factory.CreateChannel();
                 try
                 {
-                    // Act
-                    TestDelegate openSession = () =>
+                    void OpenInvalidSession()
+                    {
                         channel.OpenLobbySession("invalid-session-key");
-                    // Assert
+                    }
+
+                    TestDelegate openSession = OpenInvalidSession;
                     Assert.That(
                         openSession,
                         Throws.TypeOf<FaultException<AccessIssue>>()
@@ -54,18 +55,27 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void JoinLobby_GuestReentersAndLogsOut_ReleasesWaitingSeat()
         {
-            // Arrange
             const int HostId = 90152;
             LobbyManager manager = LobbyManager.Instance;
-            Lobby lobby = manager.CreateLobby(new Player { PlayerId = HostId, Username = "Host" },
-                new LobbySettings { MaxPlayers = 2, TargetPoints = 100 });
+            Lobby lobby = manager.CreateLobby(new Player
+            {
+                PlayerId = HostId,
+                Username = "Host"
+            },
+                new LobbySettings
+                {
+                    MaxPlayers = 2,
+                    TargetPoints = 100
+                });
             GuestSession guest = SessionManager.CreateGuestSession();
-            Uri address = new Uri("net.pipe://localhost/lobby-guest/" + Guid.NewGuid().ToString("N"));
+            Uri address = new Uri(
+                "net.pipe://localhost/lobby-guest/" + Guid.NewGuid().ToString("N"));
             NetNamedPipeBinding binding = new NetNamedPipeBinding(NetNamedPipeSecurityMode.None);
             using (ServiceHost host = new ServiceHost(typeof(LobbyService), address))
             {
                 host.AddServiceEndpoint(typeof(ILobbyService), binding, string.Empty);
-                DuplexChannelFactory<ILobbyService> factory = new DuplexChannelFactory<ILobbyService>(
+                DuplexChannelFactory<ILobbyService> factory =
+                    new DuplexChannelFactory<ILobbyService>(
                     new InstanceContext(new Callback()), binding, new EndpointAddress(address));
                 ILobbyService channel = factory.CreateChannel();
                 try
@@ -75,12 +85,10 @@ namespace DominoAllFives.Server.AdditionalTest
                     channel.JoinLobby(lobby.LobbyCode);
                     channel.LeaveLobby();
 
-                    // Act
                     channel.JoinLobby(lobby.LobbyCode);
                     Player member = channel.GetLobby(lobby.LobbyCode).Participants[1];
                     SessionManager.RemoveSession(guest.SessionKey);
 
-                    // Assert
                     Assert.That((member.PlayerId, member.IsGuest, member.Username,
                         manager.GetLobby(lobby.LobbyCode).Participants.Count),
                         Is.EqualTo((guest.ParticipationId, true, guest.Username, 1)));

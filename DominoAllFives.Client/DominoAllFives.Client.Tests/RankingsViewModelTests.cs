@@ -52,20 +52,40 @@ namespace DominoAllFives.Client.Tests
 
             // Act
             viewModel.Initialize(new NavigationService(), client, pictures, dialogs);
+
+            bool HasRankingsOnUi()
+            {
+                return WpfTestHost.Invoke(HasRankings);
+            }
+
+            bool HasRankings()
+            {
+                return viewModel.Leaderboard.Count > 0;
+            }
+
             bool loaded = SpinWait.SpinUntil(
-                () => WpfTestHost.Invoke(() => viewModel.Leaderboard.Count > 0),
+                HasRankingsOnUi,
                 CompletionTimeoutMilliseconds);
 
             // Assert
             Assert.That(new object[]
             {
                 loaded,
-                viewModel.Leaderboard.Select(player => (player.Rank, player.Username, player.StatisticValue)),
+                viewModel.Leaderboard.Select(
+                    player => (player.Rank, player.Username, player.StatisticValue)),
                 viewModel.ShowPersonalRank,
                 viewModel.CurrentPlayerRank,
                 client.Calls,
                 dialogs.Requests.Count
-            }, Is.EqualTo(new object[] { true, new[] { (1, "leader", 20) }, false, string.Empty, new[] { "top" }, 0 }));
+            }, Is.EqualTo(new object[]
+            {
+                true,
+                new[] { (1, "leader", 20) },
+                false,
+                string.Empty,
+                new[] { "top" },
+                0
+            }));
         }
 
         [TestCase(7, "7")]
@@ -91,7 +111,13 @@ namespace DominoAllFives.Client.Tests
                 viewModel.CurrentPlayerRank,
                 rankingClient.Calls,
                 dialogs.Requests.Count
-            }, Is.EqualTo(new object[] { true, displayedPosition, new[] { "top", "position:42" }, 0 }));
+            }, Is.EqualTo(new object[]
+            {
+                true,
+                displayedPosition,
+                new[] { "top", "position:42" },
+                0
+            }));
         }
 
         [Test]
@@ -245,8 +271,15 @@ namespace DominoAllFives.Client.Tests
                 factory.Create<ProfileViewModel>().GoBackCommand.Execute(null);
                 // Assert
                 Assert.That(navigation.BackCalls, Is.EqualTo(7));
-                Assert.That(navigation.LastRefreshedViewModel, Is.EqualTo(typeof(MainMenuViewModel)));
-                Assert.Throws<InvalidOperationException>(() => factory.Create<LobbyViewModel>());
+                Assert.That(navigation.LastRefreshedViewModel,
+                    Is.EqualTo(typeof(MainMenuViewModel)));
+
+                void CreateLobbyPage()
+                {
+                    factory.Create<LobbyViewModel>();
+                }
+
+                Assert.Throws<InvalidOperationException>(CreateLobbyPage);
             }
         }
 
@@ -288,10 +321,20 @@ namespace DominoAllFives.Client.Tests
             RankingClient client,
             DialogService dialogs)
         {
-            bool completed = SpinWait.SpinUntil(
-                () => WpfTestHost.Invoke(() => dialogs.Requests.Count > 0
+            bool HasDialogOnUi()
+            {
+                return WpfTestHost.Invoke(HasDialog);
+            }
+
+            bool HasDialog()
+            {
+                return dialogs.Requests.Count > 0
                     || !string.IsNullOrEmpty(viewModel.CurrentPlayerRank)
-                    || (client.TopRanking == null && client.Calls.Count > 0)),
+                    || (client.TopRanking == null && client.Calls.Count > 0);
+            }
+
+            bool completed = SpinWait.SpinUntil(
+                HasDialogOnUi,
                 CompletionTimeoutMilliseconds);
             Assert.That(completed, Is.True, "The ranking continuation did not complete.");
         }

@@ -11,13 +11,11 @@ namespace DominoAllFives.Contracts.Domain
         /// </summary>
         [DataMember(Order = 1)]
         public SocialPlayer[] Friends { get; set; }
-
         /// <summary>
         /// Pending requests awaiting the current player's decision.
         /// </summary>
         [DataMember(Order = 2)]
         public SocialRequest[] Received { get; set; }
-
         /// <summary>
         /// Outgoing requests that the current player can cancel.
         /// </summary>

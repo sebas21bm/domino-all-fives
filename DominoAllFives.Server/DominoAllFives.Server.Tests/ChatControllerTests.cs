@@ -355,6 +355,7 @@ namespace DominoAllFives.Server.Tests
                     .With.Property("ParamName")
                     .EqualTo("message"));
         }
+
         [Test]
         public void SendMessage_ValidLobbyMessages_AssignsIncrementingSequenceNumbers()
         {
@@ -536,6 +537,7 @@ namespace DominoAllFives.Server.Tests
                 controller.GetMissedMessages(host, ChatScope.Lobby, lobby.LobbyId, 0),
                 Is.Empty);
         }
+
         private static Player CreateRegisteredPlayer(int playerId, string username)
         {
             return new Player

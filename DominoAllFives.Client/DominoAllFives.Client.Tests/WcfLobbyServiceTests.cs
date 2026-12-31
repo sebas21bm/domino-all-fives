@@ -39,8 +39,13 @@ namespace DominoAllFives.Client.Tests
             {
                 using (LobbyClient service = host.CreateClient())
                 {
+                    void CreateLobby()
+                    {
+                        service.CreateLobby(new LobbySettings());
+                    }
+
                     // Act
-                    Assert.Throws<FaultException>(() => service.CreateLobby(new LobbySettings()));
+                    Assert.Throws<FaultException>(CreateLobby);
                     // Assert
                     Assert.That(service.State, Is.EqualTo(CommunicationState.Closed));
                     Assert.That(service.CurrentLobby, Is.Null);
@@ -65,8 +70,13 @@ namespace DominoAllFives.Client.Tests
             {
                 using (LobbyClient service = host.CreateClient())
                 {
+                    void JoinMissingLobby()
+                    {
+                        service.JoinLobby("MISSING");
+                    }
+
                     // Act
-                    Assert.Throws<FaultException>(() => service.JoinLobby("MISSING"));
+                    Assert.Throws<FaultException>(JoinMissingLobby);
                     // Assert
                     Assert.That(service.IsActive, Is.False);
                     Assert.That(service.CurrentLobby, Is.Null);
@@ -109,7 +119,13 @@ namespace DominoAllFives.Client.Tests
                     service.JoinLobby("ROOM");
                     remoteService.EmitMatchStarted(19);
                     remoteService.EmitLobbyClosed();
-                    WaitUntil(() => service.WasClosed);
+
+                    bool IsClosed()
+                    {
+                        return service.WasClosed;
+                    }
+
+                    WaitUntil(IsClosed);
                     // Assert
                     Assert.That(service.ProvisionalMatchId, Is.EqualTo(19));
                     Assert.That(service.WasCreatedByThisClient, Is.False);
@@ -177,7 +193,13 @@ namespace DominoAllFives.Client.Tests
                 service.Dispose();
                 // Assert
                 Assert.That(remoteService.LeaveCount, Is.EqualTo(1));
-                Assert.Throws<ObjectDisposedException>(() => service.JoinLobby("ROOM"));
+
+                void JoinLobby()
+                {
+                    service.JoinLobby("ROOM");
+                }
+
+                Assert.Throws<ObjectDisposedException>(JoinLobby);
             }
         }
 
@@ -192,6 +214,7 @@ namespace DominoAllFives.Client.Tests
             private readonly NetNamedPipeBinding _binding;
             private readonly EndpointAddress _endpointAddress;
             private readonly ServiceHost _host;
+
             public List<LobbyCallbackHandler> Callbacks { get; } = new List<LobbyCallbackHandler>();
 
             public TestLobbyHost(TestLobbyService service)
@@ -242,6 +265,7 @@ namespace DominoAllFives.Client.Tests
         private sealed class TestLobbyService : ILobbyService
         {
             private ILobbyServiceCallback _callback;
+
             public int OpenFailuresRemaining { get; set; }
             public bool RejectJoin { get; set; }
             public bool RejectLeave { get; set; }
@@ -250,7 +274,10 @@ namespace DominoAllFives.Client.Tests
             public int LeaveCount { get; private set; }
             public string InvitedEmail { get; private set; }
 
-            public bool RenewLobby(int lobbyId) => true;
+            public bool RenewLobby(int lobbyId)
+            {
+                return true;
+            }
 
             public void OpenLobbySession(string sessionKey)
             {

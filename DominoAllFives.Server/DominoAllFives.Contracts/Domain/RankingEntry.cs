@@ -14,19 +14,16 @@ namespace DominoAllFives.Contracts.Domain
         /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public int Rank { get; private set; }
-
         /// <summary>
         /// Display name used to identify this player to other users.
         /// </summary>
         [DataMember(Order = 2, IsRequired = true)]
         public string Username { get; private set; }
-
         /// <summary>
         /// Number of recorded victories credited to this account.
         /// </summary>
         [DataMember(Order = 3, IsRequired = true)]
         public int GamesWon { get; private set; }
-
         /// <summary>
         /// Profile photograph supplied for display when available.
         /// </summary>

@@ -16,7 +16,6 @@ namespace DominoAllFives.Contracts.Domain
         /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public PlayerAccount Account { get; private set; }
-
         /// <summary>
         /// Outcome used to decide whether registration can proceed.
         /// </summary>

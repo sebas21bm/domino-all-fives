@@ -38,12 +38,18 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             AccountAccessStatus accessStatus = null;
+
+            void CreateAccount()
+            {
+                PlayerAccount.FromStoredAccount(
+                    7,
+                    "player",
+                    "es-MX",
+                    accessStatus);
+            }
+
             // Act
-            TestDelegate createAccount = () => PlayerAccount.FromStoredAccount(
-                7,
-                "player",
-                "es-MX",
-                accessStatus);
+            TestDelegate createAccount = CreateAccount;
             // Assert
             Assert.Throws<ArgumentNullException>(createAccount);
         }
@@ -53,8 +59,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             PlayerAccount account = CreateAccount();
+
+            void SetLanguage()
+            {
+                account.SetPreferredLanguage(null);
+            }
+
             // Act
-            TestDelegate setLanguage = () => account.SetPreferredLanguage(null);
+            TestDelegate setLanguage = SetLanguage;
             // Assert
             Assert.Throws<ArgumentNullException>(setLanguage);
         }
@@ -64,8 +76,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             PlayerAccount account = CreateAccount();
+
+            void SetLanguage()
+            {
+                account.SetPreferredLanguage("language-id");
+            }
+
             // Act
-            TestDelegate setLanguage = () => account.SetPreferredLanguage("language-id");
+            TestDelegate setLanguage = SetLanguage;
             // Assert
             Assert.Throws<ArgumentException>(setLanguage);
         }
@@ -75,8 +93,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             PlayerAccount account = CreateAccount();
+
+            void SetSessionKey()
+            {
+                account.SetSessionKey(null);
+            }
+
             // Act
-            TestDelegate setSessionKey = () => account.SetSessionKey(null);
+            TestDelegate setSessionKey = SetSessionKey;
             // Assert
             Assert.Throws<ArgumentNullException>(setSessionKey);
         }
@@ -87,8 +111,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             PlayerAccount account = CreateAccount();
+
+            void SetSessionKey()
+            {
+                account.SetSessionKey(sessionKey);
+            }
+
             // Act
-            TestDelegate setSessionKey = () => account.SetSessionKey(sessionKey);
+            TestDelegate setSessionKey = SetSessionKey;
             // Assert
             Assert.Throws<ArgumentException>(setSessionKey);
         }

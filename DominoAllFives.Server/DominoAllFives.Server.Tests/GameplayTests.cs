@@ -61,7 +61,7 @@ namespace DominoAllFives.Server.Tests
             string secondKey = SessionManager.CreateSession(Second);
             try
             {
-                var manager = new MatchManager();
+                MatchManager manager = new MatchManager();
                 manager.CreateMatch(1, new[] { First, Second }, 100);
                 SessionManager.RemoveSession(secondKey);
 
@@ -69,7 +69,8 @@ namespace DominoAllFives.Server.Tests
                 MatchUpdate update = manager.DrawTiles(1, First, 0);
 
                 // Assert
-                Assert.That(update.Result.Phase, Is.EqualTo(DominoAllFives.Contracts.Gameplay.MatchStatus.Cancelled));
+                Assert.That(update.Result.Phase,
+                    Is.EqualTo(DominoAllFives.Contracts.Gameplay.MatchStatus.Cancelled));
                 Assert.That(update.Result.WinnerIds, Is.Empty);
                 Assert.That(manager.CancelExpiredMatches(), Is.Empty);
             }
@@ -91,7 +92,8 @@ namespace DominoAllFives.Server.Tests
             string secondKey = SessionManager.CreateSession(Second);
             try
             {
-                var active = new ActiveMatch(new Match(1, new[] { First, Second }, 100, MatchTestDeck.Ordered()), null);
+                ActiveMatch active = new ActiveMatch(
+                    new Match(1, new[] { First, Second }, 100, MatchTestDeck.Ordered()), null);
                 long start = Stopwatch.GetTimestamp();
                 active.SetConnected(First, true, start);
                 active.SetConnected(Second, true, start);
@@ -512,8 +514,23 @@ namespace DominoAllFives.Server.Tests
         public void Play_RedOpening_DoublesOnlyMovePoints()
         {
             // Arrange
-            List<Tile> deck = OrderedDeck(new[] { 55, 0, 1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 22,
-                23 });
+            List<Tile> deck = OrderedDeck(new[]
+            {
+                55,
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                11,
+                12,
+                13,
+                14,
+                15,
+                22,
+                23
+            });
             Tile opening = FindTileByValues(deck, 5, 5);
             deck.Remove(opening);
             deck.Insert(0, new Tile(opening.TileId, 5, 5, SpecialPower.DoublePoints));
@@ -531,8 +548,23 @@ namespace DominoAllFives.Server.Tests
         public void Draw_NoPlayableTile_DrawsUntilPlayableWithoutAdvancingTurn()
         {
             // Arrange
-            List<Tile> deck = OrderedDeck(new[] { 66, 0, 1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 22,
-                23 });
+            List<Tile> deck = OrderedDeck(new[]
+            {
+                66,
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                11,
+                12,
+                13,
+                14,
+                15,
+                22,
+                23
+            });
             List<Tile> initialDeck = deck;
             Match match = new Match(1, new[] { 1, 2 }, 100, initialDeck);
             match.Play(1, deck[0].TileId, BoardEndPosition.Left, 0);
@@ -628,7 +660,8 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             Match match = NewMatch();
             int playerId = match.CurrentPlayerId.Value;
-            DominoAllFives.Contracts.Gameplay.PlayerHand hand = MatchContractMapper.CreatePlayerHand(
+            DominoAllFives.Contracts.Gameplay.PlayerHand hand =
+                MatchContractMapper.CreatePlayerHand(
                 match, playerId);
             int original = match.GetPlayer(playerId).Tiles[0].FirstValue;
             // Act
@@ -706,12 +739,12 @@ namespace DominoAllFives.Server.Tests
         [Test]
         public void Opening_MixedPlayers_OrdersDoublesBeforeSumsAndBreaksTiesByHighestPip()
         {
-            var deck = MatchTestDeck.Ordered(
+            List<Tile> deck = MatchTestDeck.Ordered(
                 35, 1, 2, 3, 4,
                 26, 5, 6, 12, 13,
                 22, 14, 15, 16, 23,
                 44, 24, 25, 34, 45);
-            var match = new Match(1, new[] { 1, -2, 3, -4 }, 100, deck);
+            Match match = new Match(1, new[] { 1, -2, 3, -4 }, 100, deck);
 
             Assert.That(match.Players.Select(p => p.PlayerId), Is.EqualTo(new[] { -4, 3, -2, 1 }));
             Assert.That(match.CurrentPlayerId, Is.EqualTo(-4));
@@ -721,8 +754,9 @@ namespace DominoAllFives.Server.Tests
         [Test]
         public void Opening_NoDoubles_HighestIndividualPipBreaksEqualSums()
         {
-            var deck = MatchTestDeck.Ordered(35, 1, 2, 3, 4, 5, 6, 26, 12, 13, 14, 15, 16, 23);
-            var match = new Match(1, new[] { 1, -2 }, 100, deck);
+            List<Tile> deck = MatchTestDeck.Ordered(
+                35, 1, 2, 3, 4, 5, 6, 26, 12, 13, 14, 15, 16, 23);
+            Match match = new Match(1, new[] { 1, -2 }, 100, deck);
             Assert.That(match.CurrentPlayerId, Is.EqualTo(-2));
             Assert.That(match.OpeningTileId, Is.EqualTo(deck[7].TileId));
         }
@@ -730,11 +764,11 @@ namespace DominoAllFives.Server.Tests
         [Test]
         public void PurpleSecondSide_UnlocksVerticalEndsAndBlocksOnlyItsOwnSideForOneTurn()
         {
-            var board = new Board();
+            Board board = new Board();
             board.Place(new Tile(1, 6, 6, SpecialPower.None), BoardEndPosition.Left, 0);
             board.Place(new Tile(2, 3, 6, SpecialPower.None), BoardEndPosition.Left, 1);
             board.Place(new Tile(3, 2, 6, SpecialPower.Block), BoardEndPosition.Right, 2);
-            var tile = new Tile(4, 2, 5, SpecialPower.None);
+            Tile tile = new Tile(4, 2, 5, SpecialPower.None);
             Assert.That(board.CanPlay(tile, BoardEndPosition.Right, 3), Is.False);
             board.Place(new Tile(5, 5, 6, SpecialPower.None), BoardEndPosition.Bottom, 3);
             Assert.That(board.GetScoringValues(3).Sum(), Is.EqualTo(8));
@@ -745,10 +779,11 @@ namespace DominoAllFives.Server.Tests
         [TestCase(2, 150)]
         [TestCase(3, 200)]
         [TestCase(4, 250)]
-        public void MixedMatch_LegalActions_FinishWithOneWinnerAndConsistentVersion(int count, int target)
+        public void MixedMatch_LegalActions_FinishWithOneWinnerAndConsistentVersion(
+            int count, int target)
         {
-            var ids = new[] { 1, -2, 3, -4 }.Take(count);
-            var match = new Match(1, ids, target, new DeckGenerator().Generate());
+            IEnumerable<int> ids = new[] { 1, -2, 3, -4 }.Take(count);
+            Match match = new Match(1, ids, target, new DeckGenerator().Generate());
             for (int i = 0; i < 5000 && match.Phase == MatchState.InProgress; i++)
             {
                 long version = match.Version;
@@ -757,8 +792,9 @@ namespace DominoAllFives.Server.Tests
             }
 
             Assert.That(match.Phase, Is.EqualTo(MatchState.Completed));
-            var result = MatchContractMapper.CreateMatchView(match).Result;
-            var winner = match.Players.Single(p => p.Points >= target);
+            Contracts.Gameplay.MatchResult result = MatchContractMapper.CreateMatchView(
+                match).Result;
+            MatchPlayer winner = match.Players.Single(p => p.Points >= target);
             Assert.That(result.WinnerIds, Is.EqualTo(new[] { winner.PlayerId }));
             Assert.That(result.Version, Is.EqualTo(match.Version));
         }
@@ -767,10 +803,12 @@ namespace DominoAllFives.Server.Tests
         [TestCase(2, 3, 5)]
         public void PurpleOpening_LeavesBothSidesPlayableAndScoring(int left, int right, int total)
         {
-            var board = new Board();
+            Board board = new Board();
             board.Place(new Tile(1, left, right, SpecialPower.Block), BoardEndPosition.Left, 0);
-            Assert.That(board.CanPlay(new Tile(2, 0, left, SpecialPower.None), BoardEndPosition.Left, 1), Is.True);
-            Assert.That(board.CanPlay(new Tile(3, 1, right, SpecialPower.None), BoardEndPosition.Right, 1), Is.True);
+            Assert.That(board.CanPlay(
+                new Tile(2, 0, left, SpecialPower.None), BoardEndPosition.Left, 1), Is.True);
+            Assert.That(board.CanPlay(
+                new Tile(3, 1, right, SpecialPower.None), BoardEndPosition.Right, 1), Is.True);
             Assert.That(board.GetScoringValues(1).Sum(), Is.EqualTo(total));
         }
 

@@ -109,7 +109,8 @@ namespace DominoAllFives.Server.Infrastructure
         private static void Remove(Subscription subscription)
         {
             ICollection<KeyValuePair<int, Subscription>> entries = subscriptions;
-            entries.Remove(new KeyValuePair<int, Subscription>(subscription.PlayerId, subscription));
+            entries.Remove(
+                new KeyValuePair<int, Subscription>(subscription.PlayerId, subscription));
             subscription.Detach();
         }
 
@@ -127,7 +128,8 @@ namespace DominoAllFives.Server.Infrastructure
                 int playerId, string sessionKey, ISocialCallback callback, IContextChannel channel)
             {
                 PlayerId = playerId;
-                Registration = new SessionCallbackRegistration<ISocialCallback>(callback, sessionKey);
+                Registration = new SessionCallbackRegistration<ISocialCallback>(
+                    callback, sessionKey);
                 _channel = channel;
                 _channel.Closed += OnChannelEnded;
                 _channel.Faulted += OnChannelEnded;
@@ -198,7 +200,8 @@ namespace DominoAllFives.Server.Infrastructure
                         || ex is ObjectDisposedException)
                     {
                         Remove(this);
-                        logger.LogDebug(ex, "Social callback failed for player {PlayerId}.", PlayerId);
+                        logger.LogDebug(
+                            ex, "Social callback failed for player {PlayerId}.", PlayerId);
                         AbortChannel();
                         return;
                     }

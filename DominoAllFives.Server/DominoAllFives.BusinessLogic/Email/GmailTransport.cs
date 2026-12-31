@@ -51,7 +51,8 @@ namespace DominoAllFives.BusinessLogic.Email
             string password = Environment.GetEnvironmentVariable("DOMINO_GMAIL_APP_PASSWORD");
             if (string.IsNullOrWhiteSpace(sender) && string.IsNullOrWhiteSpace(password))
             {
-                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, LocalCredentialFile);
+                string path = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory, LocalCredentialFile);
                 if (File.Exists(path))
                 {
                     string[] localCredentials = ReadLocalCredentials(path);
@@ -89,15 +90,18 @@ namespace DominoAllFives.BusinessLogic.Email
             }
             catch (IOException ex)
             {
-                throw new InvalidOperationException("The local Gmail credentials could not be read.", ex);
+                throw new InvalidOperationException(
+                    "The local Gmail credentials could not be read.", ex);
             }
             catch (UnauthorizedAccessException ex)
             {
-                throw new InvalidOperationException("The local Gmail credentials could not be read.", ex);
+                throw new InvalidOperationException(
+                    "The local Gmail credentials could not be read.", ex);
             }
             catch (CryptographicException ex)
             {
-                throw new InvalidOperationException("The local Gmail credentials could not be read.", ex);
+                throw new InvalidOperationException(
+                    "The local Gmail credentials could not be read.", ex);
             }
         }
     }

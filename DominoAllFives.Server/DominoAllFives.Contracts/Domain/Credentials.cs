@@ -14,7 +14,6 @@ namespace DominoAllFives.Contracts.Domain
         /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public string EmailOrUsername { get; private set; }
-
         /// <summary>
         /// Secret supplied for authentication or registration.
         /// </summary>

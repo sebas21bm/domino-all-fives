@@ -3,10 +3,9 @@
                     xmlns:loc="clr-namespace:DominoAllFives.Client.WPF.Localization"
                     xmlns:pictures="clr-namespace:DominoAllFives.Client.WPF.Services.ProfilePicture">
 
-    <!-- Tipografía -->
+    <!-- Typography and colors -->
     <FontFamily x:Key="PressStartFont">./../Assets/Fonts/#Press Start 2P</FontFamily>
 
-    <!-- Colores -->
     <SolidColorBrush x:Key="PrimaryRedBrush" Color="#CC2222"/>
     <SolidColorBrush x:Key="DarkRedBrush" Color="#8A1212"/>
     <SolidColorBrush x:Key="CreamLightBrush" Color="#F0EAD8"/>
@@ -19,6 +18,7 @@
     <SolidColorBrush x:Key="PureBlackBrush" Color="#000000"/>
     <SolidColorBrush x:Key="PureWhiteBrush" Color="#FFFFFF"/>
 
+    <!-- Profile pictures -->
     <Style x:Key="ParticipantAvatar" TargetType="Ellipse">
         <Style.Triggers>
             <DataTrigger Binding="{Binding Fill.ImageSource, RelativeSource={RelativeSource Self}}"
@@ -39,7 +39,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Plantilla base de botones -->
+    <!-- Buttons and navigation -->
     <ControlTemplate x:Key="StandardButtonTemplate" TargetType="{x:Type Button}">
         <Border x:Name="borButton"
                 Background="{TemplateBinding Background}"
@@ -69,7 +69,6 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <!-- Botón base -->
     <Style x:Key="BaseButton" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource PressStartFont}"/>
         <Setter Property="FontSize" Value="10"/>
@@ -82,7 +81,6 @@
         <Setter Property="Template" Value="{StaticResource StandardButtonTemplate}"/>
     </Style>
 
-    <!-- Botón primario -->
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="Background" Value="{StaticResource PrimaryRedBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource CreamLightBrush}"/>
@@ -90,7 +88,6 @@
         <Setter Property="BorderThickness" Value="2"/>
     </Style>
 
-    <!-- Botón oscuro -->
     <Style x:Key="DarkButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="Background" Value="{StaticResource DarkBgBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource CreamLightBrush}"/>
@@ -98,7 +95,6 @@
         <Setter Property="BorderThickness" Value="2"/>
     </Style>
 
-    <!-- Botón con contorno -->
     <Style x:Key="OutlineButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{StaticResource PrimaryRedBrush}"/>
@@ -106,14 +102,12 @@
         <Setter Property="BorderThickness" Value="2"/>
     </Style>
 
-    <!-- Botón deshabilitado -->
     <Style x:Key="DisabledButton" TargetType="Button" BasedOn="{StaticResource DarkButton}">
         <Setter Property="Foreground" Value="{StaticResource DisabledGrayBrush}"/>
         <Setter Property="Cursor" Value="Arrow"/>
         <Setter Property="IsEnabled" Value="False"/>
     </Style>
 
-    <!-- Botón de icono -->
     <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
@@ -121,7 +115,6 @@
         <Setter Property="Padding" Value="0"/>
     </Style>
 
-    <!-- Botón de regreso -->
     <Style x:Key="BackButton" TargetType="Button">
         <Setter Property="Width" Value="64"/>
         <Setter Property="Height" Value="62"/>
@@ -175,7 +168,6 @@
         </Setter>
     </Style>
 
-    <!-- Botón de navegación -->
     <Style x:Key="NavigationTabButton" TargetType="Button" BasedOn="{StaticResource DarkButton}">
         <Setter Property="MinWidth" Value="220"/>
         <Setter Property="MinHeight" Value="52"/>
@@ -183,7 +175,6 @@
         <Setter Property="Padding" Value="14,8"/>
     </Style>
 
-    <!-- Botón de navegación seleccionado -->
     <Style x:Key="SelectedNavigationTabButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="MinWidth" Value="220"/>
         <Setter Property="MinHeight" Value="52"/>
@@ -191,7 +182,7 @@
         <Setter Property="Padding" Value="14,8"/>
     </Style>
 
-    <!-- Campo de texto -->
+    <!-- Text and password inputs -->
     <Style x:Key="CreamTextBox" TargetType="TextBox">
         <Setter Property="FontFamily" Value="{StaticResource PressStartFont}"/>
         <Setter Property="FontSize" Value="10"/>
@@ -233,7 +224,6 @@
         </Setter>
     </Style>
 
-    <!-- Campo de contraseña -->
     <Style x:Key="CreamPasswordBox" TargetType="PasswordBox">
         <Setter Property="FontFamily" Value="{StaticResource PressStartFont}"/>
         <Setter Property="FontSize" Value="10"/>
@@ -275,66 +265,56 @@
         </Setter>
     </Style>
 
-    <!-- Texto base -->
+    <!-- Text styles -->
     <Style TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource PressStartFont}"/>
     </Style>
 
-    <!-- Texto crema -->
     <Style x:Key="TextCream" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
         <Setter Property="Foreground" Value="{StaticResource CreamLightBrush}"/>
     </Style>
 
-    <!-- Texto rojo -->
     <Style x:Key="TextRed" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
         <Setter Property="Foreground" Value="{StaticResource PrimaryRedBrush}"/>
     </Style>
 
-    <!-- Texto blanco -->
     <Style x:Key="TextWhite" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
         <Setter Property="Foreground" Value="{StaticResource PureWhiteBrush}"/>
     </Style>
 
-    <!-- Texto gris -->
     <Style x:Key="TextGray" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
         <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
     </Style>
 
-    <!-- Título de pantalla -->
     <Style x:Key="PageTitleText" TargetType="TextBlock" BasedOn="{StaticResource TextCream}">
         <Setter Property="FontSize" Value="24"/>
         <Setter Property="FontWeight" Value="Normal"/>
     </Style>
 
-    <!-- Título de sección -->
     <Style x:Key="SectionTitleText" TargetType="TextBlock" BasedOn="{StaticResource TextCream}">
         <Setter Property="FontSize" Value="17"/>
         <Setter Property="FontWeight" Value="Normal"/>
     </Style>
 
-    <!-- Etiqueta de campo -->
     <Style x:Key="FieldLabelText" TargetType="TextBlock" BasedOn="{StaticResource TextCream}">
         <Setter Property="FontSize" Value="13"/>
     </Style>
 
-    <!-- Texto general -->
     <Style x:Key="BodyText" TargetType="TextBlock" BasedOn="{StaticResource TextCream}">
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
-    <!-- Texto de validación -->
     <Style x:Key="ValidationText" TargetType="TextBlock" BasedOn="{StaticResource TextRed}">
         <Setter Property="FontSize" Value="9"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
-    <!-- Valor de datos -->
     <Style x:Key="DataValueText" TargetType="TextBlock" BasedOn="{StaticResource TextCream}">
         <Setter Property="FontSize" Value="18"/>
     </Style>
 
-    <!-- Logo corto -->
+    <!-- Logos, icons and illustrations -->
     <Style x:Key="ShortLogoStyle" TargetType="Image">
         <Setter Property="Width" Value="290"/>
         <Setter Property="Height" Value="78"/>
@@ -343,7 +323,6 @@
         <Setter Property="UseLayoutRounding" Value="True"/>
     </Style>
 
-    <!-- Logo completo -->
     <Style x:Key="FullLogoStyle" TargetType="Image">
         <Setter Property="Width" Value="640"/>
         <Setter Property="Height" Value="203"/>
@@ -352,7 +331,6 @@
         <Setter Property="UseLayoutRounding" Value="True"/>
     </Style>
 
-    <!-- Icono de edición -->
     <Style x:Key="EditIconStyle" TargetType="Image">
         <Setter Property="Width" Value="35"/>
         <Setter Property="Height" Value="35"/>
@@ -360,56 +338,49 @@
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
-    <!-- Icono de advertencia -->
     <Style x:Key="WarningIconStyle" TargetType="Image">
         <Setter Property="Width" Value="64"/>
         <Setter Property="Height" Value="64"/>
         <Setter Property="Stretch" Value="Uniform"/>
     </Style>
 
-    <!-- Icono de información -->
     <Style x:Key="InformationIconStyle" TargetType="Image">
         <Setter Property="Width" Value="64"/>
         <Setter Property="Height" Value="64"/>
         <Setter Property="Stretch" Value="Uniform"/>
     </Style>
 
-    <!-- Icono de error -->
     <Style x:Key="ErrorIconStyle" TargetType="Image">
         <Setter Property="Width" Value="64"/>
         <Setter Property="Height" Value="64"/>
         <Setter Property="Stretch" Value="Uniform"/>
     </Style>
 
-    <!-- Icono de pregunta -->
     <Style x:Key="QuestionIconStyle" TargetType="Image">
         <Setter Property="Width" Value="64"/>
         <Setter Property="Height" Value="64"/>
         <Setter Property="Stretch" Value="Uniform"/>
     </Style>
 
-    <!-- Icono de éxito -->
     <Style x:Key="SuccessIconStyle" TargetType="Image">
         <Setter Property="Width" Value="64"/>
         <Setter Property="Height" Value="64"/>
         <Setter Property="Stretch" Value="Uniform"/>
     </Style>
 
-    <!-- Patrón de fondo -->
     <Style x:Key="BackgroundDominoPatternStyle" TargetType="Image">
         <Setter Property="Stretch" Value="UniformToFill"/>
         <Setter Property="Opacity" Value="0.25"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
 
-    <!-- Ficha decorativa grande -->
     <Style x:Key="DecorativeDominoLargeStyle" TargetType="Image">
         <Setter Property="Stretch" Value="Uniform"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
-    <!-- Barra superior -->
+    <!-- Panels and separators -->
     <Style x:Key="HeaderBarStyle" TargetType="Border">
         <Setter Property="Height" Value="78"/>
         <Setter Property="Background" Value="{StaticResource DarkBgBrush}"/>
@@ -417,14 +388,12 @@
         <Setter Property="BorderThickness" Value="0,0,0,3"/>
     </Style>
 
-    <!-- Panel redondeado -->
     <Style x:Key="RoundedPanelStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource GrayPanelBrush}"/>
         <Setter Property="CornerRadius" Value="28"/>
         <Setter Property="Padding" Value="30"/>
     </Style>
 
-    <!-- Elemento de lista -->
     <Style x:Key="OutlinedListItemStyle" TargetType="Border">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="{StaticResource CreamLightBrush}"/>
@@ -433,19 +402,16 @@
         <Setter Property="Padding" Value="12,8"/>
     </Style>
 
-    <!-- Separador horizontal -->
     <Style x:Key="HorizontalDividerStyle" TargetType="Border">
         <Setter Property="Height" Value="2"/>
         <Setter Property="Background" Value="{StaticResource MutedLineBrush}"/>
     </Style>
 
-    <!-- Separador vertical -->
     <Style x:Key="VerticalDividerStyle" TargetType="Border">
         <Setter Property="Width" Value="2"/>
         <Setter Property="Background" Value="{StaticResource HeaderLineBrush}"/>
     </Style>
 
-    <!-- Avatar pequeño -->
     <Style x:Key="SmallAvatarImageStyle" TargetType="Image" BasedOn="{StaticResource ProfileAvatar}">
         <Setter Property="Width" Value="54"/>
         <Setter Property="Height" Value="54"/>
@@ -453,7 +419,6 @@
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
-    <!-- Borde de avatar pequeño -->
     <Style x:Key="SmallAvatarBorderStyle" TargetType="Ellipse">
         <Setter Property="Width" Value="58"/>
         <Setter Property="Height" Value="58"/>
@@ -462,7 +427,6 @@
         <Setter Property="StrokeThickness" Value="2"/>
     </Style>
 
-    <!-- ComboBoxItem Style -->
     <Style TargetType="ComboBoxItem">
         <Setter Property="FontFamily" Value="{StaticResource PressStartFont}"/>
         <Setter Property="FontSize" Value="10"/>
@@ -482,11 +446,9 @@
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <!-- Selected Item -->
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="borItem" Property="Background" Value="{StaticResource GrayPanelBrush}"/>
                         </Trigger>
-                        <!-- Hovered Item -->
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="borItem" Property="Background" Value="{StaticResource HeaderLineBrush}"/>
                         </Trigger>
@@ -496,7 +458,6 @@
         </Setter>
     </Style>
 
-    <!-- ComboBox Style -->
     <Style x:Key="DarkComboBox" TargetType="ComboBox">
         <Setter Property="FontFamily" Value="{StaticResource PressStartFont}"/>
         <Setter Property="FontSize" Value="10"/>

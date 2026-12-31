@@ -14,7 +14,6 @@ namespace DominoAllFives.Contracts.Domain
         /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public bool IsDeleted { get; private set; }
-
         /// <summary>
         /// Indicates that account access is restricted by a ban.
         /// </summary>

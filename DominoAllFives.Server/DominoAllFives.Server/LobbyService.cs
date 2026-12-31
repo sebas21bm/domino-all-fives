@@ -268,7 +268,8 @@ namespace DominoAllFives.Server
             }
             catch (InvalidOperationException)
             {
-                logger.LogWarning("The Gmail sender could not be configured for lobby invitations.");
+                logger.LogWarning(
+                    "The Gmail sender could not be configured for lobby invitations.");
                 throw new FaultException("The invitation email could not be sent.");
             }
         }
@@ -398,7 +399,8 @@ namespace DominoAllFives.Server
                 publisher.PublishLobbyChanged(lobby);
                 publisher.PublishMatchStarted(lobby, lobby.LobbyId);
             }
-            catch (Exception ex) when (!matchCreated && MatchHistoryController.IsPersistenceFailure(ex))
+            catch (Exception ex) when (!matchCreated
+                && MatchHistoryController.IsPersistenceFailure(ex))
             {
                 logger.LogError(
                     ex,
@@ -429,7 +431,8 @@ namespace DominoAllFives.Server
                     foreach (Player participant in startingLobby.Participants)
                     {
                         if (participant.IsGuest
-                            && SessionManager.GetPresence(participant.PlayerId) == PlayerPresence.Offline)
+                            && SessionManager.GetPresence(
+                                participant.PlayerId) == PlayerPresence.Offline)
                         {
                             ReleaseWaitingGuest(participant.PlayerId);
                         }
@@ -457,31 +460,6 @@ namespace DominoAllFives.Server
             }
         }
 
-        private Player GetRegisteredPlayer()
-        {
-            Player player = GetPlayer();
-            if (player.IsGuest)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
-            }
-
-            return player;
-        }
-
-        private Player GetPlayer()
-        {
-            ValidateSession(_sessionKey);
-            if (!callbacks.TryGetRegistration(
-                    _player.PlayerId,
-                    out SessionCallbackRegistration<ILobbyCallback> current)
-                || !ReferenceEquals(current, _registration))
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-            }
-
-            return _player;
-        }
-
         private static void CheckWaitingPlayers(object state)
         {
             if (Interlocked.Exchange(ref checkingConnections, 1) != 0)
@@ -505,7 +483,8 @@ namespace DominoAllFives.Server
 
         private static void CheckEndedSession(string sessionKey)
         {
-            foreach (Lobby lobby in LobbyManager.Instance.CheckConnections(DateTime.UtcNow, sessionKey))
+            foreach (Lobby lobby in LobbyManager.Instance.CheckConnections(
+                DateTime.UtcNow, sessionKey))
             {
                 if (lobby.State == LobbyState.Closed)
                 {
@@ -566,6 +545,31 @@ namespace DominoAllFives.Server
             {
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
+        }
+
+        private Player GetRegisteredPlayer()
+        {
+            Player player = GetPlayer();
+            if (player.IsGuest)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+
+            return player;
+        }
+
+        private Player GetPlayer()
+        {
+            ValidateSession(_sessionKey);
+            if (!callbacks.TryGetRegistration(
+                    _player.PlayerId,
+                    out SessionCallbackRegistration<ILobbyCallback> current)
+                || !ReferenceEquals(current, _registration))
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+
+            return _player;
         }
     }
 }

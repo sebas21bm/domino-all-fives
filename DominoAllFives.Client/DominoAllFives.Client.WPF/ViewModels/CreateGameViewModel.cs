@@ -27,6 +27,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool _is2PlayersSelected = true;
         private bool _is3PlayersSelected;
         private bool _is4PlayersSelected;
+
         public bool Is100PointsSelected
         {
             get
@@ -218,7 +219,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             "Global_msgDefaultErrorTitle")
         {
             _dialogService.ShowDialog(
-                new DialogRequest { Type = type, TitleKey = title, MessageKey = message });
+                new DialogRequest
+                {
+                    Type = type,
+                    TitleKey = title,
+                    MessageKey = message
+                });
         }
 
         private void SetBusy(bool value)

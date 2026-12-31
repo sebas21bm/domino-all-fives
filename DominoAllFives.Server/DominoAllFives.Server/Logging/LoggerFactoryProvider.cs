@@ -12,6 +12,7 @@ namespace DominoAllFives.Server.Logging
     {
         private const long MaximumLogFileSizeBytes = 10 * 1024 * 1024;
         private const int RetainedLogFileCount = 14;
+
         private static readonly object lockObject = new object();
         private static ILoggerFactory loggerFactory;
 
@@ -90,7 +91,7 @@ namespace DominoAllFives.Server.Logging
                             outputTemplate: outputTemplate)
                         .CreateLogger();
 
-                return LoggerFactory.Create(builder => builder.AddSerilog(dispose: true));
+                return LoggerFactory.Create(AddServerLogging);
             }
             catch (IOException ex)
             {
@@ -114,7 +115,7 @@ namespace DominoAllFives.Server.Logging
                     .CreateLogger();
 
             ILoggerFactory factory =
-                LoggerFactory.Create(builder => builder.AddSerilog(dispose: true));
+                LoggerFactory.Create(AddServerLogging);
 
             factory.CreateLogger(typeof(LoggerFactoryProvider).FullName)
                 .LogWarning(
@@ -122,6 +123,11 @@ namespace DominoAllFives.Server.Logging
                     "File logging is unavailable; using console logging.");
 
             return factory;
+        }
+
+        private static void AddServerLogging(ILoggingBuilder builder)
+        {
+            builder.AddSerilog(dispose: true);
         }
     }
 }

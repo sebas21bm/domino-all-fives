@@ -12,6 +12,7 @@ namespace DominoAllFives.DataAccess.Repositories
     {
         private readonly DominoAllFivesEntities _context = new DominoAllFivesEntities();
         private DbContextTransaction _transaction;
+
         /// <inheritdoc/>
         public bool LanguageExists(string languageId)
         {

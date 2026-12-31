@@ -204,16 +204,6 @@ namespace DominoAllFives.Server
             controller.CreateMatch(matchId, players, target, history);
         }
 
-        private void ValidateSessionCanAccessMatch(int matchId)
-        {
-            if (GetAuthenticatedPlayerId(_sessionKey) != _playerId || matchId != _matchId
-                || (!callbacks.IsRegistered(_registration)
-                    && GetMatchView(matchId, _playerId).Phase == MatchStatus.InProgress))
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-            }
-        }
-
         private static void CheckConnections(object state)
         {
             foreach (MatchUpdate cancellation in MatchManager.Instance.CancelExpiredMatches())
@@ -266,6 +256,16 @@ namespace DominoAllFives.Server
             catch (Domain.MatchRuleException ex)
             {
                 throw new FaultException<MatchIssue>((MatchIssue)ex.Issue);
+            }
+        }
+
+        private void ValidateSessionCanAccessMatch(int matchId)
+        {
+            if (GetAuthenticatedPlayerId(_sessionKey) != _playerId || matchId != _matchId
+                || (!callbacks.IsRegistered(_registration)
+                    && GetMatchView(matchId, _playerId).Phase == MatchStatus.InProgress))
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
         }
     }

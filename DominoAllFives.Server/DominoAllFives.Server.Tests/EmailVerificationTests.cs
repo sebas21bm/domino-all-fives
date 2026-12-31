@@ -13,6 +13,7 @@ namespace DominoAllFives.Server.Tests
     public sealed class EmailVerificationTests
     {
         private const string Email = "player@example.invalid";
+
         private VerificationCode _challenge;
         private string _code;
         private byte[] _key;
@@ -45,12 +46,27 @@ namespace DominoAllFives.Server.Tests
         [Test]
         public void GenerateCode_ProducesSixAsciiDigitsIncludingLeadingZero()
         {
+            string GenerateCode(int index)
+            {
+                return EmailVerification.GenerateCode();
+            }
+
             string[] codes = Enumerable.Range(0, 512)
-                .Select(index => EmailVerification.GenerateCode())
+                .Select(GenerateCode)
                 .ToArray();
 
-            Assert.That(codes.All(code => code.Length == 6
-                && code.All(digit => digit >= '0' && digit <= '9'))
+            bool IsValidCode(string code)
+            {
+                return code.Length == 6
+                    && code.All(IsDigit);
+            }
+
+            bool IsDigit(char digit)
+            {
+                return digit >= '0' && digit <= '9';
+            }
+
+            Assert.That(codes.All(IsValidCode)
                 && codes.Any(code => code[0] == '0'), Is.True);
         }
 
@@ -69,9 +85,11 @@ namespace DominoAllFives.Server.Tests
             char changedDigit = _code[0] == '0' ? '1' : '0';
             string incorrectCode = changedDigit + _code.Substring(1);
 
-            RegistrationIssue? actual = EmailVerification.CheckCode(_challenge, _key, incorrectCode);
+            RegistrationIssue? actual = EmailVerification.CheckCode(
+                _challenge, _key, incorrectCode);
 
-            Assert.That((actual, _challenge.AttemptCount), Is.EqualTo(((RegistrationIssue?)issue, priorAttempts + 1)));
+            Assert.That((actual, _challenge.AttemptCount),
+                Is.EqualTo(((RegistrationIssue?)issue, priorAttempts + 1)));
         }
 
         [Test]
@@ -86,7 +104,8 @@ namespace DominoAllFives.Server.Tests
         [TestCase(-1, null)]
         [TestCase(0, RegistrationIssue.VerificationExpired)]
         [TestCase(1, RegistrationIssue.VerificationExpired)]
-        public void CheckState_AtExpirationBoundary_EnforcesValidity(long ticks, RegistrationIssue? issue)
+        public void CheckState_AtExpirationBoundary_EnforcesValidity(
+            long ticks, RegistrationIssue? issue)
         {
             DateTime now = _challenge.ExpiresAt.AddTicks(ticks);
 
@@ -111,7 +130,8 @@ namespace DominoAllFives.Server.Tests
             string email = mismatch == "email" ? "different@example.invalid" : Email;
             string purpose = mismatch == "purpose"
                 ? "Other" : RegistrationController.VerificationPurpose;
-            Guid context = mismatch == "context" ? Guid.NewGuid() : _challenge.VerificationContext.Value;
+            Guid context = mismatch == "context"
+                ? Guid.NewGuid() : _challenge.VerificationContext.Value;
 
             RegistrationIssue? issue = EmailVerification.CheckState(
                 _challenge, email, purpose, context, _challenge.CreatedAt);
@@ -124,7 +144,8 @@ namespace DominoAllFives.Server.Tests
         {
             _challenge.IsUsed = true;
 
-            Assert.That(CheckAt(_challenge.CreatedAt), Is.EqualTo(RegistrationIssue.VerificationUnavailable));
+            Assert.That(CheckAt(_challenge.CreatedAt),
+                Is.EqualTo(RegistrationIssue.VerificationUnavailable));
         }
 
         [Test]
@@ -144,13 +165,15 @@ namespace DominoAllFives.Server.Tests
             RegistrationIssue? oldDigits = EmailVerification.CheckCode(_challenge, _key, _code);
             Assert.That((oldContext, oldDigits, _challenge.ExpiresAt), Is.EqualTo(
                 ((RegistrationIssue?)RegistrationIssue.VerificationRequired,
-                 (RegistrationIssue?)RegistrationIssue.VerificationIncorrect, issuedAt.AddMinutes(2))));
+                 (RegistrationIssue?)RegistrationIssue.VerificationIncorrect,
+                     issuedAt.AddMinutes(2))));
         }
 
         private RegistrationIssue? CheckAt(DateTime now)
         {
             return EmailVerification.CheckState(_challenge, Email,
-                RegistrationController.VerificationPurpose, _challenge.VerificationContext.Value, now);
+                RegistrationController.VerificationPurpose,
+                    _challenge.VerificationContext.Value, now);
         }
     }
 }

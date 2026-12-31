@@ -25,8 +25,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             AccountIssue issue = (AccountIssue)int.MaxValue;
+
+            void CreateException()
+            {
+                new AccountRuleException(issue);
+            }
+
             // Act
-            TestDelegate createException = () => new AccountRuleException(issue);
+            TestDelegate createException = CreateException;
             // Assert
             Assert.Throws<ArgumentOutOfRangeException>(createException);
         }

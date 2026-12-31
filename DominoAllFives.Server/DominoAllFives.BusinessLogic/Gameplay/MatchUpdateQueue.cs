@@ -23,39 +23,6 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             _matchId = matchId;
         }
 
-        internal void Enqueue(MatchUpdate update)
-        {
-            if (update == null)
-            {
-                throw new ArgumentNullException(nameof(update));
-            }
-
-            if (update.View == null
-                || update.View.MatchId != _matchId
-                || !update.HasStateChange)
-            {
-                throw new ArgumentException("A changed snapshot of this match is required.");
-            }
-
-            lock (_syncRoot)
-            {
-                if (_isClosed)
-                {
-                    throw new InvalidOperationException("The match publication queue is closed.");
-                }
-
-                if (update.View.Version != _lastVersion + 1)
-                {
-                    throw new InvalidOperationException("Match versions must be consecutive.");
-                }
-
-                update.PendingUpdates = this;
-                _items.Enqueue(update);
-                _lastVersion = update.View.Version;
-                _isClosed = update.Result != null;
-            }
-        }
-
         public bool TryStartPublishing()
         {
             lock (_syncRoot)
@@ -89,6 +56,39 @@ namespace DominoAllFives.BusinessLogic.Gameplay
 
                 update = _items.Dequeue();
                 return true;
+            }
+        }
+
+        internal void Enqueue(MatchUpdate update)
+        {
+            if (update == null)
+            {
+                throw new ArgumentNullException(nameof(update));
+            }
+
+            if (update.View == null
+                || update.View.MatchId != _matchId
+                || !update.HasStateChange)
+            {
+                throw new ArgumentException("A changed snapshot of this match is required.");
+            }
+
+            lock (_syncRoot)
+            {
+                if (_isClosed)
+                {
+                    throw new InvalidOperationException("The match publication queue is closed.");
+                }
+
+                if (update.View.Version != _lastVersion + 1)
+                {
+                    throw new InvalidOperationException("Match versions must be consecutive.");
+                }
+
+                update.PendingUpdates = this;
+                _items.Enqueue(update);
+                _lastVersion = update.View.Version;
+                _isClosed = update.Result != null;
             }
         }
     }

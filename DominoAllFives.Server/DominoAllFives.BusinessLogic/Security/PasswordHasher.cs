@@ -17,6 +17,7 @@ namespace DominoAllFives.BusinessLogic.Security
         private const int IterationsPartIndex = 1;
         private const int SaltPartIndex = 2;
         private const int HashPartIndex = 3;
+
         public static string HashPassword(string password)
         {
             if (password == null)

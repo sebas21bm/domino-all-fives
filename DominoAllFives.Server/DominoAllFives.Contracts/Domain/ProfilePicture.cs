@@ -20,7 +20,10 @@ namespace DominoAllFives.Contracts.Domain
         [DataMember(Order = 1, IsRequired = true)]
         public string OriginalFileName { get; private set; }
 
-        /// <summary>Returns a defensive copy of the payload, or null for no picture.</summary>
+        /// <summary>
+        /// Returns a copy of the picture data. For stored pictures, null means no picture
+        /// was registered and an empty array means the picture could not be loaded.
+        /// </summary>
         public byte[] ImageData
         {
             get
@@ -38,7 +41,9 @@ namespace DominoAllFives.Contracts.Domain
         /// <summary>
         /// Captures stored content, including an absent picture, without upload validation.
         /// </summary>
-        /// <param name = "imageData">Stored content or null for an absent picture.</param>
+        /// <param name = "imageData">
+        /// Stored bytes, null for no picture, or an empty array for an unavailable picture.
+        /// </param>
         /// <returns>An independent picture snapshot.</returns>
         public static ProfilePicture FromStoredContent(byte[] imageData)
         {

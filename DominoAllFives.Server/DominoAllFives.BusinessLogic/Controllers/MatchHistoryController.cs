@@ -45,11 +45,77 @@ namespace DominoAllFives.BusinessLogic.Controllers
             {
                 MatchHistoryRepository repository = new MatchHistoryRepository(context);
                 MatchHistory history = new MatchHistory();
-                foreach (Models.MatchHistory game in repository.GetCompleted(playerId, beforeMatchId))
+                foreach (Models.MatchHistory game in repository.GetCompleted(
+                    playerId, beforeMatchId))
                 {
                     history.Matches.Add(CreateRecord(game));
                 }
                 return history;
+            }
+        }
+
+        public static bool IsPersistenceFailure(Exception error)
+        {
+            return error is SqlException
+                || error is EntityException || error is DbUpdateException ||
+                error is DataException || error is TimeoutException
+                    || error is InvalidOperationException ||
+                error is System.Data.Entity.Validation.DbEntityValidationException;
+        }
+
+        public MatchSaveStatus Finish(MatchResult result, DateTime finishedAt)
+        {
+            if (result.Phase == MatchStatus.Cancelled)
+            {
+                Cancel();
+                return MatchSaveStatus.NotApplicable;
+            }
+
+            if (!HasValidWinner(result))
+            {
+                _logger.LogError("Invalid winner for game {GameId}.", _gameId);
+                Cancel();
+                return MatchSaveStatus.InvalidResult;
+            }
+
+            bool commitRequested = false;
+            for (int attempt = 1; attempt <= 2; attempt++)
+            {
+                try
+                {
+                    void MarkCommitRequested()
+                    {
+                        commitRequested = true;
+                    }
+
+                    Save(result, finishedAt, MarkCommitRequested);
+                    return MatchSaveStatus.Saved;
+                }
+                catch (Exception ex) when (IsPersistenceFailure(ex))
+                {
+                    _logger.LogError(
+                        ex, "Game {GameId} save attempt {Attempt} failed.", _gameId, attempt);
+                    if (!IsTransient(ex))
+                    {
+                        break;
+                    }
+                }
+            }
+            return ResolveOutcome(commitRequested);
+        }
+
+        public void Cancel()
+        {
+            try
+            {
+                using (Models.DominoAllFivesEntities context = new Models.DominoAllFivesEntities())
+                {
+                    new MatchHistoryRepository(context).Cancel(_gameId);
+                }
+            }
+            catch (Exception ex) when (IsPersistenceFailure(ex))
+            {
+                _logger.LogError(ex, "Unable to cancel game {GameId}.", _gameId);
             }
         }
 
@@ -94,53 +160,44 @@ namespace DominoAllFives.BusinessLogic.Controllers
             return participants;
         }
 
-        public MatchSaveStatus Finish(MatchResult result, DateTime finishedAt)
-        {
-            if (result.Phase == MatchStatus.Cancelled)
-            {
-                Cancel();
-                return MatchSaveStatus.NotApplicable;
-            }
-
-            if (!HasValidWinner(result))
-            {
-                _logger.LogError("Invalid winner for game {GameId}.", _gameId);
-                Cancel();
-                return MatchSaveStatus.InvalidResult;
-            }
-
-            bool commitRequested = false;
-            for (int attempt = 1; attempt <= 2; attempt++)
-            {
-                try
-                {
-                    Save(result, finishedAt, () => commitRequested = true);
-                    return MatchSaveStatus.Saved;
-                }
-                catch (Exception ex) when (IsPersistenceFailure(ex))
-                {
-                    _logger.LogError(ex, "Game {GameId} save attempt {Attempt} failed.", _gameId, attempt);
-                    if (!IsTransient(ex))
-                    {
-                        break;
-                    }
-                }
-            }
-            return ResolveOutcome(commitRequested);
-        }
-
         internal static bool HasValidWinner(MatchResult result)
         {
+            bool HasInvalidScore(PlayerScore score)
+            {
+                return score == null || score.Points < 0 || score.Points > short.MaxValue;
+            }
+
             if (result?.Phase != MatchStatus.Completed || result.WinnerIds?.Count != 1 ||
                 result.Scores == null || result.Scores.Count < 2 ||
-                result.Scores.Any(score => score == null || score.Points < 0 || score.Points > short.MaxValue) ||
-                result.Scores.Select(score => score.PlayerId).Distinct().Count() != result.Scores.Count)
+                result.Scores.Any(HasInvalidScore) ||
+                result.Scores.Select(
+                    score => score.PlayerId).Distinct().Count() != result.Scores.Count)
             {
                 return false;
             }
             int highest = result.Scores.Max(score => score.Points);
+
+            bool IsWinningScore(PlayerScore score)
+            {
+                return score.PlayerId == result.WinnerIds[0] && score.Points == highest;
+            }
+
             return result.Scores.Count(score => score.Points == highest) == 1 &&
-                result.Scores.Any(score => score.PlayerId == result.WinnerIds[0] && score.Points == highest);
+                result.Scores.Any(IsWinningScore);
+        }
+
+        internal static MatchSaveStatus UnreachableSaveStatus(bool commitRequested)
+        {
+            return commitRequested ? MatchSaveStatus.Unconfirmed : MatchSaveStatus.Failed;
+        }
+
+        private static bool IsTransient(Exception error)
+        {
+            Exception cause = error.GetBaseException();
+            SqlException sql = cause as SqlException;
+            return cause is TimeoutException || (sql != null &&
+                (sql.Number == -2 || sql.Number == 1205
+                    || sql.Number == 10054 || sql.Number == 64));
         }
 
         private void Save(MatchResult result, DateTime finishedAt, Action beforeCommit)
@@ -170,7 +227,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
                     {
                         return MatchSaveStatus.Saved;
                     }
-                    return status == "Cancelled" ? MatchSaveStatus.Failed : MatchSaveStatus.Unconfirmed;
+                    return status == "Cancelled"
+                        ? MatchSaveStatus.Failed : MatchSaveStatus.Unconfirmed;
                 }
             }
             catch (Exception ex) when (IsPersistenceFailure(ex))
@@ -178,41 +236,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 _logger.LogError(ex, "Unable to confirm the result of game {GameId}.", _gameId);
                 return UnreachableSaveStatus(commitRequested);
             }
-        }
-
-        internal static MatchSaveStatus UnreachableSaveStatus(bool commitRequested)
-        {
-            return commitRequested ? MatchSaveStatus.Unconfirmed : MatchSaveStatus.Failed;
-        }
-
-        public void Cancel()
-        {
-            try
-            {
-                using (Models.DominoAllFivesEntities context = new Models.DominoAllFivesEntities())
-                {
-                    new MatchHistoryRepository(context).Cancel(_gameId);
-                }
-            }
-            catch (Exception ex) when (IsPersistenceFailure(ex))
-            {
-                _logger.LogError(ex, "Unable to cancel game {GameId}.", _gameId);
-            }
-        }
-
-        private static bool IsTransient(Exception error)
-        {
-            Exception cause = error.GetBaseException();
-            SqlException sql = cause as SqlException;
-            return cause is TimeoutException || (sql != null &&
-                (sql.Number == -2 || sql.Number == 1205 || sql.Number == 10054 || sql.Number == 64));
-        }
-
-        public static bool IsPersistenceFailure(Exception error)
-        {
-            return error is SqlException || error is EntityException || error is DbUpdateException ||
-                error is DataException || error is TimeoutException || error is InvalidOperationException ||
-                error is System.Data.Entity.Validation.DbEntityValidationException;
         }
     }
 }

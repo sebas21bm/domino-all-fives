@@ -594,7 +594,12 @@ namespace DominoAllFives.Server.Tests
 
         private static Player CreateGuest()
         {
-            return new Player { PlayerId = -1, Username = "GUEST_1", IsGuest = true };
+            return new Player
+            {
+                PlayerId = -1,
+                Username = "GUEST_1",
+                IsGuest = true
+            };
         }
 
         private static Lobby CreateLobbyWithTwoPlayers(LobbyController controller)

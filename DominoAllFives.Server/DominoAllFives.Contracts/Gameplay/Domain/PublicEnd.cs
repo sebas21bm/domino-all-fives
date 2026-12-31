@@ -14,25 +14,21 @@ namespace DominoAllFives.Contracts.Gameplay
         /// </summary>
         [DataMember]
         public BoardEnd End { get; set; }
-
         /// <summary>
         /// Pip value required to connect another tile.
         /// </summary>
         [DataMember]
         public int Value { get; set; }
-
         /// <summary>
         /// Contribution of this branch to the scoring calculation.
         /// </summary>
         [DataMember]
         public int ScoreValue { get; set; }
-
         /// <summary>
         /// Indicates that a special effect restricts use of this branch.
         /// </summary>
         [DataMember]
         public bool IsBlocked { get; set; }
-
         /// <summary>
         /// Indicates an end associated with the opening placement.
         /// </summary>

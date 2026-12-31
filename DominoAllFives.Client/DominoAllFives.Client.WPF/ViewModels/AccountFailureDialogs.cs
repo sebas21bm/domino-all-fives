@@ -18,6 +18,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             return FromException(error, logger, "Account deletion", isPasswordChange: false);
         }
 
+        internal static DialogRequest SessionExpired()
+        {
+            return FailureDialogs.Create(DialogType.Warning,
+                "Global_msgDefaultErrorTitle", "MessageAuthentication_msgSessionExpired");
+        }
+
         private static DialogRequest FromException(
             Exception error,
             ILogger logger,
@@ -77,12 +83,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 default:
                     return FailureDialogs.ForTechnicalFailure(connectionFailure: false);
             }
-        }
-
-        internal static DialogRequest SessionExpired()
-        {
-            return FailureDialogs.Create(DialogType.Warning,
-                "Global_msgDefaultErrorTitle", "MessageAuthentication_msgSessionExpired");
         }
 
         private static DialogRequest AccountNotFound()

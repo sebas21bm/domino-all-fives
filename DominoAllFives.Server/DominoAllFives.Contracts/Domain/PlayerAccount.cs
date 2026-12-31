@@ -17,25 +17,21 @@ namespace DominoAllFives.Contracts.Domain
         /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public int PlayerId { get; private set; }
-
         /// <summary>
         /// Display name used to identify this player to other users.
         /// </summary>
         [DataMember(Order = 2, IsRequired = true)]
         public string Username { get; private set; }
-
         /// <summary>
         /// Identifies the language to apply when the account signs in.
         /// </summary>
         [DataMember(Order = 3, IsRequired = true)]
         public string PreferredLanguageId { get; private set; }
-
         /// <summary>
         /// Access restrictions evaluated for this account.
         /// </summary>
         [DataMember(Order = 4, IsRequired = true)]
         public AccountAccessStatus AccessStatus { get; private set; }
-
         /// <summary>
         /// Private credential used to authorize requests during this session.
         /// </summary>

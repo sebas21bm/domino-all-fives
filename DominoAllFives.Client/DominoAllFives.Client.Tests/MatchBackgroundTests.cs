@@ -14,6 +14,7 @@ namespace DominoAllFives.Client.Tests
     public sealed class MatchBackgroundTests
     {
         private const int CompletionTimeoutMilliseconds = 5000;
+
         [OneTimeSetUp]
         public void StartDispatcher()
         {
@@ -24,9 +25,9 @@ namespace DominoAllFives.Client.Tests
         public void PeriodicCheck_Pending_KeepsBackEnabledAndSerializesLeave()
         {
             // Arrange
-            var client = new MatchWorkerClient();
-            var navigation = new MatchWorkerNavigation();
-            var model = CreateModel(client, navigation);
+            MatchWorkerClient client = new MatchWorkerClient();
+            MatchWorkerNavigation navigation = new MatchWorkerNavigation();
+            MatchViewModel model = CreateModel(client, navigation);
             try
             {
                 InitializeModel(model);
@@ -34,13 +35,18 @@ namespace DominoAllFives.Client.Tests
                 Assert.That(client.WorkEntered.Wait(TimeSpan.FromSeconds(8)), Is.True);
 
                 // Act
-                Assert.That(WpfTestHost.Invoke(() => model.LeaveCommand.CanExecute(null)), Is.True);
-                WpfTestHost.Invoke(() => model.LeaveCommand.Execute(null));
+                Assert.That(CanLeave(model), Is.True);
+                LeaveMatch(model);
                 Assert.That(client.LeaveCalls, Is.Zero);
                 client.ReleaseWork.Set();
 
+                bool HasReturnedToMenu()
+                {
+                    return IsAtRoot(navigation);
+                }
+
                 // Assert
-                WaitUntil(() => WpfTestHost.Invoke(() => navigation.RootNavigations == 1));
+                WaitUntil(HasReturnedToMenu);
                 Assert.That(client.LeaveCalls, Is.EqualTo(1));
             }
             finally
@@ -59,16 +65,16 @@ namespace DominoAllFives.Client.Tests
                 BlockedOperation = MatchWorkerOperation.Open
             };
             MatchViewModel model = CreateModel(client);
-            int uiThreadId = WpfTestHost.Invoke(() => Thread.CurrentThread.ManagedThreadId);
+            int uiThreadId = ReadThreadId();
             try
             {
                 // Act
                 WpfTestHost.Invoke(model.Initialize);
                 WaitFor(client.WorkEntered);
-                bool isStarting = WpfTestHost.Invoke(() => model.IsStarting);
+                bool isStarting = IsStarting(model);
                 WpfTestHost.Invoke(model.Initialize);
-                WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
-                bool canReconnect = WpfTestHost.Invoke(() => model.ReconnectCommand.CanExecute(null));
+                Reconnect(model);
+                bool canReconnect = CanReconnect(model);
                 client.ReleaseWork.Set();
                 WaitUntilReady(model);
                 // Assert
@@ -76,8 +82,8 @@ namespace DominoAllFives.Client.Tests
                 Assert.That(isStarting, Is.True);
                 Assert.That(client.OpenCalls, Is.EqualTo(1));
                 Assert.That(client.WorkerThreadId, Is.Not.EqualTo(uiThreadId));
-                Assert.That(WpfTestHost.Invoke(() => model.Hand.Count), Is.EqualTo(1));
-                Assert.That(WpfTestHost.Invoke(() => model.IsStarting), Is.False);
+                Assert.That(CountTiles(model), Is.EqualTo(1));
+                Assert.That(IsStarting(model), Is.False);
             }
             finally
             {
@@ -103,12 +109,18 @@ namespace DominoAllFives.Client.Tests
                 WpfTestHost.Invoke(model.Initialize);
                 WaitUntilReady(model);
                 bool showAlert = errorType != typeof(InvalidOperationException);
-                string failure = WpfTestHost.Invoke(() => showAlert ? model.ConnectionMessage : model.Status);
-                Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.EqualTo(showAlert));
+
+                string ReadFailureMessage()
+                {
+                    return showAlert ? model.ConnectionMessage : model.Status;
+                }
+
+                string failure = WpfTestHost.Invoke(ReadFailureMessage);
+                Assert.That(HasConnectionAlert(model), Is.EqualTo(showAlert));
                 client.OpenError = null;
                 if (showAlert)
                 {
-                    WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                    Reconnect(model);
                 }
                 else
                 {
@@ -118,8 +130,14 @@ namespace DominoAllFives.Client.Tests
                 // Assert
                 Assert.That(failure, Is.Not.Null.And.Not.Empty);
                 Assert.That(client.OpenCalls, Is.EqualTo(2));
-                Assert.That(WpfTestHost.Invoke(() => model.Hand.Count), Is.EqualTo(1));
-                Assert.That(WpfTestHost.Invoke(() => model.Status), Is.Empty);
+                Assert.That(CountTiles(model), Is.EqualTo(1));
+
+                string ReadStatus()
+                {
+                    return model.Status;
+                }
+
+                Assert.That(WpfTestHost.Invoke(ReadStatus), Is.Empty);
             }
             finally
             {
@@ -135,29 +153,47 @@ namespace DominoAllFives.Client.Tests
             try
             {
                 InitializeModel(model);
-                WpfTestHost.Invoke(() => model.SelectedTile = model.Hand[0]);
-                Assert.That(WpfTestHost.Invoke(() => model.PlayCommand.CanExecute(null)), Is.True);
-                Assert.That(WpfTestHost.Invoke(() => model.ReconnectCommand.CanExecute(null)), Is.False);
+                SelectFirstTile(model);
+                Assert.That(CanPlay(model), Is.True);
+                Assert.That(CanReconnect(model), Is.False);
 
                 client.Disconnect();
-                WaitUntil(() => WpfTestHost.Invoke(() => model.ShowConnectionAlert));
-                Assert.That(WpfTestHost.Invoke(() => model.Hand.Count), Is.EqualTo(1));
-                Assert.That(WpfTestHost.Invoke(() => model.PlayCommand.CanExecute(null)), Is.False);
-                Assert.That(WpfTestHost.Invoke(() => model.DrawCommand.CanExecute(null)), Is.False);
-                Assert.That(WpfTestHost.Invoke(() => model.PassCommand.CanExecute(null)), Is.False);
-                string alert = WpfTestHost.Invoke(() => model.ConnectionMessage);
+
+                bool HasAlertOnUi()
+                {
+                    return HasConnectionAlert(model);
+                }
+
+                WaitUntil(HasAlertOnUi);
+                Assert.That(CountTiles(model), Is.EqualTo(1));
+                Assert.That(CanPlay(model), Is.False);
+
+                bool CanDraw()
+                {
+                    return model.DrawCommand.CanExecute(null);
+                }
+
+                Assert.That(WpfTestHost.Invoke(CanDraw), Is.False);
+
+                bool CanPass()
+                {
+                    return model.PassCommand.CanExecute(null);
+                }
+
+                Assert.That(WpfTestHost.Invoke(CanPass), Is.False);
+                string alert = ReadConnectionMessage(model);
                 client.BlockedOperation = MatchWorkerOperation.GetMatch;
-                WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                Reconnect(model);
                 WaitFor(client.WorkEntered);
-                Assert.That(WpfTestHost.Invoke(() => model.ConnectionMessage), Is.Not.EqualTo(alert));
-                Assert.That(WpfTestHost.Invoke(() => model.ReconnectCommand.CanExecute(null)), Is.False);
-                WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                Assert.That(ReadConnectionMessage(model), Is.Not.EqualTo(alert));
+                Assert.That(CanReconnect(model), Is.False);
+                Reconnect(model);
 
                 client.ReleaseWork.Set();
                 WaitUntilReady(model);
                 Assert.That(client.OpenCalls, Is.EqualTo(2));
-                Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.False);
-                Assert.That(WpfTestHost.Invoke(() => model.PlayCommand.CanExecute(null)), Is.True);
+                Assert.That(HasConnectionAlert(model), Is.False);
+                Assert.That(CanPlay(model), Is.True);
             }
             finally
             {
@@ -179,17 +215,17 @@ namespace DominoAllFives.Client.Tests
                 InitializeModel(model);
                 Assert.That(client.GetMatchCalls, Is.EqualTo(8));
 
-                WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                Reconnect(model);
                 WaitUntilReady(model);
-                Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.True);
-                Assert.That(WpfTestHost.Invoke(() => model.Hand), Is.Empty);
-                Assert.That(WpfTestHost.Invoke(() => model.ReconnectCommand.CanExecute(null)), Is.True);
+                Assert.That(HasConnectionAlert(model), Is.True);
+                Assert.That(ReadHand(model), Is.Empty);
+                Assert.That(CanReconnect(model), Is.True);
 
                 client.Hand = MatchWorkerClient.CreateHand(2);
-                WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                Reconnect(model);
                 WaitUntilReady(model);
-                Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.False);
-                Assert.That(WpfTestHost.Invoke(() => model.Hand.Count), Is.EqualTo(1));
+                Assert.That(HasConnectionAlert(model), Is.False);
+                Assert.That(CountTiles(model), Is.EqualTo(1));
             }
             finally
             {
@@ -206,10 +242,10 @@ namespace DominoAllFives.Client.Tests
             {
                 InitializeModel(model);
                 client.PlayError = new TimeoutException("The play response was lost.");
-                WpfTestHost.Invoke(() => model.SelectedTile = model.Hand[0]);
-                WpfTestHost.Invoke(() => model.PlayCommand.Execute(null));
+                SelectFirstTile(model);
+                Play(model);
                 WaitUntilReady(model);
-                Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.True);
+                Assert.That(HasConnectionAlert(model), Is.True);
 
                 MatchView terminal = MatchWorkerClient.CreateView(2);
                 terminal.Phase = MatchStatus.Completed;
@@ -224,13 +260,13 @@ namespace DominoAllFives.Client.Tests
                 client.View = terminal;
                 client.Hand = MatchWorkerClient.CreateHand(2);
                 client.Hand.Tiles.Clear();
-                WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                Reconnect(model);
                 WaitUntilReady(model);
 
                 Assert.That(client.PlayCalls, Is.EqualTo(1));
-                Assert.That(WpfTestHost.Invoke(() => model.IsMatchResultVisible), Is.True);
-                Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.False);
-                Assert.That(WpfTestHost.Invoke(() => model.Hand), Is.Empty);
+                Assert.That(IsResultVisible(model), Is.True);
+                Assert.That(HasConnectionAlert(model), Is.False);
+                Assert.That(ReadHand(model), Is.Empty);
             }
             finally
             {
@@ -248,12 +284,23 @@ namespace DominoAllFives.Client.Tests
             {
                 InitializeModel(model);
                 client.Disconnect();
-                WaitUntil(() => WpfTestHost.Invoke(() => model.ShowConnectionAlert));
+
+                bool HasAlertOnUi()
+                {
+                    return HasConnectionAlert(model);
+                }
+
+                WaitUntil(HasAlertOnUi);
                 client.OpenError = new FaultException<MatchIssue>(MatchIssue.MatchNotFound);
 
-                WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                Reconnect(model);
 
-                WaitUntil(() => WpfTestHost.Invoke(() => navigation.RootNavigations == 1));
+                bool HasReturnedToMenu()
+                {
+                    return IsAtRoot(navigation);
+                }
+
+                WaitUntil(HasReturnedToMenu);
                 Assert.That(client.PlayCalls, Is.Zero);
                 Assert.That(client.LeaveCalls, Is.Zero);
             }
@@ -283,13 +330,19 @@ namespace DominoAllFives.Client.Tests
                     SaveStatus = MatchSaveStatus.Saved
                 };
                 client.Emit(final, MatchWorkerClient.CreateHand(2));
-                WaitUntil(() => WpfTestHost.Invoke(() => model.IsMatchResultVisible));
+
+                bool HasResultOnUi()
+                {
+                    return IsResultVisible(model);
+                }
+
+                WaitUntil(HasResultOnUi);
 
                 client.Disconnect();
-                WpfTestHost.Invoke(() => model.LeaveCommand.Execute(null));
+                LeaveMatch(model);
 
-                Assert.That(WpfTestHost.Invoke(() => navigation.RootNavigations), Is.EqualTo(1));
-                Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.False);
+                Assert.That(CountNavigations(navigation), Is.EqualTo(1));
+                Assert.That(HasConnectionAlert(model), Is.False);
                 Assert.That(client.LeaveCalls, Is.Zero);
                 Assert.That(client.OpenCalls, Is.EqualTo(1));
             }
@@ -303,7 +356,7 @@ namespace DominoAllFives.Client.Tests
         public void VerifyConnection_MissingCancellationCallback_ReplacesRoundSummary()
         {
             // Arrange
-            var client = new MatchWorkerClient();
+            MatchWorkerClient client = new MatchWorkerClient();
             MatchViewModel model = CreateModel(client);
             try
             {
@@ -311,11 +364,20 @@ namespace DominoAllFives.Client.Tests
                 MatchView round = MatchWorkerClient.CreateView(2);
                 round.LastRound = new RoundResult
                 {
-                    Version = 2, RoundNumber = 1, ClosedBoard = client.View.Board,
-                    Scores = new List<PlayerScore>(), RevealedHands = new List<PlayerHand>()
+                    Version = 2,
+                    RoundNumber = 1,
+                    ClosedBoard = client.View.Board,
+                    Scores = new List<PlayerScore>(),
+                    RevealedHands = new List<PlayerHand>()
                 };
                 client.Emit(round, MatchWorkerClient.CreateHand(2));
-                WaitUntil(() => WpfTestHost.Invoke(() => model.IsRoundSummaryVisible));
+
+                bool HasSummaryOnUi()
+                {
+                    return IsSummaryVisible(model);
+                }
+
+                WaitUntil(HasSummaryOnUi);
 
                 // Act
                 MatchView cancelled = MatchWorkerClient.CreateView(3);
@@ -323,16 +385,28 @@ namespace DominoAllFives.Client.Tests
                 cancelled.CurrentPlayerId = null;
                 cancelled.Result = new MatchResult
                 {
-                    Phase = cancelled.Phase, Version = 3, Scores = cancelled.Scores,
+                    Phase = cancelled.Phase,
+                    Version = 3,
+                    Scores = cancelled.Scores,
                     WinnerIds = new List<int>()
                 };
                 client.View = cancelled;
                 client.Hand = MatchWorkerClient.CreateHand(3);
 
+                bool HasCancellationOnUi()
+                {
+                    return WpfTestHost.Invoke(IsCancelled);
+                }
+
+                bool IsCancelled()
+                {
+                    return model.IsMatchCancelled;
+                }
+
                 // Assert
-                Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() => model.IsMatchCancelled),
+                Assert.That(SpinWait.SpinUntil(HasCancellationOnUi,
                     TimeSpan.FromSeconds(9)), Is.True);
-                Assert.That(WpfTestHost.Invoke(() => model.IsRoundSummaryVisible), Is.False);
+                Assert.That(IsSummaryVisible(model), Is.False);
                 Assert.That(client.PlayCalls, Is.Zero);
             }
             finally
@@ -364,29 +438,69 @@ namespace DominoAllFives.Client.Tests
                 client.Hand = MatchWorkerClient.CreateHand(2);
                 client.Hand.Tiles[0].TileId = 8;
                 client.Emit(nextRound, client.Hand);
-                WaitUntil(() => WpfTestHost.Invoke(() => model.IsRoundSummaryVisible));
+
+                bool HasSummaryOnUi()
+                {
+                    return IsSummaryVisible(model);
+                }
+
+                WaitUntil(HasSummaryOnUi);
 
                 client.Disconnect();
-                WaitUntil(() => WpfTestHost.Invoke(() => model.ShowConnectionAlert));
-                Assert.That(WpfTestHost.Invoke(() => model.ContinueRoundCommand.CanExecute(null)), Is.False);
+
+                bool HasAlertOnUi()
+                {
+                    return HasConnectionAlert(model);
+                }
+
+                WaitUntil(HasAlertOnUi);
+
+                bool CanContinue()
+                {
+                    return model.ContinueRoundCommand.CanExecute(null);
+                }
+
+                Assert.That(WpfTestHost.Invoke(CanContinue), Is.False);
                 if (manual)
                 {
-                    WpfTestHost.Invoke(() => model.ReconnectCommand.Execute(null));
+                    Reconnect(model);
                 }
                 else
                 {
-                    Assert.That(SpinWait.SpinUntil(() => client.OpenCalls == 2,
+                    bool HasReopened()
+                    {
+                        return client.OpenCalls == 2;
+                    }
+
+                    Assert.That(SpinWait.SpinUntil(HasReopened,
                         TimeSpan.FromSeconds(9)), Is.True);
                 }
                 WaitUntilReady(model);
-                Assert.That(WpfTestHost.Invoke(() => model.IsRoundSummaryVisible), Is.True);
-                WpfTestHost.Invoke(() => model.ContinueRoundCommand.Execute(null));
-                WaitUntil(() => WpfTestHost.Invoke(() => model.Hand[0].TileId == 8));
+                Assert.That(IsSummaryVisible(model), Is.True);
 
-                Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.False);
-                Assert.That(WpfTestHost.Invoke(() => model.IsRoundSummaryVisible), Is.False);
+                void ContinueRound()
+                {
+                    model.ContinueRoundCommand.Execute(null);
+                }
+
+                WpfTestHost.Invoke(ContinueRound);
+
+                bool HasUpdatedHandOnUi()
+                {
+                    return WpfTestHost.Invoke(HasUpdatedHand);
+                }
+
+                bool HasUpdatedHand()
+                {
+                    return model.Hand[0].TileId == 8;
+                }
+
+                WaitUntil(HasUpdatedHandOnUi);
+
+                Assert.That(HasConnectionAlert(model), Is.False);
+                Assert.That(IsSummaryVisible(model), Is.False);
                 client.Emit(nextRound, client.Hand);
-                Assert.That(WpfTestHost.Invoke(() => model.IsRoundSummaryVisible), Is.False);
+                Assert.That(IsSummaryVisible(model), Is.False);
             }
             finally
             {
@@ -406,18 +520,47 @@ namespace DominoAllFives.Client.Tests
             try
             {
                 InitializeModel(model);
-                DominoTile original = WpfTestHost.Invoke(() => model.Hand[0]);
-                WpfTestHost.Invoke(() => model.SelectedTile = original);
+
+                DominoTile ReadFirstTile()
+                {
+                    return model.Hand[0];
+                }
+
+                DominoTile original = WpfTestHost.Invoke(ReadFirstTile);
+
+                DominoTile SelectOriginalTile()
+                {
+                    return model.SelectedTile = original;
+                }
+
+                WpfTestHost.Invoke(SelectOriginalTile);
                 // Act
-                WpfTestHost.Invoke(() => model.PlayCommand.Execute(null));
+                Play(model);
                 WaitFor(client.WorkEntered);
                 original.TileId = 99;
                 PlayerHand newer = MatchWorkerClient.CreateHand(2);
                 newer.Tiles.Clear();
                 client.Emit(MatchWorkerClient.CreateView(2), newer);
-                WaitUntil(() => WpfTestHost.Invoke(() => model.Hand.Count == 0));
-                WpfTestHost.Invoke(() => model.SelectedEnd = BoardEnd.Right);
-                WpfTestHost.Invoke(() => model.PlayCommand.Execute(null));
+
+                bool IsHandEmptyOnUi()
+                {
+                    return WpfTestHost.Invoke(IsHandEmpty);
+                }
+
+                bool IsHandEmpty()
+                {
+                    return model.Hand.Count == 0;
+                }
+
+                WaitUntil(IsHandEmptyOnUi);
+
+                BoardEnd? SelectRightEnd()
+                {
+                    return model.SelectedEnd = BoardEnd.Right;
+                }
+
+                WpfTestHost.Invoke(SelectRightEnd);
+                Play(model);
                 client.ReleaseWork.Set();
                 WaitUntilReady(model);
                 // Assert
@@ -455,14 +598,14 @@ namespace DominoAllFives.Client.Tests
                 client.View = MatchWorkerClient.CreateView(2);
                 client.Hand = MatchWorkerClient.CreateHand(2);
                 client.Hand.Tiles.Clear();
-                WpfTestHost.Invoke(() => model.SelectedTile = model.Hand[0]);
+                SelectFirstTile(model);
                 // Act
-                WpfTestHost.Invoke(() => model.PlayCommand.Execute(null));
+                Play(model);
                 WaitUntilReady(model);
                 // Assert
                 Assert.That(client.PlayCalls, Is.EqualTo(1));
                 Assert.That(client.GetMatchCalls, Is.EqualTo(previousQueries + 1));
-                Assert.That(WpfTestHost.Invoke(() => model.Hand.Count), Is.EqualTo(
+                Assert.That(CountTiles(model), Is.EqualTo(
                     recoveryFails ? 1 : 0));
             }
             finally
@@ -482,7 +625,7 @@ namespace DominoAllFives.Client.Tests
                 OpenError = fails ? new TimeoutException("Test timeout.") : null
             };
             MatchViewModel model = CreateModel(client);
-            int uiThreadId = WpfTestHost.Invoke(() => Thread.CurrentThread.ManagedThreadId);
+            int uiThreadId = ReadThreadId();
             try
             {
                 WpfTestHost.Invoke(model.Initialize);
@@ -498,8 +641,8 @@ namespace DominoAllFives.Client.Tests
                 Assert.That(client.DisposeCalls, Is.EqualTo(1));
                 Assert.That(client.LeaveCalls, Is.Zero);
                 Assert.That(client.DisposeThreadId, Is.Not.EqualTo(uiThreadId));
-                Assert.That(WpfTestHost.Invoke(() => model.Hand.Count), Is.Zero);
-                Assert.That(WpfTestHost.Invoke(() => model.ReconnectCommand.CanExecute(null)),
+                Assert.That(CountTiles(model), Is.Zero);
+                Assert.That(CanReconnect(model),
                     Is.False);
             }
             finally
@@ -525,15 +668,15 @@ namespace DominoAllFives.Client.Tests
             {
                 InitializeModel(model);
                 // Act
-                WpfTestHost.Invoke(() => model.LeaveCommand.Execute(null));
+                LeaveMatch(model);
                 WaitFor(client.WorkEntered);
-                int earlyNavigations = WpfTestHost.Invoke(() => navigation.RootNavigations);
+                int earlyNavigations = CountNavigations(navigation);
                 client.ReleaseWork.Set();
                 WaitUntilReady(model);
                 // Assert
                 Assert.That(earlyNavigations, Is.Zero);
                 Assert.That(client.LeaveCalls, Is.EqualTo(1));
-                Assert.That(WpfTestHost.Invoke(() => navigation.RootNavigations), Is.EqualTo(
+                Assert.That(CountNavigations(navigation), Is.EqualTo(
                     fails ? 0 : 1));
             }
             finally
@@ -557,8 +700,14 @@ namespace DominoAllFives.Client.Tests
                 InitializeModel(model);
                 DominoAllFives.Client.WPF.Commands.RelayCommand command =
                     draw ? model.DrawCommand : model.PassCommand;
+
+                void ExecuteCommand()
+                {
+                    command.Execute(null);
+                }
+
                 // Act
-                WpfTestHost.Invoke(() => command.Execute(null));
+                WpfTestHost.Invoke(ExecuteCommand);
                 WaitUntilReady(model);
                 // Assert
                 Assert.That(client.DrawCalls, Is.EqualTo(draw ? 1 : 0));
@@ -579,8 +728,14 @@ namespace DominoAllFives.Client.Tests
                 new Dictionary<int, string>(),
                 new Dictionary<int, ImageSource>());
             MatchNavigation context = new MatchNavigation(1, 0, session, players);
-            return WpfTestHost.Invoke(() => new MatchViewModel(
-                navigation ?? new MatchWorkerNavigation(), context, client));
+
+            MatchViewModel CreateOnUi()
+            {
+                return new MatchViewModel(
+                    navigation ?? new MatchWorkerNavigation(), context, client);
+            }
+
+            return WpfTestHost.Invoke(CreateOnUi);
         }
 
         private static void InitializeModel(MatchViewModel model)
@@ -597,7 +752,12 @@ namespace DominoAllFives.Client.Tests
 
         private static void WaitUntilReady(MatchViewModel model)
         {
-            WaitUntil(() => WpfTestHost.Invoke(() => model.LeaveCommand.CanExecute(null)));
+            bool IsReadyOnUi()
+            {
+                return CanLeave(model);
+            }
+
+            WaitUntil(IsReadyOnUi);
         }
 
         private static void WaitUntil(Func<bool> condition)
@@ -610,6 +770,176 @@ namespace DominoAllFives.Client.Tests
         {
             Assert.That(signal.Wait(CompletionTimeoutMilliseconds), Is.True,
                 "The expected worker signal did not arrive.");
+        }
+
+        private static bool IsStarting(MatchViewModel model)
+        {
+            bool ReadOnUi()
+            {
+                return model.IsStarting;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static string ReadConnectionMessage(MatchViewModel model)
+        {
+            string ReadOnUi()
+            {
+                return model.ConnectionMessage;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static bool CanPlay(MatchViewModel model)
+        {
+            bool ReadOnUi()
+            {
+                return model.PlayCommand.CanExecute(null);
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static List<DominoTile> ReadHand(MatchViewModel model)
+        {
+            List<DominoTile> ReadOnUi()
+            {
+                return model.Hand;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static bool IsAtRoot(MatchWorkerNavigation navigation)
+        {
+            bool ReadOnUi()
+            {
+                return navigation.RootNavigations == 1;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static bool IsResultVisible(MatchViewModel model)
+        {
+            bool ReadOnUi()
+            {
+                return model.IsMatchResultVisible;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static void Reconnect(MatchViewModel model)
+        {
+            void ExecuteOnUi()
+            {
+                model.ReconnectCommand.Execute(null);
+            }
+
+            WpfTestHost.Invoke(ExecuteOnUi);
+        }
+
+        private static bool HasConnectionAlert(MatchViewModel model)
+        {
+            bool ReadOnUi()
+            {
+                return model.ShowConnectionAlert;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static bool IsSummaryVisible(MatchViewModel model)
+        {
+            bool ReadOnUi()
+            {
+                return model.IsRoundSummaryVisible;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static DominoTile SelectFirstTile(MatchViewModel model)
+        {
+            DominoTile ReadOnUi()
+            {
+                return model.SelectedTile = model.Hand[0];
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static void Play(MatchViewModel model)
+        {
+            void ExecuteOnUi()
+            {
+                model.PlayCommand.Execute(null);
+            }
+
+            WpfTestHost.Invoke(ExecuteOnUi);
+        }
+
+        private static int ReadThreadId()
+        {
+            int ReadOnUi()
+            {
+                return Thread.CurrentThread.ManagedThreadId;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static int CountTiles(MatchViewModel model)
+        {
+            int ReadOnUi()
+            {
+                return model.Hand.Count;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static bool CanReconnect(MatchViewModel model)
+        {
+            bool ReadOnUi()
+            {
+                return model.ReconnectCommand.CanExecute(null);
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static void LeaveMatch(MatchViewModel model)
+        {
+            void ExecuteOnUi()
+            {
+                model.LeaveCommand.Execute(null);
+            }
+
+            WpfTestHost.Invoke(ExecuteOnUi);
+        }
+
+        private static int CountNavigations(MatchWorkerNavigation navigation)
+        {
+            int ReadOnUi()
+            {
+                return navigation.RootNavigations;
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
+        }
+
+        private static bool CanLeave(MatchViewModel model)
+        {
+            bool ReadOnUi()
+            {
+                return model.LeaveCommand.CanExecute(null);
+            }
+
+            return WpfTestHost.Invoke(ReadOnUi);
         }
     }
 }

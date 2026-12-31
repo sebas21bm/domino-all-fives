@@ -14,19 +14,16 @@ namespace DominoAllFives.Contracts.Gameplay
         /// </summary>
         [DataMember]
         public int TileId { get; set; }
-
         /// <summary>
         /// Pips on the first half before orienting the tile.
         /// </summary>
         [DataMember]
         public int FirstValue { get; set; }
-
         /// <summary>
         /// Pips on the opposite half before placement.
         /// </summary>
         [DataMember]
         public int SecondValue { get; set; }
-
         /// <summary>
         /// Effect associated with playing this tile when the rules allow it.
         /// </summary>

@@ -19,6 +19,7 @@ namespace DominoAllFives.Client.Tests
     public class LoginViewModelTests
     {
         private const int CompletionTimeoutMilliseconds = 5000;
+
         private CultureInfo _culture;
         private CultureInfo _uiCulture;
         private CultureInfo _defaultCulture;
@@ -30,6 +31,7 @@ namespace DominoAllFives.Client.Tests
         private TestLogger<LoginViewModel> _logger;
         private int _navigations;
         private int _savedPreferences;
+
         [SetUp]
         public void SetUp()
         {
@@ -44,7 +46,18 @@ namespace DominoAllFives.Client.Tests
             _session = new PlayerSession();
             _navigations = 0;
             _savedPreferences = 0;
-            _languages = new LanguageManager(() => "es-MX", _ => _savedPreferences++);
+
+            string ReadLanguage()
+            {
+                return "es-MX";
+            }
+
+            void RecordPreference(string _)
+            {
+                _savedPreferences++;
+            }
+
+            _languages = new LanguageManager(ReadLanguage, RecordPreference);
         }
 
         [TearDown]
@@ -59,7 +72,8 @@ namespace DominoAllFives.Client.Tests
         [TestCase(AccountIssue.InvalidCredentials, "MessageAuthentication_msgInvalidCredentials")]
         [TestCase(AccountIssue.Banned, "MessageAuthentication_msgBannedAccount")]
         [TestCase(AccountIssue.ActiveSession, "MessageAuthentication_msgSessionActive")]
-        [TestCase(AccountIssue.LoginTemporarilyBlocked, "MessageAuthentication_msgLoginTemporarilyBlocked")]
+        [TestCase(AccountIssue.LoginTemporarilyBlocked,
+            "MessageAuthentication_msgLoginTemporarilyBlocked")]
         public void Login_BusinessFault_ShowsLocalizedWarning(AccountIssue issue, string messageKey)
         {
             // Arrange
@@ -192,6 +206,10 @@ namespace DominoAllFives.Client.Tests
             AssertFailure("Global_msgDefaultError", DialogType.Error);
         }
 
+        private static void NoOperation()
+        {
+        }
+
         private void AssertLog(LogLevel level)
         {
             Assert.That(_logger.Levels, Is.EqualTo(new[] { level }));
@@ -201,17 +219,38 @@ namespace DominoAllFives.Client.Tests
 
         private void ExecuteLogin(LoginViewModel viewModel)
         {
-            WpfTestHost.Invoke(() => viewModel.LoginCommand.Execute(null));
+            void ExecuteLoginCommand()
+            {
+                viewModel.LoginCommand.Execute(null);
+            }
+
+            WpfTestHost.Invoke(ExecuteLoginCommand);
+
+            bool HasLoginCompleted()
+            {
+                return WpfTestHost.Invoke(CheckLoginResult);
+            }
+
+            bool CheckLoginResult()
+            {
+                return _navigations > 0 || _dialogs.Requests.Count > 0
+                    || viewModel.IsEmailRequiredVisible || viewModel.IsPasswordRequiredVisible;
+            }
+
             bool completed = SpinWait.SpinUntil(
-                () => WpfTestHost.Invoke(() => _navigations > 0 || _dialogs.Requests.Count > 0
-                    || viewModel.IsEmailRequiredVisible || viewModel.IsPasswordRequiredVisible),
+                HasLoginCompleted,
                 CompletionTimeoutMilliseconds);
             Assert.That(completed, Is.True, "The login continuation did not complete.");
         }
 
         private LoginViewModel CreateViewModel()
         {
-            LoginViewModel viewModel = new LoginViewModel(_session, () => _navigations++,
+            void CountNavigation()
+            {
+                _navigations++;
+            }
+
+            LoginViewModel viewModel = new LoginViewModel(_session, CountNavigation,
                 NoOperation, NoOperation, NoOperation)
             {
                 Email = " player ",
@@ -276,10 +315,6 @@ namespace DominoAllFives.Client.Tests
             {
                 Requests.Add(request);
             }
-        }
-
-        private static void NoOperation()
-        {
         }
     }
 }

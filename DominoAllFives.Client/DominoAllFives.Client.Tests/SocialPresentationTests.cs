@@ -25,7 +25,8 @@ namespace DominoAllFives.Client.Tests
         [TestCase(AccountIssue.Banned, "Recovery_msgBanned")]
         [TestCase(AccountIssue.RecoveryUnavailable, "Recovery_msgUnavailable")]
         [TestCase(AccountIssue.PlayerNotFound, "Recovery_msgUnknownEmail")]
-        public void Recovery_AccountRejected_SelectsSpecificMessage(AccountIssue issue, string expected)
+        public void Recovery_AccountRejected_SelectsSpecificMessage(
+            AccountIssue issue, string expected)
         {
             Assert.That(VerifyEmailViewModel.RecoveryFailureKey(issue), Is.EqualTo(expected));
         }
@@ -33,16 +34,35 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void ModalLayers_CloseInOrder_OnlyRestoreTheirOwnContent()
         {
-            WpfTestHost.Invoke(() =>
+            void VerifyModalOnUi()
             {
                 // Arrange
-                var page = new Button();
-                var form = new WPF.Controls.ModalLayer { ContentBelow = page, Visibility = Visibility.Collapsed };
-                var frame = new Grid { Children = { page, form } };
-                var alert = new WPF.Controls.ModalLayer { ContentBelow = frame, Visibility = Visibility.Collapsed };
-                var root = new Grid { Children = { frame, alert } };
-                var settings = new System.Windows.Interop.HwndSourceParameters("Modal test") { WindowStyle = 0 };
-                using (var source = new System.Windows.Interop.HwndSource(settings))
+                Button page = new Button();
+                WPF.Controls.ModalLayer form = new WPF.Controls.ModalLayer
+                {
+                    ContentBelow = page,
+                    Visibility = Visibility.Collapsed
+                };
+                Grid frame = new Grid
+                {
+                    Children = { page, form }
+                };
+                WPF.Controls.ModalLayer alert = new WPF.Controls.ModalLayer
+                {
+                    ContentBelow = frame,
+                    Visibility = Visibility.Collapsed
+                };
+                Grid root = new Grid
+                {
+                    Children = { frame, alert }
+                };
+                System.Windows.Interop.HwndSourceParameters settings =
+                    new System.Windows.Interop.HwndSourceParameters("Modal test")
+                {
+                    WindowStyle = 0
+                };
+                using (System.Windows.Interop.HwndSource source =
+                    new System.Windows.Interop.HwndSource(settings))
                 {
                     source.RootVisual = root;
 
@@ -60,20 +80,24 @@ namespace DominoAllFives.Client.Tests
                     form.Visibility = Visibility.Collapsed;
                     Assert.That(page.IsEnabled, Is.True);
                 }
-            });
+            }
+
+            WpfTestHost.Invoke(VerifyModalOnUi);
         }
 
         [TestCase(0, false, false)]
         [TestCase(1048576, true, false)]
         [TestCase(1048577, false, true)]
         [TestCase(3000000, false, true)]
-        public void PictureSelection_ChecksLengthBeforeReading(int length, bool accepted, bool tooLarge)
+        public void PictureSelection_ChecksLengthBeforeReading(
+            int length, bool accepted, bool tooLarge)
         {
             // Arrange
-            using (var stream = new System.IO.MemoryStream(new byte[length]))
+            using (System.IO.MemoryStream stream = new System.IO.MemoryStream(new byte[length]))
             {
                 // Act
-                var selection = ProfilePictureFileService.ReadSelection(stream, "photo.png");
+                ProfilePictureFileResult selection = ProfilePictureFileService.ReadSelection(
+                    stream, "photo.png");
 
                 // Assert
                 Assert.That(selection.IsSuccessful, Is.EqualTo(accepted));
@@ -85,23 +109,29 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void ProfilePicture_MissingAndCorruptData_DisplayUnavailableResource()
         {
-            WpfTestHost.Invoke(() =>
+            void VerifyPicturesOnUi()
             {
                 // Arrange
-                var pictures = new ProfilePictureImageService(new TestLogger<ProfilePictureImageService>());
+                ProfilePictureImageService pictures = new ProfilePictureImageService(
+                    new TestLogger<ProfilePictureImageService>());
 
                 // Act
-                var missing = pictures.GetProfilePicture(Array.Empty<byte>());
-                var corrupt = pictures.GetProfilePicture(new byte[] { 1, 2, 3 });
+                System.Windows.Media.Imaging.BitmapImage missing = pictures.GetProfilePicture(
+                    Array.Empty<byte>());
+                System.Windows.Media.Imaging.BitmapImage corrupt = pictures.GetProfilePicture(
+                    new byte[] { 1, 2, 3 });
 
                 // Assert
                 Assert.That(missing, Is.SameAs(ProfilePictureImageService.UnavailablePicture));
                 Assert.That(missing.PixelWidth, Is.GreaterThan(0));
                 Assert.That(corrupt, Is.SameAs(missing));
-                var defaultPicture = pictures.GetProfilePicture(null);
+                System.Windows.Media.Imaging.BitmapImage defaultPicture =
+                    pictures.GetProfilePicture(null);
                 Assert.That(defaultPicture, Is.Not.SameAs(missing));
                 Assert.That(defaultPicture.PixelWidth, Is.GreaterThan(0));
-            });
+            }
+
+            WpfTestHost.Invoke(VerifyPicturesOnUi);
         }
 
         [Test]
@@ -122,11 +152,12 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void FriendsCommand_GuestAndRegisteredSession_RequiresRegisteredSession()
         {
-            var session = new PlayerSession();
-            var navigation = new MatchWorkerNavigation();
-            var dialogs = new MainWindowViewModel().DialogService;
-            var lifecycle = new SessionLifecycle(session, new SessionClient(), navigation, dialogs);
-            var menu = new MainMenuViewModel(session);
+            PlayerSession session = new PlayerSession();
+            MatchWorkerNavigation navigation = new MatchWorkerNavigation();
+            IDialogService dialogs = new MainWindowViewModel().DialogService;
+            SessionLifecycle lifecycle = new SessionLifecycle(
+                session, new SessionClient(), navigation, dialogs);
+            MainMenuViewModel menu = new MainMenuViewModel(session);
             menu.Initialize(navigation, lifecycle);
 
             try
@@ -144,14 +175,18 @@ namespace DominoAllFives.Client.Tests
             }
         }
 
-        [TestCase(SocialRelationship.None, "Friends_lblRelationshipNone", "Global_btnSendFriendRequest")]
-        [TestCase(SocialRelationship.Friends, "Friends_lblRelationshipFriends", "Friends_lblRelationshipFriends")]
-        [TestCase(SocialRelationship.Outgoing, "Friends_lblRelationshipOutgoing", "Friends_lblRelationshipOutgoing")]
-        [TestCase(SocialRelationship.Incoming, "Friends_lblRelationshipIncoming", "Global_btnAccept")]
+        [TestCase(SocialRelationship.None,
+            "Friends_lblRelationshipNone", "Global_btnSendFriendRequest")]
+        [TestCase(SocialRelationship.Friends,
+            "Friends_lblRelationshipFriends", "Friends_lblRelationshipFriends")]
+        [TestCase(SocialRelationship.Outgoing,
+            "Friends_lblRelationshipOutgoing", "Friends_lblRelationshipOutgoing")]
+        [TestCase(SocialRelationship.Incoming,
+            "Friends_lblRelationshipIncoming", "Global_btnAccept")]
         public void SearchRow_Relationship_UsesTheCorrespondingLabel(
             SocialRelationship relationship, string statusKey, string actionKey)
         {
-            var row = new SocialPlayerRow(new SocialPlayer
+            SocialPlayerRow row = new SocialPlayerRow(new SocialPlayer
             {
                 IdPlayer = 1,
                 Username = "Player",
@@ -159,14 +194,16 @@ namespace DominoAllFives.Client.Tests
             }, null);
 
             Assert.That(row.RelationshipText, Is.EqualTo(LanguageManager.Instance[statusKey]));
-            Assert.That(SocialRelationshipLabels.RequestAction(relationship), Is.EqualTo(actionKey));
+            Assert.That(SocialRelationshipLabels.RequestAction(relationship),
+                Is.EqualTo(actionKey));
         }
 
         [TestCase(true, "Global_lblOnline")]
         [TestCase(false, "Global_lblOffline")]
-        public void FriendRow_ServerPresence_UsesLocalizedOnlineOrOffline(bool online, string statusKey)
+        public void FriendRow_ServerPresence_UsesLocalizedOnlineOrOffline(
+            bool online, string statusKey)
         {
-            var row = new SocialPlayerRow(new SocialPlayer
+            SocialPlayerRow row = new SocialPlayerRow(new SocialPlayer
             {
                 IdPlayer = 1,
                 Username = "Friend",
@@ -179,14 +216,25 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void DestructiveSocialActions_CancelledConfirmation_DoesNotRunTheAction()
         {
-            var window = new MainWindowViewModel();
+            MainWindowViewModel window = new MainWindowViewModel();
             const string Username = "TestFriend";
-            SocialAction[] actions = { SocialAction.Reject, SocialAction.Cancel, SocialAction.Remove };
+            SocialAction[] actions =
+            {
+                SocialAction.Reject,
+                SocialAction.Cancel,
+                SocialAction.Remove
+            };
             foreach (SocialAction action in actions)
             {
                 int confirmations = 0;
                 DialogRequest request = SocialActionFeedback.Confirmation(action, Username);
-                request.OnAccept = () => confirmations++;
+
+                void CountConfirmation()
+                {
+                    confirmations++;
+                }
+
+                request.OnAccept = CountConfirmation;
 
                 window.DialogService.ShowDialog(request);
 
@@ -201,17 +249,21 @@ namespace DominoAllFives.Client.Tests
         [TestCase(AccessIssue.SessionRequired, "MessageAuthentication_msgSessionExpired")]
         [TestCase(AccessIssue.RegisteredAccountRequired, "MessageFriends_msgAccountRequired")]
         [TestCase(AccessIssue.PermissionDenied, "MessageFriends_msgPermissionDenied")]
-        public void SocialFailure_AccessFault_ExplainsSpecificRestriction(AccessIssue issue, string expected)
+        public void SocialFailure_AccessFault_ExplainsSpecificRestriction(
+            AccessIssue issue, string expected)
         {
-            var feedback = SocialActionFeedback.Failure(new FaultException<AccessIssue>(issue));
+            DialogRequest feedback = SocialActionFeedback.Failure(
+                new FaultException<AccessIssue>(issue));
             Assert.That(feedback.MessageKey, Is.EqualTo(expected));
         }
 
         [TestCase(SocialOutcome.IncomingRequestPending, "MessageFriends_msgPendingFriendRequest")]
         [TestCase(SocialOutcome.RequestAlreadyPending, "MessageFriends_msgSentFriendRequest")]
-        public void SendRequest_PendingPair_IdentifiesWhoSentFirst(SocialOutcome result, string expected)
+        public void SendRequest_PendingPair_IdentifiesWhoSentFirst(
+            SocialOutcome result, string expected)
         {
-            Assert.That(SocialActionFeedback.Result(SocialAction.Send, result).MessageKey, Is.EqualTo(expected));
+            Assert.That(SocialActionFeedback.Result(SocialAction.Send, result).MessageKey,
+                Is.EqualTo(expected));
         }
 
         [Test]
@@ -230,33 +282,55 @@ namespace DominoAllFives.Client.Tests
 
         [TestCase(RegistrationIssue.VerificationMailRejected)]
         [TestCase(RegistrationIssue.VerificationMailUncertain)]
-        public void Recovery_MailFailure_BlocksImmediateResendAndAllowsReturning(RegistrationIssue issue)
+        public void Recovery_MailFailure_BlocksImmediateResendAndAllowsReturning(
+            RegistrationIssue issue)
         {
-            var model = WpfTestHost.Invoke(() =>
+            VerifyEmailViewModel CreateRecoveryOnUi()
             {
-                var recovery = new VerifyEmailViewModel("test@example.com", true,
-                    (context, password) => throw new FaultException<RegistrationIssue>(issue),
-                    (context, code, password) => { }, () => { }, () => { }, (context, code) => { });
-                recovery.Initialize(null, new MainWindowViewModel().DialogService, new TestLogger<VerifyEmailViewModel>());
+                VerifyEmailViewModel recovery = new VerifyEmailViewModel("test@example.com", true,
+                    RejectCode,
+                    IgnoreUpdate, IgnoreNavigation, IgnoreNavigation, IgnoreCode);
+                recovery.Initialize(null, new MainWindowViewModel().DialogService,
+                    new TestLogger<VerifyEmailViewModel>());
                 recovery.ResendCodeCommand.Execute(null);
                 return recovery;
-            });
+            }
 
-            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
-                model.CancelCommand.CanExecute(null)), TimeSpan.FromSeconds(5)), Is.True);
-            WpfTestHost.Invoke(() =>
+            int RejectCode(Guid context, string password)
+            {
+                throw new FaultException<RegistrationIssue>(issue);
+            }
+
+            VerifyEmailViewModel model = WpfTestHost.Invoke(CreateRecoveryOnUi);
+
+            bool IsReadyOnUi()
+            {
+                return WpfTestHost.Invoke(CanCancel);
+            }
+
+            bool CanCancel()
+            {
+                return model.CancelCommand.CanExecute(null);
+            }
+
+            Assert.That(SpinWait.SpinUntil(IsReadyOnUi, TimeSpan.FromSeconds(5)), Is.True);
+
+            void CheckResendOnUi()
             {
                 Assert.That(model.ResendCodeCommand.CanExecute(null), Is.False);
                 Assert.That(model.RemainingWait, Is.Not.Empty);
                 model.CancelCommand.Execute(null);
-            });
+            }
+
+            WpfTestHost.Invoke(CheckResendOnUi);
         }
 
         [Test]
         public void AccountMutation_ExpiredSession_RequestsLogin()
         {
-            var fault = new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            var logger = new TestLogger<VerifyEmailViewModel>();
+            FaultException<AccessIssue> fault = new FaultException<AccessIssue>(
+                AccessIssue.SessionRequired);
+            TestLogger<VerifyEmailViewModel> logger = new TestLogger<VerifyEmailViewModel>();
             Assert.That(AccountFailureDialogs.ForPasswordChange(fault, logger).MessageKey,
                 Is.EqualTo("MessageAuthentication_msgSessionExpired"));
             Assert.That(AccountFailureDialogs.ForAccountDeletion(fault, logger).MessageKey,
@@ -269,16 +343,52 @@ namespace DominoAllFives.Client.Tests
             // Arrange
             string checkedCode = null;
             bool saved = false;
-            var model = WpfTestHost.Invoke(() => new VerifyEmailViewModel(
-                "test@example.com", true, (context, password) => 120,
-                (context, code, password) => saved = true, () => { }, () => { },
-                (context, code) => checkedCode = code));
-            WpfTestHost.Invoke(() => model.ResendCodeCommand.Execute(null));
-            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
-                model.CancelCommand.CanExecute(null)), TimeSpan.FromSeconds(5)), Is.True);
 
-            // Act
-            WpfTestHost.Invoke(() =>
+            VerifyEmailViewModel CreateRecoveryOnUi()
+            {
+                return new VerifyEmailViewModel(
+                    "test@example.com", true, SendCode,
+                    SavePassword, IgnoreNavigation, IgnoreNavigation,
+                    RecordCode);
+            }
+
+            int SendCode(Guid context, string password)
+            {
+                return 120;
+            }
+
+            void SavePassword(Guid context, string code, string password)
+            {
+                saved = true;
+            }
+
+            void RecordCode(Guid context, string code)
+            {
+                checkedCode = code;
+            }
+
+            VerifyEmailViewModel model = WpfTestHost.Invoke(CreateRecoveryOnUi);
+
+            void Resend()
+            {
+                model.ResendCodeCommand.Execute(null);
+            }
+
+            WpfTestHost.Invoke(Resend);
+
+            bool IsReadyOnUi()
+            {
+                return WpfTestHost.Invoke(CanCancel);
+            }
+
+            bool CanCancel()
+            {
+                return model.CancelCommand.CanExecute(null);
+            }
+
+            Assert.That(SpinWait.SpinUntil(IsReadyOnUi, TimeSpan.FromSeconds(5)), Is.True);
+
+            void EnterCode()
             {
                 for (int index = 0; index < model.Digits.Count; index++)
                 {
@@ -286,54 +396,115 @@ namespace DominoAllFives.Client.Tests
                 }
 
                 model.VerifyCodeCommand.Execute(null);
-            });
+            }
+
+            // Act
+            WpfTestHost.Invoke(EnterCode);
+
+            bool CanResetOnUi()
+            {
+                return WpfTestHost.Invoke(IsResetVisible);
+            }
+
+            bool IsResetVisible()
+            {
+                return model.ShowNewPassword;
+            }
 
             // Assert
-            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
-                model.ShowNewPassword), TimeSpan.FromSeconds(5)), Is.True);
+            Assert.That(SpinWait.SpinUntil(CanResetOnUi, TimeSpan.FromSeconds(5)), Is.True);
             Assert.That((checkedCode, saved, model.ShowCode), Is.EqualTo(("111111", false, false)));
-            WpfTestHost.Invoke(() => model.CancelCommand.Execute(null));
+
+            void Cancel()
+            {
+                model.CancelCommand.Execute(null);
+            }
+
+            WpfTestHost.Invoke(Cancel);
         }
 
         [Test]
         public void EmailChange_AfterPasswordAccepted_OnlyShowsCode()
         {
             // Arrange
-            var model = WpfTestHost.Invoke(() => new VerifyEmailViewModel(
-                "test@example.com", false, (context, password) => 120,
-                (context, code, password) => { }, () => { }, () => { }));
+
+            VerifyEmailViewModel CreateVerificationOnUi()
+            {
+                return new VerifyEmailViewModel(
+                    "test@example.com", false, SendCode,
+                    IgnoreUpdate, IgnoreNavigation, IgnoreNavigation);
+            }
+
+            int SendCode(Guid context, string password)
+            {
+                return 120;
+            }
+
+            VerifyEmailViewModel model = WpfTestHost.Invoke(CreateVerificationOnUi);
             Assert.That((model.ShowCurrentPassword, model.ShowCode), Is.EqualTo((true, false)));
 
+            void Resend()
+            {
+                model.ResendCodeCommand.Execute(
+                    new PasswordBox
+                    {
+                        Password = "test-password"
+                    });
+            }
+
             // Act
-            WpfTestHost.Invoke(() => model.ResendCodeCommand.Execute(
-                new PasswordBox { Password = "test-password" }));
+            WpfTestHost.Invoke(Resend);
+
+            bool HasCodeOnUi()
+            {
+                return WpfTestHost.Invoke(IsCodeVisible);
+            }
+
+            bool IsCodeVisible()
+            {
+                return model.ShowCode;
+            }
 
             // Assert
-            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
-                model.ShowCode), TimeSpan.FromSeconds(5)), Is.True);
-            Assert.That((model.ShowCurrentPassword, model.ShowNewPassword), Is.EqualTo((false, false)));
-            WpfTestHost.Invoke(() => model.CancelCommand.Execute(null));
+            Assert.That(SpinWait.SpinUntil(HasCodeOnUi, TimeSpan.FromSeconds(5)), Is.True);
+            Assert.That((model.ShowCurrentPassword,
+                model.ShowNewPassword), Is.EqualTo((false, false)));
+
+            void Cancel()
+            {
+                model.CancelCommand.Execute(null);
+            }
+
+            WpfTestHost.Invoke(Cancel);
         }
 
         private static void VerifyPageBindings()
         {
-            var styles = new ResourceDictionary
+            ResourceDictionary styles = new ResourceDictionary
             {
                 Source = new Uri(
-                    "/DominoAllFives.Client.WPF;component/Styles/GlobalStyles.xaml", UriKind.Relative)
+                    "/DominoAllFives.Client.WPF;component/Styles/GlobalStyles.xaml",
+                        UriKind.Relative)
             };
-            var dictionaries = Application.Current.Resources.MergedDictionaries;
+            System.Collections.ObjectModel.Collection<ResourceDictionary> dictionaries =
+                Application.Current.Resources.MergedDictionaries;
             dictionaries.Add(styles);
-            var session = new PlayerSession();
-            var navigation = new MatchWorkerNavigation();
-            var dialogs = new MainWindowViewModel().DialogService;
-            var lifecycle = new SessionLifecycle(session, new SessionClient(), navigation, dialogs);
+            PlayerSession session = new PlayerSession();
+            MatchWorkerNavigation navigation = new MatchWorkerNavigation();
+            IDialogService dialogs = new MainWindowViewModel().DialogService;
+            SessionLifecycle lifecycle = new SessionLifecycle(
+                session, new SessionClient(), navigation, dialogs);
             try
             {
-                var service = new SocialClient();
-                var pictures = new ProfilePictureImageService(new TestLogger<ProfilePictureImageService>());
-                var friends = new FriendsViewModel(session, navigation, lifecycle, service, dialogs, pictures);
-                var friendsPage = new FriendsPage { DataContext = friends };
+                SocialClient service = new SocialClient();
+                ProfilePictureImageService pictures = new ProfilePictureImageService(
+                    new TestLogger<ProfilePictureImageService>());
+                FriendsViewModel friends = new FriendsViewModel(
+                    session, navigation, lifecycle, service, dialogs, pictures);
+                FriendsPage friendsPage = new FriendsPage
+                {
+                    DataContext = friends
+                };
                 PreparePage(friendsPage);
                 Assert.That(((ListBox)friendsPage.FindName("lstFriends")).ItemsSource,
                     Is.SameAs(friends.Friends));
@@ -344,8 +515,12 @@ namespace DominoAllFives.Client.Tests
                 Assert.That(((Button)friendsPage.FindName("btnSearch")).Command,
                     Is.SameAs(friends.SearchCommand));
 
-                var profile = new PlayerProfileViewModel(2, session, navigation, service, dialogs, pictures);
-                var profilePage = new PublicProfilePage { DataContext = profile };
+                PlayerProfileViewModel profile = new PlayerProfileViewModel(
+                    2, session, navigation, service, dialogs, pictures);
+                PublicProfilePage profilePage = new PublicProfilePage
+                {
+                    DataContext = profile
+                };
                 PreparePage(profilePage);
                 Assert.That(((Button)profilePage.FindName("btnFriendshipAction")).Command,
                     Is.SameAs(profile.FriendshipActionCommand));
@@ -359,11 +534,26 @@ namespace DominoAllFives.Client.Tests
 
         private static void PreparePage(Page page)
         {
-            var size = new Size(1600, 900);
+            Size size = new Size(1600, 900);
             page.Measure(size);
             page.Arrange(new Rect(size));
             page.UpdateLayout();
-            page.Dispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
+            page.Dispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(IgnoreNavigation));
+        }
+
+        private static void IgnoreCode(Guid context, string code)
+        {
+
+        }
+
+        private static void IgnoreUpdate(Guid context, string code, string password)
+        {
+
+        }
+
+        private static void IgnoreNavigation()
+        {
+
         }
     }
 }

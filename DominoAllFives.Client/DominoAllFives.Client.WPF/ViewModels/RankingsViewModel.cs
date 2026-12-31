@@ -25,6 +25,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private ProfilePictureImageService _profilePictureImageService;
         private ObservableCollection<PlayerRankingRecord> _leaderboard;
         private string _currentPlayerRank;
+
         public ObservableCollection<PlayerRankingRecord> Leaderboard
         {
             get
@@ -36,6 +37,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _leaderboard, value);
             }
         }
+
         public bool ShowPersonalRank
         {
             get
@@ -43,6 +45,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return _playerSession.IsAuthenticated;
             }
         }
+
         public string CurrentPlayerRank
         {
             get
@@ -54,6 +57,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _currentPlayerRank, value);
             }
         }
+
         public RelayCommand GoBackCommand { get; }
 
         public RankingsViewModel(PlayerSession playerSession)
@@ -61,7 +65,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _playerSession = playerSession;
             _leaderboard = new ObservableCollection<PlayerRankingRecord>();
             _currentPlayerRank = string.Empty;
-            GoBackCommand = new RelayCommand(unusedParameter => _navigationService.GoBack());
+
+            void NavigateBack(object unusedParameter)
+            {
+                _navigationService.GoBack();
+            }
+
+            GoBackCommand = new RelayCommand(NavigateBack);
         }
 
         public void Initialize(
@@ -126,7 +136,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
                         Rank = entry.Rank,
                         Username = entry.Username,
                         StatisticValue = entry.GamesWon,
-                        Avatar = _profilePictureImageService.GetProfilePicture(entry.Picture?.ImageData)
+                        Avatar = _profilePictureImageService.GetProfilePicture(
+                            entry.Picture?.ImageData)
                     });
             }
 
@@ -143,10 +154,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 ex,
                 "Ranking retrieval failed.");
             _dialogService.ShowDialog(
-                new DialogRequest {
+                new DialogRequest
+                {
                     Type = DialogType.Error,
                     TitleKey = "Global_msgConnectionErrorTitle",
-                    MessageKey = "Global_msgConnectionError" });
+                    MessageKey = "Global_msgConnectionError"
+                });
         }
     }
 }

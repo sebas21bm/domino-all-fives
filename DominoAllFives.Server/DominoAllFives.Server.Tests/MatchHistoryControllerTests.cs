@@ -18,7 +18,7 @@ namespace DominoAllFives.Server.Tests
             DominoAllFives.Contracts.Gameplay.MatchSaveStatus expected)
         {
             // Act
-            var status = MatchHistoryController.UnreachableSaveStatus(requested);
+            MatchSaveStatus status = MatchHistoryController.UnreachableSaveStatus(requested);
 
             // Assert
             Assert.That(status, Is.EqualTo(expected));
@@ -30,10 +30,26 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             List<PlayerScore> scores = new List<PlayerScore>
             {
-                new PlayerScore { PlayerId = 4, Points = 205 },
-                new PlayerScore { PlayerId = 1, Points = 150 },
-                new PlayerScore { PlayerId = 2, Points = 150 },
-                new PlayerScore { PlayerId = 3, Points = 90 }
+                new PlayerScore
+                {
+                    PlayerId = 4,
+                    Points = 205
+                },
+                new PlayerScore
+                {
+                    PlayerId = 1,
+                    Points = 150
+                },
+                new PlayerScore
+                {
+                    PlayerId = 2,
+                    Points = 150
+                },
+                new PlayerScore
+                {
+                    PlayerId = 3,
+                    Points = 90
+                }
             };
             HashSet<int> accounts = new HashSet<int> { 1, 2, 3 };
 
@@ -54,8 +70,16 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             List<PlayerScore> scores = new List<PlayerScore>
             {
-                new PlayerScore { PlayerId = 1, Points = 205 },
-                new PlayerScore { PlayerId = 2, Points = 180 }
+                new PlayerScore
+                {
+                    PlayerId = 1,
+                    Points = 205
+                },
+                new PlayerScore
+                {
+                    PlayerId = 2,
+                    Points = 180
+                }
             };
 
             // Act
@@ -80,8 +104,16 @@ namespace DominoAllFives.Server.Tests
                 WinnerIds = winnerId == 0 ? new List<int>() : new List<int> { winnerId },
                 Scores = new List<PlayerScore>
                 {
-                    new PlayerScore { PlayerId = 1, Points = 205 },
-                    new PlayerScore { PlayerId = 2, Points = 100 }
+                    new PlayerScore
+                    {
+                        PlayerId = 1,
+                        Points = 205
+                    },
+                    new PlayerScore
+                    {
+                        PlayerId = 2,
+                        Points = 100
+                    }
                 }
             };
 
@@ -106,8 +138,16 @@ namespace DominoAllFives.Server.Tests
                 WinnerIds = new List<int> { 1 },
                 Scores = new List<PlayerScore>
                 {
-                    new PlayerScore { PlayerId = 1, Points = winnerPoints },
-                    new PlayerScore { PlayerId = 2, Points = otherPoints }
+                    new PlayerScore
+                    {
+                        PlayerId = 1,
+                        Points = winnerPoints
+                    },
+                    new PlayerScore
+                    {
+                        PlayerId = 2,
+                        Points = otherPoints
+                    }
                 }
             };
 
@@ -128,8 +168,16 @@ namespace DominoAllFives.Server.Tests
                 WinnerIds = new List<int> { 1 },
                 Scores = new List<PlayerScore>
                 {
-                    new PlayerScore { PlayerId = 1, Points = 205 },
-                    new PlayerScore { PlayerId = 1, Points = 10 }
+                    new PlayerScore
+                    {
+                        PlayerId = 1,
+                        Points = 205
+                    },
+                    new PlayerScore
+                    {
+                        PlayerId = 1,
+                        Points = 10
+                    }
                 }
             };
 
@@ -150,8 +198,16 @@ namespace DominoAllFives.Server.Tests
                 WinnerIds = new List<int> { 1, 2 },
                 Scores = new List<PlayerScore>
                 {
-                    new PlayerScore { PlayerId = 1, Points = 205 },
-                    new PlayerScore { PlayerId = 2, Points = 200 }
+                    new PlayerScore
+                    {
+                        PlayerId = 1,
+                        Points = 205
+                    },
+                    new PlayerScore
+                    {
+                        PlayerId = 2,
+                        Points = 200
+                    }
                 }
             };
 
@@ -174,7 +230,11 @@ namespace DominoAllFives.Server.Tests
             };
             game.MatchParticipant.Add(new Models.MatchParticipant
             {
-                Player = new Models.Player { IsDeleted = true, Username = "Current" },
+                Player = new Models.Player
+                {
+                    IsDeleted = true,
+                    Username = "Current"
+                },
                 Position = 2,
                 Score = 150
             });

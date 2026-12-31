@@ -15,37 +15,31 @@ namespace DominoAllFives.Contracts.Domain
         /// </summary>
         [DataMember]
         public int LobbyId { get; set; }
-
         /// <summary>
         /// Code that players enter to join the room.
         /// </summary>
         [DataMember]
         public string LobbyCode { get; set; }
-
         /// <summary>
         /// Participant responsible for managing the room.
         /// </summary>
         [DataMember]
         public Player Host { get; set; }
-
         /// <summary>
         /// Players occupying a place in this room.
         /// </summary>
         [DataMember]
         public List<Player> Participants { get; set; }
-
         /// <summary>
         /// Participants excluded from rejoining this room.
         /// </summary>
         [DataMember]
         public List<Player> KickedPlayers { get; set; }
-
         /// <summary>
         /// Limits selected by the host before play begins.
         /// </summary>
         [DataMember]
         public LobbySettings Settings { get; set; }
-
         /// <summary>
         /// Determines which room operations remain available.
         /// </summary>

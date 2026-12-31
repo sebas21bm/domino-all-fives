@@ -7,6 +7,7 @@ namespace DominoAllFives.Client.WPF.Services.Threading
     {
         private readonly object _stateLock = new object();
         private bool _isCancelled;
+
         public Func<TState, TResult> Work { get; }
         public TState State { get; }
         public Action<TResult, TState> OnCompleted { get; }

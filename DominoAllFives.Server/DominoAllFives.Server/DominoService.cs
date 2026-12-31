@@ -85,11 +85,13 @@ namespace DominoAllFives.Server
             }
         }
 
+        /// <inheritdoc/>
         public GuestSession LoginAsGuest()
         {
             return SessionManager.CreateGuestSession();
         }
 
+        /// <inheritdoc/>
         public void RenewSession(string sessionKey)
         {
             if (!SessionManager.RenewSession(sessionKey))
@@ -98,6 +100,7 @@ namespace DominoAllFives.Server
             }
         }
 
+        /// <inheritdoc/>
         public void Logout(string sessionKey)
         {
             if (string.IsNullOrWhiteSpace(sessionKey) || !SessionManager.RemoveSession(sessionKey))
@@ -197,18 +200,29 @@ namespace DominoAllFives.Server
     public partial class DominoService : IRegistrationService
     {
         /// <inheritdoc/>
-        public int SendRegistrationCode(AccountRegistration registrationData, Guid verificationContext)
+        public int SendRegistrationCode(
+            AccountRegistration registrationData, Guid verificationContext)
         {
-            return ExecuteRegistration(() =>
-                new RegistrationController().SendRegistrationCode(registrationData, verificationContext));
+            int SendCode()
+            {
+                return new RegistrationController().SendRegistrationCode(
+                    registrationData, verificationContext);
+            }
+
+            return ExecuteRegistration(SendCode);
         }
 
         /// <inheritdoc/>
         public PlayerAccount Register(
             AccountRegistration registrationData, Guid verificationContext, string verificationCode)
         {
-            return ExecuteRegistration(() => new RegistrationController()
-                .Register(registrationData, verificationContext, verificationCode));
+            PlayerAccount RegisterAccount()
+            {
+                return new RegistrationController()
+                    .Register(registrationData, verificationContext, verificationCode);
+            }
+
+            return ExecuteRegistration(RegisterAccount);
         }
 
         private T ExecuteRegistration<T>(Func<T> operation)
@@ -254,7 +268,9 @@ namespace DominoAllFives.Server
     public partial class DominoService : IAccountService
     {
         private const int MaxRecoveryWorkers = 8;
-        private static readonly SemaphoreSlim recoveryWorkers = new SemaphoreSlim(MaxRecoveryWorkers);
+
+        private static readonly SemaphoreSlim recoveryWorkers = new SemaphoreSlim(
+            MaxRecoveryWorkers);
 
         /// <inheritdoc/>
         public int RequestPasswordRecovery(string email, Guid verificationContext)
@@ -262,13 +278,18 @@ namespace DominoAllFives.Server
             if (!recoveryWorkers.Wait(0))
             {
                 _logger.LogWarning("Recovery email skipped: all recovery workers are busy.");
-                throw new FaultException<RegistrationIssue>(RegistrationIssue.VerificationUnavailable);
+                throw new FaultException<RegistrationIssue>(
+                    RegistrationIssue.VerificationUnavailable);
             }
 
             try
             {
-                return ExecuteAccountVerification(() =>
-                    CreateAccountController().SendRecoveryCode(email, verificationContext));
+                int SendRecoveryCode()
+                {
+                    return CreateAccountController().SendRecoveryCode(email, verificationContext);
+                }
+
+                return ExecuteAccountVerification(SendRecoveryCode);
             }
             finally
             {
@@ -279,112 +300,58 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void VerifyRecoveryCode(string email, Guid verificationContext, string code)
         {
-            ExecuteAccountVerification(() =>
+            bool ValidateCode()
             {
                 CreateAccountController().VerifyRecoveryCode(email, verificationContext, code);
                 return true;
-            });
+            }
+
+            ExecuteAccountVerification(ValidateCode);
         }
 
         /// <inheritdoc/>
-        public void RecoverPassword(string email, Guid verificationContext, string code, string newPassword)
+        public void RecoverPassword(
+            string email, Guid verificationContext, string code, string newPassword)
         {
-            ExecuteAccountVerification(() =>
+            bool ResetPassword()
             {
-                CreateAccountController().RecoverPassword(email, verificationContext, code, newPassword);
+                CreateAccountController().RecoverPassword(
+                    email, verificationContext, code, newPassword);
                 return true;
-            });
+            }
+
+            ExecuteAccountVerification(ResetPassword);
         }
 
         /// <inheritdoc/>
-        public int SendEmailChangeCode(string sessionKey, string email, string password, Guid verificationContext)
+        public int SendEmailChangeCode(
+            string sessionKey, string email, string password, Guid verificationContext)
         {
             ValidateSessionKey(sessionKey);
-            return ExecuteAccountVerification(() =>
-                CreateAccountController().SendEmailChangeCode(
-                    sessionKey, email, password, verificationContext));
+
+            int SendChangeCode()
+            {
+                return CreateAccountController().SendEmailChangeCode(
+                    sessionKey, email, password, verificationContext);
+            }
+
+            return ExecuteAccountVerification(SendChangeCode);
         }
 
         /// <inheritdoc/>
-        public void ChangeEmail(string sessionKey, string email, string password, Guid verificationContext, string code)
+        public void ChangeEmail(
+            string sessionKey, string email, string password, Guid verificationContext, string code)
         {
             ValidateSessionKey(sessionKey);
-            ExecuteAccountVerification(() =>
+
+            bool UpdateEmail()
             {
                 CreateAccountController().ChangeEmail(
                     sessionKey, email, password, verificationContext, code);
                 return true;
-            });
-        }
-
-        private static AccountController CreateAccountController()
-        {
-            return new AccountController(LoggerFactoryProvider.CreateLogger<AccountController>());
-        }
-
-        private T ExecuteAccountVerification<T>(Func<T> operation,
-            [System.Runtime.CompilerServices.CallerMemberName] string action = null)
-        {
-            try
-            {
-                return operation();
-            }
-            catch (AccountRuleException ex)
-            {
-                _logger.LogDebug("{Action} rejected. Account issue: {Issue}.", action, ex.Issue);
-                throw CreateAccountFault(ex.Issue);
-            }
-            catch (KeyNotFoundException)
-            {
-                _logger.LogWarning("{Action} requires an active session.", action);
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-            catch (RegistrationRuleException ex)
-            {
-                LogVerificationIssue(action, ex);
-                throw new FaultException<RegistrationIssue>(ex.Issue);
-            }
-            catch (SqlException ex)
-            {
-                throw AccountPersistenceFault(ex, action);
-            }
-            catch (EntityException ex)
-            {
-                throw AccountPersistenceFault(ex, action);
-            }
-            catch (DbUpdateException ex)
-            {
-                throw AccountPersistenceFault(ex, action);
-            }
-            catch (DbEntityValidationException ex)
-            {
-                throw AccountPersistenceFault(ex, action);
-            }
-        }
-
-        private void LogVerificationIssue(string action, RegistrationRuleException error)
-        {
-            if (error.Issue == RegistrationIssue.VerificationMailRejected ||
-                error.Issue == RegistrationIssue.VerificationMailUncertain ||
-                error.Issue == RegistrationIssue.VerificationUnavailable)
-            {
-                _logger.LogWarning("{Action} failed. Issue: {Issue}. SMTP: {SmtpStatus}. Stack: {StackTrace}",
-                    action, error.Issue, error.Data["SmtpStatus"], error.StackTrace);
-                return;
             }
 
-            _logger.LogDebug("{Action} rejected. Verification issue: {Issue}.", action, error.Issue);
-        }
-
-        private FaultException AccountPersistenceFault(Exception error, string action)
-        {
-            // Provider messages can include personal data or values from unique indexes.
-            Exception cause = error.GetBaseException();
-            _logger.LogError("{Action} persistence failure. Type: {Type}. Cause: {Cause}. SQL: {Number}. " +
-                "Procedure: {Procedure}. Line: {Line}. Stack: {StackTrace}",
-                action, error.GetType().Name, cause.GetType().Name, (cause as SqlException)?.Number,
-                (cause as SqlException)?.Procedure, (cause as SqlException)?.LineNumber, error.StackTrace);
-            return new FaultException(ServiceFailureReason);
+            ExecuteAccountVerification(UpdateEmail);
         }
 
         /// <inheritdoc/>
@@ -512,6 +479,80 @@ namespace DominoAllFives.Server
                 throw CreatePersistenceFault(ex, persistenceFailureMessage);
             }
         }
+
+        private static AccountController CreateAccountController()
+        {
+            return new AccountController(LoggerFactoryProvider.CreateLogger<AccountController>());
+        }
+
+        private T ExecuteAccountVerification<T>(Func<T> operation,
+            [System.Runtime.CompilerServices.CallerMemberName] string action = null)
+        {
+            try
+            {
+                return operation();
+            }
+            catch (AccountRuleException ex)
+            {
+                _logger.LogDebug("{Action} rejected. Account issue: {Issue}.", action, ex.Issue);
+                throw CreateAccountFault(ex.Issue);
+            }
+            catch (KeyNotFoundException)
+            {
+                _logger.LogWarning("{Action} requires an active session.", action);
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+            catch (RegistrationRuleException ex)
+            {
+                LogVerificationIssue(action, ex);
+                throw new FaultException<RegistrationIssue>(ex.Issue);
+            }
+            catch (SqlException ex)
+            {
+                throw AccountPersistenceFault(ex, action);
+            }
+            catch (EntityException ex)
+            {
+                throw AccountPersistenceFault(ex, action);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw AccountPersistenceFault(ex, action);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                throw AccountPersistenceFault(ex, action);
+            }
+        }
+
+        private void LogVerificationIssue(string action, RegistrationRuleException error)
+        {
+            if (error.Issue == RegistrationIssue.VerificationMailRejected ||
+                error.Issue == RegistrationIssue.VerificationMailUncertain ||
+                error.Issue == RegistrationIssue.VerificationUnavailable)
+            {
+                _logger.LogWarning(
+                    "{Action} failed. Issue: {Issue}. SMTP: {SmtpStatus}. Stack: {StackTrace}",
+                    action, error.Issue, error.Data["SmtpStatus"], error.StackTrace);
+                return;
+            }
+
+            _logger.LogDebug("{Action} rejected. Verification issue: {Issue}.",
+                action, error.Issue);
+        }
+
+        private FaultException AccountPersistenceFault(Exception error, string action)
+        {
+            // Provider messages can include personal data or values from unique indexes.
+            Exception cause = error.GetBaseException();
+            _logger.LogError(
+                "{Action} persistence failure. Type: {Type}. Cause: {Cause}. SQL: {Number}. " +
+                "Procedure: {Procedure}. Line: {Line}. Stack: {StackTrace}",
+                action, error.GetType().Name, cause.GetType().Name, (cause as SqlException)?.Number,
+                (cause as SqlException)?.Procedure,
+                    (cause as SqlException)?.LineNumber, error.StackTrace);
+            return new FaultException(ServiceFailureReason);
+        }
     }
 
     public partial class DominoService : IProfileService
@@ -520,44 +561,6 @@ namespace DominoAllFives.Server
         public PlayerProfile GetMyProfile(string sessionKey)
         {
             return GetPlayerProfile(GetSessionPlayerId(sessionKey));
-        }
-
-        private PlayerProfile GetPlayerProfile(int playerId)
-        {
-            const string persistenceFailureMessage =
-                "Profile retrieval could not access persistence.";
-            try
-            {
-                ProfilePictureStorage storage = new ProfilePictureStorage(
-                    LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
-                ProfileController controller = new ProfileController(storage);
-                return controller.GetProfile(playerId);
-            }
-            catch (ProfileRuleException ex)
-            {
-                _logger.LogDebug(
-                    ex,
-                    "Profile retrieval rejected. Profile issue: {ProfileIssue}.",
-                    ex.Issue);
-                throw new FaultException<ProfileIssue>(ex.Issue);
-            }
-            catch (SqlException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (EntityException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (DbUpdateException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (InvalidOperationException ex)
-            {
-                _logger.LogError(ex, "Profile retrieval could not reconstruct the stored profile.");
-                throw new FaultException(ServiceFailureReason);
-            }
         }
 
         /// <inheritdoc/>
@@ -754,6 +757,54 @@ namespace DominoAllFives.Server
             }
         }
 
+        private static FaultException CreateAccountFault(AccountIssue issue)
+        {
+            if (issue == AccountIssue.GuestNotAllowed)
+            {
+                return new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+
+            return new FaultException<AccountIssue>(issue);
+        }
+
+        private PlayerProfile GetPlayerProfile(int playerId)
+        {
+            const string persistenceFailureMessage =
+                "Profile retrieval could not access persistence.";
+            try
+            {
+                ProfilePictureStorage storage = new ProfilePictureStorage(
+                    LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
+                ProfileController controller = new ProfileController(storage);
+                return controller.GetProfile(playerId);
+            }
+            catch (ProfileRuleException ex)
+            {
+                _logger.LogDebug(
+                    ex,
+                    "Profile retrieval rejected. Profile issue: {ProfileIssue}.",
+                    ex.Issue);
+                throw new FaultException<ProfileIssue>(ex.Issue);
+            }
+            catch (SqlException ex)
+            {
+                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+            }
+            catch (EntityException ex)
+            {
+                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError(ex, "Profile retrieval could not reconstruct the stored profile.");
+                throw new FaultException(ServiceFailureReason);
+            }
+        }
+
         private FaultException CreatePersistenceFault(Exception ex, string message)
         {
             _logger.LogError(ex, message);
@@ -786,16 +837,6 @@ namespace DominoAllFives.Server
                 _logger.LogDebug("Authenticated operation rejected a missing session.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
-        }
-
-        private static FaultException CreateAccountFault(AccountIssue issue)
-        {
-            if (issue == AccountIssue.GuestNotAllowed)
-            {
-                return new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
-            }
-
-            return new FaultException<AccountIssue>(issue);
         }
     }
 }

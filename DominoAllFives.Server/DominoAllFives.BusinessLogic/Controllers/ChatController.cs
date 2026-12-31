@@ -126,23 +126,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
             _messageHistory.ClearContext(scope, contextId);
         }
 
-        private List<int> GetAuthorizedRecipientIds(
-            ChatScope scope,
-            int contextId,
-            int playerId,
-            string scopeParameterName)
-        {
-            switch (scope)
-            {
-                case ChatScope.Lobby:
-                    return _lobbyManager.GetChatRecipientIds(contextId, playerId);
-                case ChatScope.Match:
-                    return _matchManager.GetChatRecipientIds(contextId, playerId);
-                default:
-                    throw new ArgumentOutOfRangeException(scopeParameterName);
-            }
-        }
-
         private static void ValidatePlayer(Player player)
         {
             if (player == null)
@@ -307,6 +290,23 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             return builder.ToString();
+        }
+
+        private List<int> GetAuthorizedRecipientIds(
+            ChatScope scope,
+            int contextId,
+            int playerId,
+            string scopeParameterName)
+        {
+            switch (scope)
+            {
+                case ChatScope.Lobby:
+                    return _lobbyManager.GetChatRecipientIds(contextId, playerId);
+                case ChatScope.Match:
+                    return _matchManager.GetChatRecipientIds(contextId, playerId);
+                default:
+                    throw new ArgumentOutOfRangeException(scopeParameterName);
+            }
         }
     }
 }

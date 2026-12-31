@@ -16,11 +16,8 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Register_NullRequest_ReturnsTypedInvalidDataFault()
         {
-            // Arrange
             Proxy.AccountRegistration request = null;
-            // Act
             Proxy.RegistrationIssue issue = InvokeRegistration(request);
-            // Assert
             Assert.That(issue, Is.EqualTo(Proxy.RegistrationIssue.InvalidRegistrationData));
         }
 
@@ -51,9 +48,11 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void RegistrationProxy_OperationsMatchServerWireContract()
         {
-            var server = System.ServiceModel.Description.ContractDescription.GetContract(
+            System.ServiceModel.Description.ContractDescription server =
+                System.ServiceModel.Description.ContractDescription.GetContract(
                 typeof(IRegistrationService));
-            var proxy = System.ServiceModel.Description.ContractDescription.GetContract(
+            System.ServiceModel.Description.ContractDescription proxy =
+                System.ServiceModel.Description.ContractDescription.GetContract(
                 typeof(Proxy.IRegistrationService));
 
             Assert.That(proxy.Operations.Select(DescribeOperation),
@@ -63,8 +62,10 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void AccountProxy_OperationsMatchServerWireContract()
         {
-            var server = System.ServiceModel.Description.ContractDescription.GetContract(typeof(IAccountService));
-            var proxy = System.ServiceModel.Description.ContractDescription.GetContract(typeof(Proxy.IAccountService));
+            System.ServiceModel.Description.ContractDescription server = System
+                .ServiceModel.Description.ContractDescription.GetContract(typeof(IAccountService));
+            System.ServiceModel.Description.ContractDescription proxy = System.ServiceModel
+                .Description.ContractDescription.GetContract(typeof(Proxy.IAccountService));
 
             Assert.That(proxy.Operations.Select(DescribeOperation),
                 Is.EquivalentTo(server.Operations.Select(DescribeOperation)));
@@ -77,11 +78,18 @@ namespace DominoAllFives.Server.AdditionalTest
             NetNamedPipeBinding binding = new NetNamedPipeBinding(NetNamedPipeSecurityMode.None);
             ServiceHost host = new ServiceHost(typeof(DominoService), address);
             host.AddServiceEndpoint(typeof(IAccountService), binding, string.Empty);
-            Proxy.AccountServiceClient client = new Proxy.AccountServiceClient(binding, new EndpointAddress(address));
+            Proxy.AccountServiceClient client = new Proxy.AccountServiceClient(
+                binding, new EndpointAddress(address));
             try
             {
                 host.Open();
-                Assert.That(() => client.RequestPasswordRecovery(null, Guid.NewGuid()),
+
+                int RequestRecovery()
+                {
+                    return client.RequestPasswordRecovery(null, Guid.NewGuid());
+                }
+
+                Assert.That(RequestRecovery,
                     Throws.TypeOf<FaultException<Proxy.RegistrationIssue>>()
                         .With.Property("Detail").EqualTo(Proxy.RegistrationIssue.InvalidEmail));
             }
@@ -107,7 +115,6 @@ namespace DominoAllFives.Server.AdditionalTest
             string password,
             Proxy.RegistrationIssue expectedIssue)
         {
-            // Arrange
             Proxy.AccountRegistration request = new Proxy.AccountRegistration
             {
                 Username = username,
@@ -115,16 +122,13 @@ namespace DominoAllFives.Server.AdditionalTest
                 Password = password,
                 PreferredLanguageId = "es-MX"
             };
-            // Act
             Proxy.RegistrationIssue issue = InvokeRegistration(request);
-            // Assert
             Assert.That(issue, Is.EqualTo(expectedIssue));
         }
 
         [Test]
         public void Serialize_RegistrationRequest_PreservesFieldsAcrossGeneratedProxy()
         {
-            // Arrange
             AccountRegistration request = AccountRegistration.Create(
                 "player",
                 "player@gmail.com",
@@ -136,7 +140,6 @@ namespace DominoAllFives.Server.AdditionalTest
                 new DataContractSerializer(typeof(Proxy.AccountRegistration));
             using (MemoryStream stream = new MemoryStream())
             {
-                // Act
                 serverSerializer.WriteObject(stream, request);
                 stream.Position = 0;
                 Proxy.AccountRegistration generatedRequest =
@@ -147,7 +150,6 @@ namespace DominoAllFives.Server.AdditionalTest
                 stream.Position = 0;
                 AccountRegistration restored =
                     (AccountRegistration)serverSerializer.ReadObject(stream);
-                // Assert
                 Assert.That(
                     typeof(Proxy.AccountRegistration).Assembly,
                     Is.Not.EqualTo(typeof(AccountRegistration).Assembly));
@@ -169,15 +171,26 @@ namespace DominoAllFives.Server.AdditionalTest
             }
         }
 
-        private static string DescribeOperation(System.ServiceModel.Description.OperationDescription operation)
+        private static string DescribeOperation(
+            System.ServiceModel.Description.OperationDescription operation)
         {
             XsdDataContractExporter exporter = new XsdDataContractExporter();
-            return string.Join("|", operation.Messages.Select(message =>
-                message.Action + ":" + message.Body.WrapperNamespace + ":" + message.Body.WrapperName
-                + ":" + string.Join(",", message.Body.Parts.Select(part => part.Name))
-                + ":" + message.Body.ReturnValue?.Name)
-                .Concat(operation.Faults.Select(fault =>
-                    fault.Action + ":" + exporter.GetRootElementName(fault.DetailType))));
+
+            string DescribeMessage(System.ServiceModel.Description.MessageDescription message)
+            {
+                return message.Action + ":"
+                    + message.Body.WrapperNamespace + ":" + message.Body.WrapperName
+                    + ":" + string.Join(",", message.Body.Parts.Select(part => part.Name))
+                    + ":" + message.Body.ReturnValue?.Name;
+            }
+
+            string DescribeFault(System.ServiceModel.Description.FaultDescription fault)
+            {
+                return fault.Action + ":" + exporter.GetRootElementName(fault.DetailType);
+            }
+
+            return string.Join("|", operation.Messages.Select(DescribeMessage)
+                .Concat(operation.Faults.Select(DescribeFault)));
         }
 
         private static Proxy.RegistrationIssue InvokeRegistration(

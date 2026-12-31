@@ -13,13 +13,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public RecoverAccountViewModel(Action<string> onSend, Action onCancel)
         {
-            SendCodeCommand = new RelayCommand(() =>
+            void RequestCode()
             {
                 if (!string.IsNullOrWhiteSpace(Email))
                 {
                     onSend(Email.Trim());
                 }
-            });
+            }
+
+            SendCodeCommand = new RelayCommand(RequestCode);
             CancelCommand = new RelayCommand(onCancel);
         }
     }

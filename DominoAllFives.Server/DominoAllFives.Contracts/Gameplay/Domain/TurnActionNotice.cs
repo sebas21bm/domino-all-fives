@@ -13,13 +13,11 @@ namespace DominoAllFives.Contracts.Gameplay
         /// </summary>
         [DataMember]
         public int PlayerId { get; set; }
-
         /// <summary>
         /// Distinguishes a passed turn from a draw.
         /// </summary>
         [DataMember]
         public bool IsPass { get; set; }
-
         /// <summary>
         /// Revision used to reconcile updates for the same match.
         /// </summary>

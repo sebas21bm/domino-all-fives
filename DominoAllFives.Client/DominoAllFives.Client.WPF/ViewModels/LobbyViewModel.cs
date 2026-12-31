@@ -29,7 +29,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private readonly PlayerSession _playerSession;
         private readonly string _sessionKey;
         private readonly DispatcherTimer _monitor =
-            new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(5)
+            };
         private IFrameNavigationService _navigation;
         private ILobbyClient _client;
         private IChatClient _chatClient;

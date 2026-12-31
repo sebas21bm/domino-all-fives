@@ -106,8 +106,18 @@ namespace DominoAllFives.Client.Tests
             using (MatchViewModel model = CreateModel(client))
             {
                 MatchView view = View(1);
-                view.Scores.Add(new PlayerScore { PlayerId = 1, Points = 55, TileCount = 1 });
-                view.Scores.Add(new PlayerScore { PlayerId = 2, Points = 35, TileCount = 5 });
+                view.Scores.Add(new PlayerScore
+                {
+                    PlayerId = 1,
+                    Points = 55,
+                    TileCount = 1
+                });
+                view.Scores.Add(new PlayerScore
+                {
+                    PlayerId = 2,
+                    Points = 35,
+                    TileCount = 5
+                });
                 // Act
                 client.Emit(view, Hand(1));
                 Pump();
@@ -223,13 +233,27 @@ namespace DominoAllFives.Client.Tests
             using (MatchViewModel model = CreateModel(client))
             {
                 client.Emit(StartedView(
-                    new PublicEnd { End = BoardEnd.Left, Value = 2, IsBlocked = true },
-                    new PublicEnd { End = BoardEnd.Right, Value = 3 },
-                    new PublicEnd { End = BoardEnd.Top, Value = 6 }), Hand(1));
+                    new PublicEnd
+                    {
+                        End = BoardEnd.Left,
+                        Value = 2,
+                        IsBlocked = true
+                    },
+                    new PublicEnd
+                    {
+                        End = BoardEnd.Right,
+                        Value = 3
+                    },
+                    new PublicEnd
+                    {
+                        End = BoardEnd.Top,
+                        Value = 6
+                    }), Hand(1));
                 Pump();
                 model.SelectedTile = model.Hand[0];
 
-                Assert.That(model.Ends.Select(end => end.End), Is.EqualTo(new[] { BoardEnd.Right }));
+                Assert.That(model.Ends.Select(end => end.End),
+                    Is.EqualTo(new[] { BoardEnd.Right }));
                 Assert.That(model.SelectedEnd, Is.EqualTo(BoardEnd.Right));
                 Assert.That(model.PlayCommand.CanExecute(null), Is.True);
             }
@@ -242,11 +266,24 @@ namespace DominoAllFives.Client.Tests
             using (MatchViewModel model = CreateModel(client))
             {
                 MatchView view = StartedView(
-                    new PublicEnd { End = BoardEnd.Left, Value = 2 },
-                    new PublicEnd { End = BoardEnd.Right, Value = 3 });
+                    new PublicEnd
+                    {
+                        End = BoardEnd.Left,
+                        Value = 2
+                    },
+                    new PublicEnd
+                    {
+                        End = BoardEnd.Right,
+                        Value = 3
+                    });
                 view.StockCount = 5;
                 PlayerHand hand = Hand(1);
-                hand.Tiles.Add(new DominoTile { TileId = 2, FirstValue = 4, SecondValue = 5 });
+                hand.Tiles.Add(new DominoTile
+                {
+                    TileId = 2,
+                    FirstValue = 4,
+                    SecondValue = 5
+                });
                 client.Emit(view, hand);
                 Pump();
                 model.SelectedTile = model.Hand[0];
@@ -271,14 +308,24 @@ namespace DominoAllFives.Client.Tests
 
         [TestCase(5, true)]
         [TestCase(0, false)]
-        public void SelectTile_NoLegalEnds_AllowsDrawOrPassBasedOnStock(int stockCount, bool canDraw)
+        public void SelectTile_NoLegalEnds_AllowsDrawOrPassBasedOnStock(
+            int stockCount, bool canDraw)
         {
             Client client = new Client();
             using (MatchViewModel model = CreateModel(client))
             {
                 MatchView view = StartedView(
-                    new PublicEnd { End = BoardEnd.Left, Value = 2, IsBlocked = true },
-                    new PublicEnd { End = BoardEnd.Right, Value = 6 });
+                    new PublicEnd
+                    {
+                        End = BoardEnd.Left,
+                        Value = 2,
+                        IsBlocked = true
+                    },
+                    new PublicEnd
+                    {
+                        End = BoardEnd.Right,
+                        Value = 6
+                    });
                 view.StockCount = stockCount;
                 client.Emit(view, Hand(1));
                 Pump();
@@ -294,20 +341,24 @@ namespace DominoAllFives.Client.Tests
 
         [TestCase(false, "Match_msgDrew")]
         [TestCase(true, "Match_msgPassed")]
-        public void Callbacks_TurnAction_ShowsActorOnlyForTheMatchingVersion(bool isPass, string key)
+        public void Callbacks_TurnAction_ShowsActorOnlyForTheMatchingVersion(
+            bool isPass, string key)
         {
             Client client = new Client();
             using (MatchViewModel model = CreateModel(client))
             {
                 TurnActionNotice action = new TurnActionNotice
                 {
-                    PlayerId = 2, IsPass = isPass, Version = 1
+                    PlayerId = 2,
+                    IsPass = isPass,
+                    Version = 1
                 };
                 MatchView view = View(1);
                 view.LastTurnAction = action;
                 client.Emit(view, Hand(1));
                 Pump();
-                Assert.That(model.TurnActionText, Is.EqualTo(string.Format(ResourceText(key), "Bob")));
+                Assert.That(model.TurnActionText,
+                    Is.EqualTo(string.Format(ResourceText(key), "Bob")));
 
                 MatchView later = View(2);
                 later.LastTurnAction = action;
@@ -356,7 +407,11 @@ namespace DominoAllFives.Client.Tests
                     MatchView newer = View(3);
                     newer.RoundNumber = 2;
                     newer.LastRound = closed.LastRound;
-                    newer.LastPlay = new PlayScore { RoundNumber = 1, Points = 20 };
+                    newer.LastPlay = new PlayScore
+                    {
+                        RoundNumber = 1,
+                        Points = 20
+                    };
                     PlayerHand newerHand = Hand(3);
                     newerHand.Tiles[0].TileId = 8;
                     client.Emit(newer, newerHand);
@@ -412,7 +467,8 @@ namespace DominoAllFives.Client.Tests
         [TestCase(MatchSaveStatus.Failed, "Match_msgSaveFailed")]
         [TestCase(MatchSaveStatus.Unconfirmed, "Match_msgSaveUnconfirmed")]
         [TestCase(MatchSaveStatus.InvalidResult, "Match_msgInvalidResult")]
-        public void FinalSave_SameVersion_ShowsResolvedResultOnce(MatchSaveStatus status, string key)
+        public void FinalSave_SameVersion_ShowsResolvedResultOnce(
+            MatchSaveStatus status, string key)
         {
             Client client = new Client();
             SaveDialogs dialogs = new SaveDialogs();
@@ -443,16 +499,6 @@ namespace DominoAllFives.Client.Tests
             }
         }
 
-        private sealed class SaveDialogs : IDialogService
-        {
-            public List<string> Messages { get; } = new List<string>();
-
-            public void ShowDialog(DialogRequest request)
-            {
-                Messages.Add(request.MessageKey);
-            }
-        }
-
         private static RoundResult ClosedRound(long version, int? winnerId)
         {
             return new RoundResult
@@ -462,7 +508,14 @@ namespace DominoAllFives.Client.Tests
                 WinnerId = winnerId,
                 AwardedPoints = winnerId.HasValue ? 10 : 0,
                 ClosedBoard = StartedView().Board,
-                Scores = new List<PlayerScore> { new PlayerScore { PlayerId = 1, Points = 35 } },
+                Scores = new List<PlayerScore>
+                {
+                    new PlayerScore
+                    {
+                        PlayerId = 1,
+                        Points = 35
+                    }
+                },
                 RevealedHands = new List<PlayerHand> { Hand(version) }
             };
         }
@@ -474,7 +527,14 @@ namespace DominoAllFives.Client.Tests
                 Version = version,
                 Phase = phase,
                 WinnerIds = phase == MatchStatus.Completed ? new List<int> { 2 } : new List<int>(),
-                Scores = new List<PlayerScore> { new PlayerScore { PlayerId = 2, Points = 150 } }
+                Scores = new List<PlayerScore>
+                {
+                    new PlayerScore
+                    {
+                        PlayerId = 2,
+                        Points = 150
+                    }
+                }
             };
         }
 
@@ -521,8 +581,15 @@ namespace DominoAllFives.Client.Tests
         private static MatchView StartedView(params PublicEnd[] ends)
         {
             MatchView view = View(1);
-            view.Board.Tiles.Add(new PlacedTile { Tile = new DominoTile
-                { TileId = 3, FirstValue = 2, SecondValue = 6 } });
+            view.Board.Tiles.Add(new PlacedTile
+            {
+                Tile = new DominoTile
+                {
+                    TileId = 3,
+                    FirstValue = 2,
+                    SecondValue = 6
+                }
+            });
             view.Board.Ends.AddRange(ends);
             return view;
         }
@@ -552,15 +619,34 @@ namespace DominoAllFives.Client.Tests
                 NoOperation));
         }
 
+        private static void NoOperation()
+        {
+        }
+
+        private sealed class SaveDialogs : IDialogService
+        {
+            public List<string> Messages { get; } = new List<string>();
+
+            public void ShowDialog(DialogRequest request)
+            {
+                Messages.Add(request.MessageKey);
+            }
+        }
+
         private sealed class Client : IMatchClient
         {
             public event Action<MatchView> MatchChanged;
             public event Action<PlayerHand> HandChanged;
             public event Action ConnectionLost
             {
-                add { }
-                remove { }
+                add
+                {
+                }
+                remove
+                {
+                }
             }
+
             public void Emit(MatchView view, PlayerHand hand)
             {
                 MatchChanged?.Invoke(view);
@@ -640,10 +726,6 @@ namespace DominoAllFives.Client.Tests
             public void GoBack()
             {
             }
-        }
-
-        private static void NoOperation()
-        {
         }
     }
 }

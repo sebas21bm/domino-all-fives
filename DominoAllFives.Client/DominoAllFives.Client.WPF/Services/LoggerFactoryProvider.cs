@@ -12,8 +12,10 @@ namespace DominoAllFives.Client.WPF.Services
     {
         private const long MaximumLogFileSizeBytes = 10 * 1024 * 1024;
         private const int RetainedLogFileCount = 14;
+
         private static readonly object lockObject = new object();
         private static ILoggerFactory loggerFactory;
+
         /// <summary>
         /// Gets the singleton instance of <see cref = "ILoggerFactory"/>.
         /// </summary>
@@ -98,7 +100,12 @@ namespace DominoAllFives.Client.WPF.Services
 
         private static ILoggerFactory CreateFallbackLogger(Exception ex)
         {
-            ILoggerFactory factory = LoggerFactory.Create(builder => builder.AddDebug());
+            void ConfigureLogging(ILoggingBuilder builder)
+            {
+                builder.AddDebug();
+            }
+
+            ILoggerFactory factory = LoggerFactory.Create(ConfigureLogging);
             factory.CreateLogger(typeof(LoggerFactoryProvider).FullName).LogWarning(
                 ex, "File logging is unavailable; using debug logging.");
             return factory;

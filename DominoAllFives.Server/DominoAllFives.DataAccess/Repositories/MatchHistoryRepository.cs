@@ -13,6 +13,7 @@ namespace DominoAllFives.DataAccess.Repositories
         private const string InProgress = "InProgress";
         private const string Completed = "Completed";
         private const string Cancelled = "Cancelled";
+
         private readonly DominoAllFivesEntities _context;
 
         public MatchHistoryRepository(DominoAllFivesEntities context)
@@ -37,13 +38,13 @@ namespace DominoAllFives.DataAccess.Repositories
 
         public List<MatchHistory> GetCompleted(int playerId, int beforeMatchId)
         {
-            var games = _context.MatchHistory.AsNoTracking()
+            IQueryable<MatchHistory> games = _context.MatchHistory.AsNoTracking()
                 .Include(game => game.MatchParticipant.Select(entry => entry.Player))
                 .Where(game => game.Status == Completed &&
                     game.MatchParticipant.Any(entry => entry.IdPlayer == playerId));
             if (beforeMatchId != 0)
             {
-                var cursor = games.Where(row => row.IdGame == beforeMatchId);
+                IQueryable<MatchHistory> cursor = games.Where(row => row.IdGame == beforeMatchId);
                 games = games.Where(game => cursor.Any(row => game.MatchDate < row.MatchDate ||
                     (game.MatchDate == row.MatchDate && game.IdGame < beforeMatchId)));
             }
@@ -85,7 +86,8 @@ namespace DominoAllFives.DataAccess.Repositories
                     return;
                 }
 
-                foreach (MatchParticipant participant in participants.OrderBy(item => item.IdPlayer))
+                foreach (MatchParticipant participant in participants.OrderBy(
+                    item => item.IdPlayer))
                 {
                     participant.IdGame = gameId;
                     _context.MatchParticipant.Add(participant);

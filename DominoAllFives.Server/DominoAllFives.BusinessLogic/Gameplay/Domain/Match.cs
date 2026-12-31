@@ -8,6 +8,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
     {
         private const int MinimumPlayers = 2;
         private const int MaximumPlayers = 4;
+
         private static readonly int[] allowedTargets =
         {
             100,
@@ -15,6 +16,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             200,
             250
         };
+
         private List<MatchPlayer> _players;
         private readonly DeckGenerator _deckGenerator = new DeckGenerator();
         private readonly RoundSetup _roundSetup = new RoundSetup();
@@ -194,6 +196,48 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             Version++;
         }
 
+        private static List<MatchPlayer> CreatePlayers(IEnumerable<int> playerIds)
+        {
+            List<MatchPlayer> players = new List<MatchPlayer>();
+            foreach (int playerId in playerIds)
+            {
+                MatchPlayer player = new MatchPlayer
+                {
+                    PlayerId = playerId
+                };
+                players.Add(player);
+            }
+
+            return players;
+        }
+
+        private static void ValidatePlayerIds(List<int> playerIds, string parameterName)
+        {
+            bool hasValidPlayerCount = playerIds.Count >= MinimumPlayers
+                && playerIds.Count <= MaximumPlayers;
+            HashSet<int> uniquePlayerIds = new HashSet<int>();
+            bool hasInvalidPlayerId = false;
+            foreach (int playerId in playerIds)
+            {
+                if (playerId == 0)
+                {
+                    hasInvalidPlayerId = true;
+                }
+
+                uniquePlayerIds.Add(playerId);
+            }
+
+            bool hasUniquePlayerIds = uniquePlayerIds.Count == playerIds.Count;
+            if (!hasValidPlayerCount
+                || hasInvalidPlayerId
+                || !hasUniquePlayerIds)
+            {
+                throw new ArgumentException(
+                    "Two to four distinct players are required.",
+                    parameterName);
+            }
+        }
+
         private PreparedPlay PreparePlay(MatchPlayer player, Tile tile, BoardEndPosition end)
         {
             Board board = Board.Copy();
@@ -252,48 +296,6 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             }
 
             Version++;
-        }
-
-        private static List<MatchPlayer> CreatePlayers(IEnumerable<int> playerIds)
-        {
-            List<MatchPlayer> players = new List<MatchPlayer>();
-            foreach (int playerId in playerIds)
-            {
-                MatchPlayer player = new MatchPlayer
-                {
-                    PlayerId = playerId
-                };
-                players.Add(player);
-            }
-
-            return players;
-        }
-
-        private static void ValidatePlayerIds(List<int> playerIds, string parameterName)
-        {
-            bool hasValidPlayerCount = playerIds.Count >= MinimumPlayers
-                && playerIds.Count <= MaximumPlayers;
-            HashSet<int> uniquePlayerIds = new HashSet<int>();
-            bool hasInvalidPlayerId = false;
-            foreach (int playerId in playerIds)
-            {
-                if (playerId == 0)
-                {
-                    hasInvalidPlayerId = true;
-                }
-
-                uniquePlayerIds.Add(playerId);
-            }
-
-            bool hasUniquePlayerIds = uniquePlayerIds.Count == playerIds.Count;
-            if (!hasValidPlayerCount
-                || hasInvalidPlayerId
-                || !hasUniquePlayerIds)
-            {
-                throw new ArgumentException(
-                    "Two to four distinct players are required.",
-                    parameterName);
-            }
         }
 
         private MatchPlayer ValidateTurn(int playerId, long expectedVersion)

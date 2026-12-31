@@ -22,7 +22,9 @@ namespace DominoAllFives.BusinessLogic.Managers
         private const int SessionKeySizeInBytes = 32;
         private const string GuestNameFormat = "GUEST_{0}";
         private const int SessionDurationSeconds = 90;
-        private static readonly long sessionDurationTicks = SessionDurationSeconds * Stopwatch.Frequency;
+
+        private static readonly long sessionDurationTicks =
+            SessionDurationSeconds * Stopwatch.Frequency;
         private static readonly TimeSpan cleanupInterval = TimeSpan.FromSeconds(15);
         private static readonly object sessionLock = new object();
         private static readonly Dictionary<string, Session> sessions =
@@ -38,7 +40,9 @@ namespace DominoAllFives.BusinessLogic.Managers
         /// <summary>Notifies local callback registries after a key is removed.</summary>
         public static event Action<string> SessionEnded;
 
-        /// <summary>Releases a waiting guest's place even if the lobby channel was already lost.</summary>
+        /// <summary>
+        /// Releases a waiting guest's place even if the lobby channel was already lost.
+        /// </summary>
         public static event Action<int> GuestSessionEnded;
 
         /// <summary>Signals a change to the presence of a registered player.</summary>
@@ -66,7 +70,8 @@ namespace DominoAllFives.BusinessLogic.Managers
                     RemoveSessionInternal(expiredSession);
                 }
 
-                Session session = new Session(sessionKey, now + sessionDurationTicks, playerId, null);
+                Session session = new Session(
+                    sessionKey, now + sessionDurationTicks, playerId, null);
                 sessions.Add(sessionKey, session);
                 playerSessions.Add(playerId, session);
             }
@@ -137,7 +142,9 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
-        /// <summary>Resolves a participant for gameplay without granting account permissions.</summary>
+        /// <summary>
+        /// Resolves a participant for gameplay without granting account permissions.
+        /// </summary>
         public static int GetParticipationId(string sessionKey)
         {
             return GetActiveSession(sessionKey).ParticipationId;
@@ -235,7 +242,8 @@ namespace DominoAllFives.BusinessLogic.Managers
         {
             lock (sessionLock)
             {
-                return playerSessions.TryGetValue(playerId, out Session session) ? session.Key : null;
+                return playerSessions.TryGetValue(
+                    playerId, out Session session) ? session.Key : null;
             }
         }
 
@@ -343,7 +351,14 @@ namespace DominoAllFives.BusinessLogic.Managers
             public long ExpiresAt { get; set; }
             public int? PlayerId { get; }
             public GuestSession Guest { get; }
-            public int ParticipationId => PlayerId ?? Guest.ParticipationId;
+
+            public int ParticipationId
+            {
+                get
+                {
+                    return PlayerId ?? Guest.ParticipationId;
+                }
+            }
 
             public Session(string key, long expiresAt, int? playerId, GuestSession guest)
             {

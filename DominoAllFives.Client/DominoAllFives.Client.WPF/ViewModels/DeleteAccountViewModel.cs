@@ -24,20 +24,39 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public bool IsPasswordRequiredVisible
         {
-            get => _isPasswordRequiredVisible;
-            private set => SetProperty(ref _isPasswordRequiredVisible, value);
+            get
+            {
+                return _isPasswordRequiredVisible;
+            }
+            private set
+            {
+                SetProperty(ref _isPasswordRequiredVisible, value);
+            }
         }
 
         public RelayCommand ConfirmDeleteCommand { get; }
         public RelayCommand CancelCommand { get; }
 
-        public DeleteAccountViewModel(PlayerSession playerSession, Action onSuccess, Action onCancel)
+        public DeleteAccountViewModel(
+            PlayerSession playerSession, Action onSuccess, Action onCancel)
         {
             _playerSession = playerSession;
             _onSuccess = onSuccess;
             _onCancel = onCancel;
-            ConfirmDeleteCommand = new RelayCommand(ExecuteDeleteAccount, unused => CanSubmit());
-            CancelCommand = new RelayCommand(Cancel, () => !_isBusy);
+
+            bool CanDeleteAccount(object unused)
+            {
+                return CanSubmit();
+            }
+
+            ConfirmDeleteCommand = new RelayCommand(ExecuteDeleteAccount, CanDeleteAccount);
+
+            bool CanCancel()
+            {
+                return !_isBusy;
+            }
+
+            CancelCommand = new RelayCommand(Cancel, CanCancel);
         }
 
         public void Initialize(
@@ -85,16 +104,29 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             string sessionKey = _playerSession.SessionKey;
+
+            bool DeleteAccount((string SessionKey, string Password) request)
+            {
+                _accountClient.DeleteAccount(request.SessionKey, request.Password);
+                return true;
+            }
+
+            void CompleteDeletion(bool completed, (string SessionKey, string Password) request)
+            {
+                Complete(passwordBox, request.SessionKey);
+            }
+
+            void FailDeletion(Exception error, (string SessionKey, string Password) request)
+            {
+                HandleFailure(error, request.SessionKey);
+            }
+
             BackgroundJob<(string SessionKey, string Password), bool> job =
                 new BackgroundJob<(string SessionKey, string Password), bool>(
-                    request =>
-                    {
-                        _accountClient.DeleteAccount(request.SessionKey, request.Password);
-                        return true;
-                    },
+                    DeleteAccount,
                     (sessionKey, password),
-                    (completed, request) => Complete(passwordBox, request.SessionKey),
-                    (error, request) => HandleFailure(error, request.SessionKey));
+                    CompleteDeletion,
+                    FailDeletion);
             SetBusy(true);
             BackgroundWork.Start(job);
         }
@@ -109,21 +141,24 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             passwordBox.Clear();
             _playerSession.Clear();
+
+            void FinishDeletion()
+            {
+                SetBusy(false);
+                if (_playerSession.HasServerSession)
+                {
+                    return;
+                }
+
+                _onSuccess();
+            }
+
             _dialogService.ShowDialog(new DialogRequest
             {
                 Type = DialogType.Success,
                 TitleKey = "MessageAccount_msgDeleteSuccessTitle",
                 MessageKey = "MessageAccount_msgDeleteSuccess",
-                OnAccept = () =>
-                {
-                    SetBusy(false);
-                    if (_playerSession.HasServerSession)
-                    {
-                        return;
-                    }
-
-                    _onSuccess();
-                }
+                OnAccept = FinishDeletion
             });
         }
 
@@ -137,7 +172,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (FailureDialogs.IsConnectionFailure(error))
             {
-                _logger.LogWarning("Account deletion outcome unknown. Transport: {ErrorType}. Stack: {StackTrace}",
+                _logger.LogWarning(
+                    "Account deletion outcome unknown. Transport: {ErrorType}. Stack: {StackTrace}",
                     error.GetType().Name, error.StackTrace);
                 DialogRequest outcome = FailureDialogs.Create(DialogType.Warning,
                     "Global_msgConnectionErrorTitle", "MessageAccount_msgDeleteOutcomeUnknown");

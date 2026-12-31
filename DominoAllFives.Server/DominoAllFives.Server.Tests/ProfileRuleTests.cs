@@ -102,7 +102,8 @@ namespace DominoAllFives.Server.Tests
         [TestCase(0)]
         [TestCase(-1)]
         [TestCase(int.MinValue)]
-        public void UpdateProfileName_InvalidPlayerId_ThrowsArgumentOutOfRangeException(int playerId)
+        public void UpdateProfileName_InvalidPlayerId_ThrowsArgumentOutOfRangeException(
+            int playerId)
         {
             // Arrange
             ProfileController controller = new ProfileController(CreateStorage());

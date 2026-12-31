@@ -13,7 +13,6 @@ namespace DominoAllFives.Contracts.Domain
         /// </summary>
         [DataMember]
         public int MaxPlayers { get; set; }
-
         /// <summary>
         /// Score required to win the match.
         /// </summary>

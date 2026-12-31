@@ -10,6 +10,7 @@ namespace DominoAllFives.Client.WPF.Commands
     {
         private readonly Action<object> _execute;
         private readonly Predicate<object> _canExecute;
+
         /// <summary>
         /// Initializes a new instance of the <see cref = "RelayCommand"/> class.
         /// </summary>
@@ -37,14 +38,28 @@ namespace DominoAllFives.Client.WPF.Commands
         /// <param name = "canExecute">The execution status evaluation delegate.</param>
         public RelayCommand(
             Action execute,
-            Func<bool> canExecute = null) : this(
-            execute != null
-            ? new Action<object>(
-            unusedParameter => execute()) : null,
-            canExecute != null
-            ? new Predicate<object>(
-            unusedParameter => canExecute()) : null)
+            Func<bool> canExecute = null)
         {
+            if (execute == null)
+            {
+                throw new ArgumentNullException(nameof(execute));
+            }
+
+            void ExecuteWithoutParameter(object unusedParameter)
+            {
+                execute();
+            }
+
+            bool CanExecuteWithoutParameter(object unusedParameter)
+            {
+                return canExecute();
+            }
+
+            _execute = ExecuteWithoutParameter;
+            if (canExecute != null)
+            {
+                _canExecute = CanExecuteWithoutParameter;
+            }
         }
 
         /// <summary>

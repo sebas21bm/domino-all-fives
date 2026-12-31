@@ -96,7 +96,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
         }
 
         public RelayCommand RegisterCommand { get; }
-
         public RelayCommand CancelCommand { get; }
 
         public RegisterAccountViewModel(Action<AccountRegistration> onVerify, Action onCancel)
@@ -136,7 +135,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             if (password != confirmPassword)
             {
                 _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,
-                    "MessageAccount_msgIncorrectPasswordTitle", "MessageAccount_msgIncorrectPassword"));
+                    "MessageAccount_msgIncorrectPasswordTitle",
+                        "MessageAccount_msgIncorrectPassword"));
                 return;
             }
 

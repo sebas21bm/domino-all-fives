@@ -29,6 +29,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool _isEmailRequiredVisible;
         private bool _isPasswordRequiredVisible;
         private bool _isBusy;
+
         public string Email
         {
             get
@@ -40,6 +41,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _email, value);
             }
         }
+
         public string Password
         {
             get
@@ -51,6 +53,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _password, value);
             }
         }
+
         public bool IsEmailRequiredVisible
         {
             get
@@ -62,6 +65,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _isEmailRequiredVisible, value);
             }
         }
+
         public bool IsPasswordRequiredVisible
         {
             get
@@ -73,6 +77,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _isPasswordRequiredVisible, value);
             }
         }
+
         public RelayCommand LoginCommand { get; }
         public RelayCommand CancelCommand { get; }
         public RelayCommand GoToRegisterCommand { get; }
@@ -235,17 +240,21 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 case AccountIssue.Banned:
                     _dialogService.ShowDialog(
-                        new DialogRequest {
+                        new DialogRequest
+                        {
                             Type = DialogType.Warning,
                             TitleKey = "MessageAuthentication_msgBannedAccountTitle",
-                            MessageKey = "MessageAuthentication_msgBannedAccount" });
+                            MessageKey = "MessageAuthentication_msgBannedAccount"
+                        });
                     break;
                 case AccountIssue.InvalidCredentials:
                     _dialogService.ShowDialog(
-                        new DialogRequest {
+                        new DialogRequest
+                        {
                             Type = DialogType.Warning,
                             TitleKey = "MessageAuthentication_msgInvalidCredentialsTitle",
-                            MessageKey = "MessageAuthentication_msgInvalidCredentials" });
+                            MessageKey = "MessageAuthentication_msgInvalidCredentials"
+                        });
                     break;
                 case AccountIssue.ActiveSession:
                     _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,
@@ -253,21 +262,26 @@ namespace DominoAllFives.Client.WPF.ViewModels
                     break;
                 case AccountIssue.LoginTemporarilyBlocked:
                     _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,
-                        "Global_msgDefaultErrorTitle", "MessageAuthentication_msgLoginTemporarilyBlocked"));
+                        "Global_msgDefaultErrorTitle",
+                            "MessageAuthentication_msgLoginTemporarilyBlocked"));
                     break;
                 case null when connectionFailure:
                     _dialogService.ShowDialog(
-                        new DialogRequest {
+                        new DialogRequest
+                        {
                             Type = DialogType.Error,
                             TitleKey = "Global_msgConnectionErrorTitle",
-                            MessageKey = "MessageAuthentication_msgConnectionError" });
+                            MessageKey = "MessageAuthentication_msgConnectionError"
+                        });
                     break;
                 default:
                     _dialogService.ShowDialog(
-                        new DialogRequest {
+                        new DialogRequest
+                        {
                             Type = DialogType.Error,
                             TitleKey = "Global_msgDefaultErrorTitle",
-                            MessageKey = "Global_msgDefaultError" });
+                            MessageKey = "Global_msgDefaultError"
+                        });
                     break;
             }
         }
