@@ -15,6 +15,23 @@ namespace DominoAllFives.Server.Tests
         private const int UnstoredPlayerId = 1795301002;
         private const int MaximumPictureSize = 1024 * 1024;
 
+        [Test]
+        public void CreateThumbnail_EmbeddedComment_RendersOnlyPixels()
+        {
+            // Arrange
+            byte[] original = Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAHXRFWHRDb21tZW50AFByaXZhdGVNZ"
+                + "XRhZGF0YU1hcmtlcgWtyaoAAAAPSURBVHicY/jPwMDwnwEAB/8B/wF/iacAAAAASUVORK5CYII=");
+            ProfilePictureStorage storage = CreateStorage();
+
+            // Act
+            byte[] avatar = storage.CreateThumbnail(original, 1);
+
+            // Assert
+            Assert.That(System.Text.Encoding.ASCII.GetString(avatar),
+                Does.Contain("PNG").And.Not.Contain("PrivateMetadataMarker"));
+        }
+
         [TestCase(ProfileIssue.PlayerNotFound)]
         [TestCase(ProfileIssue.InvalidUsername)]
         [TestCase(ProfileIssue.SameUsername)]

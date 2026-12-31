@@ -17,6 +17,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
     /// </summary>
     public class ProfileController
     {
+        private const int PublicPictureMaximumDimension = 352;
+
         private readonly ProfilePictureStorage _profilePictureStorage;
 
         /// <summary>Initializes profile operations with storage for optional pictures.</summary>
@@ -42,34 +44,21 @@ namespace DominoAllFives.BusinessLogic.Controllers
         /// </exception>
         public PlayerProfile GetProfile(int playerId)
         {
-            if (playerId <= 0)
+            return ReadProfile(playerId, _profilePictureStorage.GetProfilePictureData);
+        }
+
+        /// <summary>Returns a public profile without the original image metadata.</summary>
+        /// <param name="playerId">The account identifier.</param>
+        /// <returns>Public statistics, display name and a rendered avatar.</returns>
+        public PlayerProfile GetPublicProfile(int playerId)
+        {
+            byte[] ReadAvatar(string fileName)
             {
-                throw new ArgumentOutOfRangeException(nameof(playerId));
+                return _profilePictureStorage.GetProfileThumbnail(
+                    fileName, PublicPictureMaximumDimension);
             }
 
-            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
-            {
-                IPlayerRepository playerRepository = new PlayerRepository(context);
-                Player player = playerRepository.GetById(playerId);
-                if (player == null || player.IsDeleted)
-                {
-                    throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
-                }
-
-                if (player.PlayerStats == null)
-                {
-                    throw new InvalidOperationException("The player has no required statistics.");
-                }
-
-                PlayerStatistics statistics = PlayerStatistics.FromStoredStatistics(
-                    player.PlayerStats.GamesWon,
-                    player.PlayerStats.TotalPointsScored,
-                    player.PlayerStats.GamesPlayed);
-                byte[] pictureData = string.IsNullOrWhiteSpace(player.ProfilePicture)
-                    ? null : _profilePictureStorage.GetProfilePictureData(player.ProfilePicture);
-                ProfilePicture picture = ProfilePicture.FromStoredContent(pictureData);
-                return PlayerProfile.FromStoredProfile(player.Username, statistics, picture);
-            }
+            return ReadProfile(playerId, ReadAvatar);
         }
 
         /// <summary>
@@ -112,6 +101,38 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             UpdateProfileCore(playerId, username, true, replacementPicture);
+        }
+
+        private static PlayerProfile ReadProfile(int playerId, Func<string, byte[]> readPicture)
+        {
+            if (playerId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(playerId));
+            }
+
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                IPlayerRepository playerRepository = new PlayerRepository(context);
+                Player player = playerRepository.GetById(playerId);
+                if (player == null || player.IsDeleted)
+                {
+                    throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
+                }
+
+                if (player.PlayerStats == null)
+                {
+                    throw new InvalidOperationException("The player has no required statistics.");
+                }
+
+                PlayerStatistics statistics = PlayerStatistics.FromStoredStatistics(
+                    player.PlayerStats.GamesWon,
+                    player.PlayerStats.TotalPointsScored,
+                    player.PlayerStats.GamesPlayed);
+                byte[] pictureData = string.IsNullOrWhiteSpace(player.ProfilePicture)
+                    ? null : readPicture(player.ProfilePicture);
+                ProfilePicture picture = ProfilePicture.FromStoredContent(pictureData);
+                return PlayerProfile.FromStoredProfile(player.Username, statistics, picture);
+            }
         }
 
         private static void ValidateRequestedChanges(

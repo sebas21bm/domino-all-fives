@@ -5,6 +5,11 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\Logging\SafeLogFormatter.cs">
+      <Link>Logging\SafeLogFormatter.cs</Link>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
     <None Remove="Assets\Fonts\PressStart.ttf" />
     <None Remove="Assets\Icons\iconEdit.png" />
     <None Remove="Assets\Icons\iconError.png" />

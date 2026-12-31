@@ -68,21 +68,25 @@ namespace DominoAllFives.BusinessLogic.Storage
                 byte[] content = File.ReadAllBytes(profilePicturePath);
                 if (content.Length == 0)
                 {
-                    _logger.LogWarning("Stored profile picture {ProfilePictureFileName} is empty.",
-                        profilePictureFileName);
+                    _logger.LogWarning("Stored profile picture is empty.");
                 }
                 return content;
             }
-            catch (Exception ex) when (ex is IOException
-                || ex is UnauthorizedAccessException
-                || ex is NotSupportedException
-                || ex is ArgumentException)
+            catch (IOException ex)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to read profile picture file {ProfilePictureFileName}.",
-                    profilePictureFileName);
-                return Array.Empty<byte>();
+                return ReportReadFailure(ex);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return ReportReadFailure(ex);
+            }
+            catch (NotSupportedException ex)
+            {
+                return ReportReadFailure(ex);
+            }
+            catch (ArgumentException ex)
+            {
+                return ReportReadFailure(ex);
             }
         }
 
@@ -95,73 +99,12 @@ namespace DominoAllFives.BusinessLogic.Storage
         /// </returns>
         public byte[] GetProfileThumbnail(string profilePictureFileName, int maximumDimension = 96)
         {
-            const int MaximumSourceDimension = 4096;
             if (string.IsNullOrWhiteSpace(profilePictureFileName))
             {
                 return null;
             }
 
-            byte[] imageData = GetProfilePictureData(profilePictureFileName);
-            if (imageData.Length == 0)
-            {
-                return Array.Empty<byte>();
-            }
-
-            try
-            {
-                using (MemoryStream source = new MemoryStream(imageData, writable: false))
-                {
-                    Image decoded;
-                    try
-                    {
-                        decoded = Image.FromStream(source);
-                    }
-                    catch (OutOfMemoryException ex)
-                    {
-                        // GDI+ can report an invalid image stream as an out-of-memory error.
-                        _logger.LogWarning(
-                            ex, "Unable to decode a stored picture for its thumbnail.");
-                        return Array.Empty<byte>();
-                    }
-
-                    using (Image image = decoded)
-                    {
-                        if (image.Width > MaximumSourceDimension
-                            || image.Height > MaximumSourceDimension)
-                        {
-                            return Array.Empty<byte>();
-                        }
-
-                        int longestSide = Math.Max(image.Width, image.Height);
-                        double scale = Math.Min(1, (double)maximumDimension / longestSide);
-                        int width = Math.Max(1, (int)(image.Width * scale));
-                        int height = Math.Max(1, (int)(image.Height * scale));
-                        using (Bitmap thumbnail = new Bitmap(width, height))
-                        using (MemoryStream target = new MemoryStream())
-                        {
-                            using (Graphics graphics = Graphics.FromImage(thumbnail))
-                            {
-                                graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                                graphics.DrawImage(image, 0, 0, width, height);
-                            }
-
-                            thumbnail.Save(target, ImageFormat.Png);
-                            return target.ToArray();
-                        }
-                    }
-                }
-            }
-            catch (ArgumentException ex)
-            {
-                _logger.LogWarning(
-                    ex, "Unable to decode a stored profile picture for its thumbnail.");
-                return Array.Empty<byte>();
-            }
-            catch (ExternalException ex)
-            {
-                _logger.LogWarning(ex, "Unable to render a profile thumbnail.");
-                return Array.Empty<byte>();
-            }
+            return CreateThumbnail(GetProfilePictureData(profilePictureFileName), maximumDimension);
         }
 
         /// <summary>
@@ -231,36 +174,89 @@ namespace DominoAllFives.BusinessLogic.Storage
             }
             catch (UnauthorizedAccessException ex)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to delete profile picture file {ProfilePictureFileName}.",
-                    profilePictureFileName);
-                return false;
-            }
-            catch (PathTooLongException ex)
-            {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to delete profile picture file {ProfilePictureFileName}.",
-                    profilePictureFileName);
-                return false;
-            }
-            catch (DirectoryNotFoundException ex)
-            {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to delete profile picture file {ProfilePictureFileName}.",
-                    profilePictureFileName);
-                return false;
+                return ReportDeleteFailure(ex);
             }
             catch (IOException ex)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Unable to delete profile picture file {ProfilePictureFileName}.",
-                    profilePictureFileName);
-                return false;
+                return ReportDeleteFailure(ex);
             }
+        }
+
+        internal byte[] CreateThumbnail(byte[] imageData, int maximumDimension)
+        {
+            const int MaximumSourceDimension = 4096;
+            if (imageData.Length == 0)
+            {
+                return Array.Empty<byte>();
+            }
+
+            try
+            {
+                using (MemoryStream source = new MemoryStream(imageData, writable: false))
+                {
+                    Image decoded;
+                    try
+                    {
+                        decoded = Image.FromStream(source);
+                    }
+                    catch (OutOfMemoryException ex)
+                    {
+                        // GDI+ can report an invalid image stream as an out-of-memory error.
+                        _logger.LogWarning(
+                            ex, "Unable to decode a stored picture for its thumbnail.");
+                        return Array.Empty<byte>();
+                    }
+
+                    using (Image image = decoded)
+                    {
+                        if (image.Width > MaximumSourceDimension
+                            || image.Height > MaximumSourceDimension)
+                        {
+                            return Array.Empty<byte>();
+                        }
+
+                        int longestSide = Math.Max(image.Width, image.Height);
+                        double scale = Math.Min(1, (double)maximumDimension / longestSide);
+                        int width = Math.Max(1, (int)(image.Width * scale));
+                        int height = Math.Max(1, (int)(image.Height * scale));
+                        using (Bitmap thumbnail = new Bitmap(width, height))
+                        using (MemoryStream target = new MemoryStream())
+                        {
+                            using (Graphics graphics = Graphics.FromImage(thumbnail))
+                            {
+                                graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                                graphics.DrawImage(image, 0, 0, width, height);
+                            }
+
+                            thumbnail.Save(target, ImageFormat.Png);
+                            return target.ToArray();
+                        }
+                    }
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning(
+                    ex, "Unable to decode a stored profile picture for its thumbnail.");
+                return Array.Empty<byte>();
+            }
+            catch (ExternalException ex)
+            {
+                _logger.LogWarning(ex, "Unable to render a profile thumbnail.");
+                return Array.Empty<byte>();
+            }
+        }
+
+        private byte[] ReportReadFailure(Exception error)
+        {
+            _logger.LogWarning(error, "Unable to read stored profile picture.");
+            return Array.Empty<byte>();
+        }
+
+        private bool ReportDeleteFailure(Exception error)
+        {
+            _logger.LogWarning(error, "Unable to delete stored profile picture.");
+            return false;
         }
 
         private string GetProfilePicturesDirectory()

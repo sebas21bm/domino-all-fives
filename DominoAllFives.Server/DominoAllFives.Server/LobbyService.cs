@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
@@ -198,8 +199,7 @@ namespace DominoAllFives.Server
                 if (player.IsGuest)
                 {
                     logger.LogInformation(
-                        "Guest {Username} ({ParticipationId}) joined lobby {LobbyId}.",
-                        player.Username,
+                        "Guest {ParticipationId} joined lobby {LobbyId}.",
                         player.PlayerId,
                         lobby.LobbyId);
                 }
@@ -399,14 +399,21 @@ namespace DominoAllFives.Server
                 publisher.PublishLobbyChanged(lobby);
                 publisher.PublishMatchStarted(lobby, lobby.LobbyId);
             }
-            catch (Exception ex) when (!matchCreated
-                && MatchHistoryController.IsPersistenceFailure(ex))
+            catch (SqlException ex) when (!matchCreated)
             {
-                logger.LogError(
-                    ex,
-                    "Match initialization failed for lobby {LobbyId}.",
-                    startingLobby?.LobbyId);
-                throw new FaultException("The service could not start the match.");
+                throw CreateMatchStartFault(ex, startingLobby);
+            }
+            catch (DataException ex) when (!matchCreated)
+            {
+                throw CreateMatchStartFault(ex, startingLobby);
+            }
+            catch (TimeoutException ex) when (!matchCreated)
+            {
+                throw CreateMatchStartFault(ex, startingLobby);
+            }
+            catch (InvalidOperationException ex) when (!matchCreated)
+            {
+                throw CreateMatchStartFault(ex, startingLobby);
             }
             catch (LobbyRuleException ex)
             {
@@ -471,14 +478,34 @@ namespace DominoAllFives.Server
             {
                 CheckEndedSession(null);
             }
-            catch (Exception error)
+            catch (CommunicationException ex)
             {
-                logger.LogError(error, "Waiting lobby connection check failed.");
+                LogConnectionCheckFailure(ex);
+            }
+            catch (TimeoutException ex)
+            {
+                LogConnectionCheckFailure(ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                LogConnectionCheckFailure(ex);
             }
             finally
             {
                 Interlocked.Exchange(ref checkingConnections, 0);
             }
+        }
+
+        private static FaultException CreateMatchStartFault(Exception error, Lobby lobby)
+        {
+            logger.LogError(error, "Match initialization failed for lobby {LobbyId}.",
+                lobby?.LobbyId);
+            return new FaultException("The service could not start the match.");
+        }
+
+        private static void LogConnectionCheckFailure(Exception error)
+        {
+            logger.LogError(error, "Waiting lobby connection check failed.");
         }
 
         private static void CheckEndedSession(string sessionKey)

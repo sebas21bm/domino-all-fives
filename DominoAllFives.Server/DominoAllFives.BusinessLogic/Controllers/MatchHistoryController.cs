@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity.Core;
-using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.Linq;
 using DominoAllFives.Contracts.Domain;
@@ -54,15 +52,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
         }
 
-        public static bool IsPersistenceFailure(Exception error)
-        {
-            return error is SqlException
-                || error is EntityException || error is DbUpdateException ||
-                error is DataException || error is TimeoutException
-                    || error is InvalidOperationException ||
-                error is System.Data.Entity.Validation.DbEntityValidationException;
-        }
-
         public MatchSaveStatus Finish(MatchResult result, DateTime finishedAt)
         {
             if (result.Phase == MatchStatus.Cancelled)
@@ -79,44 +68,62 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             bool commitRequested = false;
+
+            void MarkCommitRequested()
+            {
+                commitRequested = true;
+            }
+
+            MatchSaveStatus SaveResult()
+            {
+                Save(result, finishedAt, MarkCommitRequested);
+                return MatchSaveStatus.Saved;
+            }
+
             for (int attempt = 1; attempt <= 2; attempt++)
             {
-                try
-                {
-                    void MarkCommitRequested()
-                    {
-                        commitRequested = true;
-                    }
+                bool retry = false;
 
-                    Save(result, finishedAt, MarkCommitRequested);
-                    return MatchSaveStatus.Saved;
-                }
-                catch (Exception ex) when (IsPersistenceFailure(ex))
+                MatchSaveStatus HandleSaveFailure(Exception error)
                 {
                     _logger.LogError(
-                        ex, "Game {GameId} save attempt {Attempt} failed.", _gameId, attempt);
-                    if (!IsTransient(ex))
-                    {
-                        break;
-                    }
+                        error, "Game {GameId} save attempt {Attempt} failed.", _gameId, attempt);
+                    retry = IsTransient(error);
+                    return MatchSaveStatus.Unconfirmed;
+                }
+
+                MatchSaveStatus status = RunPersistence(SaveResult, HandleSaveFailure);
+                if (status == MatchSaveStatus.Saved)
+                {
+                    return status;
+                }
+
+                if (!retry)
+                {
+                    break;
                 }
             }
+
             return ResolveOutcome(commitRequested);
         }
 
         public void Cancel()
         {
-            try
+            bool CancelGame()
             {
                 using (Models.DominoAllFivesEntities context = new Models.DominoAllFivesEntities())
                 {
-                    new MatchHistoryRepository(context).Cancel(_gameId);
+                    return new MatchHistoryRepository(context).Cancel(_gameId);
                 }
             }
-            catch (Exception ex) when (IsPersistenceFailure(ex))
+
+            bool HandleCancelFailure(Exception error)
             {
-                _logger.LogError(ex, "Unable to cancel game {GameId}.", _gameId);
+                _logger.LogError(error, "Unable to cancel game {GameId}.", _gameId);
+                return false;
             }
+
+            RunPersistence(CancelGame, HandleCancelFailure);
         }
 
         internal static MatchRecord CreateRecord(Models.MatchHistory game)
@@ -191,6 +198,30 @@ namespace DominoAllFives.BusinessLogic.Controllers
             return commitRequested ? MatchSaveStatus.Unconfirmed : MatchSaveStatus.Failed;
         }
 
+        private static T RunPersistence<T>(Func<T> operation, Func<Exception, T> onFailure)
+        {
+            try
+            {
+                return operation();
+            }
+            catch (SqlException ex)
+            {
+                return onFailure(ex);
+            }
+            catch (DataException ex)
+            {
+                return onFailure(ex);
+            }
+            catch (TimeoutException ex)
+            {
+                return onFailure(ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return onFailure(ex);
+            }
+        }
+
         private static bool IsTransient(Exception error)
         {
             Exception cause = error.GetBaseException();
@@ -212,7 +243,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
         private MatchSaveStatus ResolveOutcome(bool commitRequested)
         {
-            try
+            MatchSaveStatus ReadOutcome()
             {
                 using (Models.DominoAllFivesEntities context = new Models.DominoAllFivesEntities())
                 {
@@ -231,11 +262,14 @@ namespace DominoAllFives.BusinessLogic.Controllers
                         ? MatchSaveStatus.Failed : MatchSaveStatus.Unconfirmed;
                 }
             }
-            catch (Exception ex) when (IsPersistenceFailure(ex))
+
+            MatchSaveStatus HandleReadFailure(Exception ex)
             {
                 _logger.LogError(ex, "Unable to confirm the result of game {GameId}.", _gameId);
                 return UnreachableSaveStatus(commitRequested);
             }
+
+            return RunPersistence(ReadOutcome, HandleReadFailure);
         }
     }
 }

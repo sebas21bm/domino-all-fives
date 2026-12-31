@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.ServiceModel;
 using System.Threading;
@@ -52,15 +54,37 @@ namespace DominoAllFives.Server.Infrastructure
             {
                 saveResult();
             }
-            catch (Exception error)
+            catch (SqlException ex)
             {
-                _logger.LogError(
-                    error, "Could not confirm persistence for match {MatchId}.", matchId);
+                LogSaveFailure(ex, matchId);
+            }
+            catch (DataException ex)
+            {
+                LogSaveFailure(ex, matchId);
+            }
+            catch (TimeoutException ex)
+            {
+                LogSaveFailure(ex, matchId);
+            }
+            catch (InvalidOperationException ex)
+            {
+                LogSaveFailure(ex, matchId);
             }
             finally
             {
                 MatchEnded?.Invoke(matchId);
             }
+        }
+
+        private void LogSaveFailure(Exception error, int matchId)
+        {
+            _logger.LogError(
+                error, "Could not confirm persistence for match {MatchId}.", matchId);
+        }
+
+        private void LogDeliveryFailure(Exception error, int matchId)
+        {
+            _logger.LogError(error, "Match {MatchId} callback delivery failed.", matchId);
         }
 
         private void DrainQueue(object state)
@@ -78,10 +102,17 @@ namespace DominoAllFives.Server.Infrastructure
                 {
                     Deliver(notification);
                 }
-                catch (Exception error)
+                catch (CommunicationException ex)
                 {
-                    _logger.LogError(error,
-                        "Match {MatchId} callback delivery failed.", notification.View.MatchId);
+                    LogDeliveryFailure(ex, notification.View.MatchId);
+                }
+                catch (TimeoutException ex)
+                {
+                    LogDeliveryFailure(ex, notification.View.MatchId);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    LogDeliveryFailure(ex, notification.View.MatchId);
                 }
                 finally
                 {

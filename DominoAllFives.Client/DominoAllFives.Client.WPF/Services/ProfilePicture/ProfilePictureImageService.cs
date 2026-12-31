@@ -64,10 +64,29 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
             {
                 return DecodePicture(imageData);
             }
-            catch (Exception ex) when (IsPictureError(ex))
+            catch (ArgumentException ex)
             {
-                _logger.LogWarning(ex, "Unable to decode the participant's picture.");
-                return UnavailablePicture;
+                return ReportDecodeFailure(ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return ReportDecodeFailure(ex);
+            }
+            catch (NotSupportedException ex)
+            {
+                return ReportDecodeFailure(ex);
+            }
+            catch (FormatException ex)
+            {
+                return ReportDecodeFailure(ex);
+            }
+            catch (IOException ex)
+            {
+                return ReportDecodeFailure(ex);
+            }
+            catch (COMException ex)
+            {
+                return ReportDecodeFailure(ex);
             }
         }
 
@@ -85,14 +104,10 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
             }
         }
 
-        private static bool IsPictureError(Exception error)
+        private BitmapImage ReportDecodeFailure(Exception error)
         {
-            return error is ArgumentException
-                || error is InvalidOperationException
-                || error is NotSupportedException
-                || error is FormatException
-                || error is IOException
-                || error is COMException;
+            _logger.LogWarning(error, "Unable to decode the participant's picture.");
+            return UnavailablePicture;
         }
 
         private static BitmapImage CreateUnavailablePicture()

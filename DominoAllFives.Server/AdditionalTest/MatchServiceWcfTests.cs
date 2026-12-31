@@ -573,15 +573,19 @@ namespace DominoAllFives.Server.AdditionalTest
         {
             Proxy.MatchServiceClientBase client = new Proxy.MatchServiceClientBase(
                 new InstanceContext(new MatchProxyCallback()), CreateBinding(), address);
+            bool opened = false;
             try
             {
                 client.OpenMatchSession(key, matchId);
+                opened = true;
                 return client;
             }
-            catch
+            finally
             {
-                client.Abort();
-                throw;
+                if (!opened)
+                {
+                    client.Abort();
+                }
             }
         }
 

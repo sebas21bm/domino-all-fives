@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Validation;
@@ -120,11 +121,28 @@ namespace DominoAllFives.Server
             {
                 return MatchHistoryController.GetHistory(playerId, beforeMatchId);
             }
-            catch (Exception ex) when (MatchHistoryController.IsPersistenceFailure(ex))
+            catch (SqlException ex)
             {
-                _logger.LogError(ex, "Match history could not be retrieved.");
-                throw new FaultException(ServiceFailureReason);
+                throw CreateHistoryFault(ex);
             }
+            catch (DataException ex)
+            {
+                throw CreateHistoryFault(ex);
+            }
+            catch (TimeoutException ex)
+            {
+                throw CreateHistoryFault(ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw CreateHistoryFault(ex);
+            }
+        }
+
+        private FaultException CreateHistoryFault(Exception error)
+        {
+            _logger.LogError(error, "Match history could not be retrieved.");
+            return new FaultException(ServiceFailureReason);
         }
     }
 
@@ -531,9 +549,9 @@ namespace DominoAllFives.Server
                 error.Issue == RegistrationIssue.VerificationMailUncertain ||
                 error.Issue == RegistrationIssue.VerificationUnavailable)
             {
-                _logger.LogWarning(
-                    "{Action} failed. Issue: {Issue}. SMTP: {SmtpStatus}. Stack: {StackTrace}",
-                    action, error.Issue, error.Data["SmtpStatus"], error.StackTrace);
+                _logger.LogWarning(error,
+                    "{Action} failed. Issue: {Issue}. SMTP: {SmtpStatus}.",
+                    action, error.Issue, error.Data["SmtpStatus"]);
                 return;
             }
 
@@ -545,12 +563,11 @@ namespace DominoAllFives.Server
         {
             // Provider messages can include personal data or values from unique indexes.
             Exception cause = error.GetBaseException();
-            _logger.LogError(
+            _logger.LogError(error,
                 "{Action} persistence failure. Type: {Type}. Cause: {Cause}. SQL: {Number}. " +
-                "Procedure: {Procedure}. Line: {Line}. Stack: {StackTrace}",
+                "Line: {Line}.",
                 action, error.GetType().Name, cause.GetType().Name, (cause as SqlException)?.Number,
-                (cause as SqlException)?.Procedure,
-                    (cause as SqlException)?.LineNumber, error.StackTrace);
+                (cause as SqlException)?.LineNumber);
             return new FaultException(ServiceFailureReason);
         }
     }
@@ -560,7 +577,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public PlayerProfile GetMyProfile(string sessionKey)
         {
-            return GetPlayerProfile(GetSessionPlayerId(sessionKey));
+            return GetPlayerProfile(GetSessionPlayerId(sessionKey), publicView: false);
         }
 
         /// <inheritdoc/>
@@ -767,7 +784,7 @@ namespace DominoAllFives.Server
             return new FaultException<AccountIssue>(issue);
         }
 
-        private PlayerProfile GetPlayerProfile(int playerId)
+        private PlayerProfile GetPlayerProfile(int playerId, bool publicView)
         {
             const string persistenceFailureMessage =
                 "Profile retrieval could not access persistence.";
@@ -776,7 +793,9 @@ namespace DominoAllFives.Server
                 ProfilePictureStorage storage = new ProfilePictureStorage(
                     LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
                 ProfileController controller = new ProfileController(storage);
-                return controller.GetProfile(playerId);
+                return publicView
+                    ? controller.GetPublicProfile(playerId)
+                    : controller.GetProfile(playerId);
             }
             catch (ProfileRuleException ex)
             {

@@ -1,6 +1,9 @@
 using System;
 using System.IO;
+using DominoAllFives.Logging;
 using Microsoft.Extensions.Logging;
+using Serilog.Core;
+using Serilog.Events;
 using Serilog;
 
 namespace DominoAllFives.Client.WPF.Services
@@ -66,19 +69,14 @@ namespace DominoAllFives.Client.WPF.Services
                 string logFilePath = Path.Combine(logDirectory, "client_log-.txt");
                 Serilog.Log.Logger = new LoggerConfiguration()
                     .MinimumLevel.Debug()
+                    .WriteTo.Sink(new SafeDebugSink())
                     .WriteTo.File(
+                        formatter: new SafeLogFormatter(),
                         path: logFilePath,
                         rollingInterval: RollingInterval.Day,
                         rollOnFileSizeLimit: true,
                         fileSizeLimitBytes: MaximumLogFileSizeBytes,
-                        retainedFileCountLimit: RetainedLogFileCount,
-                        outputTemplate:
-                            "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} "
-                            + "[{Level:u3}] "
-                            + "[{SourceContext}] "
-                            + "{Message:lj}"
-                            + "{NewLine}"
-                            + "{Exception}")
+                        retainedFileCountLimit: RetainedLogFileCount)
                     .CreateLogger();
                 return LoggerFactory.Create(ConfigureLogging);
             }
@@ -95,20 +93,38 @@ namespace DominoAllFives.Client.WPF.Services
         private static void ConfigureLogging(ILoggingBuilder builder)
         {
             builder.AddSerilog(dispose: true);
-            builder.AddDebug();
         }
 
         private static ILoggerFactory CreateFallbackLogger(Exception ex)
         {
-            void ConfigureLogging(ILoggingBuilder builder)
-            {
-                builder.AddDebug();
-            }
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Debug()
+                .WriteTo.Sink(new SafeDebugSink())
+                .CreateLogger();
 
             ILoggerFactory factory = LoggerFactory.Create(ConfigureLogging);
             factory.CreateLogger(typeof(LoggerFactoryProvider).FullName).LogWarning(
                 ex, "File logging is unavailable; using debug logging.");
             return factory;
+        }
+
+        private sealed class SafeDebugSink : ILogEventSink
+        {
+            private readonly SafeLogFormatter _formatter = new SafeLogFormatter();
+
+            public void Emit(LogEvent logEvent)
+            {
+                if (!System.Diagnostics.Debugger.IsAttached)
+                {
+                    return;
+                }
+
+                using (StringWriter output = new StringWriter())
+                {
+                    _formatter.Format(logEvent, output);
+                    System.Diagnostics.Debug.Write(output.ToString());
+                }
+            }
         }
     }
 }

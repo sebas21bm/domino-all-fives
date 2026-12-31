@@ -284,8 +284,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            _logger.LogError("{Flow} Send failed. Type: {ErrorType}. Stack: {StackTrace}",
-                VerificationFlow, ex.GetType().Name, ex.StackTrace);
+            _logger.LogError(ex, "{Flow} Send failed. Type: {ErrorType}.",
+                VerificationFlow, ex.GetType().Name);
             if (FailureDialogs.IsConnectionFailure(ex))
             {
                 // A lost reply may follow successful SMTP acceptance and activation.
@@ -361,9 +361,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 }
                 else
                 {
-                    _logger.LogError(
-                        "Recovery verification failed: {ErrorType}. Stack: {StackTrace}",
-                        error.GetType().Name, error.StackTrace);
+                    _logger.LogError(error,
+                        "Recovery verification failed: {ErrorType}.",
+                        error.GetType().Name);
                     _dialogService.ShowDialog(FailureDialogs.ForTechnicalFailure(
                         FailureDialogs.IsConnectionFailure(error)));
                 }
@@ -516,8 +516,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            _logger.LogError("{Flow} Confirm failed. Type: {ErrorType}. Stack: {StackTrace}",
-                VerificationFlow, ex.GetType().Name, ex.StackTrace);
+            _logger.LogError(ex, "{Flow} Confirm failed. Type: {ErrorType}.",
+                VerificationFlow, ex.GetType().Name);
             if (FailureDialogs.IsConnectionFailure(ex))
             {
                 ShowUnknownRegistrationOutcome(connectionFailure: true);

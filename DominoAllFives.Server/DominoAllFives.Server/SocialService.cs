@@ -183,7 +183,13 @@ namespace DominoAllFives.Server
                 throw new FaultException<ProfileIssue>(ProfileIssue.PlayerNotFound);
             }
 
-            return GetPlayerProfile(playerId);
+            return GetPlayerProfile(playerId, publicView: true);
+        }
+
+        private FaultException CreateSocialPersistenceFault(Exception error)
+        {
+            return CreatePersistenceFault(
+                error, "The social operation could not access persistence.");
         }
 
         private T RunSocial<T>(string sessionKey, Func<int, T> operation)
@@ -199,13 +205,21 @@ namespace DominoAllFives.Server
 
                 return operation(actor);
             }
-            catch (Exception ex) when (ex is SqlException
-                || ex is EntityException
-                || ex is DbUpdateException
-                || ex is DbEntityValidationException)
+            catch (SqlException ex)
             {
-                throw CreatePersistenceFault(
-                    ex, "The social operation could not access persistence.");
+                throw CreateSocialPersistenceFault(ex);
+            }
+            catch (EntityException ex)
+            {
+                throw CreateSocialPersistenceFault(ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw CreateSocialPersistenceFault(ex);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                throw CreateSocialPersistenceFault(ex);
             }
         }
     }

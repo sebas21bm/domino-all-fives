@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using DominoAllFives.Logging;
 using Microsoft.Extensions.Logging;
 using Serilog;
 
@@ -52,14 +53,6 @@ namespace DominoAllFives.Server.Logging
 
         private static ILoggerFactory CreateLoggerFactory()
         {
-            string outputTemplate =
-                "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} "
-                + "[{Level:u3}] "
-                + "[{SourceContext}] "
-                + "{Message:lj}"
-                + "{NewLine}"
-                + "{Exception}";
-
             try
             {
                 string logDirectory =
@@ -80,38 +73,34 @@ namespace DominoAllFives.Server.Logging
                 Log.Logger =
                     new LoggerConfiguration()
                         .MinimumLevel.Debug()
-                        .WriteTo.Console(
-                            outputTemplate: outputTemplate)
+                        .WriteTo.Console(new SafeLogFormatter())
                         .WriteTo.File(
+                            formatter: new SafeLogFormatter(),
                             path: logFilePath,
                             rollingInterval: RollingInterval.Day,
                             rollOnFileSizeLimit: true,
                             fileSizeLimitBytes: MaximumLogFileSizeBytes,
-                            retainedFileCountLimit: RetainedLogFileCount,
-                            outputTemplate: outputTemplate)
+                            retainedFileCountLimit: RetainedLogFileCount)
                         .CreateLogger();
 
                 return LoggerFactory.Create(AddServerLogging);
             }
             catch (IOException ex)
             {
-                return CreateFallbackLogger(ex, outputTemplate);
+                return CreateFallbackLogger(ex);
             }
             catch (UnauthorizedAccessException ex)
             {
-                return CreateFallbackLogger(ex, outputTemplate);
+                return CreateFallbackLogger(ex);
             }
         }
 
-        private static ILoggerFactory CreateFallbackLogger(
-            Exception ex,
-            string outputTemplate)
+        private static ILoggerFactory CreateFallbackLogger(Exception ex)
         {
             Log.Logger =
                 new LoggerConfiguration()
                     .MinimumLevel.Debug()
-                    .WriteTo.Console(
-                        outputTemplate: outputTemplate)
+                    .WriteTo.Console(new SafeLogFormatter())
                     .CreateLogger();
 
             ILoggerFactory factory =
