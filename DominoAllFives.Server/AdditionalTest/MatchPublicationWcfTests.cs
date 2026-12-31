@@ -30,12 +30,12 @@ namespace DominoAllFives.Server.AdditionalTest
             // Arrange
             int firstPlayerId = Interlocked.Add(ref nextPlayerId, 2);
             int secondPlayerId = firstPlayerId + 1;
-            Lobby lobby = CreateStartedLobby(firstPlayerId, secondPlayerId);
             string[] keys =
             {
                 SessionManager.CreateSession(firstPlayerId),
                 SessionManager.CreateSession(secondPlayerId)
             };
+            Lobby lobby = CreateStartedLobby(firstPlayerId, secondPlayerId);
             Receiver[] receivers =
             {
                 new Receiver(lobby.LobbyCode),

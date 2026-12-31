@@ -315,12 +315,31 @@ namespace DominoAllFives.Server.AdditionalTest
         }
 
         [Test]
-        public void Close_OldMatchChannel_PreservesReplacementSessionAndPrivateCallback()
+        public void OpenMatchSession_NewLoginForSamePlayer_DeniesPreviousMatch()
+        {
+            using (CommandSession session = new CommandSession(false))
+            {
+                SessionManager.RemoveSession(session.Key);
+                string newKey = SessionManager.CreateSession(session.PlayerId);
+                try
+                {
+                    var fault = Assert.Throws<FaultException<Proxy.AccessIssue>>(() =>
+                        OpenGeneratedClient(session.Client.Endpoint.Address, newKey, session.MatchId));
+                    Assert.That(fault.Detail, Is.EqualTo(Proxy.AccessIssue.PermissionDenied));
+                }
+                finally
+                {
+                    SessionManager.RemoveSession(newKey);
+                }
+            }
+        }
+
+        [Test]
+        public void Close_OldMatchChannel_PreservesReconnectedChannelAndPrivateCallback()
         {
             using (CommandSession oldSession = new CommandSession(false))
             {
-                SessionManager.RemoveSession(oldSession.Key);
-                string currentKey = SessionManager.CreateSession(oldSession.PlayerId);
+                string currentKey = oldSession.Key;
                 MatchProxyCallback callback = new MatchProxyCallback();
                 Proxy.MatchServiceClientBase currentClient = new Proxy.MatchServiceClientBase(
                     new InstanceContext(callback), CreateBinding(), oldSession.Client.Endpoint.Address);
@@ -341,7 +360,6 @@ namespace DominoAllFives.Server.AdditionalTest
                 finally
                 {
                     currentClient.Abort();
-                    SessionManager.RemoveSession(currentKey);
                 }
             }
         }
@@ -379,6 +397,8 @@ namespace DominoAllFives.Server.AdditionalTest
         private sealed class CommandSession : IDisposable
         {
             private readonly ServiceHost _host;
+            private readonly string _otherKey;
+            private readonly Proxy.MatchServiceClientBase _otherClient;
             public int MatchId { get; }
             public int PlayerId { get; }
             public string Key { get; }
@@ -390,6 +410,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 MatchId = Interlocked.Increment(ref nextMatchId);
                 int first = MatchId * 2;
                 int second = first + 1;
+                string firstKey = SessionManager.CreateSession(first);
+                string secondKey = SessionManager.CreateSession(second);
                 CreateMatch(MatchId, new[] { first, second }, 100);
                 MatchView initial = MatchManager.Instance.GetMatchView(MatchId, first);
                 PlayerId = initial.CurrentPlayerId.Value;
@@ -402,13 +424,15 @@ namespace DominoAllFives.Server.AdditionalTest
                     }
                 }
 
-                Key = SessionManager.CreateSession(PlayerId);
+                Key = PlayerId == first ? firstKey : secondKey;
+                _otherKey = PlayerId == first ? secondKey : firstKey;
                 _host = CreateHost();
                 _host.Open();
                 Client = new Proxy.MatchServiceClientBase(
                     new InstanceContext(Callback),
                     CreateBinding(),
                     _host.Description.Endpoints[0].Address);
+                _otherClient = OpenGeneratedClient(Client.Endpoint.Address, _otherKey, MatchId);
                 Client.OpenMatchSession(Key, MatchId);
             }
 
@@ -422,7 +446,9 @@ namespace DominoAllFives.Server.AdditionalTest
             public void Dispose()
             {
                 Client.Abort();
+                _otherClient.Abort();
                 _host.Abort();
+                SessionManager.RemoveSession(_otherKey);
                 SessionManager.RemoveSession(Key);
                 MatchManager.Instance.RemoveMatch(MatchId);
             }
@@ -436,15 +462,15 @@ namespace DominoAllFives.Server.AdditionalTest
             const int SecondPlayerId = 83002;
             const int CallbackTimeoutMilliseconds = 5000;
             int matchId = Interlocked.Increment(ref nextMatchId);
-            CreateMatch(
-                matchId,
-                new[] { FirstPlayerId, SecondPlayerId },
-                100);
             string[] keys =
             {
                 SessionManager.CreateSession(FirstPlayerId),
                 SessionManager.CreateSession(SecondPlayerId)
             };
+            CreateMatch(
+                matchId,
+                new[] { FirstPlayerId, SecondPlayerId },
+                100);
             MatchProxyCallback[] callbacks =
             {
                 new MatchProxyCallback(),
@@ -546,12 +572,12 @@ namespace DominoAllFives.Server.AdditionalTest
         {
             // Arrange
             int matchId = Interlocked.Increment(ref nextMatchId);
-            CreateMatch(matchId, new[] { 81001, 81002 }, 100);
             string[] keys =
             {
                 SessionManager.CreateSession(81001),
                 SessionManager.CreateSession(81002)
             };
+            CreateMatch(matchId, new[] { 81001, 81002 }, 100);
             Callback[] callbacks =
             {
                 new Callback(),

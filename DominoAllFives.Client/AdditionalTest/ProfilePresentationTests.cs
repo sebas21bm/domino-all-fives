@@ -254,32 +254,20 @@ namespace DominoAllFives.Client.AdditionalTest
                 }));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void GetProfilePicture_AbsentContent_ReturnsFrozenDefaultImage(bool empty)
+        [Test]
+        public void GetProfilePicture_NoPicture_ReturnsFrozenDefaultImage()
         {
-            // Arrange
-            byte[] bytes = null;
-            if (empty)
-            {
-                bytes = Array.Empty<byte>();
-            }
-
-            // Act
-            BitmapImage image = _imageService.GetProfilePicture(bytes);
-            // Assert
-            AssertDefaultImage(image);
+            AssertDefaultImage(_imageService.GetProfilePicture(null));
         }
 
-        [Test]
-        public void GetProfilePicture_CorruptedContent_ReturnsFrozenDefaultImage()
+        [TestCase(new byte[0])]
+        [TestCase(new byte[] { 0, 1, 2, 3 })]
+        public void GetProfilePicture_UnreadableContent_ReturnsFrozenUnavailableImage(byte[] bytes)
         {
-            // Arrange
-            byte[] bytes = { 0, 1, 2, 3 };
-            // Act
             BitmapImage image = _imageService.GetProfilePicture(bytes);
-            // Assert
-            AssertDefaultImage(image);
+
+            Assert.That(image, Is.SameAs(ProfilePictureImageService.UnavailablePicture));
+            Assert.That(image.IsFrozen, Is.True);
         }
 
         [Test]
@@ -402,7 +390,7 @@ namespace DominoAllFives.Client.AdditionalTest
                 },
                 Is.EqualTo(new object[]
                 {
-                    "pack://application:,,,/Assets/Images/ProfilePictures/defaultProfilePic.png",
+                    "pack://application:,,,/DominoAllFives.Client.WPF;component/Assets/Images/ProfilePictures/defaultProfilePic.png",
                     true,
                     true,
                     true
