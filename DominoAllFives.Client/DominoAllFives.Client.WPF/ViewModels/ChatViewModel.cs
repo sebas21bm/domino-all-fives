@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ServiceModel;
 using System.Windows.Threading;
@@ -31,6 +32,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool _connectionLost;
         private bool _disposed;
         private bool _isClientDisposalStarted;
+        private int _lastSequenceNumber;
         private string _messageText = string.Empty;
         private string _statusMessage = string.Empty;
 
@@ -79,16 +81,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
-        public bool ShowReconnectButton
-        {
-            get
-            {
-                return _connectionLost && !_disposed;
-            }
-        }
-
         public RelayCommand SendCommand { get; }
-        public RelayCommand ReconnectCommand { get; }
 
         public ChatViewModel(
             ChatScope scope,
@@ -104,12 +97,31 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client.MessageReceived += OnMessageReceived;
             _client.ConnectionLost += OnConnectionLost;
             SendCommand = new RelayCommand(Send, CanSend);
-            ReconnectCommand = new RelayCommand(Reconnect, CanReconnect);
         }
 
         public void Initialize()
         {
             if (_isConnected || _isBusy || _disposed)
+            {
+                return;
+            }
+
+            StartOpen();
+        }
+
+        public void RecoverConnection(bool forceReconnect = false)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (forceReconnect)
+            {
+                _connectionLost = true;
+            }
+
+            if (_isBusy || !_connectionLost)
             {
                 return;
             }
@@ -142,6 +154,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private static void OnClientDisposed(bool result, IChatClient client)
         {
+            // Disposal completes without requiring UI updates.
         }
 
         private static string GetText(string key)
@@ -153,11 +166,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool CanSend()
         {
             return IsInputEnabled && !_isBusy;
-        }
-
-        private bool CanReconnect()
-        {
-            return ShowReconnectButton && !_isBusy;
         }
 
         private void Send()
@@ -190,17 +198,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
             StartSend(message);
         }
 
-        private void Reconnect()
-        {
-            if (!CanReconnect())
-            {
-                return;
-            }
-
-            StatusMessage = string.Empty;
-            StartOpen();
-        }
-
         private void StartOpen()
         {
             if (_disposed || _isBusy)
@@ -210,9 +207,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             _isBusy = true;
             NotifyStateChanged();
-            BackgroundJob<string, bool> job = new BackgroundJob<string, bool>(
+            BackgroundJob<int, List<ChatMessage>> job = new BackgroundJob<int, List<ChatMessage>>(
                 OpenOnWorker,
-                _sessionKey,
+                _lastSequenceNumber,
                 OnOpenCompleted,
                 OnOpenFailed);
             BackgroundWork.Start(job);
@@ -235,10 +232,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
             BackgroundWork.Start(job);
         }
 
-        private bool OpenOnWorker(string sessionKey)
+        private List<ChatMessage> OpenOnWorker(int lastSequenceNumber)
         {
-            _client.Open(sessionKey);
-            return true;
+            _client.Open(_sessionKey);
+            return _client.GetMissedMessages(_scope, _contextId, lastSequenceNumber);
         }
 
         private bool SendOnWorker(ChatMessage message)
@@ -247,7 +244,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             return true;
         }
 
-        private void OnOpenCompleted(bool result, string sessionKey)
+        private void OnOpenCompleted(List<ChatMessage> missedMessages, int requestedAfterSequence)
         {
             _isBusy = false;
             if (_disposed)
@@ -259,6 +256,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _isConnected = true;
             _connectionLost = false;
             StatusMessage = string.Empty;
+            if (missedMessages != null)
+            {
+                foreach (ChatMessage message in missedMessages)
+                {
+                    AcceptMessage(message);
+                }
+            }
+
+            UpdateLastSequenceNumberFromMessages();
             NotifyStateChanged();
         }
 
@@ -272,11 +278,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             MessageText = string.Empty;
-            StatusMessage = string.Empty;
+            if (!_connectionLost)
+            {
+                StatusMessage = string.Empty;
+            }
+
             NotifyStateChanged();
         }
 
-        private void OnOpenFailed(Exception ex, string sessionKey)
+        private void OnOpenFailed(Exception ex, int requestedAfterSequence)
         {
             HandleOperationFailed(ex);
         }
@@ -371,12 +381,87 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (Messages.Count >= MaximumVisibleMessages)
+            if (message.SequenceNumber > 0)
+            {
+                if (!InsertOrderedMessage(message))
+                {
+                    return;
+                }
+
+                if (_isConnected && message.SequenceNumber > _lastSequenceNumber)
+                {
+                    _lastSequenceNumber = message.SequenceNumber;
+                }
+            }
+            else
+            {
+                Messages.Add(message);
+            }
+
+            TrimVisibleMessages();
+        }
+
+        private bool InsertOrderedMessage(ChatMessage message)
+        {
+            if (HasSequenceNumber(message.SequenceNumber))
+            {
+                return false;
+            }
+
+            int insertionIndex = FindInsertionIndex(message.SequenceNumber);
+            if (insertionIndex == Messages.Count)
+            {
+                Messages.Add(message);
+            }
+            else
+            {
+                Messages.Insert(insertionIndex, message);
+            }
+
+            return true;
+        }
+
+        private bool HasSequenceNumber(int sequenceNumber)
+        {
+            foreach (ChatMessage existing in Messages)
+            {
+                if (existing.SequenceNumber == sequenceNumber)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private int FindInsertionIndex(int sequenceNumber)
+        {
+            int index = Messages.Count;
+            while (index > 0 && Messages[index - 1].SequenceNumber > sequenceNumber)
+            {
+                index--;
+            }
+
+            return index;
+        }
+
+        private void TrimVisibleMessages()
+        {
+            while (Messages.Count > MaximumVisibleMessages)
             {
                 Messages.RemoveAt(0);
             }
+        }
 
-            Messages.Add(message);
+        private void UpdateLastSequenceNumberFromMessages()
+        {
+            foreach (ChatMessage message in Messages)
+            {
+                if (message.SequenceNumber > _lastSequenceNumber)
+                {
+                    _lastSequenceNumber = message.SequenceNumber;
+                }
+            }
         }
 
         private void OnConnectionLost()
@@ -421,9 +506,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void NotifyStateChanged()
         {
             OnPropertyChanged(nameof(IsInputEnabled));
-            OnPropertyChanged(nameof(ShowReconnectButton));
             SendCommand.RaiseCanExecuteChanged();
-            ReconnectCommand.RaiseCanExecuteChanged();
         }
     }
 }

@@ -381,11 +381,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            bool reconnected = _reconnecting;
             if (_reconnecting)
             {
                 _reconnecting = false;
                 ApplyLobby(_client.CurrentLobby);
             }
+
+            Chat?.RecoverConnection(reconnected);
         }
 
         private void ReturnAfterReservationLoss()
@@ -537,8 +540,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             StatusMessage = string.Empty;
-            _dialogService.ShowDialog(new DialogRequest { Type = DialogType.Information,
-                TitleKey = "Global_msgDefaultErrorTitle", MessageKey = "Lobby_msgClosed" });
+            _dialogService.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Information,
+                TitleKey = "Global_msgDefaultErrorTitle",
+                MessageKey = "Lobby_msgClosed"
+            });
             SetBusy(true);
             BackgroundJob<object, bool> job = new BackgroundJob<object, bool>(
                 ResetLobbyOnWorker, null, OnLeaveLobbyCompleted, OnLeaveLobbyFailed);
@@ -743,8 +750,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _logger.LogError(error, "Lobby operation failed.");
             string key = messageKey ?? (error is FaultException<LobbyIssue>
                 ? "Lobby_msgCannotStart" : "Lobby_msgOperationFailed");
-            _dialogService.ShowDialog(new DialogRequest { Type = DialogType.Warning, TitleKey =
-                "Global_msgDefaultErrorTitle", MessageKey = key });
+            _dialogService.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Warning,
+                TitleKey =
+                "Global_msgDefaultErrorTitle",
+                MessageKey = key
+            });
         }
 
         private static void Dispatch(Action action)

@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+
 using ChatService;
 
 namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
@@ -13,5 +15,9 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
 
         void Open(string sessionKey);
         void SendMessage(ChatMessage message);
+        List<ChatMessage> GetMissedMessages(
+            ChatScope scope,
+            int contextId,
+            int lastSequenceNumber);
     }
 }

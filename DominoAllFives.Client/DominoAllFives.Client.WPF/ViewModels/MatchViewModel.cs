@@ -527,6 +527,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 _showConnectionAlert = false;
                 _reconnectTimer.Stop();
                 ApplySnapshot();
+                Chat?.RecoverConnection(true);
             }
 
             NotifyConnectionState();
@@ -649,6 +650,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _queuedOperation = null;
             if (operation.Kind == OperationKind.Verify && !_disposed && queued == null && !ShowConnectionAlert)
             {
+                Chat?.RecoverConnection(false);
                 return;
             }
 
