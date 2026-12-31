@@ -20,13 +20,6 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     {
         private const string EndpointName = "SocialEndpoint";
 
-        internal SocialSnapshot GetSnapshot(string sessionKey)
-        {
-            return WcfInvoker.Invoke<SocialServiceClient, SocialSnapshot>(
-                () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
-                proxy => proxy.GetSocialSnapshot(sessionKey));
-        }
-
         public List<SocialPlayer> SearchPlayers(string sessionKey, string username)
         {
             return WcfInvoker.Invoke<SocialServiceClient, List<SocialPlayer>>(
@@ -73,6 +66,13 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         internal static SocialServiceClient CreateProxy(SocialCallbackHandler callback)
         {
             return new SocialServiceClient(new InstanceContext(callback), EndpointName);
+        }
+
+        internal SocialSnapshot GetSnapshot(string sessionKey)
+        {
+            return WcfInvoker.Invoke<SocialServiceClient, SocialSnapshot>(
+                () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
+                proxy => proxy.GetSocialSnapshot(sessionKey));
         }
     }
 }

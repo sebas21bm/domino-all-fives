@@ -23,6 +23,7 @@ namespace DominoAllFives.DataAccess.Repositories
                 PictureFile = player.ProfilePicture,
                 IsBanned = player.IsBanned
             };
+
         private readonly DominoAllFivesEntities _context;
 
         public SocialRepository(DominoAllFivesEntities context)
@@ -33,9 +34,9 @@ namespace DominoAllFives.DataAccess.Repositories
         public PlayerSummary[] SearchPlayers(int playerId, string username, int limit)
         {
             // SQL applies the same Username collation as registration and sign-in.
-            return _context.Player.AsNoTracking()
-                .Where(player => player.IdPlayer != playerId
-                    && !player.IsDeleted && !player.IsGuest && player.Username.Contains(username))
+            return VisiblePlayers()
+                .Where(player => player.IdPlayer != playerId)
+                .Where(player => player.Username.Contains(username))
                 .OrderByDescending(player => player.Username == username)
                 .ThenBy(player => player.Username)
                 .ThenBy(player => player.IdPlayer)
@@ -47,9 +48,8 @@ namespace DominoAllFives.DataAccess.Repositories
         public PlayerSummary[] GetFriends(int playerId)
         {
             IQueryable<int> friendIds = FindFriendIds(playerId);
-            return _context.Player.AsNoTracking()
-                .Where(player => friendIds.Contains(player.IdPlayer)
-                    && !player.IsDeleted && !player.IsGuest)
+            return VisiblePlayers()
+                .Where(player => friendIds.Contains(player.IdPlayer))
                 .OrderBy(player => player.Username)
                 .ThenBy(player => player.IdPlayer)
                 .Select(projectPlayer)
@@ -64,9 +64,9 @@ namespace DominoAllFives.DataAccess.Repositories
         public int[] GetActiveFriendIds(int playerId)
         {
             IQueryable<int> friendIds = FindFriendIds(playerId);
-            return _context.Player.AsNoTracking()
-                .Where(player => friendIds.Contains(player.IdPlayer)
-                    && !player.IsDeleted && !player.IsGuest && !player.IsBanned)
+            return VisiblePlayers()
+                .Where(player => friendIds.Contains(player.IdPlayer))
+                .Where(player => !player.IsBanned)
                 .Select(player => player.IdPlayer)
                 .ToArray();
         }
@@ -83,20 +83,22 @@ namespace DominoAllFives.DataAccess.Repositories
 
         public PendingRequestSummary[] GetPendingRequests(int playerId)
         {
-            var requests = from request in FindPendingRequests(playerId)
-                           let isOutgoing = request.IdSender == playerId
-                           where (isOutgoing && !request.Player.IsDeleted && !request.Player.IsGuest)
-                               || (!isOutgoing && !request.Player1.IsDeleted && !request.Player1.IsGuest)
-                           orderby request.Timestamp, request.IdFriendRequest
-                           select new PendingRequestSummary
-                           {
-                               IdRequest = request.IdFriendRequest,
-                               Timestamp = request.Timestamp,
-                               IsOutgoing = isOutgoing,
-                               PeerId = isOutgoing ? request.IdReceiver : request.IdSender,
-                               Username = isOutgoing ? request.Player.Username : request.Player1.Username,
-                        PictureFile = isOutgoing ? request.Player.ProfilePicture : request.Player1.ProfilePicture
-                           };
+            IQueryable<PendingRequestSummary> requests =
+                from request in FindPendingRequests(playerId)
+                let isOutgoing = request.IdSender == playerId
+                where (isOutgoing && !request.Player.IsDeleted && !request.Player.IsGuest)
+                    || (!isOutgoing && !request.Player1.IsDeleted && !request.Player1.IsGuest)
+                orderby request.Timestamp, request.IdFriendRequest
+                select new PendingRequestSummary
+                {
+                    IdRequest = request.IdFriendRequest,
+                    Timestamp = request.Timestamp,
+                    IsOutgoing = isOutgoing,
+                    PeerId = isOutgoing ? request.IdReceiver : request.IdSender,
+                    Username = isOutgoing ? request.Player.Username : request.Player1.Username,
+                    PictureFile = isOutgoing
+                        ? request.Player.ProfilePicture : request.Player1.ProfilePicture
+                };
             return requests.ToArray();
         }
 
@@ -105,7 +107,8 @@ namespace DominoAllFives.DataAccess.Repositories
             return FindPendingRequests(playerId).AsNoTracking()
                 .Where(request => (request.IdSender == playerId
                         && otherPlayerIds.Contains(request.IdReceiver))
-                    || (request.IdReceiver == playerId && otherPlayerIds.Contains(request.IdSender)))
+                    || (request.IdReceiver == playerId
+                    && otherPlayerIds.Contains(request.IdSender)))
                 .OrderBy(request => request.Timestamp)
                 .ThenBy(request => request.IdFriendRequest)
                 .ToArray();
@@ -114,7 +117,8 @@ namespace DominoAllFives.DataAccess.Repositories
         public int[] GetPendingPeerIds(int playerId)
         {
             return FindPendingRequests(playerId)
-                .Select(request => request.IdSender == playerId ? request.IdReceiver : request.IdSender)
+                .Select(
+                    request => request.IdSender == playerId ? request.IdReceiver : request.IdSender)
                 .Distinct()
                 .ToArray();
         }
@@ -137,14 +141,16 @@ namespace DominoAllFives.DataAccess.Repositories
 
         public FriendRequest FindPendingRequestForUpdate(int requestId)
         {
-            return _context.FriendRequest.SingleOrDefault(request =>
-                request.IdFriendRequest == requestId && request.State == Pending);
+            return _context.FriendRequest
+                .Where(request => request.State == Pending)
+                .SingleOrDefault(request => request.IdFriendRequest == requestId);
         }
 
         public int CountOutgoingRequests(int playerId)
         {
-            return _context.FriendRequest.Count(request =>
-                request.IdSender == playerId && request.State == Pending);
+            return _context.FriendRequest
+                .Where(request => request.State == Pending)
+                .Count(request => request.IdSender == playerId);
         }
 
         public void AddRequest(int senderId, int receiverId)
@@ -160,25 +166,29 @@ namespace DominoAllFives.DataAccess.Repositories
 
         public void AddFriendship(int playerId, int otherPlayerId)
         {
-            const string insert = "INSERT dbo.Friendship (IdPlayer1, IdPlayer2) VALUES (@low, @high)";
-            _context.Database.ExecuteSqlCommand(insert,
+            const string InsertFriendship =
+                "INSERT dbo.Friendship (IdPlayer1, IdPlayer2) VALUES (@low, @high)";
+            _context.Database.ExecuteSqlCommand(InsertFriendship,
                 new SqlParameter("@low", Math.Min(playerId, otherPlayerId)),
                 new SqlParameter("@high", Math.Max(playerId, otherPlayerId)));
         }
 
         public bool RemoveFriendship(int playerId, int otherPlayerId)
         {
-            const string delete = "DELETE FROM dbo.Friendship "
+            const string DeleteFriendship = "DELETE FROM dbo.Friendship "
                 + "WHERE (IdPlayer1 = @first AND IdPlayer2 = @second) "
                 + "OR (IdPlayer1 = @second AND IdPlayer2 = @first)";
-            return _context.Database.ExecuteSqlCommand(delete,
-                new SqlParameter("@first", playerId), new SqlParameter("@second", otherPlayerId)) > 0;
+            return _context.Database.ExecuteSqlCommand(DeleteFriendship,
+                new SqlParameter("@first", playerId),
+                    new SqlParameter("@second", otherPlayerId)) > 0;
         }
 
         public void RemoveAllFriendships(int playerId)
         {
-            const string delete = "DELETE FROM dbo.Friendship WHERE IdPlayer1 = @id OR IdPlayer2 = @id";
-            _context.Database.ExecuteSqlCommand(delete, new SqlParameter("@id", playerId));
+            const string DeletePlayerFriendships =
+                "DELETE FROM dbo.Friendship WHERE IdPlayer1 = @id OR IdPlayer2 = @id";
+            _context.Database.ExecuteSqlCommand(
+                DeletePlayerFriendships, new SqlParameter("@id", playerId));
         }
 
         public void CancelAllPendingRequests(int playerId)
@@ -189,18 +199,28 @@ namespace DominoAllFives.DataAccess.Repositories
             }
         }
 
+        private IQueryable<Player> VisiblePlayers()
+        {
+            return _context.Player.AsNoTracking()
+                .Where(player => !player.IsDeleted)
+                .Where(player => !player.IsGuest);
+        }
+
         private IQueryable<int> FindFriendIds(int playerId)
         {
             IQueryable<Player> player = _context.Player.Where(row => row.IdPlayer == playerId);
-            IQueryable<int> first = player.SelectMany(row => row.Player1).Select(friend => friend.IdPlayer);
-            IQueryable<int> second = player.SelectMany(row => row.Player2).Select(friend => friend.IdPlayer);
+            IQueryable<int> first = player.SelectMany(
+                row => row.Player1).Select(friend => friend.IdPlayer);
+            IQueryable<int> second = player.SelectMany(
+                row => row.Player2).Select(friend => friend.IdPlayer);
             return first.Union(second);
         }
 
         private IQueryable<FriendRequest> FindPendingRequests(int playerId)
         {
-            return _context.FriendRequest.Where(request => request.State == Pending
-                && (request.IdSender == playerId || request.IdReceiver == playerId));
+            return _context.FriendRequest
+                .Where(request => request.State == Pending)
+                .Where(request => request.IdSender == playerId || request.IdReceiver == playerId);
         }
 
         public sealed class PlayerSummary

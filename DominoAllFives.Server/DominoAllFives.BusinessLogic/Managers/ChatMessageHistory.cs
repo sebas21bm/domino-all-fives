@@ -82,11 +82,6 @@ namespace DominoAllFives.BusinessLogic.Managers
             _contexts.TryRemove(contextKey, out ContextBuffer _);
         }
 
-        private ContextBuffer CreateBuffer(Tuple<ChatScope, int> contextKey)
-        {
-            return new ContextBuffer(_capacity);
-        }
-
         private static ChatMessage CreateCopy(ChatMessage source, int sequenceNumber)
         {
             return new ChatMessage
@@ -98,6 +93,11 @@ namespace DominoAllFives.BusinessLogic.Managers
                 SenderUsername = source.SenderUsername,
                 Content = source.Content
             };
+        }
+
+        private ContextBuffer CreateBuffer(Tuple<ChatScope, int> contextKey)
+        {
+            return new ContextBuffer(_capacity);
         }
 
         private sealed class ContextBuffer

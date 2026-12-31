@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using DominoAllFives.DataAccess.Models;
+using DominoAllFives.Rules;
 
 namespace DominoAllFives.DataAccess.Repositories
 {
@@ -13,6 +14,7 @@ namespace DominoAllFives.DataAccess.Repositories
         private const string InProgress = "InProgress";
         private const string Completed = "Completed";
         private const string Cancelled = "Cancelled";
+
         private readonly DominoAllFivesEntities _context;
 
         public MatchHistoryRepository(DominoAllFivesEntities context)
@@ -37,20 +39,20 @@ namespace DominoAllFives.DataAccess.Repositories
 
         public List<MatchHistory> GetCompleted(int playerId, int beforeMatchId)
         {
-            var games = _context.MatchHistory.AsNoTracking()
+            IQueryable<MatchHistory> games = _context.MatchHistory.AsNoTracking()
                 .Include(game => game.MatchParticipant.Select(entry => entry.Player))
-                .Where(game => game.Status == Completed &&
-                    game.MatchParticipant.Any(entry => entry.IdPlayer == playerId));
+                .Where(game => game.Status == Completed)
+                .Where(game => game.MatchParticipant.Any(entry => entry.IdPlayer == playerId));
             if (beforeMatchId != 0)
             {
-                var cursor = games.Where(row => row.IdGame == beforeMatchId);
+                IQueryable<MatchHistory> cursor = games.Where(row => row.IdGame == beforeMatchId);
                 games = games.Where(game => cursor.Any(row => game.MatchDate < row.MatchDate ||
                     (game.MatchDate == row.MatchDate && game.IdGame < beforeMatchId)));
             }
 
             return games.OrderByDescending(game => game.MatchDate)
                 .ThenByDescending(game => game.IdGame)
-                .Take(11)
+                .Take(ServiceLimits.HistoryPageSize + 1)
                 .ToList();
         }
 
@@ -67,15 +69,18 @@ namespace DominoAllFives.DataAccess.Repositories
                 .Select(game => game.Status).Single();
         }
 
-        public void Complete(int gameId, DateTime finishedAt, bool guestWon,
-            List<MatchParticipant> participants, Action beforeCommit = null)
+        public void Complete(
+            int gameId,
+            DateTime finishedAt,
+            (bool GuestWon, List<MatchParticipant> Participants) result,
+            Action beforeCommit = null)
         {
             using (DbContextTransaction transaction = _context.Database.BeginTransaction())
             {
                 int changed = _context.Database.ExecuteSqlCommand(
                     "UPDATE dbo.MatchHistory SET Status = @p0, MatchDate = @p1, GuestWon = @p2 " +
                     "WHERE IdGame = @p3 AND Status = @p4",
-                    Completed, finishedAt, guestWon, gameId, InProgress);
+                    Completed, finishedAt, result.GuestWon, gameId, InProgress);
                 if (changed == 0)
                 {
                     if (GetStatus(gameId) != Completed)
@@ -85,7 +90,8 @@ namespace DominoAllFives.DataAccess.Repositories
                     return;
                 }
 
-                foreach (MatchParticipant participant in participants.OrderBy(item => item.IdPlayer))
+                foreach (MatchParticipant participant in result.Participants.OrderBy(
+                    item => item.IdPlayer))
                 {
                     participant.IdGame = gameId;
                     _context.MatchParticipant.Add(participant);

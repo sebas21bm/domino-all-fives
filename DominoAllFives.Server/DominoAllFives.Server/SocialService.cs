@@ -21,7 +21,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void OpenSocialSession(string sessionKey)
         {
-            RunSocial(sessionKey, actor =>
+            bool RegisterSubscription(int actor)
             {
                 OperationContext context = OperationContext.Current;
                 ISocialCallback callback = context.GetCallbackChannel<ISocialCallback>();
@@ -31,19 +31,26 @@ namespace DominoAllFives.Server
                 }
 
                 return true;
-            });
+            }
+
+            RunSocial(sessionKey, RegisterSubscription);
         }
 
         /// <inheritdoc/>
         public SocialSnapshot GetSocialSnapshot(string sessionKey)
         {
-            return RunSocial(sessionKey, actor => CreateSocialController().GetSocialSnapshot(actor));
+            SocialSnapshot LoadSnapshot(int actor)
+            {
+                return CreateSocialController().GetSocialSnapshot(actor);
+            }
+
+            return RunSocial(sessionKey, LoadSnapshot);
         }
 
         /// <inheritdoc/>
         public SocialPlayer[] SearchPlayers(string sessionKey, string username)
         {
-            return RunSocial(sessionKey, actor =>
+            SocialPlayer[] Search(int actor)
             {
                 if (string.IsNullOrWhiteSpace(username))
                 {
@@ -56,7 +63,9 @@ namespace DominoAllFives.Server
                 }
 
                 return CreateSocialController().SearchPlayers(actor, username);
-            });
+            }
+
+            return RunSocial(sessionKey, Search);
         }
 
         /// <inheritdoc/>
@@ -73,99 +82,82 @@ namespace DominoAllFives.Server
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
 
+            PlayerProfile ReadProfile(int actor)
+            {
+                return ReadPublicProfile(playerId);
+            }
+
             return isGuest
                 ? ReadPublicProfile(playerId)
-                : RunSocial(sessionKey, actor => ReadPublicProfile(playerId));
+                : RunSocial(sessionKey, ReadProfile);
         }
 
         /// <inheritdoc/>
         public SocialOutcome SendFriendRequest(string sessionKey, int playerId)
         {
-            return RunSocial(sessionKey, actor =>
+            SocialOutcome SendRequest(int actor)
             {
                 SocialOutcome outcome = CreateSocialController().SendFriendRequest(actor, playerId);
                 PublishSocialChange(outcome, actor, playerId);
                 return outcome;
-            });
+            }
+
+            return RunSocial(sessionKey, SendRequest);
         }
 
         /// <inheritdoc/>
         public SocialOutcome AcceptFriendRequest(string sessionKey, int requestId)
         {
-            return RunSocial(sessionKey, actor =>
+            SocialOutcome AcceptRequest(int actor)
             {
                 SocialOutcome outcome = CreateSocialController().AcceptFriendRequest(
                     actor, requestId, out int peer);
                 PublishSocialChange(outcome, actor, peer);
                 return outcome;
-            });
+            }
+
+            return RunSocial(sessionKey, AcceptRequest);
         }
 
         /// <inheritdoc/>
         public SocialOutcome RejectFriendRequest(string sessionKey, int requestId)
         {
-            return RunSocial(sessionKey, actor =>
+            SocialOutcome RejectRequest(int actor)
             {
                 SocialOutcome outcome = CreateSocialController().RejectFriendRequest(
                     actor, requestId, out int peer);
                 PublishSocialChange(outcome, actor, peer);
                 return outcome;
-            });
+            }
+
+            return RunSocial(sessionKey, RejectRequest);
         }
 
         /// <inheritdoc/>
         public SocialOutcome CancelFriendRequest(string sessionKey, int requestId)
         {
-            return RunSocial(sessionKey, actor =>
+            SocialOutcome CancelRequest(int actor)
             {
                 SocialOutcome outcome = CreateSocialController().CancelFriendRequest(
                     actor, requestId, out int peer);
                 PublishSocialChange(outcome, actor, peer);
                 return outcome;
-            });
+            }
+
+            return RunSocial(sessionKey, CancelRequest);
         }
 
         /// <inheritdoc/>
         public SocialOutcome RemoveFriend(string sessionKey, int playerId)
         {
-            return RunSocial(sessionKey, actor =>
+            SocialOutcome DeleteFriendship(int actor)
             {
                 SocialOutcome outcome = CreateSocialController().RemoveFriend(actor, playerId);
                 PublishSocialChange(outcome, actor, playerId);
                 return outcome;
-            });
-        }
-
-        private PlayerProfile ReadPublicProfile(int playerId)
-        {
-            if (playerId <= 0)
-            {
-                throw new FaultException<ProfileIssue>(ProfileIssue.PlayerNotFound);
             }
 
-            return GetPlayerProfile(playerId);
-        }
-
-        private T RunSocial<T>(string sessionKey, Func<int, T> operation)
-        {
-            try
-            {
-                int actor = GetSessionPlayerId(sessionKey);
-                if (!SocialController.IsAvailable(actor))
-                {
-                    SessionManager.RemoveSession(sessionKey);
-                    throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-                }
-
-                return operation(actor);
-            }
-            catch (Exception ex) when (ex is SqlException
-                || ex is EntityException
-                || ex is DbUpdateException
-                || ex is DbEntityValidationException)
-            {
-                throw CreatePersistenceFault(ex, "The social operation could not access persistence.");
-            }
+            return RunSocial(sessionKey, DeleteFriendship);
         }
 
         private static SocialController CreateSocialController()
@@ -181,6 +173,53 @@ namespace DominoAllFives.Server
             {
                 SocialSubscriptions.Invalidate(actor);
                 SocialSubscriptions.Invalidate(peer);
+            }
+        }
+
+        private PlayerProfile ReadPublicProfile(int playerId)
+        {
+            if (playerId <= 0)
+            {
+                throw new FaultException<ProfileIssue>(ProfileIssue.PlayerNotFound);
+            }
+
+            return GetPlayerProfile(playerId, publicView: true);
+        }
+
+        private FaultException CreateSocialPersistenceFault(Exception error)
+        {
+            return CreatePersistenceFault(
+                error, "The social operation could not access persistence.");
+        }
+
+        private T RunSocial<T>(string sessionKey, Func<int, T> operation)
+        {
+            try
+            {
+                int actor = GetSessionPlayerId(sessionKey);
+                if (!SocialController.IsAvailable(actor))
+                {
+                    SessionManager.RemoveSession(sessionKey);
+                    throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+                }
+
+                return operation(actor);
+            }
+            catch (SqlException ex)
+            {
+                throw CreateSocialPersistenceFault(ex);
+            }
+            catch (EntityException ex)
+            {
+                throw CreateSocialPersistenceFault(ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw CreateSocialPersistenceFault(ex);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                throw CreateSocialPersistenceFault(ex);
             }
         }
     }

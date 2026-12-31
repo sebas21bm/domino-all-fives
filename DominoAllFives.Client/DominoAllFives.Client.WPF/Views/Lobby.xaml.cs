@@ -9,6 +9,7 @@ namespace DominoAllFives.Client.WPF.Views
     {
         private NavigationService _navigation;
         private bool _showingProfile;
+
         public Lobby()
         {
             InitializeComponent();

@@ -10,6 +10,7 @@ using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.DataAccess.Models;
 using DominoAllFives.DataAccess.Repositories;
+using DominoAllFives.Rules;
 
 using Player = DominoAllFives.Contracts.Domain.Player;
 using StoredPlayer = DominoAllFives.DataAccess.Models.Player;
@@ -18,7 +19,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
 {
     public sealed class ChatController
     {
-        private const int MaximumMessageLength = 150;
 
         private static readonly HashSet<string> blockedWords =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -126,23 +126,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
             _messageHistory.ClearContext(scope, contextId);
         }
 
-        private List<int> GetAuthorizedRecipientIds(
-            ChatScope scope,
-            int contextId,
-            int playerId,
-            string scopeParameterName)
-        {
-            switch (scope)
-            {
-                case ChatScope.Lobby:
-                    return _lobbyManager.GetChatRecipientIds(contextId, playerId);
-                case ChatScope.Match:
-                    return _matchManager.GetChatRecipientIds(contextId, playerId);
-                default:
-                    throw new ArgumentOutOfRangeException(scopeParameterName);
-            }
-        }
-
         private static void ValidatePlayer(Player player)
         {
             if (player == null)
@@ -171,7 +154,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             string trimmedContent = content.Trim();
-            if (trimmedContent.Length > MaximumMessageLength)
+            if (trimmedContent.Length > ServiceLimits.ChatMessageLength)
             {
                 throw new ChatRuleException(ChatIssue.MessageTooLong);
             }
@@ -307,6 +290,23 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             return builder.ToString();
+        }
+
+        private List<int> GetAuthorizedRecipientIds(
+            ChatScope scope,
+            int contextId,
+            int playerId,
+            string scopeParameterName)
+        {
+            switch (scope)
+            {
+                case ChatScope.Lobby:
+                    return _lobbyManager.GetChatRecipientIds(contextId, playerId);
+                case ChatScope.Match:
+                    return _matchManager.GetChatRecipientIds(contextId, playerId);
+                default:
+                    throw new ArgumentOutOfRangeException(scopeParameterName);
+            }
         }
     }
 }

@@ -16,6 +16,7 @@ using DominoAllFives.Client.WPF.Services.Threading;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFives.Client.WPF.Services.Wcf.Services;
 using DominoAllFives.Client.WPF.ViewModels.Base;
+using DominoAllFives.Rules;
 using LobbyService;
 using Microsoft.Extensions.Logging;
 using ChatScope = ChatService.ChatScope;
@@ -24,12 +25,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
 {
     public sealed class LobbyViewModel : ViewModelBase, IDisposable
     {
-        private const int MinimumPlayersToStart = 2;
+        private static readonly TimeSpan connectionCheckInterval = TimeSpan.FromSeconds(5);
 
         private readonly PlayerSession _playerSession;
         private readonly string _sessionKey;
         private readonly DispatcherTimer _monitor =
-            new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            new DispatcherTimer
+            {
+                Interval = connectionCheckInterval
+            };
         private IFrameNavigationService _navigation;
         private ILobbyClient _client;
         private IChatClient _chatClient;
@@ -562,7 +566,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 && !_disposed
                 && !_reconnecting
                 && IsHost
-                && Players.Count >= MinimumPlayersToStart
+                && Players.Count >= MatchRules.MinimumPlayers
                 && !Players.Any(player => player.IsDisconnected)
                 && _client?.CurrentLobby?.State == LobbyState.Waiting;
         }

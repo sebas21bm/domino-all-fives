@@ -21,8 +21,14 @@ namespace DominoAllFives.Server.Tests
                 new RankingController(
                 new ProfilePictureStorage(
                 NullLogger<ProfilePictureStorage>.Instance));
+
+            void GetPosition()
+            {
+                controller.GetWinsRankingPositionById(playerId);
+            }
+
             // Act
-            TestDelegate getRankingPosition = () => controller.GetWinsRankingPositionById(playerId);
+            TestDelegate getRankingPosition = GetPosition;
             // Assert
             Assert.Throws<ArgumentOutOfRangeException>(getRankingPosition);
         }
@@ -32,8 +38,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             ProfilePictureStorage storage = null;
+
+            void GetRanking()
+            {
+                new RankingController(storage);
+            }
+
             // Act
-            TestDelegate createController = () => new RankingController(storage);
+            TestDelegate createController = GetRanking;
             // Assert
             Assert.Throws<ArgumentNullException>(createController);
         }
@@ -55,8 +67,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             ProfilePicture picture = null;
+
+            void CreateEntry()
+            {
+                RankingEntry.FromRankedPlayer(1, "Player", 5, picture);
+            }
+
             // Act
-            TestDelegate createEntry = () => RankingEntry.FromRankedPlayer(1, "Player", 5, picture);
+            TestDelegate createEntry = CreateEntry;
             // Assert
             Assert.Throws<ArgumentNullException>(createEntry);
         }
@@ -92,8 +110,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             IEnumerable<RankingEntry> entries = null;
+
+            void CreateRanking()
+            {
+                Ranking.FromOrderedEntries(entries, 0);
+            }
+
             // Act
-            TestDelegate createRanking = () => Ranking.FromOrderedEntries(entries, 0);
+            TestDelegate createRanking = CreateRanking;
             // Assert
             Assert.Throws<ArgumentNullException>(createRanking);
         }

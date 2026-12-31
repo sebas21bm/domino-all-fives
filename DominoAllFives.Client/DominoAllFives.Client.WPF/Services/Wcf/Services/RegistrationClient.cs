@@ -20,7 +20,9 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         }
 
         /// <inheritdoc/>
-        public int SendRegistrationCode(AccountRegistration registrationData, Guid verificationContext)
+        public int SendRegistrationCode(
+            AccountRegistration registrationData,
+            Guid verificationContext)
         {
             return WcfInvoker.Invoke<RegistrationServiceClient, int>(
                 () => new RegistrationServiceClient("RegistrationEndpoint"),

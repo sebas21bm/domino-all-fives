@@ -10,8 +10,9 @@ namespace DominoAllFives.BusinessLogic.Gameplay
     internal sealed class ActiveMatch
     {
         private const int SilenceSeconds = 15;
-        private readonly Dictionary<int, long> _lastContact = new Dictionary<int, long>();
         private const int ReconnectSeconds = 45;
+
+        private readonly Dictionary<int, long> _lastContact = new Dictionary<int, long>();
         private readonly Dictionary<int, string> _sessions = new Dictionary<int, string>();
         private readonly Dictionary<int, long> _disconnected = new Dictionary<int, long>();
         private volatile MatchSaveStatus _saveStatus;
@@ -20,13 +21,18 @@ namespace DominoAllFives.BusinessLogic.Gameplay
         public Match Match { get; }
         internal MatchUpdateQueue PendingUpdates { get; }
         public DateTime? FinishedAt { get; private set; }
-
         public MatchHistoryController History { get; }
 
         public MatchSaveStatus SaveStatus
         {
-            get => _saveStatus;
-            set => _saveStatus = value;
+            get
+            {
+                return _saveStatus;
+            }
+            set
+            {
+                _saveStatus = value;
+            }
         }
 
         public ActiveMatch(Match match, MatchHistoryController history)
@@ -80,6 +86,16 @@ namespace DominoAllFives.BusinessLogic.Gameplay
             return null;
         }
 
+        public void RecordMatchFinish()
+        {
+            if (Match.Phase != MatchState.InProgress && !FinishedAt.HasValue)
+            {
+                FinishedAt = DateTime.UtcNow;
+                _lastContact.Clear();
+                _disconnected.Clear();
+            }
+        }
+
         private bool ChannelExpired(int playerId, long now)
         {
             if (_disconnected.TryGetValue(playerId, out long since))
@@ -89,16 +105,6 @@ namespace DominoAllFives.BusinessLogic.Gameplay
 
             return _lastContact.TryGetValue(playerId, out long last)
                 && now - last >= (SilenceSeconds + ReconnectSeconds) * Stopwatch.Frequency;
-        }
-
-        public void RecordMatchFinish()
-        {
-            if (Match.Phase != MatchState.InProgress && !FinishedAt.HasValue)
-            {
-                FinishedAt = DateTime.UtcNow;
-                _lastContact.Clear();
-                _disconnected.Clear();
-            }
         }
     }
 }

@@ -13,6 +13,7 @@ namespace DominoAllFives.DataAccess.Repositories
     public class PlayerStatsRepository : IPlayerStatsRepository
     {
         private readonly DominoAllFivesEntities _context;
+
         /// <summary>
         /// Initializes a new repository with the specified
         /// database context.
@@ -66,7 +67,9 @@ namespace DominoAllFives.DataAccess.Repositories
 
         private IQueryable<PlayerStats> RankedPlayers()
         {
-            return _context.PlayerStats.Where(stats => !stats.Player.IsGuest && stats.GamesWon > 0);
+            return _context.PlayerStats
+                .Where(stats => !stats.Player.IsGuest)
+                .Where(stats => stats.GamesWon > 0);
         }
     }
 }

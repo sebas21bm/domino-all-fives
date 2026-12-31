@@ -5,6 +5,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
     internal sealed class Tile
     {
         public const int MaximumPips = 6;
+
         public int TileId { get; }
         public int FirstValue { get; }
         public int SecondValue { get; }

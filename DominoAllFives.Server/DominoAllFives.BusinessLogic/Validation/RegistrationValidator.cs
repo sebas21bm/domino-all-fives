@@ -3,6 +3,7 @@ using System.Net.Mail;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
+using DominoAllFives.Rules;
 
 namespace DominoAllFives.BusinessLogic.Validation
 {
@@ -50,8 +51,7 @@ namespace DominoAllFives.BusinessLogic.Validation
 
         internal static bool IsDeliveryAddress(string email)
         {
-            const int MaximumEmailLength = 254;
-            if (email == null || email.Length > MaximumEmailLength
+            if (email == null || email.Length > ServiceLimits.EmailLength
                 || !AccountValidator.IsEmailValid(email))
             {
                 return false;

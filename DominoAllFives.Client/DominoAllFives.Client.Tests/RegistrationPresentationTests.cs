@@ -55,8 +55,14 @@ namespace DominoAllFives.Client.Tests
             viewModel.Email = "player@gmail.com";
             PasswordBox[] passwords =
             {
-                new PasswordBox { Password = "StrongPass1!" },
-                new PasswordBox { Password = "Different1!" }
+                new PasswordBox
+                {
+                    Password = "StrongPass1!"
+                },
+                new PasswordBox
+                {
+                    Password = "Different1!"
+                }
             };
             // Act
             viewModel.RegisterCommand.Execute(passwords);
@@ -91,8 +97,14 @@ namespace DominoAllFives.Client.Tests
             string password = System.Guid.NewGuid().ToString("N") + "Aa1!";
             PasswordBox[] passwords =
             {
-                new PasswordBox { Password = password },
-                new PasswordBox { Password = password }
+                new PasswordBox
+                {
+                    Password = password
+                },
+                new PasswordBox
+                {
+                    Password = password
+                }
             };
 
             viewModel.RegisterCommand.Execute(passwords);
@@ -105,15 +117,22 @@ namespace DominoAllFives.Client.Tests
         public void RecoverAccount_SendCode_PassesTrimmedAddressWithoutStartingSession()
         {
             string requestedAddress = null;
+
+            void RecordAddress(string email)
+            {
+                requestedAddress = email;
+            }
+
             RecoverAccountViewModel viewModel = new RecoverAccountViewModel(
-                email => requestedAddress = email, OnCancel)
+                RecordAddress, OnCancel)
             {
                 Email = " account@example.invalid "
             };
 
             viewModel.SendCodeCommand.Execute(null);
 
-            Assert.That((requestedAddress, _session.IsAuthenticated), Is.EqualTo(("account@example.invalid", false)));
+            Assert.That((requestedAddress,
+                _session.IsAuthenticated), Is.EqualTo(("account@example.invalid", false)));
         }
 
         private RegisterAccountViewModel CreateViewModel()

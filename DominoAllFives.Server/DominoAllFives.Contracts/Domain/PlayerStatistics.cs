@@ -8,10 +8,19 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class PlayerStatistics
     {
+        /// <summary>
+        /// Number of recorded victories credited to this account.
+        /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public int GamesWon { get; private set; }
+        /// <summary>
+        /// Points accumulated across recorded games.
+        /// </summary>
         [DataMember(Order = 2, IsRequired = true)]
         public int TotalPointsScored { get; private set; }
+        /// <summary>
+        /// Number of completed games credited to this player.
+        /// </summary>
         [DataMember(Order = 3, IsRequired = true)]
         public int GamesPlayed { get; private set; }
 

@@ -101,7 +101,8 @@ namespace DominoAllFives.Client.WPF.Models
             SessionChanged?.Invoke();
         }
 
-        public void StartGuest(Guid guestId, string username, string sessionKey, int participationId)
+        public void StartGuest(Guid guestId,
+            string username, string sessionKey, int participationId)
         {
             if (guestId == Guid.Empty)
             {

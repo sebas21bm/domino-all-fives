@@ -18,7 +18,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public string RecipientEmail
         {
-            get => _recipientEmail;
+            get
+            {
+                return _recipientEmail;
+            }
             set
             {
                 SetProperty(ref _recipientEmail, value);
@@ -28,11 +31,23 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public string StatusMessage
         {
-            get => _statusMessage;
-            private set => SetProperty(ref _statusMessage, value);
+            get
+            {
+                return _statusMessage;
+            }
+            private set
+            {
+                SetProperty(ref _statusMessage, value);
+            }
         }
 
-        public bool IsBusy => _isBusy;
+        public bool IsBusy
+        {
+            get
+            {
+                return _isBusy;
+            }
+        }
 
         public InviteByEmailViewModel(Action close, Action<string> sendInvitation)
         {

@@ -138,25 +138,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
             _profilePictureStorage.TryDeleteProfilePicture(previousProfilePicture);
         }
 
-        /// <summary>
-        /// Deletes a previously assigned profile picture.
-        /// </summary>
-        private void DeletePreviousProfilePicture(
-            string previousProfilePicture,
-            string currentProfilePicture)
-        {
-            if (string.IsNullOrWhiteSpace(previousProfilePicture)
-                || string.Equals(
-                previousProfilePicture,
-                currentProfilePicture,
-                StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            _profilePictureStorage.TryDeleteProfilePicture(previousProfilePicture);
-        }
-
         private static void ValidatePictureSelection(
             int playerId,
             ProfilePicture picture)
@@ -187,6 +168,25 @@ namespace DominoAllFives.BusinessLogic.Controllers
             {
                 throw new ProfileRuleException(ProfileIssue.ProfilePictureTooLarge);
             }
+        }
+
+        /// <summary>
+        /// Deletes a previously assigned profile picture.
+        /// </summary>
+        private void DeletePreviousProfilePicture(
+            string previousProfilePicture,
+            string currentProfilePicture)
+        {
+            if (string.IsNullOrWhiteSpace(previousProfilePicture)
+                || string.Equals(
+                previousProfilePicture,
+                currentProfilePicture,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            _profilePictureStorage.TryDeleteProfilePicture(previousProfilePicture);
         }
     }
 }

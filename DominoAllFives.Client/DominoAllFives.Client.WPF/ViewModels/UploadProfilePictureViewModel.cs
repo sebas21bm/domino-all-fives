@@ -99,7 +99,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 _selectedPicture = null;
                 ProfilePicturePreview = null;
-                ShowFailure(selection.TooLarge ? ProfileIssue.ProfilePictureTooLarge : ProfileIssue.InvalidProfilePicture);
+                ShowFailure(selection.TooLarge
+                    ? ProfileIssue.ProfilePictureTooLarge : ProfileIssue.InvalidProfilePicture);
                 return;
             }
 

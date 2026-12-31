@@ -24,16 +24,25 @@ namespace DominoAllFives.Client.Tests
             };
             for (int tileIndex = 0; tileIndex < 28; tileIndex++)
             {
-                board.Tiles.Add(new PlacedTile { Tile = new DominoTile { TileId = tileIndex + 1,
-                    FirstValue = 3, SecondValue = tileIndex == 0 ? 3 : 5 }, End = end,
-                    ConnectingValue = 3, ExposedValue = 5 });
+                board.Tiles.Add(new PlacedTile
+                {
+                    Tile = new DominoTile
+                    {
+                        TileId = tileIndex + 1,
+                        FirstValue = 3,
+                        SecondValue = tileIndex == 0 ? 3 : 5
+                    },
+                    End = end,
+                    ConnectingValue = 3,
+                    ExposedValue = 5
+                });
             }
 
             // Act
             List<TilePosition> positions = BoardLayout.Arrange(board);
             // Assert
             Assert.That(positions.Count, Is.EqualTo(28));
-            List<Rect> rectangles = positions.Select(position => Bounds(position))
+            List<Rect> rectangles = positions.Select(Bounds)
                 .ToList();
             for (int tileIndex = 0; tileIndex < rectangles.Count; tileIndex++)
             {
@@ -58,13 +67,29 @@ namespace DominoAllFives.Client.Tests
                 {
                     Tiles = new List<PlacedTile>()
                 };
-                board.Tiles.Add(new PlacedTile { Tile = new DominoTile { TileId = 1,
-                    FirstValue = 3, SecondValue = 3 } });
+                board.Tiles.Add(new PlacedTile
+                {
+                    Tile = new DominoTile
+                    {
+                        TileId = 1,
+                        FirstValue = 3,
+                        SecondValue = 3
+                    }
+                });
                 for (int tileIndex = 1; tileIndex < 28; tileIndex++)
                 {
-                    board.Tiles.Add(new PlacedTile { Tile = new DominoTile { TileId = tileIndex
-                        + 1, FirstValue = 3, SecondValue = random.Next(7) }, End = (
-                        BoardEnd)random.Next(4), ConnectingValue = 3, ExposedValue = 3 });
+                    board.Tiles.Add(new PlacedTile
+                    {
+                        Tile = new DominoTile
+                        {
+                            TileId = tileIndex + 1,
+                            FirstValue = 3,
+                            SecondValue = random.Next(7)
+                        },
+                        End = ( BoardEnd)random.Next(4),
+                        ConnectingValue = 3,
+                        ExposedValue = 3
+                    });
                 }
 
                 // Act

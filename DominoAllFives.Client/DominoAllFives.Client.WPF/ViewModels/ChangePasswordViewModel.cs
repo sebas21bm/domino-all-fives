@@ -14,6 +14,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
     /// <summary>Handles the password change dialog for an authenticated account.</summary>
     public class ChangePasswordViewModel : ViewModelBase
     {
+        private const int RequiredPasswordBoxes = 3;
         private readonly PlayerSession _playerSession;
         private readonly Action _onSuccess;
         private readonly Action _onCancel;
@@ -25,36 +26,73 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool _isNewPasswordRequiredVisible;
         private bool _isConfirmPasswordRequiredVisible;
 
-        public Visibility IsCurrentPasswordVisible => Visibility.Visible;
+        public Visibility IsCurrentPasswordVisible
+        {
+            get
+            {
+                return Visibility.Visible;
+            }
+        }
 
         public bool IsCurrentPasswordRequiredVisible
         {
-            get => _isCurrentPasswordRequiredVisible;
-            private set => SetProperty(ref _isCurrentPasswordRequiredVisible, value);
+            get
+            {
+                return _isCurrentPasswordRequiredVisible;
+            }
+            private set
+            {
+                SetProperty(ref _isCurrentPasswordRequiredVisible, value);
+            }
         }
 
         public bool IsNewPasswordRequiredVisible
         {
-            get => _isNewPasswordRequiredVisible;
-            private set => SetProperty(ref _isNewPasswordRequiredVisible, value);
+            get
+            {
+                return _isNewPasswordRequiredVisible;
+            }
+            private set
+            {
+                SetProperty(ref _isNewPasswordRequiredVisible, value);
+            }
         }
 
         public bool IsConfirmPasswordRequiredVisible
         {
-            get => _isConfirmPasswordRequiredVisible;
-            private set => SetProperty(ref _isConfirmPasswordRequiredVisible, value);
+            get
+            {
+                return _isConfirmPasswordRequiredVisible;
+            }
+            private set
+            {
+                SetProperty(ref _isConfirmPasswordRequiredVisible, value);
+            }
         }
 
         public RelayCommand ChangePasswordCommand { get; }
         public RelayCommand CancelCommand { get; }
 
-        public ChangePasswordViewModel(PlayerSession playerSession, Action onSuccess, Action onCancel)
+        public ChangePasswordViewModel(
+            PlayerSession playerSession, Action onSuccess, Action onCancel)
         {
             _playerSession = playerSession;
             _onSuccess = onSuccess;
             _onCancel = onCancel;
-            ChangePasswordCommand = new RelayCommand(ExecuteChangePassword, unused => CanSubmit());
-            CancelCommand = new RelayCommand(Cancel, () => !_isBusy);
+
+            bool CanChangePassword(object unused)
+            {
+                return CanSubmit();
+            }
+
+            ChangePasswordCommand = new RelayCommand(ExecuteChangePassword, CanChangePassword);
+
+            bool CanCancel()
+            {
+                return !_isBusy;
+            }
+
+            CancelCommand = new RelayCommand(Cancel, CanCancel);
         }
 
         public void Initialize(
@@ -88,8 +126,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (!(parameter is PasswordBox[] passwordBoxes) || passwordBoxes.Length != 3
-                || passwordBoxes[0] == null || passwordBoxes[1] == null || passwordBoxes[2] == null)
+            if (!(parameter is PasswordBox[] passwordBoxes) || !HasPasswordInputs(passwordBoxes))
             {
                 _logger.LogError("Password boxes were missing for the password change.");
                 return;
@@ -117,17 +154,52 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            StartPasswordChange(passwordBoxes, currentPassword, newPassword);
+        }
+
+        private static bool HasPasswordInputs(PasswordBox[] boxes)
+        {
+            return boxes.Length == RequiredPasswordBoxes && !Array.Exists(boxes, IsMissing);
+        }
+
+        private static bool IsMissing(PasswordBox box)
+        {
+            return box == null;
+        }
+
+        private void StartPasswordChange(
+            PasswordBox[] passwordBoxes, string currentPassword, string newPassword)
+        {
             string sessionKey = _playerSession.SessionKey;
-            BackgroundJob<(string SessionKey, string CurrentPassword, string NewPassword), bool> job =
-                new BackgroundJob<(string SessionKey, string CurrentPassword, string NewPassword), bool>(
-                    request =>
-                    {
-                        _accountClient.ChangePassword(request.SessionKey, request.CurrentPassword, request.NewPassword);
-                        return true;
-                    },
+
+            bool ChangePassword(
+                (string SessionKey, string CurrentPassword, string NewPassword) request)
+            {
+                _accountClient.ChangePassword(
+                    request.SessionKey, request.CurrentPassword, request.NewPassword);
+                return true;
+            }
+
+            void CompleteChange(bool completed,
+                (string SessionKey, string CurrentPassword, string NewPassword) request)
+            {
+                Complete(passwordBoxes, request.SessionKey);
+            }
+
+            void FailChange(Exception error,
+                (string SessionKey, string CurrentPassword, string NewPassword) request)
+            {
+                HandleFailure(error, request.SessionKey);
+            }
+
+            BackgroundJob<(string SessionKey,
+                string CurrentPassword, string NewPassword), bool> job =
+                new BackgroundJob<(string SessionKey,
+                    string CurrentPassword, string NewPassword), bool>(
+                    ChangePassword,
                     (sessionKey, currentPassword, newPassword),
-                    (completed, request) => Complete(passwordBoxes, request.SessionKey),
-                    (error, request) => HandleFailure(error, request.SessionKey));
+                    CompleteChange,
+                    FailChange);
             SetBusy(true);
             BackgroundWork.Start(job);
         }
@@ -144,21 +216,24 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 passwordBox.Clear();
             }
+
+            void FinishChange()
+            {
+                SetBusy(false);
+                if (_playerSession.SessionKey != sessionKey)
+                {
+                    return;
+                }
+
+                _onSuccess();
+            }
+
             _dialogService.ShowDialog(new DialogRequest
             {
                 Type = DialogType.Success,
                 TitleKey = "MessageAccount_msgPasswordChangedTitle",
                 MessageKey = "MessageAccount_msgPasswordChanged",
-                OnAccept = () =>
-                {
-                    SetBusy(false);
-                    if (_playerSession.SessionKey != sessionKey)
-                    {
-                        return;
-                    }
-
-                    _onSuccess();
-                }
+                OnAccept = FinishChange
             });
         }
 
@@ -172,10 +247,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (FailureDialogs.IsConnectionFailure(error))
             {
-                _logger.LogWarning("Password change outcome unknown. Transport: {ErrorType}. Stack: {StackTrace}",
-                    error.GetType().Name, error.StackTrace);
+                _logger.LogWarning(error,
+                    "Password change outcome unknown. Transport: {ErrorType}.",
+                    error.GetType().Name);
                 DialogRequest outcome = FailureDialogs.Create(DialogType.Warning,
-                    "Global_msgConnectionErrorTitle", "MessageAccount_msgPasswordChangeOutcomeUnknown");
+                    "Global_msgConnectionErrorTitle",
+                        "MessageAccount_msgPasswordChangeOutcomeUnknown");
                 outcome.OnAccept = _onCancel;
                 outcome.OnCancel = _onCancel;
                 _dialogService.ShowDialog(outcome);

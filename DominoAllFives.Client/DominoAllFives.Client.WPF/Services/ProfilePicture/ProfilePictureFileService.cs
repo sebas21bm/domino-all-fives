@@ -1,5 +1,6 @@
 using System;
 using DominoAllFives.Client.WPF.Localization;
+using DominoAllFives.Rules;
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
@@ -13,6 +14,7 @@ namespace DominoAllFives.Client.WPF.Services
     public class ProfilePictureFileService
     {
         private readonly ILogger<ProfilePictureFileService> _logger;
+
         public ProfilePictureFileService(ILogger<ProfilePictureFileService> logger)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -26,7 +28,8 @@ namespace DominoAllFives.Client.WPF.Services
         {
             OpenFileDialog fileDialog = new OpenFileDialog
             {
-                Filter = LanguageManager.Instance["Profile_lblImageFiles"] + " (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
+                Filter = LanguageManager.Instance["Profile_lblImageFiles"]
+                    + " (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
                 Multiselect = false
             };
             bool? result = fileDialog.ShowDialog();
@@ -41,7 +44,7 @@ namespace DominoAllFives.Client.WPF.Services
 
             try
             {
-                using (var stream = File.OpenRead(fileDialog.FileName))
+                using (FileStream stream = File.OpenRead(fileDialog.FileName))
                 {
                     return ReadSelection(stream, Path.GetFileName(fileDialog.FileName));
                 }
@@ -60,14 +63,17 @@ namespace DominoAllFives.Client.WPF.Services
 
         internal static ProfilePictureFileResult ReadSelection(Stream stream, string fileName)
         {
-            const int MaximumBytes = 1024 * 1024;
             long length = stream.Length;
-            if (length == 0 || length > MaximumBytes)
+            if (length == 0 || length > ServiceLimits.ProfilePictureBytes)
             {
-                return new ProfilePictureFileResult { TooLarge = length > MaximumBytes };
+                return new ProfilePictureFileResult
+                {
+                    TooLarge = length > ServiceLimits.ProfilePictureBytes
+                };
             }
 
-            using (var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+            using (BinaryReader reader = new BinaryReader(
+                stream, System.Text.Encoding.UTF8, leaveOpen: true))
             {
                 byte[] data = reader.ReadBytes((int)length);
                 return new ProfilePictureFileResult

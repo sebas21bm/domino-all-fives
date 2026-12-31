@@ -9,9 +9,14 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class AccountAccessStatus
     {
+        /// <summary>
+        /// Indicates that the account was removed and cannot sign in.
+        /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public bool IsDeleted { get; private set; }
-
+        /// <summary>
+        /// Indicates that account access is restricted by a ban.
+        /// </summary>
         [DataMember(Order = 2, IsRequired = true)]
         public bool IsBanned { get; private set; }
 

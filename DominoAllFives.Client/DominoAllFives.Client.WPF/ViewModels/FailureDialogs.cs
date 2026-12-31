@@ -22,7 +22,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
                     "Global_msgConnectionError");
             }
 
-            return Create(DialogType.Error, "Global_msgDefaultErrorTitle", "Global_msgDefaultError");
+            return Create(DialogType.Error,
+                "Global_msgDefaultErrorTitle", "Global_msgDefaultError");
         }
 
         internal static DialogRequest Create(DialogType type, string titleKey, string messageKey)

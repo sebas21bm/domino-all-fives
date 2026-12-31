@@ -18,6 +18,7 @@ namespace DominoAllFives.Client.WPF.Services
     {
         private static readonly TimeSpan heartbeatInterval = TimeSpan.FromSeconds(15);
         private static readonly TimeSpan sessionLifetime = TimeSpan.FromSeconds(90);
+
         private readonly PlayerSession _session;
         private readonly ISessionClient _client;
         private readonly IFrameNavigationService _navigation;
@@ -30,7 +31,6 @@ namespace DominoAllFives.Client.WPF.Services
         private string _logoutSessionKey;
         private bool _stopped;
 
-        internal event Action<bool> HeartbeatCompleted;
         internal string LobbySessionKey { get; set; }
 
         internal bool IsLoggingOut
@@ -51,11 +51,16 @@ namespace DominoAllFives.Client.WPF.Services
             _client = client;
             _navigation = navigation;
             _dialogs = dialogs;
-            _heartbeat = new DispatcherTimer { Interval = heartbeatInterval };
+            _heartbeat = new DispatcherTimer
+            {
+                Interval = heartbeatInterval
+            };
             _heartbeat.Tick += RenewCurrentSession;
             _session.SessionChanged += UpdateHeartbeat;
             UpdateHeartbeat();
         }
+
+        internal event Action<bool> HeartbeatCompleted;
 
         internal bool CanLogout()
         {
@@ -109,6 +114,60 @@ namespace DominoAllFives.Client.WPF.Services
             {
                 _logger.LogWarning(ex, "Server logout timed out during shutdown.");
             }
+        }
+
+        internal bool HandleExpiredGuestSession(string sessionKey, Exception error)
+        {
+            if (!_session.IsGuest || _session.SessionKey != sessionKey)
+            {
+                return false;
+            }
+
+            bool sessionRequired = error is FaultException<LobbyService.AccessIssue> lobbyFault
+                    && lobbyFault.Detail == LobbyService.AccessIssue.SessionRequired
+                || error is FaultException<MatchService.AccessIssue> matchFault
+                    && matchFault.Detail == MatchService.AccessIssue.SessionRequired;
+            if (sessionRequired)
+            {
+                EndSession(sessionKey, "MessageAuthentication_msgSessionExpired");
+            }
+
+            return sessionRequired;
+        }
+
+        internal void EndSession(string sessionKey, string messageKey)
+        {
+            if (_stopped || _session.SessionKey != sessionKey)
+            {
+                return;
+            }
+
+            if (LobbySessionKey == sessionKey
+                && (messageKey == "MessageAuthentication_msgSessionExpired"
+                || messageKey == "MessageAuthentication_msgHeartbeatLost"))
+            {
+                messageKey = "Lobby_msgSessionLost";
+            }
+
+            LobbySessionKey = null;
+            _session.Clear();
+            LanguageManager.Instance.RestoreDeviceLanguage();
+            _navigation.NavigateAsRoot<HomePageViewModel>();
+            if (messageKey != null)
+            {
+                _dialogs.ShowDialog(new DialogRequest
+                {
+                    Type = DialogType.Warning,
+                    TitleKey = "Global_msgDefaultErrorTitle",
+                    MessageKey = messageKey
+                });
+            }
+        }
+
+        private static bool IsInvalidSession(Exception error)
+        {
+            return error is FaultException<AccountIssue> fault
+                && fault.Detail == AccountIssue.InvalidSession;
         }
 
         private void UpdateHeartbeat()
@@ -216,59 +275,6 @@ namespace DominoAllFives.Client.WPF.Services
 
             _logger.LogWarning(error, "Server logout could not be confirmed.");
             EndSession(sessionKey, "MessageAuthentication_msgLogoutUnconfirmed");
-        }
-
-        internal bool HandleExpiredGuestSession(string sessionKey, Exception error)
-        {
-            if (!_session.IsGuest || _session.SessionKey != sessionKey)
-            {
-                return false;
-            }
-
-            bool sessionRequired = error is FaultException<LobbyService.AccessIssue> lobbyFault
-                    && lobbyFault.Detail == LobbyService.AccessIssue.SessionRequired
-                || error is FaultException<MatchService.AccessIssue> matchFault
-                    && matchFault.Detail == MatchService.AccessIssue.SessionRequired;
-            if (sessionRequired)
-            {
-                EndSession(sessionKey, "MessageAuthentication_msgSessionExpired");
-            }
-
-            return sessionRequired;
-        }
-
-        internal void EndSession(string sessionKey, string messageKey)
-        {
-            if (_stopped || _session.SessionKey != sessionKey)
-            {
-                return;
-            }
-
-            if (LobbySessionKey == sessionKey && (messageKey == "MessageAuthentication_msgSessionExpired"
-                || messageKey == "MessageAuthentication_msgHeartbeatLost"))
-            {
-                messageKey = "Lobby_msgSessionLost";
-            }
-
-            LobbySessionKey = null;
-            _session.Clear();
-            LanguageManager.Instance.RestoreDeviceLanguage();
-            _navigation.NavigateAsRoot<HomePageViewModel>();
-            if (messageKey != null)
-            {
-                _dialogs.ShowDialog(new DialogRequest
-                {
-                    Type = DialogType.Warning,
-                    TitleKey = "Global_msgDefaultErrorTitle",
-                    MessageKey = messageKey
-                });
-            }
-        }
-
-        private static bool IsInvalidSession(Exception error)
-        {
-            return error is FaultException<AccountIssue> fault
-                && fault.Detail == AccountIssue.InvalidSession;
         }
     }
 }

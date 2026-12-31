@@ -42,8 +42,14 @@ namespace DominoAllFives.Client.Tests
             object expectedState = new object();
             object receivedState = null;
             bool receivedResult = false;
+
+            bool CompleteWork(object state)
+            {
+                return true;
+            }
+
             BackgroundJob<object, bool> job = new BackgroundJob<object, bool>(
-                state => true, expectedState, CaptureResult, FailUnexpectedly);
+                CompleteWork, expectedState, CaptureResult, FailUnexpectedly);
 
             // Act
             ((IBackgroundJob)job).Execute();

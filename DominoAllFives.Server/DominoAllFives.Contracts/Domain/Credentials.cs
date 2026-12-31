@@ -9,9 +9,14 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class Credentials
     {
+        /// <summary>
+        /// Account identifier accepted by the sign-in form.
+        /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public string EmailOrUsername { get; private set; }
-
+        /// <summary>
+        /// Secret supplied for authentication or registration.
+        /// </summary>
         [DataMember(Order = 2, IsRequired = true)]
         public string Password { get; private set; }
 

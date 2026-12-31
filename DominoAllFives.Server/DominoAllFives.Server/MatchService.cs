@@ -49,18 +49,7 @@ namespace DominoAllFives.Server
 
         public MatchView OpenMatchSession(string sessionKey, int matchId)
         {
-            if (_sessionKey != null)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-            }
-
-            int playerId = GetAuthenticatedPlayerId(sessionKey);
-            GetMatchView(matchId, playerId);
-            if (!MatchManager.Instance.AcceptsSession(matchId, playerId, sessionKey))
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-            }
-
+            int playerId = ValidateMatchAccess(sessionKey, matchId);
             IMatchCallback callback = OperationContext.Current.GetCallbackChannel<IMatchCallback>();
             MatchCallbackRegistration registration =
                 new MatchCallbackRegistration(matchId, playerId, callback, sessionKey);
@@ -204,14 +193,21 @@ namespace DominoAllFives.Server
             controller.CreateMatch(matchId, players, target, history);
         }
 
-        private void ValidateSessionCanAccessMatch(int matchId)
+        private int ValidateMatchAccess(string sessionKey, int matchId)
         {
-            if (GetAuthenticatedPlayerId(_sessionKey) != _playerId || matchId != _matchId
-                || (!callbacks.IsRegistered(_registration)
-                    && GetMatchView(matchId, _playerId).Phase == MatchStatus.InProgress))
+            if (_sessionKey != null)
             {
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
+
+            int playerId = GetAuthenticatedPlayerId(sessionKey);
+            GetMatchView(matchId, playerId);
+            if (!MatchManager.Instance.AcceptsSession(matchId, playerId, sessionKey))
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+
+            return playerId;
         }
 
         private static void CheckConnections(object state)
@@ -266,6 +262,16 @@ namespace DominoAllFives.Server
             catch (Domain.MatchRuleException ex)
             {
                 throw new FaultException<MatchIssue>((MatchIssue)ex.Issue);
+            }
+        }
+
+        private void ValidateSessionCanAccessMatch(int matchId)
+        {
+            if (GetAuthenticatedPlayerId(_sessionKey) != _playerId || matchId != _matchId
+                || (!callbacks.IsRegistered(_registration)
+                    && GetMatchView(matchId, _playerId).Phase == MatchStatus.InProgress))
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
         }
     }

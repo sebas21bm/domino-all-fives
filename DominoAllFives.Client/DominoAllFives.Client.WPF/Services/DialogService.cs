@@ -12,6 +12,7 @@ namespace DominoAllFives.Client.WPF.Services
     public class DialogService : IDialogService
     {
         private readonly Action<CustomMessageViewModel> _showDialogCallback;
+
         /// <summary>
         /// Initializes a new instance of the <see cref = "DialogService"/> class.
         /// </summary>
@@ -42,7 +43,8 @@ namespace DominoAllFives.Client.WPF.Services
             string message = LanguageManager.Instance[request.MessageKey] ?? request.MessageKey;
             if (request.MessageArguments != null)
             {
-                message = string.Format(CultureInfo.CurrentCulture, message, request.MessageArguments);
+                message = string.Format(
+                    CultureInfo.CurrentCulture, message, request.MessageArguments);
             }
 
             string acceptText = LanguageManager.Instance["Global_btnAccept"];
@@ -53,7 +55,18 @@ namespace DominoAllFives.Client.WPF.Services
             if (request.Type == DialogType.Confirmation)
             {
                 resolvedCancelText = cancelText;
-                resolvedCancelAction = () => CompleteDialog(request.OnCancel);
+
+                void CancelDialog()
+                {
+                    CompleteDialog(request.OnCancel);
+                }
+
+                resolvedCancelAction = CancelDialog;
+            }
+
+            void AcceptDialog()
+            {
+                CompleteDialog(request.OnAccept);
             }
 
             CustomMessageViewModel dialogVm = new CustomMessageViewModel
@@ -62,7 +75,7 @@ namespace DominoAllFives.Client.WPF.Services
                 Message = message,
                 IconPath = iconPath,
                 AcceptButtonText = acceptText,
-                OnAcceptAction = () => CompleteDialog(request.OnAccept),
+                OnAcceptAction = AcceptDialog,
                 CancelButtonText = resolvedCancelText,
                 OnCancelAction = resolvedCancelAction
             };

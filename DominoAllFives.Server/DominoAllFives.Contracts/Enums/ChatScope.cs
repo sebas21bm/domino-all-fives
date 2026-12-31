@@ -8,8 +8,14 @@ namespace DominoAllFives.Contracts.Enums
     [DataContract]
     public enum ChatScope
     {
+        /// <summary>
+        /// Routes the message to the waiting room.
+        /// </summary>
         [EnumMember]
         Lobby,
+        /// <summary>
+        /// Routes the message to the active match.
+        /// </summary>
         [EnumMember]
         Match
     }

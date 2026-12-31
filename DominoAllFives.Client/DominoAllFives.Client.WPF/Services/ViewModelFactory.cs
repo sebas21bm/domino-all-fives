@@ -71,49 +71,6 @@ namespace DominoAllFives.Client.WPF.Services
             _lobbyService.Dispose();
         }
 
-        internal string StopSessionMonitoring()
-        {
-            _playerSession.SessionChanged -= ReplaceLobbyClient;
-            return _sessionLifecycle.StopMonitoring();
-        }
-
-        internal void LogoutOnShutdown(string sessionKey)
-        {
-            _sessionLifecycle.LogoutOnShutdown(sessionKey);
-        }
-
-        private void ReplaceLobbyClient()
-        {
-            LobbyClient previousClient = _lobbyService;
-            _lobbyService = new LobbyClient(_playerSession);
-            if (previousClient.HasSession)
-            {
-                BackgroundJob<LobbyClient, bool> cleanup = new BackgroundJob<LobbyClient, bool>(
-                    ClosePreviousLobbyClient, previousClient, CompleteLobbyCleanup, HandleLobbyCleanupFailure);
-                BackgroundWork.Start(cleanup);
-            }
-            else
-            {
-                previousClient.Dispose();
-            }
-        }
-
-        private static bool ClosePreviousLobbyClient(LobbyClient client)
-        {
-            client.DisposeAfterSessionEnd();
-            return true;
-        }
-
-        private static void CompleteLobbyCleanup(bool completed, LobbyClient client)
-        {
-        }
-
-        private static void HandleLobbyCleanupFailure(Exception error, LobbyClient client)
-        {
-            LoggerFactoryProvider.CreateLogger<ViewModelFactory>().LogWarning(
-                error, "The previous session's lobby channel could not be closed cleanly.");
-        }
-
         public LoginViewModel CreateLogin(
             Action onLoginSuccess,
             Action onCancel,
@@ -122,10 +79,7 @@ namespace DominoAllFives.Client.WPF.Services
         {
             LoginViewModel viewModel = new LoginViewModel(
                 _playerSession,
-                onLoginSuccess,
-                onCancel,
-                onGoToRegister,
-                onGoToRecover);
+                (onLoginSuccess, onCancel, onGoToRegister, onGoToRecover));
             viewModel.Initialize(
                 _dialogService,
                 _loginClient,
@@ -146,7 +100,7 @@ namespace DominoAllFives.Client.WPF.Services
             AccountRegistration registration, Action onRegistered, Action onBack, Action onLogin)
         {
             VerifyEmailViewModel viewModel = new VerifyEmailViewModel(
-                registration, _playerSession, onRegistered, onBack, onLogin);
+                registration, _playerSession, (onRegistered, onBack, onLogin));
             viewModel.Initialize(_registrationClient, _dialogService,
                 LoggerFactoryProvider.CreateLogger<VerifyEmailViewModel>());
             return viewModel;
@@ -191,43 +145,56 @@ namespace DominoAllFives.Client.WPF.Services
             return new RecoverAccountViewModel(onSend, onCancel);
         }
 
-        public VerifyEmailViewModel CreateRecoveryVerification(string email, Action onLogin, Action onBack)
+        public VerifyEmailViewModel CreateRecoveryVerification(
+            string email, Action onLogin, Action onBack)
         {
-            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(email, true,
-                (context, password) => _accountClient.RequestPasswordRecovery(email, context),
-                (context, code, password) => _accountClient.RecoverPassword(email, context, code, password),
-                onLogin, onBack,
-                (context, code) => _accountClient.VerifyRecoveryCode(email, context, code));
+            int SendRecoveryCode(Guid context, string password)
+            {
+                return _accountClient.RequestPasswordRecovery(email, context);
+            }
+
+            void RecoverPassword(Guid context, string code, string password)
+            {
+                _accountClient.RecoverPassword(email, context, code, password);
+            }
+
+            void VerifyRecoveryCode(Guid context, string code)
+            {
+                _accountClient.VerifyRecoveryCode(email, context, code);
+            }
+
+            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(
+                email,
+                (SendRecoveryCode, RecoverPassword),
+                (onLogin, onBack),
+                VerifyRecoveryCode);
             viewModel.Initialize(_registrationClient, _dialogService,
                 LoggerFactoryProvider.CreateLogger<VerifyEmailViewModel>());
             return viewModel;
         }
 
-        public VerifyEmailViewModel CreateEmailChangeVerification(string email, Action onComplete, Action onBack)
+        public VerifyEmailViewModel CreateEmailChangeVerification(
+            string email, Action onComplete, Action onBack)
         {
             string sessionKey = _playerSession.SessionKey;
-            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(email, false,
-                (context, password) => _accountClient.SendEmailChangeCode(sessionKey, email, password, context),
-                (context, code, password) => _accountClient.ChangeEmail(sessionKey, email, password, context, code),
-                onComplete, onBack);
+
+            int SendEmailChangeCode(Guid context, string password)
+            {
+                return _accountClient.SendEmailChangeCode(sessionKey, email, password, context);
+            }
+
+            void ChangeEmail(Guid context, string code, string password)
+            {
+                _accountClient.ChangeEmail(sessionKey, email, password, context, code);
+            }
+
+            VerifyEmailViewModel viewModel = new VerifyEmailViewModel(
+                email,
+                (SendEmailChangeCode, ChangeEmail),
+                (onComplete, onBack));
             viewModel.Initialize(_registrationClient, _dialogService,
                 LoggerFactoryProvider.CreateLogger<VerifyEmailViewModel>());
             return viewModel;
-        }
-
-        internal MatchViewModel CreateMatch(MatchNavigation context)
-        {
-            ChatClient chat = context.PlayerSession.HasAccountSession ? new ChatClient() : null;
-            MatchViewModel match = new MatchViewModel(
-                _navigationService, context, new MatchClient(), _dialogService, chat);
-            match.ConfigureSessionLifecycle(_sessionLifecycle);
-            return match;
-        }
-
-        internal PlayerProfileViewModel CreatePlayerProfile(int playerId)
-        {
-            return new PlayerProfileViewModel(playerId, _playerSession, _navigationService,
-                _socialClient, _dialogService, _profilePictureImageService);
         }
 
         public TViewModel Create<TViewModel>()
@@ -247,13 +214,7 @@ namespace DominoAllFives.Client.WPF.Services
                     viewModel = mainMenu;
                     break;
                 case nameof(RankingsViewModel):
-                    RankingsViewModel rankings = new RankingsViewModel(_playerSession);
-                    rankings.Initialize(
-                        _navigationService,
-                        _rankingClient,
-                        _profilePictureImageService,
-                        _dialogService);
-                    viewModel = rankings;
+                    viewModel = CreateRankings();
                     break;
                 case nameof(CreateGameViewModel):
                     CreateGameViewModel createGame = new CreateGameViewModel(_playerSession);
@@ -293,6 +254,76 @@ namespace DominoAllFives.Client.WPF.Services
             return (TViewModel)viewModel;
         }
 
+        internal string StopSessionMonitoring()
+        {
+            _playerSession.SessionChanged -= ReplaceLobbyClient;
+            return _sessionLifecycle.StopMonitoring();
+        }
+
+        internal void LogoutOnShutdown(string sessionKey)
+        {
+            _sessionLifecycle.LogoutOnShutdown(sessionKey);
+        }
+
+        internal MatchViewModel CreateMatch(MatchNavigation context)
+        {
+            ChatClient chat = context.PlayerSession.HasAccountSession ? new ChatClient() : null;
+            MatchViewModel match = new MatchViewModel(
+                _navigationService, context, new MatchClient(), _dialogService, chat);
+            match.ConfigureSessionLifecycle(_sessionLifecycle);
+            return match;
+        }
+
+        internal PlayerProfileViewModel CreatePlayerProfile(int playerId)
+        {
+            return new PlayerProfileViewModel(playerId, _playerSession, _navigationService,
+                _socialClient, _dialogService, _profilePictureImageService);
+        }
+
+        private RankingsViewModel CreateRankings()
+        {
+            RankingsViewModel rankings = new RankingsViewModel(_playerSession);
+            rankings.Initialize(
+                _navigationService,
+                _rankingClient,
+                _profilePictureImageService,
+                _dialogService);
+            return rankings;
+        }
+
+        private static bool ClosePreviousLobbyClient(LobbyClient client)
+        {
+            client.DisposeAfterSessionEnd();
+            return true;
+        }
+
+        private static void CompleteLobbyCleanup(bool completed, LobbyClient client)
+        {
+        }
+
+        private static void HandleLobbyCleanupFailure(Exception error, LobbyClient client)
+        {
+            LoggerFactoryProvider.CreateLogger<ViewModelFactory>().LogWarning(
+                error, "The previous session's lobby channel could not be closed cleanly.");
+        }
+
+        private void ReplaceLobbyClient()
+        {
+            LobbyClient previousClient = _lobbyService;
+            _lobbyService = new LobbyClient(_playerSession);
+            if (previousClient.HasSession)
+            {
+                BackgroundJob<LobbyClient, bool> cleanup = new BackgroundJob<LobbyClient, bool>(
+                    ClosePreviousLobbyClient,
+                        previousClient, CompleteLobbyCleanup, HandleLobbyCleanupFailure);
+                BackgroundWork.Start(cleanup);
+            }
+            else
+            {
+                previousClient.Dispose();
+            }
+        }
+
         private TViewModel CreateSecondaryViewModel<TViewModel>()
             where TViewModel : ViewModelBase
         {
@@ -313,7 +344,8 @@ namespace DominoAllFives.Client.WPF.Services
                     break;
                 case nameof(FriendsViewModel):
                     viewModel = new FriendsViewModel(_playerSession, _navigationService,
-                        _sessionLifecycle, _socialClient, _dialogService, _profilePictureImageService);
+                        _sessionLifecycle,
+                            _socialClient, _dialogService, _profilePictureImageService);
                     break;
                 case nameof(GameSettingsViewModel):
                     GameSettingsViewModel gameSettings = new GameSettingsViewModel(_playerSession);

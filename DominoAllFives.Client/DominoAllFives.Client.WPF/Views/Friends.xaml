@@ -258,7 +258,8 @@
                                     Style="{StaticResource OutlineButton}"/>
                         </Grid>
 
-                        <ScrollViewer x:Name="svwFriendList" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                        <ScrollViewer x:Name="scrFriendList" Grid.Row="1"
+                                      VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
                                       Visibility="{Binding IsFriendsListVisible, Converter={StaticResource BoolToVis}}">
                             <StackPanel Margin="0,10,10,0">
@@ -296,7 +297,8 @@
                             </StackPanel>
                         </ScrollViewer>
 
-                        <ScrollViewer x:Name="svwAddFriends" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                        <ScrollViewer x:Name="scrAddFriends" Grid.Row="1"
+                                      VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
                                       Visibility="{Binding IsAddFriendsVisible, Converter={StaticResource BoolToVis}}">
                             <StackPanel Margin="0,10,10,0">

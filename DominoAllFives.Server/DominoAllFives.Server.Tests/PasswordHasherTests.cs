@@ -51,8 +51,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             string password = null;
+
+            void HashInput()
+            {
+                PasswordHasher.HashPassword(password);
+            }
+
             // Act
-            TestDelegate hashPassword = () => PasswordHasher.HashPassword(password);
+            TestDelegate hashPassword = HashInput;
             // Assert
             Assert.Throws<ArgumentNullException>(hashPassword);
         }
@@ -63,8 +69,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             string invalidPassword = password;
+
+            void HashInput()
+            {
+                PasswordHasher.HashPassword(invalidPassword);
+            }
+
             // Act
-            TestDelegate hashPassword = () => PasswordHasher.HashPassword(invalidPassword);
+            TestDelegate hashPassword = HashInput;
             // Assert
             Assert.Throws<ArgumentException>(hashPassword);
         }

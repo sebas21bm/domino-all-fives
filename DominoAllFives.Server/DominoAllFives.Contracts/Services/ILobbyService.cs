@@ -4,6 +4,9 @@ using DominoAllFives.Contracts.Enums;
 
 namespace DominoAllFives.Contracts.Services
 {
+    /// <summary>
+    /// Binds a duplex channel to a participant for waiting room operations.
+    /// </summary>
     [ServiceContract(
         Namespace = "urn:domino-all-fives:services",
         CallbackContract = typeof(ILobbyCallback),

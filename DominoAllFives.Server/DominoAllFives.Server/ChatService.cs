@@ -48,42 +48,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void OpenChatSession(string sessionKey)
         {
-            if (_sessionKey != null)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-            }
-
-            if (string.IsNullOrWhiteSpace(sessionKey))
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-
-            Player player;
-            try
-            {
-                player = controller.GetAuthenticatedPlayer(sessionKey);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                logger.LogDebug(ex, "The chat session could not resolve the player.");
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-            catch (SqlException ex)
-            {
-                logger.LogError(ex, "Chat session could not resolve player.");
-                throw new FaultException("The service could not complete the operation.");
-            }
-            catch (EntityException ex)
-            {
-                logger.LogError(ex, "Chat session could not resolve player.");
-                throw new FaultException("The service could not complete the operation.");
-            }
-
-            if (player.IsGuest)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
-            }
-
+            Player player = ResolveSessionPlayer(sessionKey);
             IChatCallback callback = OperationContext.Current.GetCallbackChannel<IChatCallback>();
             int playerId = player.PlayerId;
             SessionCallbackRegistration<IChatCallback> registration =
@@ -216,6 +181,47 @@ namespace DominoAllFives.Server
         internal static void ClearContext(ChatScope scope, int contextId)
         {
             controller.ClearContext(scope, contextId);
+        }
+
+        private Player ResolveSessionPlayer(string sessionKey)
+        {
+            if (_sessionKey != null)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+
+            if (string.IsNullOrWhiteSpace(sessionKey))
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+
+            Player player;
+            try
+            {
+                player = controller.GetAuthenticatedPlayer(sessionKey);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                logger.LogDebug(ex, "The chat session could not resolve the player.");
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+            catch (SqlException ex)
+            {
+                logger.LogError(ex, "Chat session could not resolve player.");
+                throw new FaultException("The service could not complete the operation.");
+            }
+            catch (EntityException ex)
+            {
+                logger.LogError(ex, "Chat session could not resolve player.");
+                throw new FaultException("The service could not complete the operation.");
+            }
+
+            if (player.IsGuest)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+
+            return player;
         }
 
         private static void ValidateSession(string sessionKey)

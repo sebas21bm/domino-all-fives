@@ -16,8 +16,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             LobbyManager lobbyManager = null;
+
+            void CreateController()
+            {
+                new LobbyController(lobbyManager);
+            }
+
             // Act
-            TestDelegate createController = () => new LobbyController(lobbyManager);
+            TestDelegate createController = CreateController;
             // Assert
             Assert.Throws<ArgumentNullException>(createController);
         }
@@ -29,8 +35,14 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             LobbyController controller = CreateController();
             LobbySettings settings = CreateSettings(maximumPlayers, 100);
+
+            void CreateLobby()
+            {
+                controller.CreateLobby(CreatePlayer(1), settings);
+            }
+
             // Act
-            TestDelegate createLobby = () => controller.CreateLobby(CreatePlayer(1), settings);
+            TestDelegate createLobby = CreateLobby;
             // Assert
             Assert.That(
                 createLobby,
@@ -44,8 +56,14 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             LobbyController controller = CreateController();
             LobbySettings settings = CreateSettings(4, 300);
+
+            void CreateLobby()
+            {
+                controller.CreateLobby(CreatePlayer(1), settings);
+            }
+
             // Act
-            TestDelegate createLobby = () => controller.CreateLobby(CreatePlayer(1), settings);
+            TestDelegate createLobby = CreateLobby;
             // Assert
             Assert.That(
                 createLobby,
@@ -60,8 +78,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             LobbyController controller = CreateController();
+
+            void JoinLobby()
+            {
+                controller.JoinLobby(CreatePlayer(1), lobbyCode);
+            }
+
             // Act
-            TestDelegate joinLobby = () => controller.JoinLobby(CreatePlayer(1), lobbyCode);
+            TestDelegate joinLobby = JoinLobby;
             // Assert
             Assert.That(joinLobby, Throws.InstanceOf<ArgumentException>());
         }
@@ -71,8 +95,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             LobbyController controller = CreateController();
+
+            void LeaveLobby()
+            {
+                controller.LeaveLobby(playerId);
+            }
+
             // Act
-            TestDelegate leaveLobby = () => controller.LeaveLobby(playerId);
+            TestDelegate leaveLobby = LeaveLobby;
             // Assert
             Assert.Throws<ArgumentOutOfRangeException>(leaveLobby);
         }
@@ -84,10 +114,16 @@ namespace DominoAllFives.Server.Tests
             LobbyController controller = CreateController();
             Player player = CreatePlayer(1);
             player.Username = "   ";
+
+            void CreateLobby()
+            {
+                controller.CreateLobby(
+                    player,
+                    CreateSettings(4, 100));
+            }
+
             // Act
-            TestDelegate createLobby = () => controller.CreateLobby(
-                player,
-                CreateSettings(4, 100));
+            TestDelegate createLobby = CreateLobby;
             // Assert
             Assert.Throws<ArgumentException>(createLobby);
         }
@@ -98,8 +134,13 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             LobbyController controller = CreateController();
 
+            void LeaveLobby()
+            {
+                controller.LeaveLobby(-1);
+            }
+
             // Act
-            TestDelegate leave = () => controller.LeaveLobby(-1);
+            TestDelegate leave = LeaveLobby;
 
             // Assert
             Assert.That(leave, Throws.TypeOf<LobbyRuleException>()

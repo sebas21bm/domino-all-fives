@@ -6,6 +6,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
     internal sealed class Board
     {
         private const int UnblockedTurn = -1;
+
         private readonly List<Placement> _tiles = new List<Placement>();
         private readonly List<BoardEndState> _ends = new List<BoardEndState>();
 

@@ -14,9 +14,12 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
     {
         private const string DefaultProfilePictureUri =
             "pack://application:,,,/DominoAllFives.Client.WPF;component/Assets/Images/ProfilePictures/defaultProfilePic.png";
+
         private readonly ILogger<ProfilePictureImageService> _logger;
 
-        /// <summary>Shared marker for participants whose stored picture could not be displayed.</summary>
+        /// <summary>
+        /// Shared marker for participants whose stored picture could not be displayed.
+        /// </summary>
         public static BitmapImage UnavailablePicture { get; } = CreateUnavailablePicture();
 
         public ProfilePictureImageService(ILogger<ProfilePictureImageService> logger)
@@ -31,7 +34,8 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
         /// The profile picture data.
         /// </param>
         /// <returns>
-        /// The profile picture, the default avatar for an absent file, or the unavailable marker for a read failure.
+        /// The profile picture, the default avatar for an absent file,
+        /// or the unavailable marker for a read failure.
         /// </returns>
         public BitmapImage GetProfilePicture(byte[] profilePictureData)
         {
@@ -39,7 +43,9 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
         }
 
         /// <summary>Loads the avatar shared by the lobby and the match result.</summary>
-        /// <param name="imageData">Null for no picture, empty for an unreadable stored file.</param>
+        /// <param name="imageData">
+        /// Null for no picture, empty for an unreadable stored file.
+        /// </param>
         /// <returns>The avatar, default picture or unavailable marker.</returns>
         public BitmapImage GetParticipantPicture(byte[] imageData)
         {
@@ -58,10 +64,29 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
             {
                 return DecodePicture(imageData);
             }
-            catch (Exception ex) when (IsPictureError(ex))
+            catch (ArgumentException ex)
             {
-                _logger.LogWarning(ex, "Unable to decode the participant's picture.");
-                return UnavailablePicture;
+                return ReportDecodeFailure(ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return ReportDecodeFailure(ex);
+            }
+            catch (NotSupportedException ex)
+            {
+                return ReportDecodeFailure(ex);
+            }
+            catch (FormatException ex)
+            {
+                return ReportDecodeFailure(ex);
+            }
+            catch (IOException ex)
+            {
+                return ReportDecodeFailure(ex);
+            }
+            catch (COMException ex)
+            {
+                return ReportDecodeFailure(ex);
             }
         }
 
@@ -79,19 +104,15 @@ namespace DominoAllFives.Client.WPF.Services.ProfilePicture
             }
         }
 
-        private static bool IsPictureError(Exception error)
+        private BitmapImage ReportDecodeFailure(Exception error)
         {
-            return error is ArgumentException
-                || error is InvalidOperationException
-                || error is NotSupportedException
-                || error is FormatException
-                || error is IOException
-                || error is COMException;
+            _logger.LogWarning(error, "Unable to decode the participant's picture.");
+            return UnavailablePicture;
         }
 
         private static BitmapImage CreateUnavailablePicture()
         {
-            var image = new BitmapImage(new Uri(
+            BitmapImage image = new BitmapImage(new Uri(
                 "pack://application:,,,/DominoAllFives.Client.WPF;component/Assets/Images/ProfilePictures/unavailableProfilePic.png"));
             image.Freeze();
             return image;

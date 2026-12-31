@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
+using DominoAllFives.Rules;
 
 namespace DominoAllFives.BusinessLogic.Managers
 {
     public sealed class LobbyManager
     {
-        private const int MinimumPlayersToStart = 2;
         private const int LobbyCodeLength = 6;
 
         private static readonly LobbyManager instance = new LobbyManager();
@@ -254,27 +254,26 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
-        public bool RenewConnection(
+        public (bool Retained, Lobby Restored) RenewConnection(
             int playerId,
             int lobbyId,
             string sessionKey,
-            DateTime now,
-            out Lobby restored)
+            DateTime now)
         {
             lock (_syncRoot)
             {
-                restored = null;
+                Lobby restored = null;
                 if (!_connections.TryGetValue(playerId, out LobbyConnection connection)
                     || connection.SessionKey != sessionKey
                     || now >= connection.Deadline)
                 {
-                    return false;
+                    return (false, null);
                 }
 
                 Lobby lobby = GetPlayerLobby(playerId);
                 if (lobby.LobbyId != lobbyId)
                 {
-                    return false;
+                    return (false, null);
                 }
 
                 connection.LastSeen = now;
@@ -285,7 +284,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                     restored = CreateSnapshot(lobby);
                 }
 
-                return true;
+                return (true, restored);
             }
         }
 
@@ -321,8 +320,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                     }
 
                     Lobby lobby = GetPlayerLobby(id);
-                    if (lobby.State != LobbyState.Waiting
-                        || _pendingExpulsions.Contains(lobby.LobbyId))
+                    if (!CanCheckConnection(lobby))
                     {
                         continue;
                     }
@@ -354,7 +352,7 @@ namespace DominoAllFives.BusinessLogic.Managers
                 Lobby lobby = GetPlayerLobby(playerId);
                 ValidatePlayerIsHost(lobby, playerId);
                 ValidateLobbyIsWaiting(lobby);
-                if (lobby.Participants.Count < MinimumPlayersToStart)
+                if (lobby.Participants.Count < MatchRules.MinimumPlayers)
                 {
                     throw new LobbyRuleException(LobbyIssue.InsufficientPlayers);
                 }
@@ -480,6 +478,12 @@ namespace DominoAllFives.BusinessLogic.Managers
 
                 return recipientIds;
             }
+        }
+
+        private bool CanCheckConnection(Lobby lobby)
+        {
+            return lobby.State == LobbyState.Waiting
+                && !_pendingExpulsions.Contains(lobby.LobbyId);
         }
 
         private static void ValidatePlayerIsHost(Lobby lobby, int playerId)

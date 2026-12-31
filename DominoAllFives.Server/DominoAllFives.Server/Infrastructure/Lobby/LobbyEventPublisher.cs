@@ -10,13 +10,6 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
 {
     internal sealed class LobbyEventPublisher
     {
-        private enum LobbyCallbackEvent
-        {
-            LobbyChanged,
-            LobbyClosed,
-            MatchStarted
-        }
-
         private readonly LobbyCallbackRegistry _callbacks;
         private readonly ILogger<LobbyEventPublisher> _logger;
 
@@ -72,6 +65,28 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
             }
         }
 
+        private static void NotifyCallback(
+            ILobbyCallback callback,
+            LobbyCallbackEvent callbackEvent,
+            LobbyModel lobby,
+            int matchId)
+        {
+            switch (callbackEvent)
+            {
+                case LobbyCallbackEvent.LobbyChanged:
+                    callback.OnLobbyChanged(lobby);
+                    break;
+                case LobbyCallbackEvent.LobbyClosed:
+                    callback.OnLobbyClosed();
+                    break;
+                case LobbyCallbackEvent.MatchStarted:
+                    callback.OnMatchStarted(matchId);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(callbackEvent));
+            }
+        }
+
         private void Publish(LobbyModel lobby, LobbyCallbackEvent callbackEvent, int matchId)
         {
             if (lobby == null)
@@ -106,28 +121,6 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
             }
         }
 
-        private static void NotifyCallback(
-            ILobbyCallback callback,
-            LobbyCallbackEvent callbackEvent,
-            LobbyModel lobby,
-            int matchId)
-        {
-            switch (callbackEvent)
-            {
-                case LobbyCallbackEvent.LobbyChanged:
-                    callback.OnLobbyChanged(lobby);
-                    break;
-                case LobbyCallbackEvent.LobbyClosed:
-                    callback.OnLobbyClosed();
-                    break;
-                case LobbyCallbackEvent.MatchStarted:
-                    callback.OnMatchStarted(matchId);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(callbackEvent));
-            }
-        }
-
         private void LogExpulsionCallbackFailure(int playerId, Exception ex)
         {
             _logger.LogDebug(
@@ -146,6 +139,13 @@ namespace DominoAllFives.Server.Infrastructure.Lobby
                 ex,
                 "Lobby callback failed for player {PlayerId}.",
                 playerId);
+        }
+
+        private enum LobbyCallbackEvent
+        {
+            LobbyChanged,
+            LobbyClosed,
+            MatchStarted
         }
     }
 }

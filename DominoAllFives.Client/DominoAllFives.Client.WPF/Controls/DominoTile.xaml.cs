@@ -108,51 +108,6 @@ namespace DominoAllFives.Client.WPF.Controls
             }
         }
 
-        private void UpdateTileAppearance()
-        {
-            if (borTileFrame == null)
-            {
-                return;
-            }
-
-            PipBrush = (Brush)FindResource("PureBlackBrush");
-            switch (TileType)
-            {
-                case DominoTileType.DoublePoints:
-                    borTileFrame.Background = (Brush)FindResource("PrimaryRedBrush");
-                    break;
-                case DominoTileType.Block:
-                    borTileFrame.Background = (Brush)FindResource("BlockPurpleBrush");
-                    break;
-                default:
-                    borTileFrame.Background = (Brush)FindResource("CreamLightBrush");
-                    break;
-            }
-
-            Ellipse[] topPips =
-            {
-                pipTopTL,
-                pipTopTR,
-                pipTopML,
-                pipTopC,
-                pipTopMR,
-                pipTopBL,
-                pipTopBR
-            };
-            Ellipse[] bottomPips =
-            {
-                pipBottomTL,
-                pipBottomTR,
-                pipBottomML,
-                pipBottomC,
-                pipBottomMR,
-                pipBottomBL,
-                pipBottomBR
-            };
-            RenderPips(TopValue, topPips);
-            RenderPips(BottomValue, bottomPips);
-        }
-
         private static void RenderPips(int value, Ellipse[] pips)
         {
             if (pips == null || pips.Length < PipsPerHalf)
@@ -216,6 +171,51 @@ namespace DominoAllFives.Client.WPF.Controls
                     pip.Visibility = Visibility.Collapsed;
                 }
             }
+        }
+
+        private void UpdateTileAppearance()
+        {
+            if (borTileFrame == null)
+            {
+                return;
+            }
+
+            PipBrush = (Brush)FindResource("PureBlackBrush");
+            switch (TileType)
+            {
+                case DominoTileType.DoublePoints:
+                    borTileFrame.Background = (Brush)FindResource("PrimaryRedBrush");
+                    break;
+                case DominoTileType.Block:
+                    borTileFrame.Background = (Brush)FindResource("BlockPurpleBrush");
+                    break;
+                default:
+                    borTileFrame.Background = (Brush)FindResource("CreamLightBrush");
+                    break;
+            }
+
+            Ellipse[] topPips =
+            {
+                ellTopPipUpperLeft,
+                ellTopPipUpperRight,
+                ellTopPipMiddleLeft,
+                ellTopPipCenter,
+                ellTopPipMiddleRight,
+                ellTopPipLowerLeft,
+                ellTopPipLowerRight
+            };
+            Ellipse[] bottomPips =
+            {
+                ellBottomPipUpperLeft,
+                ellBottomPipUpperRight,
+                ellBottomPipMiddleLeft,
+                ellBottomPipCenter,
+                ellBottomPipMiddleRight,
+                ellBottomPipLowerLeft,
+                ellBottomPipLowerRight
+            };
+            RenderPips(TopValue, topPips);
+            RenderPips(BottomValue, bottomPips);
         }
     }
 }

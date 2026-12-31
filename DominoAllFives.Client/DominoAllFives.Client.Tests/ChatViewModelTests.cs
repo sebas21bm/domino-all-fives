@@ -56,7 +56,6 @@ namespace DominoAllFives.Client.Tests
         public void Initialize_ValidSession_EnablesInput()
         {
             // Arrange
-            // ViewModel initialized in SetUp with active registered session.
 
             // Act
             InitializeViewModel();
@@ -458,7 +457,6 @@ namespace DominoAllFives.Client.Tests
 
         private static void NoOp()
         {
-            // Empty action used to drain queued UI dispatcher work.
         }
 
         private ChatViewModel CreateViewModel()

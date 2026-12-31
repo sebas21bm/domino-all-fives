@@ -1,3 +1,15 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity.Core;
+using System.Data.Entity.Infrastructure;
+using System.Data.Entity.Validation;
+using System.Data.SqlClient;
+using System.IO;
+using System.Net.Mail;
+using System.ServiceModel;
+using System.Threading;
+
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -8,16 +20,6 @@ using DominoAllFives.Contracts.Services;
 using DominoAllFives.Server.Infrastructure;
 using DominoAllFives.Server.Logging;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Data.Entity.Core;
-using System.Data.Entity.Infrastructure;
-using System.Data.Entity.Validation;
-using System.Data.SqlClient;
-using System.IO;
-using System.Net.Mail;
-using System.ServiceModel;
-using System.Threading;
 
 namespace DominoAllFives.Server
 {
@@ -86,11 +88,13 @@ namespace DominoAllFives.Server
             }
         }
 
+        /// <inheritdoc/>
         public GuestSession LoginAsGuest()
         {
             return SessionManager.CreateGuestSession();
         }
 
+        /// <inheritdoc/>
         public void RenewSession(string sessionKey)
         {
             if (!SessionManager.RenewSession(sessionKey))
@@ -99,6 +103,7 @@ namespace DominoAllFives.Server
             }
         }
 
+        /// <inheritdoc/>
         public void Logout(string sessionKey)
         {
             if (string.IsNullOrWhiteSpace(sessionKey) || !SessionManager.RemoveSession(sessionKey))
@@ -118,11 +123,28 @@ namespace DominoAllFives.Server
             {
                 return MatchHistoryController.GetHistory(playerId, beforeMatchId);
             }
-            catch (Exception ex) when (MatchHistoryController.IsPersistenceFailure(ex))
+            catch (SqlException ex)
             {
-                _logger.LogError(ex, "Match history could not be retrieved.");
-                throw new FaultException(ServiceFailureReason);
+                throw CreateHistoryFault(ex);
             }
+            catch (DataException ex)
+            {
+                throw CreateHistoryFault(ex);
+            }
+            catch (TimeoutException ex)
+            {
+                throw CreateHistoryFault(ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw CreateHistoryFault(ex);
+            }
+        }
+
+        private FaultException CreateHistoryFault(Exception error)
+        {
+            _logger.LogError(error, "Match history could not be retrieved.");
+            return new FaultException(ServiceFailureReason);
         }
     }
 
@@ -198,18 +220,29 @@ namespace DominoAllFives.Server
     public partial class DominoService : IRegistrationService
     {
         /// <inheritdoc/>
-        public int SendRegistrationCode(AccountRegistration registrationData, Guid verificationContext)
+        public int SendRegistrationCode(
+            AccountRegistration registrationData, Guid verificationContext)
         {
-            return ExecuteRegistration(() =>
-                new RegistrationController().SendRegistrationCode(registrationData, verificationContext));
+            int SendCode()
+            {
+                return new RegistrationController().SendRegistrationCode(
+                    registrationData, verificationContext);
+            }
+
+            return ExecuteRegistration(SendCode);
         }
 
         /// <inheritdoc/>
         public PlayerAccount Register(
             AccountRegistration registrationData, Guid verificationContext, string verificationCode)
         {
-            return ExecuteRegistration(() => new RegistrationController()
-                .Register(registrationData, verificationContext, verificationCode));
+            PlayerAccount RegisterAccount()
+            {
+                return new RegistrationController()
+                    .Register(registrationData, verificationContext, verificationCode);
+            }
+
+            return ExecuteRegistration(RegisterAccount);
         }
 
         private T ExecuteRegistration<T>(Func<T> operation)
@@ -255,7 +288,9 @@ namespace DominoAllFives.Server
     public partial class DominoService : IAccountService
     {
         private const int MaxRecoveryWorkers = 8;
-        private static readonly SemaphoreSlim recoveryWorkers = new SemaphoreSlim(MaxRecoveryWorkers);
+
+        private static readonly SemaphoreSlim recoveryWorkers = new SemaphoreSlim(
+            MaxRecoveryWorkers);
 
         /// <inheritdoc/>
         public int RequestPasswordRecovery(string email, Guid verificationContext)
@@ -263,13 +298,18 @@ namespace DominoAllFives.Server
             if (!recoveryWorkers.Wait(0))
             {
                 _logger.LogWarning("Recovery email skipped: all recovery workers are busy.");
-                throw new FaultException<RegistrationIssue>(RegistrationIssue.VerificationUnavailable);
+                throw new FaultException<RegistrationIssue>(
+                    RegistrationIssue.VerificationUnavailable);
             }
 
             try
             {
-                return ExecuteAccountVerification(() =>
-                    CreateAccountController().SendRecoveryCode(email, verificationContext));
+                int SendRecoveryCode()
+                {
+                    return CreateAccountController().SendRecoveryCode(email, verificationContext);
+                }
+
+                return ExecuteAccountVerification(SendRecoveryCode);
             }
             finally
             {
@@ -280,42 +320,184 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void VerifyRecoveryCode(string email, Guid verificationContext, string code)
         {
-            ExecuteAccountVerification(() =>
+            bool ValidateCode()
             {
                 CreateAccountController().VerifyRecoveryCode(email, verificationContext, code);
                 return true;
-            });
+            }
+
+            ExecuteAccountVerification(ValidateCode);
         }
 
         /// <inheritdoc/>
-        public void RecoverPassword(string email, Guid verificationContext, string code, string newPassword)
+        public void RecoverPassword(
+            string email, Guid verificationContext, string code, string newPassword)
         {
-            ExecuteAccountVerification(() =>
+            bool ResetPassword()
             {
-                CreateAccountController().RecoverPassword(email, verificationContext, code, newPassword);
+                CreateAccountController().RecoverPassword(
+                    email, verificationContext, code, newPassword);
                 return true;
-            });
+            }
+
+            ExecuteAccountVerification(ResetPassword);
         }
 
         /// <inheritdoc/>
-        public int SendEmailChangeCode(string sessionKey, string email, string password, Guid verificationContext)
+        public int SendEmailChangeCode(
+            string sessionKey, string email, string password, Guid verificationContext)
         {
             ValidateSessionKey(sessionKey);
-            return ExecuteAccountVerification(() =>
-                CreateAccountController().SendEmailChangeCode(
-                    sessionKey, email, password, verificationContext));
+
+            int SendChangeCode()
+            {
+                return CreateAccountController().SendEmailChangeCode(
+                    sessionKey, email, password, verificationContext);
+            }
+
+            return ExecuteAccountVerification(SendChangeCode);
         }
 
         /// <inheritdoc/>
-        public void ChangeEmail(string sessionKey, string email, string password, Guid verificationContext, string code)
+        public void ChangeEmail(
+            string sessionKey, string email, string password, Guid verificationContext, string code)
         {
             ValidateSessionKey(sessionKey);
-            ExecuteAccountVerification(() =>
+
+            bool UpdateEmail()
             {
                 CreateAccountController().ChangeEmail(
-                    sessionKey, email, password, verificationContext, code);
+                    sessionKey, email, password, (verificationContext, code));
                 return true;
-            });
+            }
+
+            ExecuteAccountVerification(UpdateEmail);
+        }
+
+        /// <inheritdoc/>
+        public void ChangePreferredLanguage(string sessionKey, string preferredLanguageId)
+        {
+            const string PersistenceFailureMessage =
+                "Preferred language change could not complete persistence.";
+            int playerId = GetSessionPlayerId(sessionKey);
+            try
+            {
+                AccountLanguageController controller = new AccountLanguageController(
+                    LoggerFactoryProvider.CreateLogger<AccountLanguageController>());
+                controller.ChangePreferredLanguage(playerId, preferredLanguageId);
+            }
+            catch (AccountRuleException ex)
+            {
+                _logger.LogDebug(
+                    ex, "Preferred language change rejected. Account issue: {AccountIssue}.",
+                    ex.Issue);
+                throw new FaultException<AccountIssue>(ex.Issue);
+            }
+            catch (SqlException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (EntityException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError(ex, "Preferred language change could not complete persistence.");
+                throw new FaultException(ServiceFailureReason);
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ChangePassword(string sessionKey, string currentPassword, string newPassword)
+        {
+            const string PersistenceFailureMessage =
+                "Password change could not complete persistence.";
+            ValidateSessionKey(sessionKey);
+            try
+            {
+                AccountController controller = new AccountController(
+                    LoggerFactoryProvider.CreateLogger<AccountController>());
+                controller.ChangePassword(sessionKey, currentPassword, newPassword);
+            }
+            catch (AccountRuleException ex)
+            {
+                _logger.LogDebug(
+                    ex, "Password change rejected. Account issue: {AccountIssue}.", ex.Issue);
+                throw CreateAccountFault(ex.Issue);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+            catch (SqlException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (EntityException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+        }
+
+        /// <inheritdoc/>
+        public void DeleteAccount(string sessionKey, string password)
+        {
+            const string PersistenceFailureMessage =
+                "Account deletion could not complete persistence.";
+            ValidateSessionKey(sessionKey);
+            try
+            {
+                AccountController controller = new AccountController(
+                    LoggerFactoryProvider.CreateLogger<AccountController>());
+                int[] peers = controller.DeleteAccount(sessionKey, password);
+                foreach (int peer in peers)
+                {
+                    SocialSubscriptions.Invalidate(peer);
+                }
+            }
+            catch (AccountRuleException ex)
+            {
+                _logger.LogDebug(
+                    ex, "Account deletion rejected. Account issue: {AccountIssue}.", ex.Issue);
+                throw CreateAccountFault(ex.Issue);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+            catch (SqlException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (EntityException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (DbEntityValidationException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
         }
 
         private static AccountController CreateAccountController()
@@ -369,149 +551,26 @@ namespace DominoAllFives.Server
                 error.Issue == RegistrationIssue.VerificationMailUncertain ||
                 error.Issue == RegistrationIssue.VerificationUnavailable)
             {
-                _logger.LogWarning("{Action} failed. Issue: {Issue}. SMTP: {SmtpStatus}. Stack: {StackTrace}",
-                    action, error.Issue, error.Data["SmtpStatus"], error.StackTrace);
+                _logger.LogWarning(error,
+                    "{Action} failed. Issue: {Issue}. SMTP: {SmtpStatus}.",
+                    action, error.Issue, error.Data["SmtpStatus"]);
                 return;
             }
 
-            _logger.LogDebug("{Action} rejected. Verification issue: {Issue}.", action, error.Issue);
+            _logger.LogDebug("{Action} rejected. Verification issue: {Issue}.",
+                action, error.Issue);
         }
 
         private FaultException AccountPersistenceFault(Exception error, string action)
         {
             // Provider messages can include personal data or values from unique indexes.
             Exception cause = error.GetBaseException();
-            _logger.LogError("{Action} persistence failure. Type: {Type}. Cause: {Cause}. SQL: {Number}. " +
-                "Procedure: {Procedure}. Line: {Line}. Stack: {StackTrace}",
+            _logger.LogError(error,
+                "{Action} persistence failure. Type: {Type}. Cause: {Cause}. SQL: {Number}. " +
+                "Line: {Line}.",
                 action, error.GetType().Name, cause.GetType().Name, (cause as SqlException)?.Number,
-                (cause as SqlException)?.Procedure, (cause as SqlException)?.LineNumber, error.StackTrace);
+                (cause as SqlException)?.LineNumber);
             return new FaultException(ServiceFailureReason);
-        }
-
-        /// <inheritdoc/>
-        public void ChangePreferredLanguage(string sessionKey, string preferredLanguageId)
-        {
-            const string persistenceFailureMessage =
-                "Preferred language change could not complete persistence.";
-            int playerId = GetSessionPlayerId(sessionKey);
-            try
-            {
-                AccountLanguageController controller = new AccountLanguageController(
-                    LoggerFactoryProvider.CreateLogger<AccountLanguageController>());
-                controller.ChangePreferredLanguage(playerId, preferredLanguageId);
-            }
-            catch (AccountRuleException ex)
-            {
-                _logger.LogDebug(
-                    ex, "Preferred language change rejected. Account issue: {AccountIssue}.",
-                    ex.Issue);
-                throw new FaultException<AccountIssue>(ex.Issue);
-            }
-            catch (SqlException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (EntityException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (DbUpdateException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (DbEntityValidationException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (InvalidOperationException ex)
-            {
-                _logger.LogError(ex, "Preferred language change could not complete persistence.");
-                throw new FaultException(ServiceFailureReason);
-            }
-        }
-
-        /// <inheritdoc/>
-        public void ChangePassword(string sessionKey, string currentPassword, string newPassword)
-        {
-            const string persistenceFailureMessage =
-                "Password change could not complete persistence.";
-            ValidateSessionKey(sessionKey);
-            try
-            {
-                AccountController controller = new AccountController(
-                    LoggerFactoryProvider.CreateLogger<AccountController>());
-                controller.ChangePassword(sessionKey, currentPassword, newPassword);
-            }
-            catch (AccountRuleException ex)
-            {
-                _logger.LogDebug(
-                    ex, "Password change rejected. Account issue: {AccountIssue}.", ex.Issue);
-                throw CreateAccountFault(ex.Issue);
-            }
-            catch (KeyNotFoundException)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-            catch (SqlException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (EntityException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (DbUpdateException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (DbEntityValidationException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-        }
-
-        /// <inheritdoc/>
-        public void DeleteAccount(string sessionKey, string password)
-        {
-            const string persistenceFailureMessage =
-                "Account deletion could not complete persistence.";
-            ValidateSessionKey(sessionKey);
-            try
-            {
-                AccountController controller = new AccountController(
-                    LoggerFactoryProvider.CreateLogger<AccountController>());
-                int[] peers = controller.DeleteAccount(sessionKey, password);
-                foreach (int peer in peers)
-                {
-                    SocialSubscriptions.Invalidate(peer);
-                }
-            }
-            catch (AccountRuleException ex)
-            {
-                _logger.LogDebug(
-                    ex, "Account deletion rejected. Account issue: {AccountIssue}.", ex.Issue);
-                throw CreateAccountFault(ex.Issue);
-            }
-            catch (KeyNotFoundException)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
-            }
-            catch (SqlException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (EntityException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (DbUpdateException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (DbEntityValidationException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
         }
     }
 
@@ -520,51 +579,13 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public PlayerProfile GetMyProfile(string sessionKey)
         {
-            return GetPlayerProfile(GetSessionPlayerId(sessionKey));
-        }
-
-        private PlayerProfile GetPlayerProfile(int playerId)
-        {
-            const string persistenceFailureMessage =
-                "Profile retrieval could not access persistence.";
-            try
-            {
-                ProfilePictureStorage storage = new ProfilePictureStorage(
-                    LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
-                ProfileController controller = new ProfileController(storage);
-                return controller.GetProfile(playerId);
-            }
-            catch (ProfileRuleException ex)
-            {
-                _logger.LogDebug(
-                    ex,
-                    "Profile retrieval rejected. Profile issue: {ProfileIssue}.",
-                    ex.Issue);
-                throw new FaultException<ProfileIssue>(ex.Issue);
-            }
-            catch (SqlException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (EntityException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (DbUpdateException ex)
-            {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
-            }
-            catch (InvalidOperationException ex)
-            {
-                _logger.LogError(ex, "Profile retrieval could not reconstruct the stored profile.");
-                throw new FaultException(ServiceFailureReason);
-            }
+            return GetPlayerProfile(GetSessionPlayerId(sessionKey), publicView: false);
         }
 
         /// <inheritdoc/>
         public void UpdateProfileName(string sessionKey, string username)
         {
-            const string persistenceFailureMessage = "Profile update could not access persistence.";
+            const string PersistenceFailureMessage = "Profile update could not access persistence.";
             int playerId = GetSessionPlayerId(sessionKey);
             try
             {
@@ -583,15 +604,15 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
@@ -605,7 +626,7 @@ namespace DominoAllFives.Server
             string username,
             ProfilePicture picture)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Profile and picture update could not access persistence.";
             int playerId = GetSessionPlayerId(sessionKey);
             if (picture == null)
@@ -631,15 +652,15 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
@@ -662,7 +683,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void SetProfilePicture(string sessionKey, ProfilePicture picture)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Picture replacement could not access persistence.";
             int playerId = GetSessionPlayerId(sessionKey);
             try
@@ -688,15 +709,15 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
@@ -719,7 +740,7 @@ namespace DominoAllFives.Server
         /// <inheritdoc/>
         public void RemoveProfilePicture(string sessionKey)
         {
-            const string persistenceFailureMessage =
+            const string PersistenceFailureMessage =
                 "Picture removal could not access persistence.";
             int playerId = GetSessionPlayerId(sessionKey);
             try
@@ -739,19 +760,69 @@ namespace DominoAllFives.Server
             }
             catch (SqlException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (EntityException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbUpdateException ex)
             {
-                throw CreatePersistenceFault(ex, persistenceFailureMessage);
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
             }
             catch (DbEntityValidationException ex)
             {
                 throw CreatePersistenceFault(ex, "Picture removal failed persistence validation.");
+            }
+        }
+
+        private static FaultException CreateAccountFault(AccountIssue issue)
+        {
+            if (issue == AccountIssue.GuestNotAllowed)
+            {
+                return new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+
+            return new FaultException<AccountIssue>(issue);
+        }
+
+        private PlayerProfile GetPlayerProfile(int playerId, bool publicView)
+        {
+            const string PersistenceFailureMessage =
+                "Profile retrieval could not access persistence.";
+            try
+            {
+                ProfilePictureStorage storage = new ProfilePictureStorage(
+                    LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
+                ProfileController controller = new ProfileController(storage);
+                return publicView
+                    ? controller.GetPublicProfile(playerId)
+                    : controller.GetProfile(playerId);
+            }
+            catch (ProfileRuleException ex)
+            {
+                _logger.LogDebug(
+                    ex,
+                    "Profile retrieval rejected. Profile issue: {ProfileIssue}.",
+                    ex.Issue);
+                throw new FaultException<ProfileIssue>(ex.Issue);
+            }
+            catch (SqlException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (EntityException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw CreatePersistenceFault(ex, PersistenceFailureMessage);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError(ex, "Profile retrieval could not reconstruct the stored profile.");
+                throw new FaultException(ServiceFailureReason);
             }
         }
 
@@ -787,16 +858,6 @@ namespace DominoAllFives.Server
                 _logger.LogDebug("Authenticated operation rejected a missing session.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
             }
-        }
-
-        private static FaultException CreateAccountFault(AccountIssue issue)
-        {
-            if (issue == AccountIssue.GuestNotAllowed)
-            {
-                return new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
-            }
-
-            return new FaultException<AccountIssue>(issue);
         }
     }
 

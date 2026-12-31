@@ -9,12 +9,24 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class AccountRegistration
     {
+        /// <summary>
+        /// Display name used to identify this player to other users.
+        /// </summary>
         [DataMember(Order = 1)]
         public string Username { get; private set; }
+        /// <summary>
+        /// Address submitted for account verification.
+        /// </summary>
         [DataMember(Order = 2)]
         public string Email { get; private set; }
+        /// <summary>
+        /// Secret supplied for authentication or registration.
+        /// </summary>
         [DataMember(Order = 3)]
         public string Password { get; private set; }
+        /// <summary>
+        /// Identifies the language to apply when the account signs in.
+        /// </summary>
         [DataMember(Order = 4)]
         public string PreferredLanguageId { get; private set; }
 

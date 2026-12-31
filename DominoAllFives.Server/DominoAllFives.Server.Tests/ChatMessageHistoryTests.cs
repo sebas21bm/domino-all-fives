@@ -18,7 +18,6 @@ namespace DominoAllFives.Server.Tests
         public void Constructor_NonPositiveCapacity_ThrowsArgumentOutOfRangeException(int capacity)
         {
             // Arrange
-            // Capacity provided by TestCase.
 
             // Act
             void CreateHistory()

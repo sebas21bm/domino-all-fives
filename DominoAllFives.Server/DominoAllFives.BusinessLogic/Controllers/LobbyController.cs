@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Data.Entity;
 
 using DominoAllFives.BusinessLogic.Exceptions;
@@ -9,6 +8,7 @@ using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.DataAccess.Models;
 using DominoAllFives.DataAccess.Repositories;
+using DominoAllFives.Rules;
 using Player = DominoAllFives.Contracts.Domain.Player;
 using StoredPlayer = DominoAllFives.DataAccess.Models.Player;
 
@@ -17,16 +17,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
     public sealed class LobbyController
     {
         private const int PermanentBanThreshold = 5;
-        private const int MinimumPlayers = 2;
-        private const int MaximumPlayers = 4;
-
-        private static readonly HashSet<int> validTargetPoints = new HashSet<int>
-        {
-            100,
-            150,
-            200,
-            250
-        };
 
         private readonly LobbyManager _lobbyManager;
 
@@ -195,13 +185,12 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 throw new ArgumentNullException(nameof(settings));
             }
 
-            if (settings.MaxPlayers < MinimumPlayers
-                || settings.MaxPlayers > MaximumPlayers)
+            if (!MatchRules.IsValidPlayerCount(settings.MaxPlayers))
             {
                 throw new LobbyRuleException(LobbyIssue.InvalidPlayerLimit);
             }
 
-            if (!validTargetPoints.Contains(settings.TargetPoints))
+            if (!MatchRules.IsValidTarget(settings.TargetPoints))
             {
                 throw new LobbyRuleException(LobbyIssue.InvalidTargetPoints);
             }

@@ -8,6 +8,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private IFrameNavigationService _navigationService;
         private bool _isDialogVisible;
         private CustomMessageViewModel _currentDialogViewModel;
+
         public IFrameNavigationService Navigation
         {
             get
@@ -15,7 +16,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return _navigationService;
             }
         }
+
         public IDialogService DialogService { get; }
+
         public bool IsDialogVisible
         {
             get
@@ -27,6 +30,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _isDialogVisible, value);
             }
         }
+
         public CustomMessageViewModel CurrentDialogViewModel
         {
             get

@@ -4,7 +4,8 @@ using DominoAllFivesService;
 
 namespace DominoAllFives.Client.WPF.Services.Wcf.Callbacks
 {
-    [CallbackBehavior(UseSynchronizationContext = false, ConcurrencyMode = ConcurrencyMode.Multiple)]
+    [CallbackBehavior(UseSynchronizationContext = false,
+        ConcurrencyMode = ConcurrencyMode.Multiple)]
     internal sealed class SocialCallbackHandler : ISocialServiceCallback
     {
         internal event Action Changed;

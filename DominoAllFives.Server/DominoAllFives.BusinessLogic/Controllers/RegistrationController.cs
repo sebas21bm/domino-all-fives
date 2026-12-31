@@ -20,20 +20,29 @@ namespace DominoAllFives.BusinessLogic.Controllers
     {
         internal const string VerificationPurpose = "Registration";
 
-        /// <summary>Reserves a send, submits it to SMTP and activates it after acceptance.</summary>
-        public int SendRegistrationCode(AccountRegistration registrationData, Guid verificationContext)
+        /// <summary>
+        /// Reserves a send, submits it to SMTP and activates it after acceptance.
+        /// </summary>
+        public int SendRegistrationCode(
+            AccountRegistration registrationData, Guid verificationContext)
         {
             RegistrationValidator.Validate(registrationData);
             EmailVerification.ValidateContext(verificationContext);
-            // Check mail configuration before opening a database connection.
-            return EmailVerification.Send(registrationData.Email, VerificationPurpose,
-                registrationData.PreferredLanguageId, verificationContext, beforeReserve: () =>
+
+            void ValidateRegistrationBeforeReservation()
+            {
+                using (DominoAllFivesEntities context = new DominoAllFivesEntities())
                 {
-                    using (DominoAllFivesEntities context = new DominoAllFivesEntities())
-                    {
-                        ValidateAvailability(registrationData, new PlayerRepository(context));
-                    }
-                });
+                    ValidateAvailability(registrationData, new PlayerRepository(context));
+                }
+            }
+
+            VerificationTarget target = new VerificationTarget(
+                registrationData.Email, VerificationPurpose, verificationContext);
+            return EmailVerification.Send(
+                target,
+                registrationData.PreferredLanguageId,
+                beforeReserve: ValidateRegistrationBeforeReservation);
         }
 
         /// <summary>
@@ -61,8 +70,10 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 VerificationCodeRepository codes = new VerificationCodeRepository(context);
                 VerificationCode challenge = codes.FindForUpdate(
                     registrationData.Email, VerificationPurpose);
-                EmailVerification.VerifyChallenge(context, transaction, challenge, registrationData.Email,
-                    VerificationPurpose, verificationContext, verificationCode);
+                VerificationTarget target = new VerificationTarget(
+                    registrationData.Email, VerificationPurpose, verificationContext);
+                EmailVerification.VerifyChallenge(
+                    (context, transaction), challenge, target, verificationCode);
 
                 IPlayerRepository playerRepository = new PlayerRepository(context);
                 IPlayerStatsRepository playerStatsRepository = new PlayerStatsRepository(context);
@@ -82,30 +93,36 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 challenge.Player = player;
                 SaveRegistration(context);
 
-                AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
-                    player.IsDeleted,
-                    player.IsBanned);
-                PlayerAccount account = PlayerAccount.FromStoredAccount(
-                    player.IdPlayer,
-                    player.Username,
-                    player.PreferredLanguageId,
-                    accessStatus);
-                // Reserve the session while the new account is still locked by the insert.
-                string sessionKey = SessionManager.CreateSession(player.IdPlayer);
-                bool committed = false;
-                try
+                return CommitRegistration(player, transaction);
+            }
+        }
+
+        private static PlayerAccount CommitRegistration(
+            Player player, DbContextTransaction transaction)
+        {
+            AccountAccessStatus accessStatus = AccountAccessStatus.FromStoredState(
+                player.IsDeleted,
+                player.IsBanned);
+            PlayerAccount account = PlayerAccount.FromStoredAccount(
+                player.IdPlayer,
+                player.Username,
+                player.PreferredLanguageId,
+                accessStatus);
+            // Reserve the session while the new account is still locked by the insert.
+            string sessionKey = SessionManager.CreateSession(player.IdPlayer);
+            bool committed = false;
+            try
+            {
+                account.SetSessionKey(sessionKey);
+                transaction.Commit();
+                committed = true;
+                return account;
+            }
+            finally
+            {
+                if (!committed)
                 {
-                    account.SetSessionKey(sessionKey);
-                    transaction.Commit();
-                    committed = true;
-                    return account;
-                }
-                finally
-                {
-                    if (!committed)
-                    {
-                        SessionManager.RemoveSession(sessionKey);
-                    }
+                    SessionManager.RemoveSession(sessionKey);
                 }
             }
         }
@@ -117,14 +134,14 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 context.SaveChanges();
             }
             catch (DbUpdateException ex) when (ex.GetBaseException() is SqlException sql
-                && (sql.Number == 2601 || sql.Number == 2627))
+                && SqlErrors.IsUniqueViolation(sql))
             {
-                if (sql.Message.IndexOf("'UQ_Player_Username'", StringComparison.Ordinal) >= 0)
+                if (sql.Message.Contains(SqlErrors.UsernameConstraint))
                 {
                     throw new RegistrationRuleException(RegistrationIssue.UsernameAlreadyExists);
                 }
 
-                if (sql.Message.IndexOf("'UQ_Player_Email_Active'", StringComparison.Ordinal) >= 0)
+                if (sql.Message.Contains(SqlErrors.ActiveEmailConstraint))
                 {
                     throw new RegistrationRuleException(RegistrationIssue.EmailAlreadyExists);
                 }

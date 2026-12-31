@@ -20,7 +20,8 @@ namespace DominoAllFives.Client.WPF.Models
             MatchDate = localTime.ToString("d", culture);
             MatchTime = localTime.ToString("HH:mm", culture);
             Participants = match.Participants;
-            WinnerName = match.GuestWon ? LanguageManager.Instance["History_lblGuest"] : string.Empty;
+            WinnerName = match.GuestWon ? LanguageManager.Instance["History_lblGuest"]
+                : string.Empty;
             foreach (MatchParticipantRecord participant in Participants)
             {
                 if (!match.GuestWon && participant.Position == 1)

@@ -8,6 +8,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
     public class HowToPlayViewModel : ViewModelBase
     {
         private IFrameNavigationService _navigationService;
+
         public ICommand NavigateBackCommand { get; }
 
         public HowToPlayViewModel()

@@ -8,10 +8,22 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class ProfilePicture
     {
+        /// <summary>
+        /// Serialized image payload used to render the profile photograph.
+        /// </summary>
         [DataMember(Name = "ImageData", Order = 2, IsRequired = true)]
         private readonly byte[] _imageData;
+
+        /// <summary>
+        /// Name supplied with the upload for file format validation.
+        /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public string OriginalFileName { get; private set; }
+
+        /// <summary>
+        /// Returns a copy of the picture data. For stored pictures, null means no picture
+        /// was registered and an empty array means the picture could not be loaded.
+        /// </summary>
         public byte[] ImageData
         {
             get
@@ -29,7 +41,9 @@ namespace DominoAllFives.Contracts.Domain
         /// <summary>
         /// Captures stored content, including an absent picture, without upload validation.
         /// </summary>
-        /// <param name = "imageData">Stored content or null for an absent picture.</param>
+        /// <param name = "imageData">
+        /// Stored bytes, null for no picture, or an empty array for an unavailable picture.
+        /// </param>
         /// <returns>An independent picture snapshot.</returns>
         public static ProfilePicture FromStoredContent(byte[] imageData)
         {

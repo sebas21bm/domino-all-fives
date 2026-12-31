@@ -17,6 +17,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
     /// </summary>
     public class ProfileController
     {
+        private const int PublicPictureMaximumDimension = 352;
+
         private readonly ProfilePictureStorage _profilePictureStorage;
 
         /// <summary>Initializes profile operations with storage for optional pictures.</summary>
@@ -42,34 +44,21 @@ namespace DominoAllFives.BusinessLogic.Controllers
         /// </exception>
         public PlayerProfile GetProfile(int playerId)
         {
-            if (playerId <= 0)
+            return ReadProfile(playerId, _profilePictureStorage.GetProfilePictureData);
+        }
+
+        /// <summary>Returns a public profile without the original image metadata.</summary>
+        /// <param name="playerId">The account identifier.</param>
+        /// <returns>Public statistics, display name and a rendered avatar.</returns>
+        public PlayerProfile GetPublicProfile(int playerId)
+        {
+            byte[] ReadAvatar(string fileName)
             {
-                throw new ArgumentOutOfRangeException(nameof(playerId));
+                return _profilePictureStorage.GetProfileThumbnail(
+                    fileName, PublicPictureMaximumDimension);
             }
 
-            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
-            {
-                IPlayerRepository playerRepository = new PlayerRepository(context);
-                Player player = playerRepository.GetById(playerId);
-                if (player == null || player.IsDeleted)
-                {
-                    throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
-                }
-
-                if (player.PlayerStats == null)
-                {
-                    throw new InvalidOperationException("The player has no required statistics.");
-                }
-
-                PlayerStatistics statistics = PlayerStatistics.FromStoredStatistics(
-                    player.PlayerStats.GamesWon,
-                    player.PlayerStats.TotalPointsScored,
-                    player.PlayerStats.GamesPlayed);
-                byte[] pictureData = string.IsNullOrWhiteSpace(player.ProfilePicture)
-                    ? null : _profilePictureStorage.GetProfilePictureData(player.ProfilePicture);
-                ProfilePicture picture = ProfilePicture.FromStoredContent(pictureData);
-                return PlayerProfile.FromStoredProfile(player.Username, statistics, picture);
-            }
+            return ReadProfile(playerId, ReadAvatar);
         }
 
         /// <summary>
@@ -112,6 +101,112 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             UpdateProfileCore(playerId, username, true, replacementPicture);
+        }
+
+        private static PlayerProfile ReadProfile(int playerId, Func<string, byte[]> readPicture)
+        {
+            if (playerId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(playerId));
+            }
+
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                IPlayerRepository playerRepository = new PlayerRepository(context);
+                Player player = playerRepository.GetById(playerId);
+                if (player == null || player.IsDeleted)
+                {
+                    throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
+                }
+
+                if (player.PlayerStats == null)
+                {
+                    throw new InvalidOperationException("The player has no required statistics.");
+                }
+
+                PlayerStatistics statistics = PlayerStatistics.FromStoredStatistics(
+                    player.PlayerStats.GamesWon,
+                    player.PlayerStats.TotalPointsScored,
+                    player.PlayerStats.GamesPlayed);
+                byte[] pictureData = string.IsNullOrWhiteSpace(player.ProfilePicture)
+                    ? null : readPicture(player.ProfilePicture);
+                ProfilePicture picture = ProfilePicture.FromStoredContent(pictureData);
+                return PlayerProfile.FromStoredProfile(player.Username, statistics, picture);
+            }
+        }
+
+        private static void ValidateRequestedChanges(
+            Player player,
+            IPlayerRepository repository,
+            ProfileUpdate update)
+        {
+            bool usernameChanged = player.Username != update.Username;
+            if (!usernameChanged && !update.ReplacePicture)
+            {
+                throw new ProfileRuleException(ProfileIssue.SameUsername);
+            }
+
+            if (usernameChanged)
+            {
+                ValidateUsername(update.Username, repository);
+            }
+
+            if (update.ReplacePicture)
+            {
+                ValidateProfilePicture(update.Picture);
+            }
+        }
+
+        private static void ApplyStoredValues(
+            IPlayerRepository repository,
+            Player player,
+            ProfileUpdate update)
+        {
+            if (player.Username != update.Username
+                && !repository.UpdateUsername(update.PlayerId, update.Username))
+            {
+                throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
+            }
+
+            if (update.ReplacePicture
+                && !repository.UpdateProfilePicture(update.PlayerId, update.NewPictureFileName))
+            {
+                throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
+            }
+        }
+
+        private static void ValidateUsername(
+            string username,
+            IPlayerRepository playerRepository)
+        {
+            if (!AccountValidator.IsUsernameValid(username))
+            {
+                throw new ProfileRuleException(ProfileIssue.InvalidUsername);
+            }
+
+            if (playerRepository.UsernameExists(username))
+            {
+                throw new ProfileRuleException(ProfileIssue.UsernameAlreadyExists);
+            }
+        }
+
+        private static void ValidateProfilePicture(ProfilePicture picture)
+        {
+            if (picture == null || picture.ImageData == null || picture.ImageData.Length == 0)
+            {
+                throw new ProfileRuleException(ProfileIssue.InvalidProfilePicture);
+            }
+
+            if (!ProfilePictureValidator.HasValidExtension(picture.OriginalFileName))
+            {
+                throw new ProfileRuleException(
+                    ProfileIssue.InvalidProfilePictureFormat);
+            }
+
+            if (!ProfilePictureValidator.HasValidFileSize(picture.ImageData))
+            {
+                throw new ProfileRuleException(ProfileIssue.ProfilePictureTooLarge);
+            }
         }
 
         private void UpdateProfileCore(
@@ -181,46 +276,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
             return previousPictureFileName;
         }
 
-        private static void ValidateRequestedChanges(
-            Player player,
-            IPlayerRepository repository,
-            ProfileUpdate update)
-        {
-            bool usernameChanged = player.Username != update.Username;
-            if (!usernameChanged && !update.ReplacePicture)
-            {
-                throw new ProfileRuleException(ProfileIssue.SameUsername);
-            }
-
-            if (usernameChanged)
-            {
-                ValidateUsername(update.Username, repository);
-            }
-
-            if (update.ReplacePicture)
-            {
-                ValidateProfilePicture(update.Picture);
-            }
-        }
-
-        private static void ApplyStoredValues(
-            IPlayerRepository repository,
-            Player player,
-            ProfileUpdate update)
-        {
-            if (player.Username != update.Username
-                && !repository.UpdateUsername(update.PlayerId, update.Username))
-            {
-                throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
-            }
-
-            if (update.ReplacePicture
-                && !repository.UpdateProfilePicture(update.PlayerId, update.NewPictureFileName))
-            {
-                throw new ProfileRuleException(ProfileIssue.PlayerNotFound);
-            }
-        }
-
         private sealed class ProfileUpdate
         {
             public int PlayerId { get; }
@@ -240,40 +295,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 Username = username;
                 ReplacePicture = replacePicture;
                 Picture = picture;
-            }
-        }
-
-        private static void ValidateUsername(
-            string username,
-            IPlayerRepository playerRepository)
-        {
-            if (!AccountValidator.IsUsernameValid(username))
-            {
-                throw new ProfileRuleException(ProfileIssue.InvalidUsername);
-            }
-
-            if (playerRepository.UsernameExists(username))
-            {
-                throw new ProfileRuleException(ProfileIssue.UsernameAlreadyExists);
-            }
-        }
-
-        private static void ValidateProfilePicture(ProfilePicture picture)
-        {
-            if (picture == null || picture.ImageData == null || picture.ImageData.Length == 0)
-            {
-                throw new ProfileRuleException(ProfileIssue.InvalidProfilePicture);
-            }
-
-            if (!ProfilePictureValidator.HasValidExtension(picture.OriginalFileName))
-            {
-                throw new ProfileRuleException(
-                    ProfileIssue.InvalidProfilePictureFormat);
-            }
-
-            if (!ProfilePictureValidator.HasValidFileSize(picture.ImageData))
-            {
-                throw new ProfileRuleException(ProfileIssue.ProfilePictureTooLarge);
             }
         }
     }

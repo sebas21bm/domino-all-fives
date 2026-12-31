@@ -13,8 +13,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             DominoAllFivesEntities context = null;
+
+            void CreateRepository()
+            {
+                new PlayerRepository(context);
+            }
+
             // Act
-            TestDelegate createRepository = () => new PlayerRepository(context);
+            TestDelegate createRepository = CreateRepository;
             // Assert
             Assert.Throws<ArgumentNullException>(createRepository);
         }

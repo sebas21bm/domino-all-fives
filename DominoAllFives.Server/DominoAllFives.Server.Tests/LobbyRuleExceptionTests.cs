@@ -25,8 +25,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             LobbyIssue issue = (LobbyIssue)int.MaxValue;
+
+            void CreateException()
+            {
+                new LobbyRuleException(issue);
+            }
+
             // Act
-            TestDelegate createException = () => new LobbyRuleException(issue);
+            TestDelegate createException = CreateException;
             // Assert
             Assert.Throws<ArgumentOutOfRangeException>(createException);
         }

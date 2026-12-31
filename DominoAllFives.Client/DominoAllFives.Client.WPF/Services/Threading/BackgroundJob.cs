@@ -7,11 +7,11 @@ namespace DominoAllFives.Client.WPF.Services.Threading
     {
         private readonly object _stateLock = new object();
         private bool _isCancelled;
+
         public Func<TState, TResult> Work { get; }
         public TState State { get; }
         public Action<TResult, TState> OnCompleted { get; }
         public Action<Exception, TState> OnFailed { get; }
-        public Action<TResult, TState> OnCompletedAfterCancel { get; }
         public TResult Result { get; private set; }
         public Exception Error { get; private set; }
 
@@ -30,27 +30,12 @@ namespace DominoAllFives.Client.WPF.Services.Threading
             Func<TState, TResult> work,
             TState state,
             Action<TResult, TState> onCompleted,
-            Action<Exception, TState> onFailed) : this(
-            work,
-            state,
-            onCompleted,
-            onFailed,
-            null)
-        {
-        }
-
-        public BackgroundJob(
-            Func<TState, TResult> work,
-            TState state,
-            Action<TResult, TState> onCompleted,
-            Action<Exception, TState> onFailed,
-            Action<TResult, TState> onCompletedAfterCancel)
+            Action<Exception, TState> onFailed)
         {
             Work = work ?? throw new ArgumentNullException(nameof(work));
             OnCompleted = onCompleted ?? throw new ArgumentNullException(nameof(onCompleted));
             OnFailed = onFailed ?? throw new ArgumentNullException(nameof(onFailed));
             State = state;
-            OnCompletedAfterCancel = onCompletedAfterCancel;
         }
 
         public void Cancel()
@@ -87,11 +72,7 @@ namespace DominoAllFives.Client.WPF.Services.Threading
                 return;
             }
 
-            if (IsCancelled)
-            {
-                OnCompletedAfterCancel?.Invoke(Result, State);
-            }
-            else
+            if (!IsCancelled)
             {
                 OnCompleted(Result, State);
             }

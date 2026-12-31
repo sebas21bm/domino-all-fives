@@ -18,6 +18,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool _isCancelVisible;
         private Action _onAcceptAction;
         private Action _onCancelAction;
+
         /// <summary>
         /// Gets or sets the localized title displayed on the dialog.
         /// </summary>
@@ -98,6 +99,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _cancelButtonText, value ?? string.Empty);
             }
         }
+
         /// <summary>
         /// Gets or sets a value indicating whether the cancellation button is visible.
         /// </summary>
@@ -112,6 +114,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _isCancelVisible, value);
             }
         }
+
         /// <summary>
         /// Gets or sets the callback action executed when the user confirms or accepts.
         /// </summary>
@@ -161,7 +164,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
         public CustomMessageViewModel()
         {
             AcceptCommand = new RelayCommand(ExecuteAccept);
-            CancelCommand = new RelayCommand(ExecuteCancel, () => IsCancelVisible);
+
+            bool CanCancel()
+            {
+                return IsCancelVisible;
+            }
+
+            CancelCommand = new RelayCommand(ExecuteCancel, CanCancel);
         }
 
         private void ExecuteAccept()
