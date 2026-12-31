@@ -889,6 +889,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to VER MÁS.
+        /// </summary>
+        public static string History_btnMore {
+            get {
+                return ResourceManager.GetString("History_btnMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to REINTENTAR.
         /// </summary>
         public static string History_btnRetry {
@@ -1204,6 +1213,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to DESCONECTADO.
+        /// </summary>
+        public static string Lobby_lblDisconnected {
+            get {
+                return ResourceManager.GetString("Lobby_lblDisconnected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to PARTIDA.
         /// </summary>
         public static string Lobby_lblGame {
@@ -1276,11 +1294,29 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to La longitud del código es incorrecta. Debe contener 6 caracteres..
+        /// </summary>
+        public static string Lobby_msgCodeLength {
+            get {
+                return ResourceManager.GetString("Lobby_msgCodeLength", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ¿Expulsar a {0} de la sala?.
         /// </summary>
         public static string Lobby_msgConfirmKick {
             get {
                 return ResourceManager.GetString("Lobby_msgConfirmKick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ingresa el código de la sala..
+        /// </summary>
+        public static string Lobby_msgEmptyCode {
+            get {
+                return ResourceManager.GetString("Lobby_msgEmptyCode", resourceCulture);
             }
         }
         
@@ -1294,11 +1330,29 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to La sala está llena..
+        /// </summary>
+        public static string Lobby_msgFull {
+            get {
+                return ResourceManager.GetString("Lobby_msgFull", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Solo el anfitrión puede realizar esta operación..
         /// </summary>
         public static string Lobby_msgHostOnly {
             get {
                 return ResourceManager.GetString("Lobby_msgHostOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El código solo admite números del 0 al 9 y letras de la A a la F..
+        /// </summary>
+        public static string Lobby_msgInvalidFormat {
+            get {
+                return ResourceManager.GetString("Lobby_msgInvalidFormat", resourceCulture);
             }
         }
         
@@ -1339,7 +1393,34 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Se recibió la señal de inicio. La partida aún no está disponible..
+        ///   Looks up a localized string similar to Intentando reconectar con la sala….
+        /// </summary>
+        public static string Lobby_msgReconnecting {
+            get {
+                return ResourceManager.GetString("Lobby_msgReconnecting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Se agotó el tiempo de reconexión y perdiste tu lugar en la sala..
+        /// </summary>
+        public static string Lobby_msgReservationLost {
+            get {
+                return ResourceManager.GetString("Lobby_msgReservationLost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Se perdió la conexión con el servidor. Tu sesión terminó y perdiste tu lugar en la sala. Inicia sesión nuevamente..
+        /// </summary>
+        public static string Lobby_msgSessionLost {
+            get {
+                return ResourceManager.GetString("Lobby_msgSessionLost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La partida ya inició..
         /// </summary>
         public static string Lobby_msgStarted {
             get {
@@ -1371,6 +1452,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         public static string Lobby_msgUnavailable {
             get {
                 return ResourceManager.GetString("Lobby_msgUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Esperando que se reconecten los jugadores..
+        /// </summary>
+        public static string Lobby_msgWaitingForPlayer {
+            get {
+                return ResourceManager.GetString("Lobby_msgWaitingForPlayer", resourceCulture);
             }
         }
         
@@ -1798,11 +1888,20 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to La partida terminó, pero un problema del servidor impidió guardar el resultado..
+        ///   Looks up a localized string similar to La partida terminó, pero el servidor no pudo guardar el resultado. No se registrará en el historial ni se actualizarán las estadísticas..
         /// </summary>
         public static string Match_msgSaveFailed {
             get {
                 return ResourceManager.GetString("Match_msgSaveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ERROR AL GUARDAR LA PARTIDA.
+        /// </summary>
+        public static string Match_msgSaveFailedTitle {
+            get {
+                return ResourceManager.GetString("Match_msgSaveFailedTitle", resourceCulture);
             }
         }
         
@@ -1812,6 +1911,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         public static string Match_msgSaveUnconfirmed {
             get {
                 return ResourceManager.GetString("Match_msgSaveUnconfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GUARDADO NO CONFIRMADO.
+        /// </summary>
+        public static string Match_msgSaveUnconfirmedTitle {
+            get {
+                return ResourceManager.GetString("Match_msgSaveUnconfirmedTitle", resourceCulture);
             }
         }
         
@@ -1830,6 +1938,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         public static string Match_msgUnavailable {
             get {
                 return ResourceManager.GetString("Match_msgUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SELECCIONAR EXTREMO.
+        /// </summary>
+        public static string Match_selectEnd {
+            get {
+                return ResourceManager.GetString("Match_selectEnd", resourceCulture);
             }
         }
         
@@ -2303,7 +2420,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Se perdió la conexión con el servidor y se cerró la sesión en este dispositivo..
+        ///   Looks up a localized string similar to Tu sesión terminó debido a la pérdida de conexión con el servidor. Inicia sesión nuevamente..
         /// </summary>
         public static string MessageAuthentication_msgHeartbeatLost {
             get {
@@ -2380,6 +2497,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         public static string MessageAuthentication_msgSuspendedAccountTitle {
             get {
                 return ResourceManager.GetString("MessageAuthentication_msgSuspendedAccountTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inicia sesión con una cuenta registrada para gestionar amistades..
+        /// </summary>
+        public static string MessageFriends_msgAccountRequired {
+            get {
+                return ResourceManager.GetString("MessageFriends_msgAccountRequired", resourceCulture);
             }
         }
         
@@ -2681,7 +2807,7 @@ namespace DominoAllFives.Client.WPF.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ya tienes una solicitud de amistad de este jugador..
+        ///   Looks up a localized string similar to Este jugador ya te envió una solicitud. Puedes responderla en SOLICITUDES DE AMISTAD..
         /// </summary>
         public static string MessageFriends_msgPendingFriendRequest {
             get {
@@ -2695,6 +2821,15 @@ namespace DominoAllFives.Client.WPF.Localization {
         public static string MessageFriends_msgPendingFriendRequestTitle {
             get {
                 return ResourceManager.GetString("MessageFriends_msgPendingFriendRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No tienes permiso para realizar esta acción..
+        /// </summary>
+        public static string MessageFriends_msgPermissionDenied {
+            get {
+                return ResourceManager.GetString("MessageFriends_msgPermissionDenied", resourceCulture);
             }
         }
         
@@ -3811,6 +3946,60 @@ namespace DominoAllFives.Client.WPF.Localization {
         public static string RecoverAccount_lblTitle {
             get {
                 return ResourceManager.GetString("RecoverAccount_lblTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La cuenta asociada a este correo está baneada. No es posible recuperarla..
+        /// </summary>
+        public static string Recovery_msgBanned {
+            get {
+                return ResourceManager.GetString("Recovery_msgBanned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CUENTA BANEADA.
+        /// </summary>
+        public static string Recovery_msgBannedTitle {
+            get {
+                return ResourceManager.GetString("Recovery_msgBannedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La cuenta asociada al correo electrónico no está activa. No es posible recuperarla..
+        /// </summary>
+        public static string Recovery_msgUnavailable {
+            get {
+                return ResourceManager.GetString("Recovery_msgUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CUENTA NO DISPONIBLE.
+        /// </summary>
+        public static string Recovery_msgUnavailableTitle {
+            get {
+                return ResourceManager.GetString("Recovery_msgUnavailableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El correo electrónico no está registrado. No es posible recuperar la cuenta..
+        /// </summary>
+        public static string Recovery_msgUnknownEmail {
+            get {
+                return ResourceManager.GetString("Recovery_msgUnknownEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CORREO ELECTRÓNICO INVÁLIDO.
+        /// </summary>
+        public static string Recovery_msgUnknownEmailTitle {
+            get {
+                return ResourceManager.GetString("Recovery_msgUnknownEmailTitle", resourceCulture);
             }
         }
         
