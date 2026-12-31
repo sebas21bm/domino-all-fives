@@ -208,7 +208,7 @@ namespace DominoAllFivesService
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         GuestNotAllowed = 12,
-
+        
         [System.Runtime.Serialization.EnumMemberAttribute()]
         RecoveryUnavailable = 13,
     }
@@ -226,7 +226,7 @@ namespace DominoAllFivesService
         private string SessionKeyField;
         
         private int ParticipationIdField;
-
+        
         [System.Runtime.Serialization.DataMemberAttribute()]
         public System.Guid GuestId
         {
@@ -265,7 +265,7 @@ namespace DominoAllFivesService
                 this.SessionKeyField = value;
             }
         }
-
+        
         [System.Runtime.Serialization.DataMemberAttribute(Order=3)]
         public int ParticipationId
         {
@@ -1047,6 +1047,182 @@ namespace DominoAllFivesService
         }
     }
     
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="InvitableFriend", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
+    public partial class InvitableFriend : object
+    {
+        
+        private bool IsInvitedField;
+        
+        private bool IsOnlineField;
+        
+        private byte[] PictureField;
+        
+        private int PlayerIdField;
+        
+        private string UsernameField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsInvited
+        {
+            get
+            {
+                return this.IsInvitedField;
+            }
+            set
+            {
+                this.IsInvitedField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsOnline
+        {
+            get
+            {
+                return this.IsOnlineField;
+            }
+            set
+            {
+                this.IsOnlineField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte[] Picture
+        {
+            get
+            {
+                return this.PictureField;
+            }
+            set
+            {
+                this.PictureField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int PlayerId
+        {
+            get
+            {
+                return this.PlayerIdField;
+            }
+            set
+            {
+                this.PlayerIdField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Username
+        {
+            get
+            {
+                return this.UsernameField;
+            }
+            set
+            {
+                this.UsernameField = value;
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LobbyIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+    public enum LobbyIssue : int
+    {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        LobbyNotFound = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        LobbyUnavailable = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        LobbyFull = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidPlayerLimit = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidTargetPoints = 4,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PlayerAlreadyInGame = 5,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PlayerAlreadyInLobby = 6,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PlayerNotInLobby = 7,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PlayerExpelled = 8,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InsufficientPlayers = 9,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        SelfExpulsionNotAllowed = 10,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AlreadyStarted = 11,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LobbyInvitation", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")]
+    public partial class LobbyInvitation : object
+    {
+        
+        private string LobbyCodeField;
+        
+        private byte[] SenderPictureField;
+        
+        private string SenderUsernameField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string LobbyCode
+        {
+            get
+            {
+                return this.LobbyCodeField;
+            }
+            set
+            {
+                this.LobbyCodeField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte[] SenderPicture
+        {
+            get
+            {
+                return this.SenderPictureField;
+            }
+            set
+            {
+                this.SenderPictureField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string SenderUsername
+        {
+            get
+            {
+                return this.SenderUsernameField;
+            }
+            set
+            {
+                this.SenderUsernameField = value;
+            }
+        }
+    }
+    
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.ISessionAccount")]
     public interface ISessionAccount
@@ -1325,15 +1501,19 @@ namespace DominoAllFivesService
     {
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecovery", ReplyAction="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryRegistration" +
+            "IssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/RequestPasswordRecoveryAccountIssue" +
+            "Fault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
         int RequestPasswordRecovery(string email, System.Guid verificationContext);
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCode", ReplyAction="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCodeResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCodeRegistrationIssueFault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCodeAccountIssueFault", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCodeRegistrationIssue" +
+            "Fault", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccountIssue), Action="urn:domino-all-fives:services/IAccountService/VerifyRecoveryCodeAccountIssueFault" +
+            "", Name="AccountIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
         void VerifyRecoveryCode(string email, System.Guid verificationContext, string code);
-
+        
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IAccountService/RecoverPassword", ReplyAction="urn:domino-all-fives:services/IAccountService/RecoverPasswordResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.RegistrationIssue), Action="urn:domino-all-fives:services/IAccountService/RecoverPasswordRegistrationIssueFau" +
             "lt", Name="RegistrationIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
@@ -1432,7 +1612,7 @@ namespace DominoAllFivesService
         {
             base.Channel.VerifyRecoveryCode(email, verificationContext, code);
         }
-
+        
         public void RecoverPassword(string email, System.Guid verificationContext, string code, string newPassword)
         {
             base.Channel.RecoverPassword(email, verificationContext, code, newPassword);
@@ -2116,6 +2296,149 @@ namespace DominoAllFivesService
         {
             
             NetTcpBinding_IMatchHistoryService,
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:domino-all-fives:services", ConfigurationName="DominoAllFivesService.IInvitationService")]
+    public interface IInvitationService
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IInvitationService/GetInvitableFriends", ReplyAction="urn:domino-all-fives:services/IInvitationService/GetInvitableFriendsResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IInvitationService/GetInvitableFriendsAccessIssueFa" +
+            "ult", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.LobbyIssue), Action="urn:domino-all-fives:services/IInvitationService/GetInvitableFriendsLobbyIssueFau" +
+            "lt", Name="LobbyIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        System.Collections.Generic.List<DominoAllFivesService.InvitableFriend> GetInvitableFriends(string sessionKey);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IInvitationService/SendLobbyInvitation", ReplyAction="urn:domino-all-fives:services/IInvitationService/SendLobbyInvitationResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IInvitationService/SendLobbyInvitationAccessIssueFa" +
+            "ult", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.LobbyIssue), Action="urn:domino-all-fives:services/IInvitationService/SendLobbyInvitationLobbyIssueFau" +
+            "lt", Name="LobbyIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        bool SendLobbyInvitation(string sessionKey, int targetPlayerId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IInvitationService/GetPendingLobbyInvitations", ReplyAction="urn:domino-all-fives:services/IInvitationService/GetPendingLobbyInvitationsRespon" +
+            "se")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IInvitationService/GetPendingLobbyInvitationsAccess" +
+            "IssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        System.Collections.Generic.List<DominoAllFivesService.LobbyInvitation> GetPendingLobbyInvitations(string sessionKey);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    public interface IInvitationServiceChannel : DominoAllFivesService.IInvitationService, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    public partial class InvitationServiceClient : System.ServiceModel.ClientBase<DominoAllFivesService.IInvitationService>, DominoAllFivesService.IInvitationService
+    {
+        
+        /// <summary>
+        /// Implemente este método parcial para configurar el punto de conexión de servicio.
+        /// </summary>
+        /// <param name="serviceEndpoint">El punto de conexión para configurar</param>
+        /// <param name="clientCredentials">Credenciales de cliente</param>
+        static partial void ConfigureEndpoint(System.ServiceModel.Description.ServiceEndpoint serviceEndpoint, System.ServiceModel.Description.ClientCredentials clientCredentials);
+        
+        public InvitationServiceClient() : 
+                base(InvitationServiceClient.GetDefaultBinding(), InvitationServiceClient.GetDefaultEndpointAddress())
+        {
+            this.Endpoint.Name = EndpointConfiguration.NetTcpBinding_IInvitationService.ToString();
+            ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
+        }
+        
+        public InvitationServiceClient(EndpointConfiguration endpointConfiguration) : 
+                base(InvitationServiceClient.GetBindingForEndpoint(endpointConfiguration), InvitationServiceClient.GetEndpointAddress(endpointConfiguration))
+        {
+            this.Endpoint.Name = endpointConfiguration.ToString();
+            ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
+        }
+        
+        public InvitationServiceClient(EndpointConfiguration endpointConfiguration, string remoteAddress) : 
+                base(InvitationServiceClient.GetBindingForEndpoint(endpointConfiguration), new System.ServiceModel.EndpointAddress(remoteAddress))
+        {
+            this.Endpoint.Name = endpointConfiguration.ToString();
+            ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
+        }
+        
+        public InvitationServiceClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(InvitationServiceClient.GetBindingForEndpoint(endpointConfiguration), remoteAddress)
+        {
+            this.Endpoint.Name = endpointConfiguration.ToString();
+            ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
+        }
+        
+        public InvitationServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress)
+        {
+        }
+        
+        public System.Collections.Generic.List<DominoAllFivesService.InvitableFriend> GetInvitableFriends(string sessionKey)
+        {
+            return base.Channel.GetInvitableFriends(sessionKey);
+        }
+        
+        public bool SendLobbyInvitation(string sessionKey, int targetPlayerId)
+        {
+            return base.Channel.SendLobbyInvitation(sessionKey, targetPlayerId);
+        }
+        
+        public System.Collections.Generic.List<DominoAllFivesService.LobbyInvitation> GetPendingLobbyInvitations(string sessionKey)
+        {
+            return base.Channel.GetPendingLobbyInvitations(sessionKey);
+        }
+        
+        public virtual System.Threading.Tasks.Task OpenAsync()
+        {
+            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginOpen(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndOpen));
+        }
+        
+        #if !NET6_0_OR_GREATER
+        public virtual System.Threading.Tasks.Task CloseAsync()
+        {
+            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
+        }
+        #endif
+        
+        private static System.ServiceModel.Channels.Binding GetBindingForEndpoint(EndpointConfiguration endpointConfiguration)
+        {
+            if ((endpointConfiguration == EndpointConfiguration.NetTcpBinding_IInvitationService))
+            {
+                System.ServiceModel.NetTcpBinding result = new System.ServiceModel.NetTcpBinding();
+                result.MaxBufferSize = int.MaxValue;
+                result.ReaderQuotas = System.Xml.XmlDictionaryReaderQuotas.Max;
+                result.MaxReceivedMessageSize = int.MaxValue;
+                result.Security.Mode = System.ServiceModel.SecurityMode.None;
+                return result;
+            }
+            throw new System.InvalidOperationException(string.Format("No se pudo encontrar un punto de conexión con el nombre \"{0}\".", endpointConfiguration));
+        }
+        
+        private static System.ServiceModel.EndpointAddress GetEndpointAddress(EndpointConfiguration endpointConfiguration)
+        {
+            if ((endpointConfiguration == EndpointConfiguration.NetTcpBinding_IInvitationService))
+            {
+                return new System.ServiceModel.EndpointAddress("net.tcp://localhost:8733/Domino/invitations");
+            }
+            throw new System.InvalidOperationException(string.Format("No se pudo encontrar un punto de conexión con el nombre \"{0}\".", endpointConfiguration));
+        }
+        
+        private static System.ServiceModel.Channels.Binding GetDefaultBinding()
+        {
+            return InvitationServiceClient.GetBindingForEndpoint(EndpointConfiguration.NetTcpBinding_IInvitationService);
+        }
+        
+        private static System.ServiceModel.EndpointAddress GetDefaultEndpointAddress()
+        {
+            return InvitationServiceClient.GetEndpointAddress(EndpointConfiguration.NetTcpBinding_IInvitationService);
+        }
+        
+        public enum EndpointConfiguration
+        {
+            
+            NetTcpBinding_IInvitationService,
         }
     }
     

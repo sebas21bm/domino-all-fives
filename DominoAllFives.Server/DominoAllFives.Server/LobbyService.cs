@@ -150,6 +150,12 @@ namespace DominoAllFives.Server
             {
                 Player player = GetPlayer();
                 Lobby lobby = controller.JoinLobby(player, lobbyCode);
+
+                if (!player.IsGuest)
+                {
+                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(player.PlayerId, lobby.LobbyId);
+                }
+
                 LobbyManager.Instance.TrackConnection(
                     player.PlayerId,
                     lobby.LobbyId,
@@ -278,6 +284,12 @@ namespace DominoAllFives.Server
                     lobbyId,
                     targetPlayerId,
                     out bool banned);
+
+                if (targetPlayerId > 0)
+                {
+                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(targetPlayerId, lobbyId);
+                }
+
                 publisher.PublishPlayerExpelled(targetPlayerId, registration, banned);
                 publisher.PublishLobbyChanged(lobby);
             }
@@ -360,6 +372,7 @@ namespace DominoAllFives.Server
                 Lobby lobby = controller.ConfirmMatchStarted(player.PlayerId);
                 matchCreated = true;
                 ChatService.ClearContext(ChatScope.Lobby, lobby.LobbyId);
+                LobbyInvitationManager.Instance.RemoveForLobby(lobby.LobbyId);
                 publisher.PublishLobbyChanged(lobby);
                 publisher.PublishMatchStarted(lobby, lobby.LobbyId);
             }
@@ -538,6 +551,7 @@ namespace DominoAllFives.Server
         private static void PublishLobbyClosed(Lobby lobby)
         {
             ChatService.ClearContext(ChatScope.Lobby, lobby.LobbyId);
+            LobbyInvitationManager.Instance.RemoveForLobby(lobby.LobbyId);
             publisher.PublishLobbyClosed(lobby);
         }
 

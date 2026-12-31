@@ -596,7 +596,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         internal static void ValidateSnapshot(SocialSnapshot snapshot)
         {
-            ValidatePlayers(snapshot?.Friends);
+            if (snapshot == null)
+            {
+                return;
+            }
+
+            ValidatePlayers(snapshot.Friends);
             ValidateRequests(snapshot.Received);
             ValidateRequests(snapshot.Sent);
         }

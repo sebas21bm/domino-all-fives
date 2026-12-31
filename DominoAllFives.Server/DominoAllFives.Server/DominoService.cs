@@ -6,8 +6,10 @@ using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Validation;
 using System.Data.SqlClient;
 using System.IO;
+using System.Net.Mail;
 using System.ServiceModel;
 using System.Threading;
+
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -855,6 +857,130 @@ namespace DominoAllFives.Server
             {
                 _logger.LogDebug("Authenticated operation rejected a missing session.");
                 throw new FaultException<AccessIssue>(AccessIssue.SessionRequired);
+            }
+        }
+    }
+
+    public partial class DominoService : IInvitationService
+    {
+        /// <inheritdoc/>
+        public List<InvitableFriend> GetInvitableFriends(string sessionKey)
+        {
+            int hostPlayerId = GetAvailableRegisteredPlayerId(sessionKey);
+            try
+            {
+                ProfilePictureStorage storage = new ProfilePictureStorage(
+                    LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
+                InvitationController controller = new InvitationController(
+                    LobbyManager.Instance,
+                    LobbyInvitationManager.Instance,
+                    storage);
+                return controller.GetInvitableFriends(hostPlayerId);
+            }
+            catch (LobbyRuleException ex)
+            {
+                _logger.LogDebug(
+                    ex,
+                    "Invitable friends rejected. Lobby issue: {LobbyIssue}.",
+                    ex.Issue);
+                throw new FaultException<LobbyIssue>(ex.Issue);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.LogDebug(ex, "Invitable friends denied for non-host player.");
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+            catch (SqlException ex)
+            {
+                throw CreatePersistenceFault(ex, "Invitable friends could not access persistence.");
+            }
+            catch (EntityException ex)
+            {
+                throw CreatePersistenceFault(ex, "Invitable friends could not access persistence.");
+            }
+        }
+
+        /// <inheritdoc/>
+        public bool SendLobbyInvitation(string sessionKey, int targetPlayerId)
+        {
+            int hostPlayerId = GetAvailableRegisteredPlayerId(sessionKey);
+            try
+            {
+                ProfilePictureStorage storage = new ProfilePictureStorage(
+                    LoggerFactoryProvider.CreateLogger<ProfilePictureStorage>());
+                InvitationController controller = new InvitationController(
+                    LobbyManager.Instance,
+                    LobbyInvitationManager.Instance,
+                    storage);
+                return controller.SendInvitation(hostPlayerId, targetPlayerId);
+            }
+            catch (LobbyRuleException ex)
+            {
+                _logger.LogDebug(
+                    ex,
+                    "Lobby invitation rejected. Lobby issue: {LobbyIssue}.",
+                    ex.Issue);
+                throw new FaultException<LobbyIssue>(ex.Issue);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.LogDebug(ex, "Lobby invitation denied for non-host player.");
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+            catch (SmtpException ex)
+            {
+                _logger.LogWarning(
+                    "Gmail rejected a lobby invitation. SMTP status: {Status}.",
+                    ex.StatusCode);
+                throw new FaultException("The invitation email could not be sent.");
+            }
+            catch (FormatException)
+            {
+                _logger.LogWarning("The invitation email address is invalid.");
+                throw new FaultException("The invitation email could not be sent.");
+            }
+            catch (InvalidOperationException)
+            {
+                _logger.LogWarning("The Gmail sender could not be configured for lobby invitations.");
+                throw new FaultException("The invitation email could not be sent.");
+            }
+            catch (SqlException ex)
+            {
+                throw CreatePersistenceFault(ex, "Lobby invitation could not access persistence.");
+            }
+            catch (EntityException ex)
+            {
+                throw CreatePersistenceFault(ex, "Lobby invitation could not access persistence.");
+            }
+        }
+
+        /// <inheritdoc/>
+        public List<LobbyInvitation> GetPendingLobbyInvitations(string sessionKey)
+        {
+            int playerId = GetAvailableRegisteredPlayerId(sessionKey);
+            return LobbyInvitationManager.Instance.GetForReceiver(playerId);
+        }
+
+        private int GetAvailableRegisteredPlayerId(string sessionKey)
+        {
+            int playerId = GetSessionPlayerId(sessionKey);
+            try
+            {
+                if (!SocialController.IsAvailable(playerId))
+                {
+                    SessionManager.RemoveSession(sessionKey);
+                    throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+                }
+
+                return playerId;
+            }
+            catch (SqlException ex)
+            {
+                throw CreatePersistenceFault(ex, "Invitation session validation failed.");
+            }
+            catch (EntityException ex)
+            {
+                throw CreatePersistenceFault(ex, "Invitation session validation failed.");
             }
         }
     }

@@ -1,14 +1,22 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ServiceModel;
+using System.Windows.Media.Imaging;
+
 using DominoAllFives.Client.WPF.Commands;
+using DominoAllFives.Client.WPF.Localization;
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.Services;
+using DominoAllFives.Client.WPF.Services.ProfilePicture;
 using DominoAllFives.Client.WPF.Services.Threading;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
+using DominoAllFives.Client.WPF.Services.Wcf.Services;
 using DominoAllFives.Client.WPF.ViewModels.Base;
+using DominoAllFivesService;
 using LobbyService;
 using Microsoft.Extensions.Logging;
+using LobbyIssue = LobbyService.LobbyIssue;
 
 namespace DominoAllFives.Client.WPF.ViewModels
 {
@@ -18,13 +26,20 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private readonly string _sessionKey;
         private IFrameNavigationService _navigation;
         private ILobbyClient _lobbyService;
+        private IInvitationClient _invitationClient;
+        private ProfilePictureImageService _pictureService;
         private IDialogService _dialogService;
         private SessionLifecycle _sessionLifecycle;
         private ILogger<JoinGameViewModel> _logger;
+        private BackgroundJob<string, List<LobbyInvitation>> _loadInvitationsJob;
+        private BitmapImage _defaultAvatar;
         private bool _isBusy;
+        private bool _isLoadingInvitations;
         private string _roomCode = string.Empty;
         private bool _isJoinByCodeMode = true;
         private string _errorMessage = string.Empty;
+        private string _invitationsStatusMessage = string.Empty;
+
         public bool IsJoinByCodeMode
         {
             get
@@ -34,7 +49,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             set
             {
-                SetProperty(ref _isJoinByCodeMode, value);
+                if (SetProperty(ref _isJoinByCodeMode, value))
+                {
+                    RaiseCommands();
+                }
             }
         }
 
@@ -78,6 +96,19 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
+        public string InvitationsStatusMessage
+        {
+            get
+            {
+                return _invitationsStatusMessage;
+            }
+
+            private set
+            {
+                SetProperty(ref _invitationsStatusMessage, value);
+            }
+        }
+
         public bool CanSeeInvitations
         {
             get
@@ -88,9 +119,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public ObservableCollection<GameInvitationRecord> Invitations { get; } =
             new ObservableCollection<GameInvitationRecord>();
+
         public RelayCommand GoBackCommand { get; }
         public RelayCommand SwitchModeCommand { get; }
         public RelayCommand JoinRoomCommand { get; }
+        public RelayCommand RefreshInvitationsCommand { get; }
         public RelayCommand AcceptInvitationCommand { get; }
 
         public JoinGameViewModel(PlayerSession playerSession)
@@ -100,7 +133,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             GoBackCommand = new RelayCommand(GoBack, CanInteract);
             SwitchModeCommand = new RelayCommand(SwitchMode, CanSwitchMode);
             JoinRoomCommand = new RelayCommand(JoinRoom, CanJoinRoom);
-            AcceptInvitationCommand = new RelayCommand(DoNothing, CannotExecute);
+            RefreshInvitationsCommand = new RelayCommand(LoadInvitations, CanLoadInvitations);
+            AcceptInvitationCommand = new RelayCommand(AcceptInvitation, CanAcceptInvitation);
         }
 
         public void Initialize(
@@ -121,16 +155,33 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _sessionLifecycle = sessionLifecycle;
         }
 
+        internal void ConfigureInvitations(
+            IInvitationClient invitationClient,
+            ProfilePictureImageService pictureService)
+        {
+            _invitationClient = invitationClient;
+            _pictureService = pictureService;
+            RaiseCommands();
+        }
+
         private void GoBack()
         {
+            _loadInvitationsJob?.Cancel();
+            _loadInvitationsJob = null;
             _navigation.GoBack();
         }
 
         private void SwitchMode()
         {
-            if (CanSwitchMode())
+            if (!CanSwitchMode())
             {
-                IsJoinByCodeMode = !IsJoinByCodeMode;
+                return;
+            }
+
+            IsJoinByCodeMode = !IsJoinByCodeMode;
+            if (!IsJoinByCodeMode)
+            {
+                LoadInvitations();
             }
         }
 
@@ -139,13 +190,103 @@ namespace DominoAllFives.Client.WPF.ViewModels
             return CanInteract() && CanSeeInvitations;
         }
 
-        private void DoNothing()
+        private bool CanLoadInvitations()
         {
+            return CanInteract()
+                && CanSeeInvitations
+                && !IsJoinByCodeMode
+                && !_isLoadingInvitations
+                && _sessionKey != null
+                && _playerSession.SessionKey == _sessionKey;
         }
 
-        private bool CannotExecute()
+        private void LoadInvitations()
         {
-            return false;
+            if (!CanLoadInvitations())
+            {
+                return;
+            }
+
+            _isLoadingInvitations = true;
+            InvitationsStatusMessage = LanguageManager.Instance["Friends_lblLoading"];
+            RaiseCommands();
+            _loadInvitationsJob = new BackgroundJob<string, List<LobbyInvitation>>(
+                LoadInvitationsOnWorker,
+                _sessionKey,
+                OnInvitationsLoaded,
+                OnInvitationsLoadFailed);
+            BackgroundWork.Start(_loadInvitationsJob);
+        }
+
+        private List<LobbyInvitation> LoadInvitationsOnWorker(string sessionKey)
+        {
+            IInvitationClient client = _invitationClient;
+            if (client == null)
+            {
+                client = new InvitationClient();
+            }
+
+            return client.GetPendingLobbyInvitations(sessionKey);
+        }
+
+        private void OnInvitationsLoaded(List<LobbyInvitation> invitations, string sessionKey)
+        {
+            _loadInvitationsJob = null;
+            _isLoadingInvitations = false;
+            if (_playerSession.SessionKey != _sessionKey)
+            {
+                return;
+            }
+
+            Invitations.Clear();
+            foreach (LobbyInvitation invitation in invitations)
+            {
+                Invitations.Add(new GameInvitationRecord
+                {
+                    Username = invitation.SenderUsername,
+                    Avatar = GetAvatar(invitation.SenderPicture),
+                    RoomCode = invitation.LobbyCode
+                });
+            }
+
+            InvitationsStatusMessage = string.Empty;
+            RaiseCommands();
+        }
+
+        private void OnInvitationsLoadFailed(Exception ex, string sessionKey)
+        {
+            _loadInvitationsJob = null;
+            _isLoadingInvitations = false;
+            if (_playerSession.SessionKey != _sessionKey)
+            {
+                return;
+            }
+
+            _logger.LogWarning(
+                "Pending lobby invitations could not load ({ErrorType}).",
+                ex.GetType().Name);
+            InvitationsStatusMessage = LanguageManager.Instance[
+                FailureDialogs.IsConnectionFailure(ex)
+                    ? "Global_msgConnectionError"
+                    : "Lobby_msgOperationFailed"];
+            RaiseCommands();
+        }
+
+        private bool CanAcceptInvitation(object parameter)
+        {
+            return CanJoinRoom()
+                && parameter is GameInvitationRecord invitation
+                && !string.IsNullOrWhiteSpace(invitation.RoomCode);
+        }
+
+        private void AcceptInvitation(object parameter)
+        {
+            if (!CanAcceptInvitation(parameter) || !(parameter is GameInvitationRecord invitation))
+            {
+                return;
+            }
+
+            StartJoinLobby(invitation.RoomCode.Trim().ToUpperInvariant());
         }
 
         private bool CanInteract()
@@ -178,6 +319,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 Show(DialogType.Warning, "Lobby_msgInvalidFormat");
                 return;
             }
+
+            StartJoinLobby(code);
+        }
+
+        private void StartJoinLobby(string code)
+        {
             ErrorMessage = string.Empty;
             SetBusy(true);
             BackgroundJob<string, bool> job =
@@ -195,31 +342,56 @@ namespace DominoAllFives.Client.WPF.ViewModels
             return true;
         }
 
-        private void HandleFailure(Exception error)
+        private void HandleFailure(Exception ex)
         {
-            if (_sessionLifecycle?.HandleExpiredGuestSession(_sessionKey, error) == true)
+            if (_sessionLifecycle?.HandleExpiredGuestSession(_sessionKey, ex) == true)
             {
                 return;
             }
 
-            FaultException<LobbyIssue> lobbyFault = error as FaultException<LobbyIssue>;
+            FaultException<LobbyIssue> lobbyFault = ex as FaultException<LobbyIssue>;
             if (lobbyFault != null)
             {
                 _logger.LogDebug(
                     lobbyFault, "Join lobby rejected: {LobbyIssue}.", lobbyFault.Detail);
                 string key = GetLobbyFailureKey(lobbyFault.Detail);
                 Show(DialogType.Warning, key);
+                if (!IsJoinByCodeMode)
+                {
+                    LoadInvitations();
+                }
+
                 return;
             }
 
-            _logger.LogError(error, "Lobby could not be joined.");
-            bool connection = error is CommunicationException || error is TimeoutException;
+            _logger.LogError(ex, "Lobby could not be joined.");
+            bool connection = ex is CommunicationException || ex is TimeoutException;
             Show(
                 DialogType.Error,
                 connection
                 ? "Global_msgConnectionError" : "Lobby_msgOperationFailed",
                 connection
                 ? "Global_msgConnectionErrorTitle" : "Global_msgDefaultErrorTitle");
+        }
+
+        private BitmapImage GetAvatar(byte[] content)
+        {
+            if (_pictureService == null)
+            {
+                return null;
+            }
+
+            if (content != null)
+            {
+                return _pictureService.GetProfilePicture(content);
+            }
+
+            if (_defaultAvatar == null)
+            {
+                _defaultAvatar = _pictureService.GetProfilePicture(null);
+            }
+
+            return _defaultAvatar;
         }
 
         private void Show(
@@ -243,6 +415,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             GoBackCommand.RaiseCanExecuteChanged();
             SwitchModeCommand.RaiseCanExecuteChanged();
             JoinRoomCommand.RaiseCanExecuteChanged();
+            RefreshInvitationsCommand.RaiseCanExecuteChanged();
+            AcceptInvitationCommand.RaiseCanExecuteChanged();
         }
 
         private void OnLobbyReady(bool wasJoined, string state)
@@ -254,12 +428,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
-        private void OnLobbyFailed(Exception error, string state)
+        private void OnLobbyFailed(Exception ex, string state)
         {
             SetBusy(false);
             if (_playerSession.SessionKey == _sessionKey)
             {
-                HandleFailure(error);
+                HandleFailure(ex);
             }
         }
 

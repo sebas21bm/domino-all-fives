@@ -16,6 +16,8 @@ using LobbyService;
 using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 
+using LobbyIssue = LobbyService.LobbyIssue;
+
 namespace DominoAllFives.Client.Tests
 {
     [TestFixture]

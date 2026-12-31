@@ -66,6 +66,14 @@ namespace DominoAllFivesService
         {
         }
     }
+
+    public partial class InvitationServiceClient
+    {
+        public InvitationServiceClient(string endpointName)
+            : base(endpointName)
+        {
+        }
+    }
 }
 
 namespace LobbyService
