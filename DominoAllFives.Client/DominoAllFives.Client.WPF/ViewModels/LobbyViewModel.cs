@@ -37,6 +37,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private IFrameNavigationService _navigation;
         private ILobbyClient _client;
         private IChatClient _chatClient;
+        private IInvitationClient _invitationClient;
         private ProfilePictureImageService _pictureService;
         private IDialogService _dialogService;
         private ILogger<LobbyViewModel> _logger;
@@ -142,7 +143,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         }
 
         public RelayCommand GoBackCommand { get; }
-        public RelayCommand InviteByEmailCommand { get; }
+        public RelayCommand InviteFriendsCommand { get; }
         public RelayCommand StartGameCommand { get; }
         public RelayCommand ViewProfileCommand { get; }
         public RelayCommand KickPlayerCommand { get; }
@@ -153,7 +154,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _playerSession = playerSession;
             _sessionKey = playerSession.SessionKey;
             GoBackCommand = new RelayCommand(Leave, CanLeave);
-            InviteByEmailCommand = new RelayCommand(OpenInvitationDialog, CanInviteByEmail);
+            InviteFriendsCommand = new RelayCommand(OpenInvitationDialog, CanInviteFriends);
             StartGameCommand = new RelayCommand(StartGame, CanStartGame);
             ViewProfileCommand = new RelayCommand(ViewPlayerProfile, CanViewPlayerProfile);
             KickPlayerCommand = new RelayCommand(ConfirmKick, CanKick);
@@ -238,6 +239,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 _client.MatchStarted -= OnMatchStarted;
             }
 
+            CloseInvitationDialog();
             Chat?.Dispose();
         }
 
@@ -258,6 +260,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
         internal void ConfigureChatClient(IChatClient chatClient)
         {
             _chatClient = chatClient;
+        }
+
+        internal void ConfigureInvitationClient(IInvitationClient invitationClient)
+        {
+            _invitationClient = invitationClient;
         }
 
         internal void ReturnFromProfile()
@@ -293,7 +300,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanKick(object parameter)
         {
-            return CanInviteByEmail()
+            return CanInviteFriends()
                 && parameter is LobbyPlayerRecord player
                 && !player.IsCurrentPlayer
                 && Players.Contains(player);
@@ -571,7 +578,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 && _client?.CurrentLobby?.State == LobbyState.Waiting;
         }
 
-        private bool CanInviteByEmail()
+        private bool CanInviteFriends()
         {
             return !_isBusy
                 && !_disposed
@@ -582,60 +589,37 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void OpenInvitationDialog()
         {
-            if (!CanInviteByEmail())
+            if (!CanInviteFriends())
             {
                 return;
             }
 
-            CurrentModal = new InviteByEmailViewModel(CloseInvitationDialog, SendInvitation);
+            IInvitationClient invitationClient = _invitationClient;
+            if (invitationClient == null)
+            {
+                invitationClient = new InvitationClient();
+            }
+
+            InviteFriendsViewModel modal = new InviteFriendsViewModel(
+                _sessionKey,
+                invitationClient,
+                _pictureService,
+                CloseInvitationDialog);
+            CurrentModal = modal;
             IsModalVisible = true;
+            modal.Activate();
         }
 
         private void CloseInvitationDialog()
         {
+            InviteFriendsViewModel modal = CurrentModal as InviteFriendsViewModel;
+            if (modal != null)
+            {
+                modal.Dispose();
+            }
+
             CurrentModal = null;
             IsModalVisible = false;
-        }
-
-        private void SendInvitation(string recipientEmail)
-        {
-            SetBusy(true);
-            InviteByEmailViewModel modal = (InviteByEmailViewModel)CurrentModal;
-            modal.SetStatus("InviteByEmail_msgSending");
-            BackgroundJob<string, bool> job = new BackgroundJob<string, bool>(
-                SendInvitationOnWorker,
-                recipientEmail,
-                OnInvitationSent,
-                OnInvitationSendFailed);
-            BackgroundWork.Start(job);
-        }
-
-        private bool SendInvitationOnWorker(string recipientEmail)
-        {
-            _client.SendLobbyInvitation(recipientEmail);
-            return true;
-        }
-
-        private void OnInvitationSent(bool sent, string recipientEmail)
-        {
-            if (!_disposed && CurrentModal is InviteByEmailViewModel modal)
-            {
-                modal.RecipientEmail = string.Empty;
-                modal.SetStatus("InviteByEmail_msgSent");
-                SetBusy(false);
-            }
-        }
-
-        private void OnInvitationSendFailed(Exception error, string recipientEmail)
-        {
-            _logger.LogWarning(
-                "The lobby invitation operation failed ({ErrorType}).",
-                error.GetType().Name);
-            if (!_disposed && CurrentModal is InviteByEmailViewModel modal)
-            {
-                modal.SetStatus("InviteByEmail_msgSendFailed");
-                SetBusy(false);
-            }
         }
 
         private void OnLobbyChanged(Lobby lobby)
@@ -781,6 +765,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             RaiseCommands();
+            InviteFriendsViewModel inviteModal = CurrentModal as InviteFriendsViewModel;
+            if (inviteModal != null)
+            {
+                inviteModal.RefreshFriends();
+            }
         }
 
         private void StartGame()
@@ -911,7 +900,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void SetBusy(bool value)
         {
             _isBusy = value;
-            (CurrentModal as InviteByEmailViewModel)?.SetBusy(value);
             RaiseCommands();
         }
 
@@ -919,7 +907,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             GoBackCommand.RaiseCanExecuteChanged();
             StartGameCommand.RaiseCanExecuteChanged();
-            InviteByEmailCommand.RaiseCanExecuteChanged();
+            InviteFriendsCommand.RaiseCanExecuteChanged();
             ViewProfileCommand.RaiseCanExecuteChanged();
             KickPlayerCommand.RaiseCanExecuteChanged();
         }

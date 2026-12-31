@@ -1,4 +1,5 @@
 using System;
+
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.Services.ProfilePicture;
 using DominoAllFives.Client.WPF.Services.Threading;
@@ -28,6 +29,7 @@ namespace DominoAllFives.Client.WPF.Services
         private readonly ProfilePictureImageService _profilePictureImageService;
         private readonly SessionLifecycle _sessionLifecycle;
         private readonly SocialClient _socialClient = new SocialClient();
+        private readonly IInvitationClient _invitationClient = new InvitationClient();
         private LobbyClient _lobbyService;
 
         public ViewModelFactory(
@@ -228,6 +230,7 @@ namespace DominoAllFives.Client.WPF.Services
                 case nameof(JoinGameViewModel):
                     JoinGameViewModel joinGame = new JoinGameViewModel(_playerSession);
                     joinGame.ConfigureSessionLifecycle(_sessionLifecycle);
+                    joinGame.ConfigureInvitations(_invitationClient, _profilePictureImageService);
                     joinGame.Initialize(
                         _navigationService,
                         _lobbyService,
@@ -239,6 +242,7 @@ namespace DominoAllFives.Client.WPF.Services
                     LobbyViewModel lobby = new LobbyViewModel(_playerSession);
                     lobby.ConfigureLogger(LoggerFactoryProvider.CreateLogger<LobbyViewModel>());
                     lobby.ConfigureSessionLifecycle(_sessionLifecycle);
+                    lobby.ConfigureInvitationClient(_invitationClient);
                     lobby.Initialize(
                         _navigationService,
                         _lobbyService,
