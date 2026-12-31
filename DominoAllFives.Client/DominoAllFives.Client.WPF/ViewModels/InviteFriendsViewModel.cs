@@ -59,6 +59,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
+        internal bool IsLoadingFriends
+        {
+            get
+            {
+                return _loadJob != null;
+            }
+        }
+
         public bool IsBusy
         {
             get
@@ -84,8 +92,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             string sessionKey,
             IInvitationClient invitationClient,
             ProfilePictureImageService pictureService,
-            Action onClose,
-            ILogger<InviteFriendsViewModel> logger = null)
+            Action onClose)
         {
             _sessionKey = sessionKey;
             _invitationClient = invitationClient
@@ -93,7 +100,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _pictureService = pictureService
                 ?? throw new ArgumentNullException(nameof(pictureService));
             _onClose = onClose;
-            _logger = logger ?? LoggerFactoryProvider.CreateLogger<InviteFriendsViewModel>();
+            _logger = LoggerFactoryProvider.CreateLogger<InviteFriendsViewModel>();
 
             CloseInviteModalCommand = new RelayCommand(CloseModal, CanCloseModal);
             SendInviteCommand = new RelayCommand(SendInvite, CanSendInvite);
@@ -101,7 +108,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         public void Activate()
         {
-            if (_disposed)
+            if (_disposed || _subscription != null)
             {
                 return;
             }
@@ -118,7 +125,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (_loadJob != null || _sendJob != null)
+            if (IsLoadingFriends || _sendJob != null)
             {
                 _refreshQueued = true;
                 return;
@@ -130,6 +137,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 _sessionKey,
                 OnFriendsLoaded,
                 OnFriendsLoadFailed);
+            SendInviteCommand.RaiseCanExecuteChanged();
             BackgroundWork.Start(_loadJob);
         }
 
@@ -262,7 +270,18 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private List<InvitableFriend> LoadFriendsOnWorker(string sessionKey)
         {
-            return _invitationClient.GetInvitableFriends(sessionKey);
+            List<InvitableFriend> friends = _invitationClient.GetInvitableFriends(sessionKey)
+                ?? throw new InvalidOperationException();
+            foreach (InvitableFriend friend in friends)
+            {
+                if (friend == null || friend.PlayerId <= 0
+                    || string.IsNullOrWhiteSpace(friend.Username))
+                {
+                    throw new InvalidOperationException();
+                }
+            }
+
+            return friends;
         }
 
         private void OnFriendsLoaded(List<InvitableFriend> friends, string sessionKey)
@@ -323,6 +342,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 ex.GetType().Name);
             _preserveStatusOnRefresh = false;
             StatusMessage = LanguageManager.Instance[GetFailureMessageKey(ex)];
+            SendInviteCommand.RaiseCanExecuteChanged();
+            if (_refreshQueued)
+            {
+                RefreshFriends();
+            }
         }
 
         private bool CanCloseModal()
@@ -345,8 +369,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             return !_disposed
                 && !IsBusy
+                && !IsLoadingFriends
                 && parameter is FriendRecord friend
-                && friend.CanInvite;
+                && friend.CanInvite
+                && (OnlineFriends.Contains(friend) || OfflineFriends.Contains(friend));
         }
 
         private void SendInvite(object parameter)
@@ -401,7 +427,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 ex.GetType().Name);
             StatusMessage = LanguageManager.Instance[GetFailureMessageKey(ex)];
             IsBusy = false;
-            if (ex is FaultException<LobbyIssue>)
+            if (_refreshQueued || ex is FaultException<LobbyIssue>)
             {
                 _preserveStatusOnRefresh = true;
                 RefreshFriends();

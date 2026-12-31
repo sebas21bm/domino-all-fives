@@ -153,7 +153,8 @@ namespace DominoAllFives.Server
 
                 if (!player.IsGuest)
                 {
-                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(player.PlayerId, lobby.LobbyId);
+                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(
+                        player.PlayerId, lobby.LobbyId);
                 }
 
                 LobbyManager.Instance.TrackConnection(
@@ -287,7 +288,8 @@ namespace DominoAllFives.Server
 
                 if (targetPlayerId > 0)
                 {
-                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(targetPlayerId, lobbyId);
+                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(
+                        targetPlayerId, lobbyId);
                 }
 
                 publisher.PublishPlayerExpelled(targetPlayerId, registration, banned);

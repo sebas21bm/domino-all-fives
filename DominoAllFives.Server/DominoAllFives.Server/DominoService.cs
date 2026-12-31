@@ -941,7 +941,8 @@ namespace DominoAllFives.Server
             }
             catch (InvalidOperationException)
             {
-                _logger.LogWarning("The Gmail sender could not be configured for lobby invitations.");
+                _logger.LogWarning(
+                    "The Gmail sender could not be configured for lobby invitations.");
                 throw new FaultException("The invitation email could not be sent.");
             }
             catch (SqlException ex)
