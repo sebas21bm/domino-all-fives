@@ -163,18 +163,26 @@ namespace DominoAllFives.Client.Tests
             Assert.That(viewModel.Leaderboard, Is.Empty);
         }
 
-        [Test]
-        public void LoadRanking_MissingTopRanking_DoesNotRequestPosition()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LoadRanking_InvalidRanking_ShowsErrorWithoutRequestingPosition(bool nullEntry)
         {
             // Arrange
-            RankingClient rankingClient = new RankingClient();
+            RankingClient client = new RankingClient();
+            if (nullEntry)
+            {
+                client.TopRanking = new List<RankingEntry> { null };
+            }
+
             DialogService dialogs = new DialogService();
+
             // Act
-            RankingsViewModel viewModel = CreateViewModel(rankingClient, dialogs, true);
+            RankingsViewModel model = CreateViewModel(client, dialogs, true);
+
             // Assert
-            Assert.That(rankingClient.Calls, Is.EqualTo(new[] { "top" }));
-            Assert.That(viewModel.Leaderboard, Is.Empty);
-            Assert.That(dialogs.Requests, Is.Empty);
+            Assert.That((client.Calls.Single(), model.Leaderboard.Count,
+                dialogs.Requests.Single().MessageKey),
+                Is.EqualTo(("top", 0, "Global_msgDefaultError")));
         }
 
         [Test]
@@ -197,7 +205,7 @@ namespace DominoAllFives.Client.Tests
             Assert.That(client.Calls, Is.Empty);
             // Act
             viewModel.Initialize(navigation, client, pictures, dialogs);
-            WaitForRanking(viewModel, client, dialogs);
+            WaitForRanking(viewModel, dialogs);
             // Assert
             Assert.That(client.Calls, Is.EqualTo(new[] { "top", "position:42" }));
             Assert.That(viewModel.CurrentPlayerRank, Is.EqualTo("7"));
@@ -215,8 +223,9 @@ namespace DominoAllFives.Client.Tests
                 TopRanking = new List<RankingEntry>(),
                 Position = 7
             };
+            DialogService dialogs = new DialogService();
             using (ViewModelFactory factory = new ViewModelFactory(navigation,
-                new DialogService(), new WPF.Services.Wcf.Services.SessionClient(),
+                dialogs, new WPF.Services.Wcf.Services.SessionClient(),
                 new WPF.Services.Wcf.Services.RegistrationClient(), client,
                 new WPF.Services.Wcf.Services.ProfileClient(),
                 new WPF.Services.Wcf.Services.AccountClient(), session,
@@ -257,7 +266,7 @@ namespace DominoAllFives.Client.Tests
                 Assert.That(mainMenu.Username, Is.EqualTo("player"));
                 // Act
                 RankingsViewModel rankings = factory.Create<RankingsViewModel>();
-                WaitForRanking(rankings, client, new DialogService());
+                WaitForRanking(rankings, dialogs);
                 // Assert
                 Assert.That(rankings.CurrentPlayerRank, Is.EqualTo("7"));
                 // Act
@@ -311,14 +320,13 @@ namespace DominoAllFives.Client.Tests
                     dialogs);
             if (authenticated)
             {
-                WaitForRanking(viewModel, client, dialogs);
+                WaitForRanking(viewModel, dialogs);
             }
             return viewModel;
         }
 
         private static void WaitForRanking(
             RankingsViewModel viewModel,
-            RankingClient client,
             DialogService dialogs)
         {
             bool HasDialogOnUi()
@@ -329,8 +337,7 @@ namespace DominoAllFives.Client.Tests
             bool HasDialog()
             {
                 return dialogs.Requests.Count > 0
-                    || !string.IsNullOrEmpty(viewModel.CurrentPlayerRank)
-                    || (client.TopRanking == null && client.Calls.Count > 0);
+                    || !string.IsNullOrEmpty(viewModel.CurrentPlayerRank);
             }
 
             bool completed = SpinWait.SpinUntil(

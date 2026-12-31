@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading;
 using System.Windows;
@@ -22,6 +23,57 @@ namespace DominoAllFives.Client.Tests
     [Apartment(ApartmentState.STA)]
     public sealed class SocialPresentationTests
     {
+        [Test]
+        public void ValidateSnapshot_EmptyLists_AcceptsUpdate()
+        {
+            // Arrange
+            SocialSnapshot snapshot = new SocialSnapshot
+            {
+                Friends = new List<SocialPlayer>(),
+                Received = new List<SocialRequest>(),
+                Sent = new List<SocialRequest>()
+            };
+
+            // Act
+            void Validate()
+            {
+                FriendsViewModel.ValidateSnapshot(snapshot);
+            }
+
+            // Assert
+            Assert.DoesNotThrow(Validate);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ValidateSnapshot_IncompleteList_RejectsEntireUpdate(bool invalidFriend)
+        {
+            // Arrange
+            SocialSnapshot snapshot = new SocialSnapshot
+            {
+                Friends = new List<SocialPlayer>(),
+                Received = new List<SocialRequest>(),
+                Sent = new List<SocialRequest>()
+            };
+            if (invalidFriend)
+            {
+                snapshot.Friends.Add(null);
+            }
+            else
+            {
+                snapshot.Sent.Add(new SocialRequest());
+            }
+
+            // Act
+            void Validate()
+            {
+                FriendsViewModel.ValidateSnapshot(snapshot);
+            }
+
+            // Assert
+            Assert.Throws<InvalidOperationException>(Validate);
+        }
+
         [TestCase(AccountIssue.Banned, "Recovery_msgBanned")]
         [TestCase(AccountIssue.RecoveryUnavailable, "Recovery_msgUnavailable")]
         [TestCase(AccountIssue.PlayerNotFound, "Recovery_msgUnknownEmail")]

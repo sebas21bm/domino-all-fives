@@ -583,8 +583,46 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             _snapshotPending = false;
             _snapshotJob = new BackgroundJob<string, SocialSnapshot>(
-                _client.GetSnapshot, _sessionKey, CompleteSnapshot, FailSnapshot);
+                GetSnapshot, _sessionKey, CompleteSnapshot, FailSnapshot);
             BackgroundWork.Start(_snapshotJob);
+        }
+
+        private SocialSnapshot GetSnapshot(string sessionKey)
+        {
+            SocialSnapshot snapshot = _client.GetSnapshot(sessionKey);
+            ValidateSnapshot(snapshot);
+            return snapshot;
+        }
+
+        internal static void ValidateSnapshot(SocialSnapshot snapshot)
+        {
+            ValidatePlayers(snapshot?.Friends);
+            ValidateRequests(snapshot.Received);
+            ValidateRequests(snapshot.Sent);
+        }
+
+        private static void ValidatePlayers(List<SocialPlayer> players)
+        {
+            if (players == null || players.Contains(null))
+            {
+                throw new InvalidOperationException();
+            }
+        }
+
+        private static void ValidateRequests(IEnumerable<SocialRequest> requests)
+        {
+            if (requests == null)
+            {
+                throw new InvalidOperationException();
+            }
+
+            foreach (SocialRequest request in requests)
+            {
+                if (request?.Player == null)
+                {
+                    throw new InvalidOperationException();
+                }
+            }
         }
 
         private void CompleteSnapshot(SocialSnapshot snapshot, string sessionKey)
@@ -681,7 +719,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private PlayerProfile GetRequestProfile(int playerId)
         {
-            return _client.GetPublicProfile(_sessionKey, playerId);
+            PlayerProfile profile = _client.GetPublicProfile(_sessionKey, playerId);
+            if (profile?.Picture == null)
+            {
+                throw new InvalidOperationException();
+            }
+
+            return profile;
         }
 
         private void CompleteRequestPicture(PlayerProfile profile, int playerId)
@@ -698,6 +742,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void FailRequestPicture(Exception error, int playerId)
         {
             _requestPictureJob = null;
+            if (SelectedReceivedRequest?.PlayerId == playerId)
+            {
+                _picturePlayerId = playerId;
+                _requestPicture = GetAvatar(Array.Empty<byte>());
+                OnPropertyChanged(nameof(SelectedRequestAvatar));
+            }
+
             _logger.LogDebug("Friend request avatar could not load ({ErrorType}).",
                 error.GetType().Name);
         }
@@ -768,7 +819,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private List<SocialPlayer> SearchOnWorker((string Text, int Revision) search)
         {
-            return _client.SearchPlayers(_sessionKey, search.Text);
+            List<SocialPlayer> players = _client.SearchPlayers(_sessionKey, search.Text);
+            ValidatePlayers(players);
+            return players;
         }
 
         private void CompleteSearch(List<SocialPlayer> players, (string Text, int Revision) search)

@@ -25,6 +25,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             channel.Closed += PublishDisconnection;
             channel.Faulted += PublishDisconnection;
 
+            bool registered = false;
             bool opened = false;
             try
             {
@@ -37,17 +38,23 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
                     _proxy = proxy;
                     _callback = callback;
+                    registered = true;
                 }
 
                 proxy.OpenSocialSession(sessionKey);
-                opened = proxy.State == CommunicationState.Opened;
+                bool channelOpen = proxy.State == CommunicationState.Opened;
+                lock (_stateLock)
+                {
+                    opened = channelOpen && !_stopped && ReferenceEquals(_proxy, proxy);
+                }
+
                 return opened;
             }
             finally
             {
                 if (!opened)
                 {
-                    AbortFailedConnection(proxy, callback);
+                    AbortFailedConnection(proxy, callback, registered);
                 }
             }
         }
@@ -86,12 +93,17 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         }
 
         private void AbortFailedConnection(
-            SocialServiceClient proxy, SocialCallbackHandler callback)
+            SocialServiceClient proxy, SocialCallbackHandler callback, bool registered)
         {
-            lock (_stateLock)
+            if (registered)
             {
-                if (ReferenceEquals(_proxy, proxy))
+                lock (_stateLock)
                 {
+                    if (!ReferenceEquals(_proxy, proxy))
+                    {
+                        return;
+                    }
+
                     _proxy = null;
                     _callback = null;
                 }

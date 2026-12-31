@@ -86,12 +86,30 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             MatchHistory FetchHistory(string key)
             {
-                return _client.GetMatchHistory(key, _beforeMatchId);
+                MatchHistory history = _client.GetMatchHistory(key, _beforeMatchId);
+                ValidatePage(history);
+                return history;
             }
 
             _request = new BackgroundJob<string, MatchHistory>(
                 FetchHistory, _sessionKey, CompleteHistory, HandleFailure);
             BackgroundWork.Start(_request);
+        }
+
+        private static void ValidatePage(MatchHistory history)
+        {
+            if (history?.Matches == null)
+            {
+                throw new InvalidOperationException();
+            }
+
+            foreach (MatchRecord match in history.Matches)
+            {
+                if (match?.Participants == null || match.Participants.Contains(null))
+                {
+                    throw new InvalidOperationException();
+                }
+            }
         }
 
         private void CompleteHistory(MatchHistory history, string sessionKey)
@@ -102,12 +120,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (history?.Matches == null)
-            {
-                SetStatus("History_msgError", true);
-                return;
-            }
-
+            int nextCursor = _beforeMatchId;
             List<MatchHistoryEntry> entries = new List<MatchHistoryEntry>(MatchHistoryEntries);
             foreach (MatchRecord match in history.Matches)
             {
@@ -117,10 +130,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
                     break;
                 }
 
-                _beforeMatchId = match.MatchId;
+                nextCursor = match.MatchId;
                 entries.Add(new MatchHistoryEntry(match, LanguageManager.Instance.CurrentCulture));
             }
 
+            _beforeMatchId = nextCursor;
             MatchHistoryEntries = entries;
             OnPropertyChanged(nameof(HasMore));
             MoreCommand.RaiseCanExecuteChanged();
