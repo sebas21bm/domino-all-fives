@@ -32,6 +32,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         private IFrameNavigationService _navigation;
         private ILobbyClient _client;
+        private IChatClient _chatClient;
         private ProfilePictureImageService _pictureService;
         private IDialogService _dialogService;
         private ILogger<LobbyViewModel> _logger;
@@ -179,11 +180,17 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (_playerSession.HasAccountSession)
             {
+                IChatClient chatClient = _chatClient;
+                if (chatClient == null)
+                {
+                    chatClient = new ChatClient();
+                }
+
                 Chat = new ChatViewModel(
                     ChatScope.Lobby,
                     _client.CurrentLobby.LobbyId,
                     _playerSession,
-                    new ChatClient());
+                    chatClient);
                 OnPropertyChanged(nameof(Chat));
                 Chat.Initialize();
             }
@@ -242,6 +249,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 _sessionLifecycle.LobbySessionKey = _sessionKey;
             }
+        }
+
+        internal void ConfigureChatClient(IChatClient chatClient)
+        {
+            _chatClient = chatClient;
         }
 
         internal void ReturnFromProfile()
