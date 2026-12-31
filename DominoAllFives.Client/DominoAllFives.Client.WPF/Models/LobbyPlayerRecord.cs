@@ -11,6 +11,7 @@ namespace DominoAllFives.Client.WPF.Models
         public bool IsDisconnected { get; }
         public bool IsHost { get; }
         public bool IsCurrentPlayer { get; }
+        public bool IsGuest { get; }
 
         public LobbyPlayerRecord(
             LobbyService.Player player,
@@ -41,6 +42,7 @@ namespace DominoAllFives.Client.WPF.Models
             AvatarImage = avatarImage ?? throw new ArgumentNullException(nameof(avatarImage));
             IsHost = playerId == hostPlayerId;
             IsCurrentPlayer = playerId == currentPlayerId;
+            IsGuest = player.IsGuest;
         }
     }
 }

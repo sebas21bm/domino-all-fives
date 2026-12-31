@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using DominoAllFives.Client.WPF.Services.Wcf.Callbacks;
+using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFivesService;
 
 namespace DominoAllFives.Client.WPF.Services.Wcf.Services
@@ -15,7 +16,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         Remove
     }
 
-    internal sealed class SocialClient
+    internal sealed class SocialClient : IPlayerProfileClient
     {
         private const string EndpointName = "SocialEndpoint";
 
@@ -26,21 +27,21 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                 proxy => proxy.GetSocialSnapshot(sessionKey));
         }
 
-        internal List<SocialPlayer> SearchPlayers(string sessionKey, string username)
+        public List<SocialPlayer> SearchPlayers(string sessionKey, string username)
         {
             return WcfInvoker.Invoke<SocialServiceClient, List<SocialPlayer>>(
                 () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
                 proxy => proxy.SearchPlayers(sessionKey, username));
         }
 
-        internal PlayerProfile GetPublicProfile(string sessionKey, int playerId)
+        public PlayerProfile GetPublicProfile(string sessionKey, int playerId)
         {
             return WcfInvoker.Invoke<SocialServiceClient, PlayerProfile>(
                 () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
                 proxy => proxy.GetPublicProfile(sessionKey, playerId));
         }
 
-        internal SocialOutcome Apply(string sessionKey, SocialAction action, int id)
+        public SocialOutcome Apply(string sessionKey, SocialAction action, int id)
         {
             switch (action)
             {

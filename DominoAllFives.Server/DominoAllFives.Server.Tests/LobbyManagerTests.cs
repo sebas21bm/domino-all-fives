@@ -1,5 +1,6 @@
 using System;
-using System.Threading.Tasks;
+using System.Collections.Generic;
+
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
@@ -19,8 +20,10 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             LobbyController controller = CreateController();
+
             // Act
             Lobby lobby = controller.CreateLobby(CreatePlayer(1), CreateSettings(4, 100));
+
             // Assert
             Assert.That(
                 new object[]
@@ -39,15 +42,19 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             LobbyController controller = CreateController();
             controller.CreateLobby(CreatePlayer(1), CreateSettings(4, 100));
+
             // Act
-            TestDelegate createLobby = () => controller.CreateLobby(
-                CreatePlayer(1),
-                CreateSettings(4, 100));
+            void CreateLobby()
+            {
+                controller.CreateLobby(CreatePlayer(1), CreateSettings(4, 100));
+            }
+
             // Assert
             Assert.That(
-                createLobby,
+                CreateLobby,
                 Throws.TypeOf<LobbyRuleException>()
-                    .With.Property("Issue").EqualTo(LobbyIssue.PlayerAlreadyInLobby));
+                    .With.Property("Issue")
+                    .EqualTo(LobbyIssue.PlayerAlreadyInLobby));
         }
 
         [Test]
@@ -56,8 +63,12 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             LobbyController controller = CreateController();
             Lobby lobby = controller.CreateLobby(CreatePlayer(1), CreateSettings(4, 100));
+
             // Act
-            Lobby joined = controller.JoinLobby(CreatePlayer(2), lobby.LobbyCode.ToLowerInvariant());
+            Lobby joined = controller.JoinLobby(
+                CreatePlayer(2),
+                lobby.LobbyCode.ToLowerInvariant());
+
             // Assert
             Assert.That(joined.Participants.Count, Is.EqualTo(2));
         }
@@ -69,13 +80,19 @@ namespace DominoAllFives.Server.Tests
             LobbyController controller = CreateController();
             Lobby lobby = controller.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
             controller.JoinLobby(CreatePlayer(2), lobby.LobbyCode);
+
             // Act
-            TestDelegate joinLobby = () => controller.JoinLobby(CreatePlayer(3), lobby.LobbyCode);
+            void JoinLobby()
+            {
+                controller.JoinLobby(CreatePlayer(3), lobby.LobbyCode);
+            }
+
             // Assert
             Assert.That(
-                joinLobby,
+                JoinLobby,
                 Throws.TypeOf<LobbyRuleException>()
-                    .With.Property("Issue").EqualTo(LobbyIssue.Full));
+                    .With.Property("Issue")
+                    .EqualTo(LobbyIssue.Full));
         }
 
         [Test]
@@ -84,13 +101,19 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             LobbyController controller = CreateController();
             controller.CreateLobby(CreatePlayer(1), CreateSettings(4, 150));
+
             // Act
-            TestDelegate prepareLobby = () => controller.PrepareLobbyForMatch(1);
+            void PrepareLobby()
+            {
+                controller.PrepareLobbyForMatch(1);
+            }
+
             // Assert
             Assert.That(
-                prepareLobby,
+                PrepareLobby,
                 Throws.TypeOf<LobbyRuleException>()
-                    .With.Property("Issue").EqualTo(LobbyIssue.InsufficientPlayers));
+                    .With.Property("Issue")
+                    .EqualTo(LobbyIssue.InsufficientPlayers));
         }
 
         [Test]
@@ -99,11 +122,15 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             LobbyController controller = CreateController();
             Lobby lobby = CreateLobbyWithTwoPlayers(controller);
+
             // Act
-            TestDelegate prepareLobby = () => controller.PrepareLobbyForMatch(
-                lobby.Participants[1].PlayerId);
+            void PrepareLobby()
+            {
+                controller.PrepareLobbyForMatch(lobby.Participants[1].PlayerId);
+            }
+
             // Assert
-            Assert.Throws<UnauthorizedAccessException>(prepareLobby);
+            Assert.That(PrepareLobby, Throws.TypeOf<UnauthorizedAccessException>());
         }
 
         [Test]
@@ -112,8 +139,10 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             LobbyController controller = CreateController();
             CreateLobbyWithTwoPlayers(controller);
+
             // Act
             Lobby lobby = controller.PrepareLobbyForMatch(1);
+
             // Assert
             Assert.That(lobby.State, Is.EqualTo(LobbyState.Starting));
         }
@@ -125,8 +154,10 @@ namespace DominoAllFives.Server.Tests
             LobbyController controller = CreateController();
             CreateLobbyWithTwoPlayers(controller);
             controller.PrepareLobbyForMatch(1);
+
             // Act
             Lobby lobby = controller.ConfirmMatchStarted(1);
+
             // Assert
             Assert.That(lobby.State, Is.EqualTo(LobbyState.InProgress));
         }
@@ -138,8 +169,10 @@ namespace DominoAllFives.Server.Tests
             LobbyController controller = CreateController();
             Lobby lobby = CreateLobbyWithTwoPlayers(controller);
             controller.PrepareLobbyForMatch(1);
+
             // Act
             controller.RestoreLobbyAfterMatchStartFailure(1);
+
             // Assert
             Assert.That(
                 controller.GetLobby(lobby.LobbyCode).State,
@@ -152,8 +185,10 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             LobbyController controller = CreateController();
             CreateLobbyWithTwoPlayers(controller);
+
             // Act
             Lobby lobby = controller.LeaveLobby(1);
+
             // Assert
             Assert.That(lobby.State, Is.EqualTo(LobbyState.Closed));
         }
@@ -166,83 +201,185 @@ namespace DominoAllFives.Server.Tests
             Lobby lobby = controller.CreateLobby(CreatePlayer(1), CreateSettings(4, 100));
             Lobby snapshot = controller.GetLobby(lobby.LobbyCode);
             snapshot.Participants.Clear();
+
             // Act
             Lobby storedLobby = controller.GetLobby(lobby.LobbyCode);
+
             // Assert
             Assert.That(storedLobby.Participants.Count, Is.EqualTo(1));
         }
 
         [Test]
-        public void KickPlayer_InvalidRequests_DoNotPersist()
+        public void BeginExpulsion_NonHost_ThrowsUnauthorizedAccessException()
         {
-            LobbyManager manager = new LobbyManager();
-            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
-            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
-            Action<Player> persist = player => Assert.Fail("Invalid expulsion reached persistence.");
-
-            Assert.Throws<UnauthorizedAccessException>(() => manager.KickPlayer(2, lobby.LobbyId, 1, persist));
-            Assert.That(Assert.Throws<LobbyRuleException>(() =>
-                manager.KickPlayer(1, lobby.LobbyId, 1, persist)).Issue,
-                Is.EqualTo(LobbyIssue.SelfExpulsionNotAllowed));
-
-            manager.LeavePlayer(2);
-            Assert.That(Assert.Throws<LobbyRuleException>(() =>
-                manager.KickPlayer(1, lobby.LobbyId, 2, persist)).Issue,
-                Is.EqualTo(LobbyIssue.PlayerNotInLobby));
-        }
-
-        [Test]
-        public void KickPlayer_PersistenceFails_RetainsMembershipAndAllowsStart()
-        {
+            // Arrange
             LobbyManager manager = new LobbyManager();
             Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
             manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
 
-            Assert.Throws<InvalidOperationException>(() => manager.KickPlayer(
-                1, lobby.LobbyId, 2,
-                player => throw new InvalidOperationException("Persistence failed."),
-                snapshot => Assert.Fail("Uncommitted expulsion was published.")));
-            Assert.That(manager.PrepareLobbyForMatch(1).Participants.Count, Is.EqualTo(2));
-            Assert.That(manager.GetLobby(lobby.LobbyCode).KickedPlayers, Is.Empty);
-            Assert.That(Assert.Throws<LobbyRuleException>(() =>
-                manager.KickPlayer(1, lobby.LobbyId, 2, player => Assert.Fail())).Issue,
-                Is.EqualTo(LobbyIssue.Unavailable));
-        }
-
-        [Test]
-        public void KickPlayer_WhilePersisting_ExcludesStartAndLeaveAndPersistsOnce()
-        {
-            LobbyManager manager = new LobbyManager();
-            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
-            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
-            int writes = 0;
-
-            Lobby updated = manager.KickPlayer(1, lobby.LobbyId, 2, player =>
+            // Act
+            void Begin()
             {
-                writes++;
-                Task competingOperations = Task.Run(() =>
-                {
-                    Assert.That(Assert.Throws<LobbyRuleException>(() =>
-                        manager.PrepareLobbyForMatch(1)).Issue, Is.EqualTo(LobbyIssue.Unavailable));
-                    Assert.That(Assert.Throws<LobbyRuleException>(() =>
-                        manager.LeavePlayer(2)).Issue, Is.EqualTo(LobbyIssue.Unavailable));
-                    Assert.That(Assert.Throws<LobbyRuleException>(() =>
-                        manager.KickPlayer(1, lobby.LobbyId, 2, target => Assert.Fail())).Issue,
-                        Is.EqualTo(LobbyIssue.Unavailable));
-                    manager.CreateLobby(CreatePlayer(4), CreateSettings(2, 100));
-                });
-                Assert.That(competingOperations.Wait(TimeSpan.FromSeconds(5)), Is.True);
-            });
+                manager.BeginExpulsion(2, lobby.LobbyId, 1);
+            }
 
-            Assert.That(Assert.Throws<LobbyRuleException>(() =>
-                manager.KickPlayer(1, lobby.LobbyId, 2, target => writes++)).Issue,
-                Is.EqualTo(LobbyIssue.PlayerNotInLobby));
-            Assert.That(Assert.Throws<LobbyRuleException>(() =>
-                manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode)).Issue,
-                Is.EqualTo(LobbyIssue.PlayerExpelled));
-            Assert.That(manager.JoinPlayer(CreatePlayer(3), lobby.LobbyCode).Participants.Count, Is.EqualTo(2));
-            Assert.That((updated.Participants.Count, updated.KickedPlayers[0].PlayerId, writes),
-                Is.EqualTo((1, 2, 1)));
+            // Assert
+            Assert.That(Begin, Throws.TypeOf<UnauthorizedAccessException>());
+        }
+
+        [Test]
+        public void BeginExpulsion_SelfExpulsion_ThrowsSelfExpulsionNotAllowed()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+
+            // Act
+            void Begin()
+            {
+                manager.BeginExpulsion(1, lobby.LobbyId, 1);
+            }
+
+            // Assert
+            Assert.That(
+                Begin,
+                Throws.TypeOf<LobbyRuleException>()
+                    .With.Property("Issue")
+                    .EqualTo(LobbyIssue.SelfExpulsionNotAllowed));
+        }
+
+        [Test]
+        public void BeginExpulsion_PlayerAlreadyLeft_ThrowsPlayerNotInLobby()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            manager.LeavePlayer(2);
+
+            // Act
+            void Begin()
+            {
+                manager.BeginExpulsion(1, lobby.LobbyId, 2);
+            }
+
+            // Assert
+            Assert.That(
+                Begin,
+                Throws.TypeOf<LobbyRuleException>()
+                    .With.Property("Issue")
+                    .EqualTo(LobbyIssue.PlayerNotInLobby));
+        }
+
+        [Test]
+        public void CancelExpulsion_PendingExpulsion_RetainsMembershipAndAllowsStart()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            manager.BeginExpulsion(1, lobby.LobbyId, 2);
+
+            // Act
+            manager.CancelExpulsion(lobby.LobbyId);
+            Lobby startingLobby = manager.PrepareLobbyForMatch(1);
+
+            // Assert
+            Assert.That(
+                new object[]
+                {
+                    startingLobby.Participants.Count,
+                    startingLobby.KickedPlayers.Count
+                },
+                Is.EqualTo(new object[] { 2, 0 }));
+        }
+
+        [Test]
+        public void BeginExpulsion_WhilePending_BlocksCompetingOperationsOnSameLobby()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            manager.BeginExpulsion(1, lobby.LobbyId, 2);
+
+            // Act
+            void Prepare()
+            {
+                manager.PrepareLobbyForMatch(1);
+            }
+
+            // Assert
+            Assert.That(
+                Prepare,
+                Throws.TypeOf<LobbyRuleException>()
+                    .With.Property("Issue")
+                    .EqualTo(LobbyIssue.Unavailable));
+        }
+
+        [Test]
+        public void BeginExpulsion_WhilePending_AllowsOperationsOnOtherLobbies()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            manager.BeginExpulsion(1, lobby.LobbyId, 2);
+
+            // Act
+            Lobby otherLobby = manager.CreateLobby(CreatePlayer(4), CreateSettings(2, 100));
+
+            // Assert
+            Assert.That(otherLobby.State, Is.EqualTo(LobbyState.Waiting));
+        }
+
+        [Test]
+        public void CompleteExpulsion_PendingExpulsion_RemovesPlayerAndFreesSeat()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            manager.BeginExpulsion(1, lobby.LobbyId, 2);
+
+            // Act
+            Lobby updated = manager.CompleteExpulsion(1, lobby.LobbyId, 2);
+            Lobby rejoined = manager.JoinPlayer(CreatePlayer(3), lobby.LobbyCode);
+
+            // Assert
+            Assert.That(
+                new object[]
+                {
+                    updated.Participants.Count,
+                    updated.KickedPlayers[0].PlayerId,
+                    rejoined.Participants.Count
+                },
+                Is.EqualTo(new object[] { 1, 2, 2 }));
+        }
+
+        [Test]
+        public void JoinPlayer_ExpelledPlayer_ThrowsPlayerExpelled()
+        {
+            // Arrange
+            LobbyManager manager = new LobbyManager();
+            Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
+            manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            manager.BeginExpulsion(1, lobby.LobbyId, 2);
+            manager.CompleteExpulsion(1, lobby.LobbyId, 2);
+
+            // Act
+            void Join()
+            {
+                manager.JoinPlayer(CreatePlayer(2), lobby.LobbyCode);
+            }
+
+            // Assert
+            Assert.That(
+                Join,
+                Throws.TypeOf<LobbyRuleException>()
+                    .With.Property("Issue")
+                    .EqualTo(LobbyIssue.PlayerExpelled));
         }
 
         [Test]
@@ -256,10 +393,10 @@ namespace DominoAllFives.Server.Tests
             manager.LeavePlayer(2);
 
             // Act
-            var recipients = manager.GetChatRecipientIds(lobby.LobbyId, 3);
+            List<int> recipients = manager.GetChatRecipientIds(lobby.LobbyId, 3);
 
             // Assert
-            Assert.That(recipients, Is.EquivalentTo(new[] { 1, 3 }));
+            Assert.That(recipients, Is.EquivalentTo(new List<int> { 1, 3 }));
         }
 
         [Test]
@@ -272,11 +409,17 @@ namespace DominoAllFives.Server.Tests
             manager.LeavePlayer(2);
 
             // Act
-            TestDelegate send = () => manager.GetChatRecipientIds(lobby.LobbyId, 2);
+            void Send()
+            {
+                manager.GetChatRecipientIds(lobby.LobbyId, 2);
+            }
 
             // Assert
-            Assert.That(send, Throws.TypeOf<ChatRuleException>()
-                .With.Property("Issue").EqualTo(ChatIssue.PlayerNotInChat));
+            Assert.That(
+                Send,
+                Throws.TypeOf<ChatRuleException>()
+                    .With.Property("Issue")
+                    .EqualTo(ChatIssue.PlayerNotInChat));
         }
 
         [Test]
@@ -287,10 +430,13 @@ namespace DominoAllFives.Server.Tests
             Player guest = CreateGuest();
 
             // Act
-            TestDelegate create = () => manager.CreateLobby(guest, CreateSettings(2, 100));
+            void Create()
+            {
+                manager.CreateLobby(guest, CreateSettings(2, 100));
+            }
 
             // Assert
-            Assert.That(create, Throws.TypeOf<UnauthorizedAccessException>());
+            Assert.That(Create, Throws.TypeOf<UnauthorizedAccessException>());
         }
 
         [Test]
@@ -302,10 +448,10 @@ namespace DominoAllFives.Server.Tests
             manager.JoinPlayer(CreateGuest(), lobby.LobbyCode);
 
             // Act
-            var recipients = manager.GetChatRecipientIds(lobby.LobbyId, 1);
+            List<int> recipients = manager.GetChatRecipientIds(lobby.LobbyId, 1);
 
             // Assert
-            Assert.That(recipients, Is.EqualTo(new[] { 1 }));
+            Assert.That(recipients, Is.EqualTo(new List<int> { 1 }));
         }
 
         [Test]
@@ -316,14 +462,21 @@ namespace DominoAllFives.Server.Tests
             Lobby lobby = manager.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
             Player guest = CreateGuest();
             manager.JoinPlayer(guest, lobby.LobbyCode);
-            manager.KickPlayer(1, lobby.LobbyId, guest.PlayerId, player => { });
+            manager.BeginExpulsion(1, lobby.LobbyId, guest.PlayerId);
+            manager.CompleteExpulsion(1, lobby.LobbyId, guest.PlayerId);
 
             // Act
-            TestDelegate join = () => manager.JoinPlayer(guest, lobby.LobbyCode);
+            void Join()
+            {
+                manager.JoinPlayer(guest, lobby.LobbyCode);
+            }
 
             // Assert
-            Assert.That(join, Throws.TypeOf<LobbyRuleException>()
-                .With.Property("Issue").EqualTo(LobbyIssue.PlayerExpelled));
+            Assert.That(
+                Join,
+                Throws.TypeOf<LobbyRuleException>()
+                    .With.Property("Issue")
+                    .EqualTo(LobbyIssue.PlayerExpelled));
         }
 
         [TestCase(1, LobbyState.Closed)]
@@ -331,7 +484,7 @@ namespace DominoAllFives.Server.Tests
         public void CheckConnections_DeadlineReached_ReleasesSeat(int id, LobbyState state)
         {
             // Arrange
-            var manager = new LobbyManager();
+            LobbyManager manager = new LobbyManager();
             Lobby lobby = CreateLobbyWithTwoPlayers(new LobbyController(manager));
             DateTime now = DateTime.UtcNow;
             manager.TrackConnection(id, lobby.LobbyId, "session", now);
@@ -339,19 +492,25 @@ namespace DominoAllFives.Server.Tests
             manager.CheckConnections(now.AddSeconds(1));
 
             // Act
-            var changes = manager.CheckConnections(now.AddSeconds(45));
+            List<Lobby> changes = manager.CheckConnections(now.AddSeconds(45));
+            bool renewed = manager.RenewConnection(
+                id,
+                lobby.LobbyId,
+                "session",
+                now.AddSeconds(45),
+                out Lobby _);
 
             // Assert
-            Assert.That(changes.Count, Is.EqualTo(1));
-            Assert.That(changes[0].State, Is.EqualTo(state));
-            Assert.That(manager.RenewConnection(id, lobby.LobbyId, "session", now.AddSeconds(45), out _), Is.False);
+            Assert.That(
+                new object[] { changes.Count, changes[0].State, renewed },
+                Is.EqualTo(new object[] { 1, state, false }));
         }
 
         [Test]
         public void RenewConnection_BeforeDeadline_RequiresOriginalSession()
         {
             // Arrange
-            var manager = new LobbyManager();
+            LobbyManager manager = new LobbyManager();
             Lobby lobby = CreateLobbyWithTwoPlayers(new LobbyController(manager));
             DateTime now = DateTime.UtcNow;
             manager.TrackConnection(2, lobby.LobbyId, "session", now);
@@ -359,22 +518,34 @@ namespace DominoAllFives.Server.Tests
             manager.CheckConnections(now.AddSeconds(1));
 
             // Act
-            bool rejected = manager.RenewConnection(2, lobby.LobbyId, "other", now.AddSeconds(43), out _);
-            bool restored = manager.RenewConnection(2, lobby.LobbyId, "session", now.AddSeconds(44), out Lobby snapshot);
+            bool rejected = manager.RenewConnection(
+                2,
+                lobby.LobbyId,
+                "other",
+                now.AddSeconds(43),
+                out Lobby _);
+            bool restored = manager.RenewConnection(
+                2,
+                lobby.LobbyId,
+                "session",
+                now.AddSeconds(44),
+                out Lobby snapshot);
+            List<Lobby> expired = manager.CheckConnections(now.AddSeconds(45));
 
             // Assert
-            Assert.That(rejected, Is.False);
-            Assert.That(restored, Is.True);
-            Assert.That(snapshot.Participants.Count, Is.EqualTo(2));
-            Assert.That(manager.CheckConnections(now.AddSeconds(45)), Is.Empty);
+            Assert.That(
+                new object[] { rejected, restored, snapshot.Participants.Count, expired.Count },
+                Is.EqualTo(new object[] { false, true, 2, 0 }));
         }
 
         [TestCase(false, LobbyIssue.Full)]
         [TestCase(true, LobbyIssue.AlreadyStarted)]
-        public void JoinLobby_FullOrInProgress_ReturnsSpecificIssue(bool started, LobbyIssue expected)
+        public void JoinLobby_FullOrInProgress_ReturnsSpecificIssue(
+            bool started,
+            LobbyIssue expected)
         {
             // Arrange
-            var controller = CreateController();
+            LobbyController controller = CreateController();
             Lobby lobby = controller.CreateLobby(CreatePlayer(1), CreateSettings(2, 100));
             controller.JoinLobby(CreatePlayer(2), lobby.LobbyCode);
             if (started)
@@ -384,25 +555,38 @@ namespace DominoAllFives.Server.Tests
             }
 
             // Act
-            TestDelegate join = () => controller.JoinLobby(CreatePlayer(3), lobby.LobbyCode);
+            void Join()
+            {
+                controller.JoinLobby(CreatePlayer(3), lobby.LobbyCode);
+            }
 
             // Assert
-            Assert.That(join, Throws.TypeOf<LobbyRuleException>().With.Property("Issue").EqualTo(expected));
+            Assert.That(
+                Join,
+                Throws.TypeOf<LobbyRuleException>()
+                    .With.Property("Issue")
+                    .EqualTo(expected));
         }
 
         [Test]
         public void FinishMatch_UnexpectedSaveFailure_ReleasesAllParticipants()
         {
             // Arrange
-            var manager = new LobbyManager();
-            var controller = new LobbyController(manager);
+            LobbyManager manager = new LobbyManager();
+            LobbyController controller = new LobbyController(manager);
             Lobby lobby = CreateLobbyWithTwoPlayers(controller);
-            var publisher = new MatchEventPublisher(new MatchCallbackRegistry(),
+            MatchEventPublisher publisher = new MatchEventPublisher(
+                new MatchCallbackRegistry(),
                 NullLogger<MatchEventPublisher>.Instance);
             publisher.MatchEnded += manager.ReleaseMatch;
 
+            void ThrowSaveFailure()
+            {
+                throw new InvalidOperationException();
+            }
+
             // Act
-            publisher.FinishMatch(lobby.LobbyId, () => throw new InvalidOperationException());
+            publisher.FinishMatch(lobby.LobbyId, ThrowSaveFailure);
 
             // Assert
             Assert.That(CreateLobbyWithTwoPlayers(controller).Participants.Count, Is.EqualTo(2));
