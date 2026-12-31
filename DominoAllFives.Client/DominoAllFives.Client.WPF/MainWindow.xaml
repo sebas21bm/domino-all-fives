@@ -16,9 +16,9 @@
     <Grid>
         <Frame x:Name="mainFrame" 
            NavigationUIVisibility="Hidden"/>
-        <Grid Visibility="{Binding IsDialogVisible, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
+        <controls:ModalLayer ContentBelow="{Binding ElementName=mainFrame}" Visibility="{Binding IsDialogVisible, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
       Panel.ZIndex="999">
             <controls:CustomMessage DataContext="{Binding CurrentDialogViewModel}"/>
-        </Grid>
+        </controls:ModalLayer>
     </Grid>
 </Window>

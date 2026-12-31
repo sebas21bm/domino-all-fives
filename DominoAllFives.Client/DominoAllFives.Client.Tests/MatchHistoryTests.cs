@@ -113,13 +113,50 @@ namespace DominoAllFives.Client.Tests
             Assert.That(entry.MatchTime, Is.EqualTo("17:04"));
         }
 
+        [Test]
+        public void LoadMore_UsesLastVisibleId_AppendsRemainingMatch()
+        {
+            // Arrange
+            var session = new PlayerSession();
+            session.Start(1, "Orange", "es-MX", "session");
+            var client = new HistoryClient { Paginated = true };
+            var model = WpfTestHost.Invoke(() => new MatchHistoryViewModel(session, client,
+                new MatchWorkerNavigation(), (key, message) => session.Clear()));
+            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() => model.HasMore),
+                TimeSpan.FromSeconds(5)), Is.True);
+            Assert.That(model.MatchHistoryEntries.Count, Is.EqualTo(10));
+
+            // Act
+            WpfTestHost.Invoke(() => model.MoreCommand.Execute(null));
+
+            // Assert
+            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() => model.MatchHistoryEntries.Count == 11),
+                TimeSpan.FromSeconds(5)), Is.True);
+            Assert.That(model.HasMore, Is.False);
+            Assert.That(client.Cursor, Is.EqualTo(2));
+        }
+
         private sealed class HistoryClient : IMatchHistoryClient
         {
+            public bool Paginated { get; set; }
+            public int Cursor { get; private set; }
             public List<string> SessionKeys { get; } = new List<string>();
 
-            public MatchHistory GetMatchHistory(string sessionKey)
+            public MatchHistory GetMatchHistory(string sessionKey, int beforeMatchId)
             {
                 SessionKeys.Add(sessionKey);
+                if (Paginated)
+                {
+                    Cursor = beforeMatchId;
+                    var page = new MatchHistory { Matches = new List<MatchRecord>() };
+                    for (int id = Cursor == 0 ? 11 : Cursor - 1; id > 0; id--)
+                    {
+                        page.Matches.Add(new MatchRecord { MatchId = id, Participants = new List<MatchParticipantRecord>() });
+                    }
+
+                    return page;
+                }
+
                 return new MatchHistory
                 {
                     Matches = SessionKeys.Count == 1 ? null : new List<MatchRecord>()

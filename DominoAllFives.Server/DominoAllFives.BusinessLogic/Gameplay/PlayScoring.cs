@@ -70,7 +70,7 @@ namespace DominoAllFives.BusinessLogic.Gameplay
                     blockedEnds.Add(boardEnd.End);
                 }
 
-                if (boardEnd.IsOpeningEnd && boardEnd.BlockedTurn != turnNumber)
+                if (board.Ends.Count == 2 && boardEnd.IsOpeningEnd && boardEnd.BlockedTurn != turnNumber)
                 {
                     includesOpeningDouble = true;
                 }

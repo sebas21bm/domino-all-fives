@@ -21,6 +21,36 @@ namespace DominoAllFives.Client.Tests
         }
 
         [Test]
+        public void PeriodicCheck_Pending_KeepsBackEnabledAndSerializesLeave()
+        {
+            // Arrange
+            var client = new MatchWorkerClient();
+            var navigation = new MatchWorkerNavigation();
+            var model = CreateModel(client, navigation);
+            try
+            {
+                InitializeModel(model);
+                client.BlockedOperation = MatchWorkerOperation.GetMatch;
+                Assert.That(client.WorkEntered.Wait(TimeSpan.FromSeconds(8)), Is.True);
+
+                // Act
+                Assert.That(WpfTestHost.Invoke(() => model.LeaveCommand.CanExecute(null)), Is.True);
+                WpfTestHost.Invoke(() => model.LeaveCommand.Execute(null));
+                Assert.That(client.LeaveCalls, Is.Zero);
+                client.ReleaseWork.Set();
+
+                // Assert
+                WaitUntil(() => WpfTestHost.Invoke(() => navigation.RootNavigations == 1));
+                Assert.That(client.LeaveCalls, Is.EqualTo(1));
+            }
+            finally
+            {
+                client.ReleaseWork.Set();
+                DisposeModel(model, client);
+            }
+        }
+
+        [Test]
         public void Initialize_PendingCall_KeepsUiResponsiveAndPreventsOverlappingRequests()
         {
             // Arrange
@@ -262,6 +292,48 @@ namespace DominoAllFives.Client.Tests
                 Assert.That(WpfTestHost.Invoke(() => model.ShowConnectionAlert), Is.False);
                 Assert.That(client.LeaveCalls, Is.Zero);
                 Assert.That(client.OpenCalls, Is.EqualTo(1));
+            }
+            finally
+            {
+                DisposeModel(model, client);
+            }
+        }
+
+        [Test]
+        public void VerifyConnection_MissingCancellationCallback_ReplacesRoundSummary()
+        {
+            // Arrange
+            var client = new MatchWorkerClient();
+            MatchViewModel model = CreateModel(client);
+            try
+            {
+                InitializeModel(model);
+                MatchView round = MatchWorkerClient.CreateView(2);
+                round.LastRound = new RoundResult
+                {
+                    Version = 2, RoundNumber = 1, ClosedBoard = client.View.Board,
+                    Scores = new List<PlayerScore>(), RevealedHands = new List<PlayerHand>()
+                };
+                client.Emit(round, MatchWorkerClient.CreateHand(2));
+                WaitUntil(() => WpfTestHost.Invoke(() => model.IsRoundSummaryVisible));
+
+                // Act
+                MatchView cancelled = MatchWorkerClient.CreateView(3);
+                cancelled.Phase = MatchStatus.Cancelled;
+                cancelled.CurrentPlayerId = null;
+                cancelled.Result = new MatchResult
+                {
+                    Phase = cancelled.Phase, Version = 3, Scores = cancelled.Scores,
+                    WinnerIds = new List<int>()
+                };
+                client.View = cancelled;
+                client.Hand = MatchWorkerClient.CreateHand(3);
+
+                // Assert
+                Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() => model.IsMatchCancelled),
+                    TimeSpan.FromSeconds(9)), Is.True);
+                Assert.That(WpfTestHost.Invoke(() => model.IsRoundSummaryVisible), Is.False);
+                Assert.That(client.PlayCalls, Is.Zero);
             }
             finally
             {

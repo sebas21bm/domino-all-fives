@@ -138,12 +138,34 @@ namespace DominoAllFives.Client.WPF.ViewModels
             SetBusy(false);
         }
 
+        private string VerificationFlow => IsRecovery ? "Recovery" : IsEmailChange ? "EmailChange" : "Registration";
+
+        private bool HandleExpiredSession(Exception error)
+        {
+            if (!(error is FaultException<AccessIssue> access) || access.Detail != AccessIssue.SessionRequired)
+            {
+                return false;
+            }
+
+            _logger.LogWarning("{Flow} rejected because the session expired.", VerificationFlow);
+            SetBusy(false);
+            ClearDigits();
+            GoBack();
+            _dialogService.ShowDialog(AccountFailureDialogs.SessionExpired());
+            return true;
+        }
+
         private void FailSend(Exception ex, Guid context)
         {
+            if (HandleExpiredSession(ex))
+            {
+                return;
+            }
+
             SetBusy(false);
             if (ex is FaultException<AccountIssue> accountFault)
             {
-                if (IsRecovery && accountFault.Detail == AccountIssue.PlayerNotFound)
+                if (IsRecovery && RecoveryFailureKey(accountFault.Detail) != null)
                 {
                     GoBack();
                 }
@@ -154,6 +176,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (ex is FaultException<RegistrationIssue> fault)
             {
+                if (fault.Detail == RegistrationIssue.VerificationMailRejected ||
+                    fault.Detail == RegistrationIssue.VerificationMailUncertain)
+                {
+                    StartWait(DefaultWaitSeconds);
+                    ResendCodeCommand.RaiseCanExecuteChanged();
+                }
+
                 if (RegistrationFailureDialogs.RequiresAccountEdit(fault.Detail))
                 {
                     GoBack();
@@ -163,8 +192,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            _logger.LogError("The registration code request failed. Error type: {ErrorType}.",
-                ex.GetType().Name);
+            _logger.LogError("{Flow} Send failed. Type: {ErrorType}. Stack: {StackTrace}",
+                VerificationFlow, ex.GetType().Name, ex.StackTrace);
             if (FailureDialogs.IsConnectionFailure(ex))
             {
                 // A lost reply may follow successful SMTP acceptance and activation.
@@ -231,7 +260,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
                     }
                     else
                     {
-                        _logger.LogError("Recovery verification failed: {ErrorType}.", error.GetType().Name);
+                        _logger.LogError("Recovery verification failed: {ErrorType}. Stack: {StackTrace}",
+                            error.GetType().Name, error.StackTrace);
                         _dialogService.ShowDialog(FailureDialogs.ForTechnicalFailure(
                             FailureDialogs.IsConnectionFailure(error)));
                     }
@@ -285,8 +315,26 @@ namespace DominoAllFives.Client.WPF.ViewModels
             BackgroundWork.Start(job);
         }
 
+        internal static string RecoveryFailureKey(AccountIssue issue)
+        {
+            switch (issue)
+            {
+                case AccountIssue.PlayerNotFound: return "Recovery_msgUnknownEmail";
+                case AccountIssue.RecoveryUnavailable: return "Recovery_msgUnavailable";
+                case AccountIssue.Banned: return "Recovery_msgBanned";
+                default: return null;
+            }
+        }
+
         private void ShowAccountIssue(AccountIssue issue)
         {
+            string reason = IsRecovery ? RecoveryFailureKey(issue) : null;
+            if (reason != null)
+            {
+                _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning, reason + "Title", reason));
+                return;
+            }
+
             if (issue == AccountIssue.PlayerNotFound)
             {
                 _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,
@@ -325,6 +373,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void FailRegistration(Exception ex, string code)
         {
+            if (HandleExpiredSession(ex))
+            {
+                return;
+            }
+
             if (ex is FaultException<RegistrationIssue> fault)
             {
                 if (fault.Detail == RegistrationIssue.VerificationRequired
@@ -351,8 +404,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            _logger.LogError("Registration could not complete. Error type: {ErrorType}.",
-                ex.GetType().Name);
+            _logger.LogError("{Flow} Confirm failed. Type: {ErrorType}. Stack: {StackTrace}",
+                VerificationFlow, ex.GetType().Name, ex.StackTrace);
             if (FailureDialogs.IsConnectionFailure(ex))
             {
                 ShowUnknownRegistrationOutcome(connectionFailure: true);

@@ -208,6 +208,9 @@ namespace DominoAllFivesService
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         GuestNotAllowed = 12,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RecoveryUnavailable = 13,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -2006,7 +2009,7 @@ namespace DominoAllFivesService
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/IMatchHistoryService/GetMatchHistory", ReplyAction="urn:domino-all-fives:services/IMatchHistoryService/GetMatchHistoryResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoAllFivesService.AccessIssue), Action="urn:domino-all-fives:services/IMatchHistoryService/GetMatchHistoryAccessIssueFaul" +
             "t", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
-        DominoAllFivesService.MatchHistory GetMatchHistory(string sessionKey);
+        DominoAllFivesService.MatchHistory GetMatchHistory(string sessionKey, int beforeMatchId);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
@@ -2059,9 +2062,9 @@ namespace DominoAllFivesService
         {
         }
         
-        public DominoAllFivesService.MatchHistory GetMatchHistory(string sessionKey)
+        public DominoAllFivesService.MatchHistory GetMatchHistory(string sessionKey, int beforeMatchId)
         {
-            return base.Channel.GetMatchHistory(sessionKey);
+            return base.Channel.GetMatchHistory(sessionKey, beforeMatchId);
         }
         
         public virtual System.Threading.Tasks.Task OpenAsync()

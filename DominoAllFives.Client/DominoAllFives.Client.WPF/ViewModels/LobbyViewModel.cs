@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using DominoAllFives.Client.WPF.Localization;
 using System.Collections.ObjectModel;
 using System.ServiceModel;
 using System.Windows;
@@ -34,6 +36,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool _isBusy;
         private bool _expelled;
         private bool _disposed;
+        private readonly DispatcherTimer _monitor = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        private bool _checking;
+        private bool _reconnecting;
         private bool _viewingProfile;
         private string _roomCode = string.Empty;
         private bool _isHost;
@@ -150,6 +155,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client.PlayerExpelled += OnPlayerExpelled;
             _client.MatchStarted += OnMatchStarted;
             ApplyLobby(_client.CurrentLobby);
+            _monitor.Tick += CheckConnection;
+            _monitor.Start();
 
             if (_playerSession.HasAccountSession)
             {
@@ -184,6 +191,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             _disposed = true;
+            _monitor.Stop();
+            _monitor.Tick -= CheckConnection;
+            if (_sessionLifecycle != null && _sessionLifecycle.LobbySessionKey == _sessionKey)
+            {
+                _sessionLifecycle.LobbySessionKey = null;
+            }
             if (_client != null)
             {
                 _client.LobbyChanged -= OnLobbyChanged;
@@ -203,6 +216,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
         internal void ConfigureSessionLifecycle(SessionLifecycle sessionLifecycle)
         {
             _sessionLifecycle = sessionLifecycle;
+            if (_sessionLifecycle != null)
+            {
+                _sessionLifecycle.LobbySessionKey = _sessionKey;
+            }
         }
 
         private bool CanKick(object parameter)
@@ -322,6 +339,103 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
+        private void CheckConnection(object sender, EventArgs args)
+        {
+            Lobby lobby = _client.CurrentLobby;
+            if (_disposed || _isBusy || _checking || _client.WasClosed || lobby == null
+                || _client.ProvisionalMatchId > 0 || _playerSession.SessionKey != _sessionKey)
+            {
+                return;
+            }
+
+            _checking = true;
+            bool retry = _reconnecting;
+            BackgroundWork.Start(new BackgroundJob<Lobby, bool>(
+                current => _client.RenewLobby(current, retry), lobby, CompleteCheck, FailCheck));
+        }
+
+        private bool IgnoreCheck()
+        {
+            _checking = false;
+            return _disposed || _isBusy || _client.WasClosed || _client.ProvisionalMatchId > 0
+                || _playerSession.SessionKey != _sessionKey;
+        }
+
+        private void CompleteCheck(bool retained, Lobby lobby)
+        {
+            if (IgnoreCheck())
+            {
+                return;
+            }
+
+            if (!retained)
+            {
+                _monitor.Stop();
+                SetBusy(true);
+                BackgroundWork.Start(new BackgroundJob<object, bool>(ResetLobbyOnWorker, null,
+                    (result, state) => ReturnAfterReservationLoss(), (error, state) =>
+                    {
+                        _logger.LogWarning(error, "Unable to reset the expired lobby channel.");
+                        ReturnAfterReservationLoss();
+                    }));
+                return;
+            }
+
+            bool reconnected = _reconnecting;
+            if (_reconnecting)
+            {
+                _reconnecting = false;
+                ApplyLobby(_client.CurrentLobby);
+            }
+
+            Chat?.RecoverConnection(reconnected);
+        }
+
+        private void ReturnAfterReservationLoss()
+        {
+            if (_disposed || _playerSession.SessionKey != _sessionKey)
+            {
+                return;
+            }
+
+            _navigation.NavigateAsRoot<MainMenuViewModel>();
+            _dialogService.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Warning,
+                TitleKey = "Global_msgConnectionErrorTitle",
+                MessageKey = "Lobby_msgReservationLost"
+            });
+        }
+
+        private void FailCheck(Exception error, Lobby lobby)
+        {
+            if (IgnoreCheck())
+            {
+                return;
+            }
+
+            if (error is FaultException<AccessIssue> access && access.Detail == AccessIssue.SessionRequired)
+            {
+                _monitor.Stop();
+                _sessionLifecycle.EndSession(_sessionKey, "Lobby_msgSessionLost");
+                return;
+            }
+
+            if (error is FaultException<LobbyIssue>)
+            {
+                CompleteCheck(false, lobby);
+                return;
+            }
+
+            if (!_reconnecting)
+            {
+                _logger.LogWarning(error, "Lobby connection interrupted.");
+                _reconnecting = true;
+                StatusMessage = LanguageManager.Instance["Lobby_msgReconnecting"];
+                RaiseCommands();
+            }
+        }
+
         private bool CanLeave()
         {
             return !_isBusy && !_disposed;
@@ -329,7 +443,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanStartGame()
         {
-            return !_isBusy && !_disposed && IsHost && Players.Count >= MinimumPlayersToStart
+            return !_isBusy && !_disposed && !_reconnecting && IsHost && Players.Count >= MinimumPlayersToStart
+                && !Players.Any(player => player.IsDisconnected)
                 && _client?.CurrentLobby?.State == LobbyState.Waiting;
         }
 
@@ -425,8 +540,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             StatusMessage = string.Empty;
-            _dialogService.ShowDialog(new DialogRequest { Type = DialogType.Information,
-                TitleKey = "Global_msgDefaultErrorTitle", MessageKey = "Lobby_msgClosed" });
+            _dialogService.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Information,
+                TitleKey = "Global_msgDefaultErrorTitle",
+                MessageKey = "Lobby_msgClosed"
+            });
             SetBusy(true);
             BackgroundJob<object, bool> job = new BackgroundJob<object, bool>(
                 ResetLobbyOnWorker, null, OnLeaveLobbyCompleted, OnLeaveLobbyFailed);
@@ -517,6 +636,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             IsHost = lobby.Host != null && _playerSession.PlayerId == lobby.Host.PlayerId;
+            if (!_reconnecting)
+            {
+                StatusMessage = IsHost && Players.Any(player => player.IsDisconnected)
+                    ? LanguageManager.Instance["Lobby_msgWaitingForPlayer"] : string.Empty;
+            }
             RaiseCommands();
         }
 
@@ -626,8 +750,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _logger.LogError(error, "Lobby operation failed.");
             string key = messageKey ?? (error is FaultException<LobbyIssue>
                 ? "Lobby_msgCannotStart" : "Lobby_msgOperationFailed");
-            _dialogService.ShowDialog(new DialogRequest { Type = DialogType.Warning, TitleKey =
-                "Global_msgDefaultErrorTitle", MessageKey = key });
+            _dialogService.ShowDialog(new DialogRequest
+            {
+                Type = DialogType.Warning,
+                TitleKey =
+                "Global_msgDefaultErrorTitle",
+                MessageKey = key
+            });
         }
 
         private static void Dispatch(Action action)

@@ -94,7 +94,8 @@ namespace DominoAllFives.DataAccess.Repositories
                                Timestamp = request.Timestamp,
                                IsOutgoing = isOutgoing,
                                PeerId = isOutgoing ? request.IdReceiver : request.IdSender,
-                               Username = isOutgoing ? request.Player.Username : request.Player1.Username
+                               Username = isOutgoing ? request.Player.Username : request.Player1.Username,
+                        PictureFile = isOutgoing ? request.Player.ProfilePicture : request.Player1.ProfilePicture
                            };
             return requests.ToArray();
         }
@@ -216,6 +217,7 @@ namespace DominoAllFives.DataAccess.Repositories
             public DateTime Timestamp { get; set; }
             public bool IsOutgoing { get; set; }
             public int PeerId { get; set; }
+            public string PictureFile { get; set; }
             public string Username { get; set; }
         }
     }

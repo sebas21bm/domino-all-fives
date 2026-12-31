@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ServiceModel;
 
 using ChatService;
@@ -75,6 +76,14 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             GetOpenService().SendMessage(message);
         }
 
+        public List<ChatMessage> GetMissedMessages(
+            ChatScope scope,
+            int contextId,
+            int lastSequenceNumber)
+        {
+            return GetOpenService().GetMissedMessages(scope, contextId, lastSequenceNumber);
+        }
+
         public void Dispose()
         {
             if (_disposed)
@@ -133,7 +142,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
         private void OnConnectionEnded(object sender, EventArgs eventArgs)
         {
-            if (!_disposed && _service != null)
+            if (!_disposed && ReferenceEquals(sender, _service))
             {
                 ConnectionLost?.Invoke();
             }

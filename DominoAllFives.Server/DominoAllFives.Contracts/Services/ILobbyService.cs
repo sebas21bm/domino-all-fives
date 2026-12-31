@@ -96,6 +96,11 @@ namespace DominoAllFives.Contracts.Services
         [FaultContract(typeof(AccessIssue))]
         Lobby GetLobby(string lobbyCode);
 
+        /// <summary>Renews a waiting seat for the authenticated channel.</summary>
+        [OperationContract]
+        [FaultContract(typeof(AccessIssue))]
+        bool RenewLobby(int lobbyId);
+
         /// <summary>
         /// Starts a match for the current lobby and notifies its participants.
         /// </summary>

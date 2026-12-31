@@ -36,12 +36,12 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Global_lblDate]}" 
                                    Style="{StaticResource FieldLabelText}" 
-                                   FontSize="20"
+                                   FontSize="15"
                                    Foreground="{StaticResource CreamLightBrush}"
                                    Margin="0,0,8,0"/>
                         <TextBlock Text="{Binding SelectedReceivedRequest.RequestDateText}"
                                    Style="{StaticResource FieldLabelText}" 
-                                   FontSize="20"
+                                   FontSize="15"
                                    Foreground="{StaticResource CreamLightBrush}"/>
                     </StackPanel>
                 </StackPanel>
@@ -53,12 +53,12 @@
                             <BlurEffect Radius="15"/>
                         </Ellipse.Effect>
                     </Ellipse>
-                    <Border Width="120" Height="120" CornerRadius="60" 
-                            BorderBrush="{StaticResource CreamLightBrush}" BorderThickness="4" 
-                            Background="{StaticResource DarkBgBrush}" ClipToBounds="True" 
-                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Image Source="{Binding SelectedRequestAvatar}" Stretch="UniformToFill"/>
-                    </Border>
+                    <Ellipse Width="120" Height="120" Style="{StaticResource ParticipantAvatar}"
+                             Stroke="{StaticResource CreamLightBrush}" StrokeThickness="4">
+                        <Ellipse.Fill>
+                            <ImageBrush ImageSource="{Binding SelectedRequestAvatar}" Stretch="UniformToFill"/>
+                        </Ellipse.Fill>
+                    </Ellipse>
                 </Grid>
             </Grid>
 

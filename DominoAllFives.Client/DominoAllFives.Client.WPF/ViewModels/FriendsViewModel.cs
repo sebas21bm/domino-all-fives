@@ -184,7 +184,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
                 if (_searchJob != null)
                 {
-                    return LanguageManager.Instance["Friends_lblSearching"];
+                    return string.Empty;
                 }
 
                 return _searchCompleted && SearchResults.Count == 0
@@ -283,7 +283,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             OnPropertyChanged(nameof(IsFriendsListVisible));
             OnPropertyChanged(nameof(IsAddFriendsVisible));
             OnPropertyChanged(nameof(IsFriendRequestsVisible));
-            if (section == Section.Friends)
+            if (section != Section.Search)
             {
                 RefreshLists();
             }
@@ -310,6 +310,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void CompleteSubscription(bool connected, SocialSubscription subscription)
         {
+            if (!ReferenceEquals(_subscription, subscription) || !HasCurrentSession())
+            {
+                return;
+            }
+
             _subscriptionJob = null;
             _subscriptionFailed = !connected;
             if (!connected)
@@ -469,6 +474,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _snapshotJob = null;
             int? friendId = SelectedFriend?.PlayerId;
             int? requestId = SelectedReceivedRequest?.RequestId;
+            // A new snapshot can carry a changed or removed avatar for the same player.
+            _requestPictureJob?.Cancel();
+            _requestPictureJob = null;
+            _picturePlayerId = null;
+            _requestPicture = null;
             FillPlayers(Friends, snapshot.Friends);
             FillRequests(ReceivedRequests, snapshot.Received);
             FillRequests(SentRequests, snapshot.Sent);
@@ -521,7 +531,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private BitmapImage GetAvatar(byte[] content)
         {
-            if (content != null && content.Length > 0)
+            if (content != null)
             {
                 return _pictures.GetProfilePicture(content);
             }
@@ -560,7 +570,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             if (SelectedReceivedRequest?.PlayerId == playerId)
             {
                 _picturePlayerId = playerId;
-                _requestPicture = GetAvatar(profile.Picture.ImageData);
+                _requestPicture = GetAvatar(profile.Picture?.ImageData);
                 OnPropertyChanged(nameof(SelectedRequestAvatar));
             }
         }
@@ -677,7 +687,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SearchResults.Clear();
                 SelectedResult = null;
                 _searchCompleted = false;
-                if (error is FaultException<SocialOutcome> fault
+                if (error is FaultException<AccessIssue> access)
+                {
+                    _searchMessageKey = SocialActionFeedback.AccessMessage(access.Detail);
+                    _submittedSearch = null;
+                    _searchPending = false;
+                }
+                else if (error is FaultException<SocialOutcome> fault
                     && fault.Detail == SocialOutcome.InvalidSearch)
                 {
                     _searchMessageKey = "Friends_lblInvalidSearch";
@@ -902,9 +918,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private static string SocialReadError(Exception error)
         {
-            if (error is FaultException<AccessIssue>)
+            if (error is FaultException<AccessIssue> access)
             {
-                return "MessageAuthentication_msgSessionExpired";
+                return SocialActionFeedback.AccessMessage(access.Detail);
             }
 
             return FailureDialogs.IsConnectionFailure(error)

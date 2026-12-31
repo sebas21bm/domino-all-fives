@@ -156,8 +156,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool CanJoinRoom()
         {
             return CanInteract()
-                && _sessionKey != null && _playerSession.SessionKey == _sessionKey
-                && !string.IsNullOrWhiteSpace(RoomCode);
+                && _sessionKey != null && _playerSession.SessionKey == _sessionKey;
         }
 
         private void JoinRoom()
@@ -167,7 +166,18 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            string code = RoomCode.Trim().ToUpperInvariant();
+            string code = (RoomCode ?? string.Empty).Trim().ToUpperInvariant();
+            if (code.Length != 6)
+            {
+                Show(DialogType.Warning, code.Length == 0 ? "Lobby_msgEmptyCode" : "Lobby_msgCodeLength");
+                return;
+            }
+
+            if (!Array.TrueForAll(code.ToCharArray(), Uri.IsHexDigit))
+            {
+                Show(DialogType.Warning, "Lobby_msgInvalidFormat");
+                return;
+            }
             ErrorMessage = string.Empty;
             SetBusy(true);
             BackgroundJob<string, bool> job =
@@ -255,6 +265,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private static string GetLobbyFailureKey(LobbyIssue issue)
         {
+            switch (issue)
+            {
+                case LobbyIssue.LobbyFull:
+                    return "Lobby_msgFull";
+                case LobbyIssue.AlreadyStarted:
+                    return "Lobby_msgStarted";
+                case LobbyIssue.PlayerExpelled:
+                    return "MessageRooms_msgPreviouslyKicked";
+            }
+
             if (issue == LobbyIssue.LobbyNotFound)
             {
                 return "Lobby_msgNotFound";

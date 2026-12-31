@@ -171,6 +171,53 @@ namespace DominoAllFives.Server
             }
         }
 
+        /// <inheritdoc/>
+        public List<ChatMessage> GetMissedMessages(
+            ChatScope scope,
+            int contextId,
+            int lastSequenceNumber)
+        {
+            ValidateSession(_sessionKey);
+            try
+            {
+                return controller.GetMissedMessages(
+                    _player,
+                    scope,
+                    contextId,
+                    lastSequenceNumber);
+            }
+            catch (ChatRuleException ex)
+            {
+                logger.LogDebug(
+                    ex,
+                    "Chat history request was rejected with issue {ChatIssue} for player {PlayerId}.",
+                    ex.Issue,
+                    _player.PlayerId);
+                throw new FaultException<ChatIssue>(ex.Issue);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                logger.LogDebug(
+                    ex,
+                    "Chat history request was denied for guest player {PlayerId}.",
+                    _player.PlayerId);
+                throw new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired);
+            }
+            catch (ArgumentException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Chat history request had an invalid argument for player {PlayerId}.",
+                    _player.PlayerId);
+                throw new FaultException("The service could not complete the operation.");
+            }
+        }
+
+        internal static void ClearContext(ChatScope scope, int contextId)
+        {
+            controller.ClearContext(scope, contextId);
+        }
+
         private static void ValidateSession(string sessionKey)
         {
             if (!SessionManager.IsActive(sessionKey))

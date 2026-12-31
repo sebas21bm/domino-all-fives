@@ -19,7 +19,7 @@
     </Page.Resources>
 
     <Grid Background="{StaticResource DarkBgBrush}">
-        <Viewbox Stretch="Uniform">
+        <Viewbox x:Name="pageContent" Stretch="Uniform">
             <Grid Width="1600" Height="900" Background="{StaticResource DarkBgBrush}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="78"/>
@@ -117,6 +117,9 @@
                                     </Grid>
 
                                     <Ellipse Fill="#2A000000" Width="160" Height="22" Margin="0,15,0,10"/>
+                                    <TextBlock Text="{Binding Source={x:Static loc:LanguageManager.Instance}, Path=[Lobby_lblDisconnected]}"
+                                               Visibility="{Binding IsDisconnected, Converter={StaticResource BoolToVis}}"
+                                               Style="{StaticResource TextRed}" FontSize="12" Margin="0,0,0,8" HorizontalAlignment="Center"/>
                                     <TextBlock x:Name="txbPlayerName" 
                                                Text="{Binding Username}" 
                                                Style="{StaticResource SectionTitleText}" 
@@ -177,7 +180,7 @@
             </Grid>
         </Viewbox>
 
-        <Grid x:Name="grdModalOveral" 
+        <controls:ModalLayer ContentBelow="{Binding ElementName=pageContent}" x:Name="grdModalOveral"
             Visibility="{Binding IsModalVisible, Converter={StaticResource BoolToVis}}"
             Background="Transparent"
             HorizontalAlignment="Stretch"
@@ -213,6 +216,6 @@
                     </DataTemplate>
                 </ContentControl.Resources>
             </ContentControl>
-        </Grid>
+        </controls:ModalLayer>
     </Grid>
 </Page>

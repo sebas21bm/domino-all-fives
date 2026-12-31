@@ -355,7 +355,187 @@ namespace DominoAllFives.Server.Tests
                     .With.Property("ParamName")
                     .EqualTo("message"));
         }
+        [Test]
+        public void SendMessage_ValidLobbyMessages_AssignsIncrementingSequenceNumbers()
+        {
+            // Arrange
+            LobbyManager lobbyManager = new LobbyManager();
+            ChatController controller = new ChatController(lobbyManager, new MatchManager());
+            Player host = CreateRegisteredPlayer(1, "Host");
+            Lobby lobby = lobbyManager.CreateLobby(host, CreateLobbySettings());
+            ChatMessage first = CreateMessage(ChatScope.Lobby, lobby.LobbyId, "Uno");
+            ChatMessage second = CreateMessage(ChatScope.Lobby, lobby.LobbyId, "Dos");
 
+            // Act
+            controller.SendMessage(host, first);
+            controller.SendMessage(host, second);
+
+            // Assert
+            Assert.That(
+                new List<int> { first.SequenceNumber, second.SequenceNumber },
+                Is.EqualTo(new List<int> { 1, 2 }));
+        }
+
+        [Test]
+        public void GetMissedMessages_ValidLobbyParticipant_ReturnsMessagesAfterCursor()
+        {
+            // Arrange
+            LobbyManager lobbyManager = new LobbyManager();
+            ChatController controller = new ChatController(lobbyManager, new MatchManager());
+            Player host = CreateRegisteredPlayer(1, "Host");
+            Player member = CreateRegisteredPlayer(2, "Member");
+            Lobby lobby = lobbyManager.CreateLobby(host, CreateLobbySettings());
+            lobbyManager.JoinPlayer(member, lobby.LobbyCode);
+            controller.SendMessage(host, CreateMessage(ChatScope.Lobby, lobby.LobbyId, "Primero"));
+            controller.SendMessage(host, CreateMessage(ChatScope.Lobby, lobby.LobbyId, "Segundo"));
+            controller.SendMessage(host, CreateMessage(ChatScope.Lobby, lobby.LobbyId, "Tercero"));
+
+            // Act
+            List<ChatMessage> missed = controller.GetMissedMessages(
+                member,
+                ChatScope.Lobby,
+                lobby.LobbyId,
+                1);
+
+            // Assert
+            Assert.That(
+                ExtractContents(missed),
+                Is.EqualTo(new List<string> { "Segundo", "Tercero" }));
+        }
+
+        [Test]
+        public void GetMissedMessages_ValidMatchParticipant_ReturnsMessagesAfterCursor()
+        {
+            // Arrange
+            MatchManager matchManager = new MatchManager();
+            ChatController controller = new ChatController(new LobbyManager(), matchManager);
+            Player firstPlayer = CreateRegisteredPlayer(1, "Ana");
+            Player secondPlayer = CreateRegisteredPlayer(2, "Luis");
+            matchManager.CreateMatch(10, new List<int> { 1, 2 }, 100);
+            controller.SendMessage(firstPlayer, CreateMessage(ChatScope.Match, 10, "Inicio"));
+            controller.SendMessage(firstPlayer, CreateMessage(ChatScope.Match, 10, "Jugada"));
+
+            // Act
+            List<ChatMessage> missed = controller.GetMissedMessages(
+                secondPlayer,
+                ChatScope.Match,
+                10,
+                1);
+
+            // Assert
+            Assert.That(ExtractContents(missed), Is.EqualTo(new List<string> { "Jugada" }));
+        }
+
+        [Test]
+        public void GetMissedMessages_PlayerNotInLobby_ThrowsPlayerNotInChat()
+        {
+            // Arrange
+            LobbyManager lobbyManager = new LobbyManager();
+            ChatController controller = new ChatController(lobbyManager, new MatchManager());
+            Player host = CreateRegisteredPlayer(1, "Host");
+            Player outsider = CreateRegisteredPlayer(2, "Outsider");
+            Lobby lobby = lobbyManager.CreateLobby(host, CreateLobbySettings());
+
+            // Act
+            void Read()
+            {
+                controller.GetMissedMessages(outsider, ChatScope.Lobby, lobby.LobbyId, 0);
+            }
+
+            // Assert
+            Assert.That(
+                Read,
+                Throws.TypeOf<ChatRuleException>()
+                    .With.Property("Issue")
+                    .EqualTo(ChatIssue.PlayerNotInChat));
+        }
+
+        [Test]
+        public void GetMissedMessages_PlayerNotInMatch_ThrowsPlayerNotInChat()
+        {
+            // Arrange
+            MatchManager matchManager = new MatchManager();
+            ChatController controller = new ChatController(new LobbyManager(), matchManager);
+            Player outsider = CreateRegisteredPlayer(3, "Outsider");
+            matchManager.CreateMatch(10, new List<int> { 1, 2 }, 100);
+
+            // Act
+            void Read()
+            {
+                controller.GetMissedMessages(outsider, ChatScope.Match, 10, 0);
+            }
+
+            // Assert
+            Assert.That(
+                Read,
+                Throws.TypeOf<ChatRuleException>()
+                    .With.Property("Issue")
+                    .EqualTo(ChatIssue.PlayerNotInChat));
+        }
+
+        [TestCase(ChatScope.Lobby)]
+        [TestCase(ChatScope.Match)]
+        public void GetMissedMessages_Guest_ThrowsUnauthorizedAccessException(ChatScope scope)
+        {
+            // Arrange
+            ChatController controller = new ChatController(new LobbyManager(), new MatchManager());
+            Player guest = CreateGuestPlayer(1, "GUEST");
+
+            // Act
+            void Read()
+            {
+                controller.GetMissedMessages(guest, scope, 1, 0);
+            }
+
+            // Assert
+            Assert.That(Read, Throws.TypeOf<UnauthorizedAccessException>());
+        }
+
+        [TestCase(0, ChatScope.Lobby, 0, "contextId")]
+        [TestCase(1, ChatScope.Lobby, -1, "lastSequenceNumber")]
+        [TestCase(1, (ChatScope)999, 0, "scope")]
+        public void GetMissedMessages_InvalidArguments_ThrowsArgumentOutOfRangeException(
+            int contextId,
+            ChatScope scope,
+            int lastSequenceNumber,
+            string expectedParamName)
+        {
+            // Arrange
+            ChatController controller = new ChatController(new LobbyManager(), new MatchManager());
+            Player player = CreateRegisteredPlayer(1, "Player1");
+
+            // Act
+            void Read()
+            {
+                controller.GetMissedMessages(player, scope, contextId, lastSequenceNumber);
+            }
+
+            // Assert
+            Assert.That(
+                Read,
+                Throws.TypeOf<ArgumentOutOfRangeException>()
+                    .With.Property("ParamName")
+                    .EqualTo(expectedParamName));
+        }
+
+        [Test]
+        public void ClearContext_ExistingLobbyHistory_RemovesStoredMessages()
+        {
+            // Arrange
+            LobbyManager lobbyManager = new LobbyManager();
+            ChatController controller = new ChatController(lobbyManager, new MatchManager());
+            Player host = CreateRegisteredPlayer(1, "Host");
+            Lobby lobby = lobbyManager.CreateLobby(host, CreateLobbySettings());
+            controller.SendMessage(host, CreateMessage(ChatScope.Lobby, lobby.LobbyId, "Hola"));
+
+            // Act
+            controller.ClearContext(ChatScope.Lobby, lobby.LobbyId);
+
+            // Assert
+            Assert.That(
+                controller.GetMissedMessages(host, ChatScope.Lobby, lobby.LobbyId, 0),
+                Is.Empty);
+        }
         private static Player CreateRegisteredPlayer(int playerId, string username)
         {
             return new Player
@@ -393,6 +573,17 @@ namespace DominoAllFives.Server.Tests
                 ContextId = contextId,
                 Content = content
             };
+        }
+
+        private static List<string> ExtractContents(List<ChatMessage> messages)
+        {
+            List<string> contents = new List<string>();
+            foreach (ChatMessage message in messages)
+            {
+                contents.Add(message.Content);
+            }
+
+            return contents;
         }
     }
 }

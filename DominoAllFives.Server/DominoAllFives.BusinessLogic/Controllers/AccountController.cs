@@ -39,7 +39,14 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 {
                     _logger.LogDebug("Recovery email skipped: {Reason}.",
                         player == null ? "account not found" : "account ineligible");
-                    throw new AccountRuleException(AccountIssue.PlayerNotFound);
+                    if (player?.IsBanned == true)
+                    {
+                        throw new AccountRuleException(AccountIssue.Banned);
+                    }
+
+                    bool unavailable = player != null || context.Player.Any(p => p.Email == email && p.IsDeleted);
+                    throw new AccountRuleException(unavailable
+                        ? AccountIssue.RecoveryUnavailable : AccountIssue.PlayerNotFound);
                 }
 
                 return SendAccountCode(player.Email, verificationContext, player);

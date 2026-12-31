@@ -105,7 +105,7 @@
                         Style="{StaticResource TextGray}"
                                FontSize="9" Margin="0,8,0,0"/>
                     <TextBlock
-                        x:Name="txbTurnAction"
+                        x:Name="txbTurnAction" Margin="0,7,0,0"
                         Text="{Binding TurnActionText}"
                         Style="{StaticResource TextCream}"
                                FontSize="10" TextWrapping="Wrap"/>
@@ -270,11 +270,18 @@
                            FontSize="10"
                            VerticalAlignment="Center"
                            Margin="0,0,8,0"/>
-                    <ComboBox x:Name="cbxEnd" ItemsSource="{Binding Ends}" SelectedValuePath="End"
+                    <Grid Margin="0,0,12,0">
+                        <ComboBox x:Name="cbxEnd" ItemsSource="{Binding Ends}" SelectedValuePath="End"
                               SelectedValue="{Binding SelectedEnd}"
                               Style="{StaticResource DarkComboBox}"
                               IsEnabled="{Binding HasItems, RelativeSource={RelativeSource Self}}"
-                              Width="155" Height="30" Margin="0,0,12,0"/>
+                              Width="194" Height="30"/>
+                        <Border IsHitTestVisible="False" BorderBrush="{StaticResource CreamLightBrush}" BorderThickness="2"
+                                Visibility="{Binding NeedsEndSelection, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding Source={x:Static strings:LanguageManager.Instance}, Path=[Match_selectEnd]}"
+                                       Style="{StaticResource TextCream}" FontSize="9" VerticalAlignment="Center" Margin="6,0,22,0"/>
+                        </Border>
+                    </Grid>
                     <Button x:Name="btnPlay"
                             Content="{Binding Source={x:Static strings:LanguageManager.Instance},
                                 Path=[Match_btnPlay]}"

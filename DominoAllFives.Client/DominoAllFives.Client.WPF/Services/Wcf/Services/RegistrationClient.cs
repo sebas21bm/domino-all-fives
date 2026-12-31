@@ -24,7 +24,11 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         {
             return WcfInvoker.Invoke<RegistrationServiceClient, int>(
                 () => new RegistrationServiceClient("RegistrationEndpoint"),
-                proxy => proxy.SendRegistrationCode(registrationData, verificationContext));
+                proxy =>
+                {
+                    proxy.InnerChannel.OperationTimeout = TimeSpan.FromSeconds(25);
+                    return proxy.SendRegistrationCode(registrationData, verificationContext);
+                });
         }
     }
 }

@@ -101,6 +101,9 @@ namespace LobbyService
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         SelfExpulsionNotAllowed = 10,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AlreadyStarted = 11,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -405,6 +408,10 @@ namespace LobbyService
         [System.ServiceModel.FaultContractAttribute(typeof(LobbyService.LobbyIssue), Action="urn:domino-all-fives:services/ILobbyService/GetLobbyLobbyIssueFault", Name="LobbyIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
         [System.ServiceModel.FaultContractAttribute(typeof(LobbyService.AccessIssue), Action="urn:domino-all-fives:services/ILobbyService/GetLobbyAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
         LobbyService.Lobby GetLobby(string lobbyCode);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ILobbyService/RenewLobby", ReplyAction="urn:domino-all-fives:services/ILobbyService/RenewLobbyResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(LobbyService.AccessIssue), Action="urn:domino-all-fives:services/ILobbyService/RenewLobbyAccessIssueFault", Name="AccessIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
+        bool RenewLobby(int lobbyId);
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:domino-all-fives:services/ILobbyService/StartMatch", ReplyAction="urn:domino-all-fives:services/ILobbyService/StartMatchResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(LobbyService.LobbyIssue), Action="urn:domino-all-fives:services/ILobbyService/StartMatchLobbyIssueFault", Name="LobbyIssue", Namespace="http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Enums")]
@@ -514,6 +521,11 @@ namespace LobbyService
             base.Channel.KickPlayer(lobbyId, targetPlayerId);
         }
         
+        public bool RenewLobby(int lobbyId)
+        {
+            return base.Channel.RenewLobby(lobbyId);
+        }
+
         public LobbyService.Lobby GetLobby(string lobbyCode)
         {
             return base.Channel.GetLobby(lobbyCode);

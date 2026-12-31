@@ -71,7 +71,6 @@
     <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Threading.Tasks.Extensions.4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll</HintPath>
     </Reference>
-    <Reference Include="System.ValueTuple" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Data" />
@@ -92,6 +91,7 @@
     <Compile Include="AccountRuleExceptionTests.cs" />
     <Compile Include="AuthenticationControllerTests.cs" />
     <Compile Include="ChatEventPublisherTests.cs" />
+    <Compile Include="ChatMessageHistoryTests.cs" />
     <Compile Include="CredentialsTests.cs" />
     <Compile Include="GameplayTests.cs" />
     <Compile Include="DeckGeneratorTests.cs" />
@@ -126,6 +126,7 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
+    <ProjectReference Include="..\DominoAllFives.Server\DominoAllFives.Server.csproj" />
     <ProjectReference Include="..\DominoAllFives.BusinessLogic\DominoAllFives.BusinessLogic.csproj" />
     <ProjectReference Include="..\DominoAllFives.Contracts\DominoAllFives.Contracts.csproj" />
     <ProjectReference Include="..\DominoAllFives.DataAccess\DominoAllFives.DataAccess.csproj" />

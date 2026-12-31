@@ -42,7 +42,11 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         {
             return WcfInvoker.Invoke<AccountServiceClient, int>(
                 () => new AccountServiceClient(EndpointName),
-                proxy => proxy.SendEmailChangeCode(sessionKey, email, password, verificationContext));
+                proxy =>
+                {
+                    proxy.InnerChannel.OperationTimeout = TimeSpan.FromSeconds(25);
+                    return proxy.SendEmailChangeCode(sessionKey, email, password, verificationContext);
+                });
         }
 
         /// <inheritdoc/>

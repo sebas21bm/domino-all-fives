@@ -21,8 +21,16 @@ namespace DominoAllFives.BusinessLogic.Controllers
             {
                 return;
             }
-            Result.SaveStatus = FinishedMatch.History.Finish(Result, FinishedMatch.FinishedAt.Value);
-            FinishedMatch.SaveStatus = Result.SaveStatus;
+            Result.SaveStatus = Result.Phase == GameplayContracts.MatchStatus.Cancelled
+                ? GameplayContracts.MatchSaveStatus.NotApplicable : GameplayContracts.MatchSaveStatus.Unconfirmed;
+            try
+            {
+                Result.SaveStatus = FinishedMatch.History.Finish(Result, FinishedMatch.FinishedAt.Value);
+            }
+            finally
+            {
+                FinishedMatch.SaveStatus = Result.SaveStatus;
+            }
         }
     }
 }

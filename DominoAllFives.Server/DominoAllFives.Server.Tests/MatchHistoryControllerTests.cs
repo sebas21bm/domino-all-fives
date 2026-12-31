@@ -12,6 +12,18 @@ namespace DominoAllFives.Server.Tests
     [TestFixture]
     public class MatchHistoryControllerTests
     {
+        [TestCase(false, DominoAllFives.Contracts.Gameplay.MatchSaveStatus.Failed)]
+        [TestCase(true, DominoAllFives.Contracts.Gameplay.MatchSaveStatus.Unconfirmed)]
+        public void UnreachableDatabase_UsesCommitBoundary(bool requested,
+            DominoAllFives.Contracts.Gameplay.MatchSaveStatus expected)
+        {
+            // Act
+            var status = MatchHistoryController.UnreachableSaveStatus(requested);
+
+            // Assert
+            Assert.That(status, Is.EqualTo(expected));
+        }
+
         [Test]
         public void GetParticipants_MixedMatch_PreservesTiesAndExcludesGuestWinner()
         {

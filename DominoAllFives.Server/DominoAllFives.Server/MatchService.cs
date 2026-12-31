@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading;
+
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.Contracts.Enums;
@@ -25,6 +26,8 @@ namespace DominoAllFives.Server
         private static readonly MatchEventPublisher publisher;
         private static readonly ILogger<MatchService> logger;
         private static readonly Timer connectionTimer;
+
+        private MatchCallbackRegistration _registration;
         private string _sessionKey;
         private int _playerId;
         private int _matchId;
@@ -39,22 +42,9 @@ namespace DominoAllFives.Server
             publisher = new MatchEventPublisher(callbacks, publisherLogger);
             logger = LoggerFactoryProvider.CreateLogger<MatchService>();
             publisher.MatchEnded += LobbyManager.Instance.ReleaseMatch;
+            publisher.MatchEnded += ReleaseMatchChat;
             TimeSpan interval = TimeSpan.FromSeconds(1);
             connectionTimer = new Timer(CheckConnections, null, interval, interval);
-        }
-
-        internal static void CreateMatch(int matchId, List<int> players, int target,
-            MatchHistoryController history)
-        {
-            controller.CreateMatch(matchId, players, target, history);
-        }
-
-        private static void CheckConnections(object state)
-        {
-            foreach (MatchUpdate cancellation in MatchManager.Instance.CancelExpiredMatches())
-            {
-                publisher.PublishPending(cancellation);
-            }
         }
 
         public MatchView OpenMatchSession(string sessionKey, int matchId)
@@ -66,6 +56,11 @@ namespace DominoAllFives.Server
 
             int playerId = GetAuthenticatedPlayerId(sessionKey);
             GetMatchView(matchId, playerId);
+            if (!MatchManager.Instance.AcceptsSession(matchId, playerId, sessionKey))
+            {
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
+            }
+
             IMatchCallback callback = OperationContext.Current.GetCallbackChannel<IMatchCallback>();
             MatchCallbackRegistration registration =
                 new MatchCallbackRegistration(matchId, playerId, callback, sessionKey);
@@ -93,6 +88,7 @@ namespace DominoAllFives.Server
 
                 MatchView current = GetMatchView(matchId, playerId);
                 GetAuthenticatedPlayerId(sessionKey);
+                _registration = registration;
                 _playerId = playerId;
                 _matchId = matchId;
                 _sessionKey = sessionKey;
@@ -122,7 +118,13 @@ namespace DominoAllFives.Server
         public MatchView GetMatch(int matchId)
         {
             ValidateSessionCanAccessMatch(matchId);
-            return GetMatchView(matchId, _playerId);
+            MatchView view = GetMatchView(matchId, _playerId);
+            if (view.Phase == MatchStatus.InProgress)
+            {
+                MatchManager.Instance.SetConnected(matchId, _playerId, true);
+            }
+
+            return view;
         }
 
         public PlayerHand GetHand(int matchId)
@@ -193,12 +195,36 @@ namespace DominoAllFives.Server
             }
         }
 
+        internal static void CreateMatch(
+            int matchId,
+            List<int> players,
+            int target,
+            MatchHistoryController history)
+        {
+            controller.CreateMatch(matchId, players, target, history);
+        }
+
         private void ValidateSessionCanAccessMatch(int matchId)
         {
-            if (GetAuthenticatedPlayerId(_sessionKey) != _playerId || matchId != _matchId)
+            if (GetAuthenticatedPlayerId(_sessionKey) != _playerId || matchId != _matchId
+                || (!callbacks.IsRegistered(_registration)
+                    && GetMatchView(matchId, _playerId).Phase == MatchStatus.InProgress))
             {
                 throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
+        }
+
+        private static void CheckConnections(object state)
+        {
+            foreach (MatchUpdate cancellation in MatchManager.Instance.CancelExpiredMatches())
+            {
+                publisher.PublishPending(cancellation);
+            }
+        }
+
+        private static void ReleaseMatchChat(int matchId)
+        {
+            ChatService.ClearContext(ChatScope.Match, matchId);
         }
 
         private static int GetAuthenticatedPlayerId(string sessionKey)

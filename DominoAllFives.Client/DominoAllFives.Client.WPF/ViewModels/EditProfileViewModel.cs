@@ -152,7 +152,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _originalUsername = profile.Username;
             Username = profile.Username;
             byte[] imageData = profile.Picture.ImageData;
-            _hasStoredPicture = imageData != null && imageData.Length > 0;
+            _hasStoredPicture = imageData != null;
             ProfilePicture = _imageService.GetProfilePicture(imageData);
             _isLoaded = true;
             RaiseCommands();
@@ -173,6 +173,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (!selection.IsSuccessful)
             {
+                ShowFailure(selection.TooLarge ? ProfileIssue.ProfilePictureTooLarge : ProfileIssue.InvalidProfilePicture);
+                return;
+            }
+
+            BitmapImage preview = _imageService.GetProfilePicture(selection.ImageData);
+            if (ReferenceEquals(preview, ProfilePictureImageService.UnavailablePicture))
+            {
                 ShowFailure(ProfileIssue.InvalidProfilePicture);
                 return;
             }
@@ -182,7 +189,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 OriginalFileName = selection.FileName,
                 ImageData = selection.ImageData
             };
-            ProfilePicture = _imageService.GetProfilePicture(selection.ImageData);
+            ProfilePicture = preview;
             SaveCommand.RaiseCanExecuteChanged();
         }
 

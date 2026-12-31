@@ -41,13 +41,10 @@ namespace DominoAllFives.Client.WPF.Services
 
             try
             {
-                return new ProfilePictureFileResult
+                using (var stream = File.OpenRead(fileDialog.FileName))
                 {
-                    IsSuccessful = true,
-                    WasCancelled = false,
-                    ImageData = File.ReadAllBytes(fileDialog.FileName),
-                    FileName = Path.GetFileName(fileDialog.FileName)
-                };
+                    return ReadSelection(stream, Path.GetFileName(fileDialog.FileName));
+                }
             }
             catch (IOException ex)
             {
@@ -58,6 +55,27 @@ namespace DominoAllFives.Client.WPF.Services
             {
                 _logger.LogError(ex, "Access to the selected profile picture file was denied.");
                 return CreateFailureResult();
+            }
+        }
+
+        internal static ProfilePictureFileResult ReadSelection(Stream stream, string fileName)
+        {
+            const int MaximumBytes = 1024 * 1024;
+            long length = stream.Length;
+            if (length == 0 || length > MaximumBytes)
+            {
+                return new ProfilePictureFileResult { TooLarge = length > MaximumBytes };
+            }
+
+            using (var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+            {
+                byte[] data = reader.ReadBytes((int)length);
+                return new ProfilePictureFileResult
+                {
+                    IsSuccessful = data.Length == length,
+                    ImageData = data,
+                    FileName = fileName
+                };
             }
         }
 

@@ -67,7 +67,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                     {
                         IdPlayer = request.PeerId,
                         Username = request.Username,
-                        Picture = Array.Empty<byte>(),
+                        Picture = _pictureStorage.GetProfileThumbnail(request.PictureFile),
                         RequestId = request.IdRequest,
                         Relationship = relationship
                     }

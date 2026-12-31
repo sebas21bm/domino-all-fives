@@ -54,13 +54,16 @@ namespace DominoAllFives.Server.Infrastructure
             {
                 if (notification.Result != null)
                 {
-                    notification.SaveResult();
-                    MatchEnded?.Invoke(notification.View.MatchId);
+                    FinishMatch(notification.View.MatchId, notification.SaveResult);
                 }
 
                 try
                 {
                     Deliver(notification);
+                }
+                catch (Exception error)
+                {
+                    _logger.LogError(error, "Match {MatchId} callback delivery failed.", notification.View.MatchId);
                 }
                 finally
                 {
@@ -69,6 +72,22 @@ namespace DominoAllFives.Server.Infrastructure
                         Release(notification.View.MatchId);
                     }
                 }
+            }
+        }
+
+        internal void FinishMatch(int matchId, Action saveResult)
+        {
+            try
+            {
+                saveResult();
+            }
+            catch (Exception error)
+            {
+                _logger.LogError(error, "Could not confirm persistence for match {MatchId}.", matchId);
+            }
+            finally
+            {
+                MatchEnded?.Invoke(matchId);
             }
         }
 

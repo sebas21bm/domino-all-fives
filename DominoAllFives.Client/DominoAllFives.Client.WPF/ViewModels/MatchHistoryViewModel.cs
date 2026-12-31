@@ -22,6 +22,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private readonly string _sessionKey;
         private BackgroundJob<string, MatchHistory> _request;
 
+        private const int PageSize = 10;
+        private int _beforeMatchId;
+        public bool HasMore { get; private set; }
+        public RelayCommand MoreCommand { get; }
         public RelayCommand GoBackCommand { get; }
         public RelayCommand RetryCommand { get; }
         public string Status { get; private set; }
@@ -41,6 +45,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 _request?.Cancel();
                 navigation.GoBack();
             });
+            MoreCommand = new RelayCommand(LoadHistory, () => HasMore);
             RetryCommand = new RelayCommand(LoadHistory, () => CanRetry);
             LoadHistory();
         }
@@ -58,9 +63,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            HasMore = false;
+            OnPropertyChanged(nameof(HasMore));
+            MoreCommand.RaiseCanExecuteChanged();
             SetStatus(string.Empty, false);
             _request = new BackgroundJob<string, MatchHistory>(
-                _client.GetMatchHistory, _sessionKey, CompleteHistory, HandleFailure);
+                key => _client.GetMatchHistory(key, _beforeMatchId), _sessionKey, CompleteHistory, HandleFailure);
             BackgroundWork.Start(_request);
         }
 
@@ -78,13 +86,22 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            List<MatchHistoryEntry> entries = new List<MatchHistoryEntry>();
+            List<MatchHistoryEntry> entries = new List<MatchHistoryEntry>(MatchHistoryEntries);
             foreach (MatchRecord match in history.Matches)
             {
+                if (entries.Count - MatchHistoryEntries.Count == PageSize)
+                {
+                    HasMore = true;
+                    break;
+                }
+
+                _beforeMatchId = match.MatchId;
                 entries.Add(new MatchHistoryEntry(match, LanguageManager.Instance.CurrentCulture));
             }
 
             MatchHistoryEntries = entries;
+            OnPropertyChanged(nameof(HasMore));
+            MoreCommand.RaiseCanExecuteChanged();
             OnPropertyChanged(nameof(MatchHistoryEntries));
             SetStatus(entries.Count == 0 ? "History_msgEmpty" : string.Empty, false);
         }

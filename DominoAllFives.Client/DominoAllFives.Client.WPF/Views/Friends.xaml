@@ -18,6 +18,18 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <ScrollViewer Background="{TemplateBinding Background}" Focusable="False"
+                                      CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
+                                      HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                      VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+                            <ItemsPresenter/>
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ListBoxItem">
@@ -307,7 +319,7 @@
                                             Command="{Binding SearchCommand}" Style="{StaticResource PrimaryButton}"/>
                                 </Grid>
 
-                                <TextBlock Text="{Binding SearchMessage}" TextWrapping="Wrap"
+                                <TextBlock Text="{Binding SearchMessage}" Margin="0,4,0,16" TextWrapping="Wrap"
                                            Style="{StaticResource TextGray}" FontSize="13" TextAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,18">
                                     <Button x:Name="btnViewSearchProfile" Padding="18,12" MinHeight="48" Margin="0,0,16,0"

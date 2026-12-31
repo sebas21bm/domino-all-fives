@@ -94,6 +94,7 @@
     <Compile Include="Controllers\SocialController.cs" />
     <Compile Include="Controllers\RegistrationController.cs" />
     <Compile Include="Email\GmailTransport.cs" />
+    <Compile Include="Managers\ChatMessageHistory.cs" />
     <Compile Include="Resources\BlockedWords.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

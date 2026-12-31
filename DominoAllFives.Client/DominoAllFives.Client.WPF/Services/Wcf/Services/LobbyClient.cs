@@ -127,7 +127,20 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             lock (_operationLock)
             {
                 EnsureActive();
-                _client.SendLobbyInvitation(recipientEmail);
+                var channel = _client.InnerChannel;
+                TimeSpan previous = channel.OperationTimeout;
+                try
+                {
+                    channel.OperationTimeout = TimeSpan.FromSeconds(25);
+                    _client.SendLobbyInvitation(recipientEmail);
+                }
+                finally
+                {
+                    if (channel.State == CommunicationState.Opened)
+                    {
+                        channel.OperationTimeout = previous;
+                    }
+                }
             }
         }
 
@@ -137,6 +150,62 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             {
                 EnsureActive();
                 return _client.GetLobby(lobbyCode);
+            }
+        }
+
+        /// <summary>Restores the callback before requesting an authoritative snapshot.</summary>
+        public bool RenewLobby(Lobby lobby, bool reconnect)
+        {
+            lock (_operationLock)
+            {
+                if (_disposed || WasClosed || ProvisionalMatchId > 0 || _playerSession.SessionKey != _sessionKey)
+                {
+                    return true;
+                }
+
+                if (reconnect || State != CommunicationState.Opened)
+                {
+                    UnsubscribeCallbacks();
+                    _client?.Abort();
+                    _client = null;
+                    OpenConnection();
+                    reconnect = true;
+                }
+
+                var channel = _client.InnerChannel;
+                TimeSpan previous = channel.OperationTimeout;
+                try
+                {
+                    channel.OperationTimeout = TimeSpan.FromSeconds(5);
+                    if (!_client.RenewLobby(lobby.LobbyId))
+                    {
+                        return false;
+                    }
+
+                    if (reconnect)
+                    {
+                        Lobby snapshot = _client.GetLobby(lobby.LobbyCode);
+                        if (snapshot.LobbyId != lobby.LobbyId)
+                        {
+                            return false;
+                        }
+
+                        OnLobbyChanged(_callback, snapshot);
+                        if (snapshot.State == LobbyState.InProgress && ProvisionalMatchId == 0)
+                        {
+                            OnMatchStarted(_callback, snapshot.LobbyId);
+                        }
+                    }
+
+                    return true;
+                }
+                finally
+                {
+                    if (channel.State == CommunicationState.Opened)
+                    {
+                        channel.OperationTimeout = previous;
+                    }
+                }
             }
         }
 
@@ -300,7 +369,9 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             {
                 if (!completed)
                 {
-                    Reset();
+                    UnsubscribeCallbacks();
+                    client.Abort();
+                    _client = null;
                 }
             }
         }
