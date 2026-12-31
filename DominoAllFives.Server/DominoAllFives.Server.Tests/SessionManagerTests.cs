@@ -43,8 +43,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             int invalidPlayerId = playerId;
+
+            void StartSession()
+            {
+                SessionManager.CreateSession(invalidPlayerId);
+            }
+
             // Act
-            TestDelegate createSession = () => SessionManager.CreateSession(invalidPlayerId);
+            TestDelegate createSession = StartSession;
             // Assert
             Assert.Throws<ArgumentOutOfRangeException>(createSession);
         }
@@ -107,8 +113,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             string sessionKey = null;
+
+            void ReadPlayerId()
+            {
+                SessionManager.GetPlayerId(sessionKey);
+            }
+
             // Act
-            TestDelegate getPlayerId = () => SessionManager.GetPlayerId(sessionKey);
+            TestDelegate getPlayerId = ReadPlayerId;
             // Assert
             Assert.Throws<ArgumentNullException>(getPlayerId);
         }
@@ -119,8 +131,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             string invalidSessionKey = sessionKey;
+
+            void ReadPlayerId()
+            {
+                SessionManager.GetPlayerId(invalidSessionKey);
+            }
+
             // Act
-            TestDelegate getPlayerId = () => SessionManager.GetPlayerId(invalidSessionKey);
+            TestDelegate getPlayerId = ReadPlayerId;
             // Assert
             Assert.Throws<ArgumentException>(getPlayerId);
         }
@@ -135,13 +153,24 @@ namespace DominoAllFives.Server.Tests
                 new ConcurrentDictionary<int, string>();
             try
             {
+                void StartSession(int playerId)
+                {
+                    sessions[playerId] = SessionManager.CreateSession(playerId);
+                }
+
                 // Act
                 Parallel.For(
                     FirstPlayerId,
                     FirstPlayerId + PlayerCount,
-                    playerId => sessions[playerId] = SessionManager.CreateSession(playerId));
+                    StartSession);
+
+                bool MatchesSession(KeyValuePair<int, string> session)
+                {
+                    return SessionManager.GetPlayerId(session.Value) == session.Key;
+                }
+
                 bool allMappingsAreValid = sessions.All(
-                    session => SessionManager.GetPlayerId(session.Value) == session.Key);
+                    MatchesSession);
                 // Assert
                 Assert.That(allMappingsAreValid, Is.True);
             }
@@ -169,7 +198,8 @@ namespace DominoAllFives.Server.Tests
                     start.Set();
                     AccountIssue?[] results = await Task.WhenAll(first, second);
                     // Assert
-                    Assert.That(results, Is.EquivalentTo(new AccountIssue?[] { null, AccountIssue.ActiveSession }));
+                    Assert.That(results,
+                        Is.EquivalentTo(new AccountIssue?[] { null, AccountIssue.ActiveSession }));
                 }
                 finally
                 {
@@ -220,7 +250,8 @@ namespace DominoAllFives.Server.Tests
             PlayerPresence after = SessionManager.GetPresence(PlayerId);
             // Assert
             Assert.That((before, during, after),
-                Is.EqualTo((PlayerPresence.Offline, PlayerPresence.Online, PlayerPresence.Offline)));
+                Is.EqualTo((PlayerPresence.Offline,
+                    PlayerPresence.Online, PlayerPresence.Offline)));
         }
 
         [Test]
@@ -236,7 +267,8 @@ namespace DominoAllFives.Server.Tests
                 // Act
                 bool revoked = SessionManager.RemovePlayerSession(PlayerId);
                 // Assert
-                Assert.That((revoked, receivedEndedSession, SessionManager.RenewSession(sessionKey)),
+                Assert.That((revoked, receivedEndedSession,
+                    SessionManager.RenewSession(sessionKey)),
                     Is.EqualTo((true, true, false)));
             }
             finally
@@ -262,16 +294,29 @@ namespace DominoAllFives.Server.Tests
             ConcurrentBag<GuestSession> guests = new ConcurrentBag<GuestSession>();
             try
             {
+                void CreateGuest(int guestIndex)
+                {
+                    guests.Add(SessionManager.CreateGuestSession());
+                }
+
                 // Act
-                Parallel.For(0, GuestCount, guestIndex => guests.Add(SessionManager.CreateGuestSession()));
+                Parallel.For(0, GuestCount, CreateGuest);
                 int distinctIds = guests.Select(guest => guest.GuestId).Distinct().Count();
                 int distinctNames = guests.Select(guest => guest.Username).Distinct().Count();
-                int distinctParticipants = guests.Select(guest => guest.ParticipationId).Distinct().Count();
-                bool allValid = guests.All(guest => guest.GuestId != Guid.Empty
-                    && guest.ParticipationId < 0
-                    && SessionManager.GetParticipationId(guest.SessionKey) == guest.ParticipationId
-                    && guest.Username.StartsWith("GUEST_", StringComparison.Ordinal)
-                    && SessionManager.IsGuest(guest.SessionKey));
+                int distinctParticipants = guests.Select(
+                    guest => guest.ParticipationId).Distinct().Count();
+
+                bool IsValidGuest(GuestSession guest)
+                {
+                    return guest.GuestId != Guid.Empty
+                        && guest.ParticipationId < 0
+                        && SessionManager.GetParticipationId(
+                            guest.SessionKey) == guest.ParticipationId
+                        && guest.Username.StartsWith("GUEST_", StringComparison.Ordinal)
+                        && SessionManager.IsGuest(guest.SessionKey);
+                }
+
+                bool allValid = guests.All(IsValidGuest);
                 // Assert
                 Assert.That((distinctIds, distinctNames, distinctParticipants, allValid),
                     Is.EqualTo((GuestCount, GuestCount, GuestCount, true)));
@@ -292,11 +337,17 @@ namespace DominoAllFives.Server.Tests
             GuestSession guest = SessionManager.CreateGuestSession();
             try
             {
+                void ReadPlayerId()
+                {
+                    SessionManager.GetPlayerId(guest.SessionKey);
+                }
+
                 // Act
-                TestDelegate getPlayerId = () => SessionManager.GetPlayerId(guest.SessionKey);
+                TestDelegate getPlayerId = ReadPlayerId;
                 // Assert
                 Assert.That(getPlayerId,
-                    Throws.TypeOf<AccountRuleException>().With.Property("Issue").EqualTo(AccountIssue.GuestNotAllowed));
+                    Throws.TypeOf<AccountRuleException>().With.Property(
+                        "Issue").EqualTo(AccountIssue.GuestNotAllowed));
             }
             finally
             {

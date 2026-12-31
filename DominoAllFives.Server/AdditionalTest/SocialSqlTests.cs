@@ -54,10 +54,12 @@ namespace DominoAllFives.Server.AdditionalTest
 
             EntityConnectionStringBuilder entity =
                 new EntityConnectionStringBuilder(configured.ConnectionString);
-            SqlConnectionStringBuilder sql = new SqlConnectionStringBuilder(entity.ProviderConnectionString);
+            SqlConnectionStringBuilder sql = new SqlConnectionStringBuilder(
+                entity.ProviderConnectionString);
             string expectedSource = @"(localdb)\" + database;
             if (!database.StartsWith(DisposablePrefix, StringComparison.Ordinal)
-                || !string.Equals(sql.DataSource, expectedSource, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(
+                    sql.DataSource, expectedSource, StringComparison.OrdinalIgnoreCase)
                 || !string.Equals(sql.InitialCatalog, database, StringComparison.Ordinal)
                 || !sql.IntegratedSecurity
                 || !string.IsNullOrEmpty(sql.AttachDBFilename))
@@ -99,9 +101,11 @@ namespace DominoAllFives.Server.AdditionalTest
             int incomingId = SeedRequest(incoming, actor);
             int outgoingId = SeedRequest(actor, outgoing);
 
-            SocialPlayer[] matches = new DominoService().SearchPlayers(actorKey, _usernamePrefix.ToUpperInvariant());
+            SocialPlayer[] matches = new DominoService().SearchPlayers(
+                actorKey, _usernamePrefix.ToUpperInvariant());
 
-            Assert.That(matches.Select(match => (match.IdPlayer, match.Relationship, match.RequestId)),
+            Assert.That(
+                matches.Select(match => (match.IdPlayer, match.Relationship, match.RequestId)),
                 Is.EquivalentTo(new[]
                 {
                     (friend.IdPlayer, SocialRelationship.Friends, (int?)null),
@@ -138,18 +142,24 @@ namespace DominoAllFives.Server.AdditionalTest
                 storage.SaveProfilePicture(malformedName, malformedPng);
                 using (DominoAllFivesEntities db = new DominoAllFivesEntities())
                 {
-                    db.Player.Single(player => player.IdPlayer == valid.IdPlayer).ProfilePicture = validName;
-                    db.Player.Single(player => player.IdPlayer == malformed.IdPlayer).ProfilePicture = malformedName;
+                    db.Player.Single(
+                        player => player.IdPlayer == valid.IdPlayer).ProfilePicture = validName;
+                    db.Player.Single(player =>
+                        player.IdPlayer == malformed.IdPlayer).ProfilePicture = malformedName;
                     db.SaveChanges();
                 }
 
                 DominoService service = new DominoService();
                 SocialPlayer[] friends = service.GetSocialSnapshot(viewerKey).Friends;
                 SocialPlayer[] search = service.SearchPlayers(viewerKey, _usernamePrefix);
-                byte[] friendThumbnail = friends.Single(player => player.IdPlayer == valid.IdPlayer).Picture;
-                byte[] searchThumbnail = search.Single(player => player.IdPlayer == valid.IdPlayer).Picture;
-                SocialPlayer malformedFriend = friends.Single(player => player.IdPlayer == malformed.IdPlayer);
-                SocialPlayer malformedResult = search.Single(player => player.IdPlayer == malformed.IdPlayer);
+                byte[] friendThumbnail = friends.Single(
+                    player => player.IdPlayer == valid.IdPlayer).Picture;
+                byte[] searchThumbnail = search.Single(
+                    player => player.IdPlayer == valid.IdPlayer).Picture;
+                SocialPlayer malformedFriend = friends.Single(
+                    player => player.IdPlayer == malformed.IdPlayer);
+                SocialPlayer malformedResult = search.Single(
+                    player => player.IdPlayer == malformed.IdPlayer);
 
                 using (MemoryStream friendStream = new MemoryStream(friendThumbnail))
                 using (MemoryStream searchStream = new MemoryStream(searchThumbnail))
@@ -157,7 +167,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 using (Image searchPicture = Image.FromStream(searchStream))
                 {
                     Assert.That((friendPicture.Width, friendPicture.Height, searchPicture.Width,
-                            searchPicture.Height, malformedFriend.Picture.Length, malformedResult.Picture.Length),
+                            searchPicture.Height,
+                                malformedFriend.Picture.Length, malformedResult.Picture.Length),
                         Is.EqualTo((48, 24, 48, 24, 0, 0)));
                 }
             }
@@ -177,16 +188,13 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void GetPublicProfile_ActiveGuest_ReadsAccountStatistics()
         {
-            // Arrange
             StoredPlayer player = AddPlayer("Public");
             DominoService service = new DominoService();
             GuestSession guest = service.LoginAsGuest();
             try
             {
-                // Act
                 PlayerProfile profile = service.GetPublicProfile(guest.SessionKey, player.IdPlayer);
 
-                // Assert
                 Assert.That((profile.Username, profile.Statistics.GamesWon),
                     Is.EqualTo((player.Username, 2)));
             }
@@ -202,7 +210,8 @@ namespace DominoAllFives.Server.AdditionalTest
             StoredPlayer viewer = AddPlayer("Viewer");
             StoredPlayer player = AddPlayer("Public");
             string viewerKey = OpenSession(viewer);
-            PlayerProfile profile = new DominoService().GetPublicProfile(viewerKey, player.IdPlayer);
+            PlayerProfile profile = new DominoService().GetPublicProfile(
+                viewerKey, player.IdPlayer);
             DataContractSerializer serializer = new DataContractSerializer(typeof(PlayerProfile));
 
             string serialized;
@@ -227,7 +236,12 @@ namespace DominoAllFives.Server.AdditionalTest
             StoredPlayer deleted = AddPlayer("Deleted", true);
             string viewerKey = OpenSession(viewer);
 
-            Assert.That(() => new DominoService().GetPublicProfile(viewerKey, deleted.IdPlayer),
+            PlayerProfile GetPublicProfile()
+            {
+                return new DominoService().GetPublicProfile(viewerKey, deleted.IdPlayer);
+            }
+
+            Assert.That(GetPublicProfile,
                 Throws.TypeOf<FaultException<ProfileIssue>>().With.Property("Detail")
                     .EqualTo(ProfileIssue.PlayerNotFound));
         }
@@ -244,7 +258,12 @@ namespace DominoAllFives.Server.AdditionalTest
                 db.SaveChanges();
             }
 
-            Assert.That(() => new DominoService().GetSocialSnapshot(actorKey),
+            SocialSnapshot GetSnapshot()
+            {
+                return new DominoService().GetSocialSnapshot(actorKey);
+            }
+
+            Assert.That(GetSnapshot,
                 Throws.TypeOf<FaultException<AccessIssue>>().With.Property("Detail")
                     .EqualTo(AccessIssue.PermissionDenied));
         }
@@ -260,7 +279,8 @@ namespace DominoAllFives.Server.AdditionalTest
             DominoService service = new DominoService();
 
             SocialOutcome outcome = service.SendFriendRequest(actorKey, target.IdPlayer);
-            bool onlineWhenSent = SessionManager.GetPresence(target.IdPlayer) == PlayerPresence.Online;
+            bool onlineWhenSent = SessionManager.GetPresence(
+                target.IdPlayer) == PlayerPresence.Online;
             if (!initiallyOnline)
             {
                 targetKey = OpenSession(target);
@@ -270,7 +290,8 @@ namespace DominoAllFives.Server.AdditionalTest
             SocialSnapshot sent = service.GetSocialSnapshot(actorKey);
             Assert.That((outcome, onlineWhenSent, sent.Sent.Single().IdRequest,
                     sent.Sent.Single().Player.IdPlayer, received.Received.Single().Player.IdPlayer),
-                Is.EqualTo((SocialOutcome.Success, initiallyOnline, received.Received.Single().IdRequest,
+                Is.EqualTo((SocialOutcome.Success,
+                    initiallyOnline, received.Received.Single().IdRequest,
                     target.IdPlayer, actor.IdPlayer)));
         }
 
@@ -294,14 +315,17 @@ namespace DominoAllFives.Server.AdditionalTest
             SocialOutcome friends = service.SendFriendRequest(actorKey, target.IdPlayer);
 
             Assert.That((self, unavailable, sent, duplicate, crossed, accepted, friends),
-                Is.EqualTo((SocialOutcome.CannotAddSelf, SocialOutcome.PlayerUnavailable, SocialOutcome.Success,
-                    SocialOutcome.RequestAlreadyPending, SocialOutcome.IncomingRequestPending, SocialOutcome.Success,
+                Is.EqualTo((SocialOutcome.CannotAddSelf,
+                    SocialOutcome.PlayerUnavailable, SocialOutcome.Success,
+                    SocialOutcome.RequestAlreadyPending,
+                        SocialOutcome.IncomingRequestPending, SocialOutcome.Success,
                     SocialOutcome.AlreadyFriends)));
         }
 
         [TestCase(false)]
         [TestCase(true)]
-        public async Task SendFriendRequest_ConcurrentDuplicateOrCrossed_StoresOnePendingRequest(bool crossed)
+        public async Task SendFriendRequest_ConcurrentDuplicateOrCrossed_StoresOnePendingRequest(
+            bool crossed)
         {
             StoredPlayer first = AddPlayer("First");
             StoredPlayer second = AddPlayer("Second");
@@ -310,9 +334,19 @@ namespace DominoAllFives.Server.AdditionalTest
             int secondTarget = crossed ? first.IdPlayer : second.IdPlayer;
             string secondActor = crossed ? secondKey : firstKey;
 
+            SocialOutcome FirstSendRequest()
+            {
+                return new DominoService().SendFriendRequest(firstKey, second.IdPlayer);
+            }
+
+            SocialOutcome SecondSendRequest()
+            {
+                return new DominoService().SendFriendRequest(secondActor, secondTarget);
+            }
+
             SocialOutcome[] results = await Race(
-                () => new DominoService().SendFriendRequest(firstKey, second.IdPlayer),
-                () => new DominoService().SendFriendRequest(secondActor, secondTarget));
+                FirstSendRequest,
+                SecondSendRequest);
             string[] states = ReadRequestStates(first, second);
 
             SocialOutcome collision = crossed
@@ -336,13 +370,24 @@ namespace DominoAllFives.Server.AdditionalTest
             SeedPendingRequests(sender, AddPlayers(Limit - 1));
             string senderKey = OpenSession(sender);
 
+            SocialOutcome FirstSendRequest()
+            {
+                return new DominoService().SendFriendRequest(senderKey, first.IdPlayer);
+            }
+
+            SocialOutcome SecondSendRequest()
+            {
+                return new DominoService().SendFriendRequest(senderKey, second.IdPlayer);
+            }
+
             SocialOutcome[] results = await Race(
-                () => new DominoService().SendFriendRequest(senderKey, first.IdPlayer),
-                () => new DominoService().SendFriendRequest(senderKey, second.IdPlayer));
+                FirstSendRequest,
+                SecondSendRequest);
             int pending = new DominoService().GetSocialSnapshot(senderKey).Sent.Length;
 
             Assert.That((results.Count(outcome => outcome == SocialOutcome.Success),
-                    results.Count(outcome => outcome == SocialOutcome.OutgoingRequestLimitReached), pending),
+                    results.Count(outcome => outcome == SocialOutcome.OutgoingRequestLimitReached),
+                        pending),
                 Is.EqualTo((1, 1, Limit)));
         }
 
@@ -390,9 +435,11 @@ namespace DominoAllFives.Server.AdditionalTest
             SocialOutcome sentAgain = service.SendFriendRequest(senderKey, receiver.IdPlayer);
 
             Assert.That((rejected, resent, cancelled, repeated, sentAgain,
-                    string.Join(",", ReadRequestStates(sender, receiver)), CountFriendships(sender)),
+                    string.Join(",", ReadRequestStates(sender, receiver)),
+                        CountFriendships(sender)),
                 Is.EqualTo((SocialOutcome.Success, SocialOutcome.Success, SocialOutcome.Success,
-                    SocialOutcome.RequestUnavailable, SocialOutcome.Success, "Rejected,Cancelled,Pending", 0)));
+                    SocialOutcome.RequestUnavailable,
+                        SocialOutcome.Success, "Rejected,Cancelled,Pending", 0)));
         }
 
         [Test]
@@ -424,7 +471,8 @@ namespace DominoAllFives.Server.AdditionalTest
 
         [TestCase(false)]
         [TestCase(true)]
-        public void AcceptFriendRequest_EitherPlayerAtFriendLimit_LeavesRequestPending(bool senderAtLimit)
+        public void AcceptFriendRequest_EitherPlayerAtFriendLimit_LeavesRequestPending(
+            bool senderAtLimit)
         {
             StoredPlayer sender = AddPlayer("Sender");
             StoredPlayer receiver = AddPlayer("Receiver");
@@ -438,12 +486,16 @@ namespace DominoAllFives.Server.AdditionalTest
 
             SocialOutcome accepted = service.AcceptFriendRequest(receiverKey, requestId);
             SocialOutcome sent = service.SendFriendRequest(senderKey, other.IdPlayer);
-            SocialOutcome directedAtFull = service.SendFriendRequest(OpenSession(other), full.IdPlayer);
-            SocialOutcome expectedSent = senderAtLimit ? SocialOutcome.FriendLimitReached : SocialOutcome.Success;
+            SocialOutcome directedAtFull = service.SendFriendRequest(
+                OpenSession(other), full.IdPlayer);
+            SocialOutcome expectedSent =
+                senderAtLimit ? SocialOutcome.FriendLimitReached : SocialOutcome.Success;
 
-            Assert.That((accepted, sent, directedAtFull, ReadRequestStates(sender, receiver).Single(),
+            Assert.That((accepted, sent,
+                directedAtFull, ReadRequestStates(sender, receiver).Single(),
                     CountFriendships(full)),
-                Is.EqualTo((SocialOutcome.FriendLimitReached, expectedSent, SocialOutcome.FriendLimitReached,
+                Is.EqualTo((SocialOutcome.FriendLimitReached,
+                    expectedSent, SocialOutcome.FriendLimitReached,
                     Pending, Limit)));
         }
 
@@ -458,11 +510,24 @@ namespace DominoAllFives.Server.AdditionalTest
             int secondRequest = SeedRequest(second, recipient);
             string recipientKey = OpenSession(recipient);
 
+            SocialOutcome FirstAcceptRequest()
+            {
+                return new DominoService().AcceptFriendRequest(recipientKey, firstRequest);
+            }
+
+            SocialOutcome SecondAcceptRequest()
+            {
+                return new DominoService().AcceptFriendRequest(recipientKey, secondRequest);
+            }
+
             SocialOutcome[] results = await Race(
-                () => new DominoService().AcceptFriendRequest(recipientKey, firstRequest),
-                () => new DominoService().AcceptFriendRequest(recipientKey, secondRequest));
-            string[] states = { ReadRequestStates(first, recipient).Single(),
-                ReadRequestStates(second, recipient).Single() };
+                FirstAcceptRequest,
+                SecondAcceptRequest);
+            string[] states =
+            {
+                ReadRequestStates(first, recipient).Single(),
+                ReadRequestStates(second, recipient).Single()
+            };
 
             Assert.That((results.Count(outcome => outcome == SocialOutcome.Success),
                     results.Count(outcome => outcome == SocialOutcome.FriendLimitReached),
@@ -473,30 +538,54 @@ namespace DominoAllFives.Server.AdditionalTest
         [TestCase("cancel")]
         [TestCase("reject")]
         [TestCase("accept")]
-        public async Task AcceptFriendRequest_ConcurrentResolution_OnlyOneMutationCommits(string alternative)
+        public async Task AcceptFriendRequest_ConcurrentResolution_OnlyOneMutationCommits(
+            string alternative)
         {
             StoredPlayer sender = AddPlayer("Sender");
             StoredPlayer receiver = AddPlayer("Receiver");
             string senderKey = OpenSession(sender);
             string receiverKey = OpenSession(receiver);
             int requestId = SeedRequest(sender, receiver);
-            Func<SocialOutcome> resolve = () => new DominoService().AcceptFriendRequest(receiverKey, requestId);
+
+            SocialOutcome AcceptInitialRequest()
+            {
+                return new DominoService().AcceptFriendRequest(receiverKey, requestId);
+            }
+
+            Func<SocialOutcome> resolve = AcceptInitialRequest;
             if (alternative == "cancel")
             {
-                resolve = () => new DominoService().CancelFriendRequest(senderKey, requestId);
+                SocialOutcome CancelRequest()
+                {
+                    return new DominoService().CancelFriendRequest(senderKey, requestId);
+                }
+
+                resolve = CancelRequest;
             }
             else if (alternative == "reject")
             {
-                resolve = () => new DominoService().RejectFriendRequest(receiverKey, requestId);
+                SocialOutcome RejectRequest()
+                {
+                    return new DominoService().RejectFriendRequest(receiverKey, requestId);
+                }
+
+                resolve = RejectRequest;
+            }
+
+            SocialOutcome AcceptRequest()
+            {
+                return new DominoService().AcceptFriendRequest(receiverKey, requestId);
             }
 
             SocialOutcome[] results = await Race(
-                () => new DominoService().AcceptFriendRequest(receiverKey, requestId), resolve);
+                AcceptRequest, resolve);
             string state = ReadRequestStates(sender, receiver).Single();
-            bool consistent = state != Pending && CountFriendships(sender) == (state == Accepted ? 1 : 0);
+            bool consistent = state != Pending
+                && CountFriendships(sender) == (state == Accepted ? 1 : 0);
 
             Assert.That((results.Count(outcome => outcome == SocialOutcome.Success),
-                    results.Count(outcome => outcome == SocialOutcome.RequestUnavailable), consistent),
+                    results.Count(outcome => outcome == SocialOutcome.RequestUnavailable),
+                        consistent),
                 Is.EqualTo((1, 1, true)));
         }
 
@@ -528,11 +617,13 @@ namespace DominoAllFives.Server.AdditionalTest
                 }
                 finally
                 {
-                    db.Database.ExecuteSqlCommand("ALTER TABLE dbo.FriendRequest DROP CONSTRAINT " + constraint);
+                    db.Database.ExecuteSqlCommand(
+                        "ALTER TABLE dbo.FriendRequest DROP CONSTRAINT " + constraint);
                 }
             }
 
-            Assert.That((persistenceFault, CountFriendships(sender), ReadRequestStates(sender, receiver).Single()),
+            Assert.That((persistenceFault,
+                CountFriendships(sender), ReadRequestStates(sender, receiver).Single()),
                 Is.EqualTo((true, 0, Pending)));
         }
 
@@ -562,7 +653,8 @@ namespace DominoAllFives.Server.AdditionalTest
                     string.Join(",", snapshot.Received.Select(request => request.IdRequest)),
                     string.Join(",", snapshot.Sent.Select(request => request.IdRequest))),
                 Is.EqualTo((string.Join(",", alice.Username, zelda.Username),
-                    string.Join(",", receivedOlder, receivedNewer), string.Join(",", sentOlder, sentNewer))));
+                    string.Join(",", receivedOlder, receivedNewer),
+                        string.Join(",", sentOlder, sentNewer))));
         }
 
         [Test]
@@ -580,16 +672,19 @@ namespace DominoAllFives.Server.AdditionalTest
             SocialOutcome repeated = service.RemoveFriend(firstKey, second.IdPlayer);
             SocialOutcome requested = service.SendFriendRequest(secondKey, first.IdPlayer);
 
-            Assert.That((removed, repeated, requested, service.GetSocialSnapshot(firstKey).Friends.Length,
+            Assert.That((removed, repeated,
+                requested, service.GetSocialSnapshot(firstKey).Friends.Length,
                     service.GetSocialSnapshot(secondKey).Friends.Length,
                     string.Join(",", ReadRequestStates(first, second))),
-                Is.EqualTo((SocialOutcome.Success, SocialOutcome.FriendshipUnavailable, SocialOutcome.Success,
+                Is.EqualTo((SocialOutcome.Success,
+                    SocialOutcome.FriendshipUnavailable, SocialOutcome.Success,
                     0, 0, "Accepted,Pending")));
         }
 
         [TestCase(false)]
         [TestCase(true)]
-        public async Task DeleteAccount_CompetesWithSendOrAccept_LeavesNoLiveSocialRelationship(bool accept)
+        public async Task DeleteAccount_CompetesWithSendOrAccept_LeavesNoLiveSocialRelationship(
+            bool accept)
         {
             StoredPlayer actor = AddPlayer("Actor");
             StoredPlayer deleting = AddPlayer("Deleting");
@@ -598,18 +693,32 @@ namespace DominoAllFives.Server.AdditionalTest
             int unrelatedPending = SeedRequest(existingFriend, deleting);
             string actorKey = OpenSession(actor);
             string deletingKey = OpenSession(deleting);
-            Func<SocialOutcome> operation = () => new DominoService().SendFriendRequest(actorKey, deleting.IdPlayer);
+
+            SocialOutcome SendInitialRequest()
+            {
+                return new DominoService().SendFriendRequest(actorKey, deleting.IdPlayer);
+            }
+
+            Func<SocialOutcome> operation = SendInitialRequest;
             if (accept)
             {
                 int requestId = SeedRequest(deleting, actor);
-                operation = () => new DominoService().AcceptFriendRequest(actorKey, requestId);
+
+                SocialOutcome AcceptRequest()
+                {
+                    return new DominoService().AcceptFriendRequest(actorKey, requestId);
+                }
+
+                operation = AcceptRequest;
             }
 
-            SocialOutcome[] results = await Race(operation, () =>
+            SocialOutcome SendRequest()
             {
                 new DominoService().DeleteAccount(deletingKey, Password);
                 return SocialOutcome.Success;
-            });
+            }
+
+            SocialOutcome[] results = await Race(operation, SendRequest);
             bool expectedSocialOutcome = results[0] == SocialOutcome.Success
                 || results[0] == SocialOutcome.PlayerUnavailable
                 || results[0] == SocialOutcome.RequestUnavailable;
@@ -620,7 +729,8 @@ namespace DominoAllFives.Server.AdditionalTest
                         db.PlayerStats.Any(stats => stats.IdPlayer == deleting.IdPlayer),
                         CountFriendships(deleting),
                         ReadRequestStates(actor, deleting).Any(state => state == Pending),
-                        db.FriendRequest.Single(request => request.IdFriendRequest == unrelatedPending).State,
+                        db.FriendRequest.Single(
+                            request => request.IdFriendRequest == unrelatedPending).State,
                         SessionManager.GetPresence(deleting.IdPlayer)),
                     Is.EqualTo((true, true, true, 0, false, Cancelled, PlayerPresence.Offline)));
             }
@@ -648,19 +758,26 @@ namespace DominoAllFives.Server.AdditionalTest
                     senderClient.OpenSocialSession(senderKey);
                     receiverClient.OpenSocialSession(receiverKey);
                     unrelatedClient.OpenSocialSession(unrelatedKey);
-                    Proxy.SocialOutcome sent = senderClient.SendFriendRequest(senderKey, receiver.IdPlayer);
+                    Proxy.SocialOutcome sent = senderClient.SendFriendRequest(
+                        senderKey, receiver.IdPlayer);
                     bool senderNotified = senderProbe.WaitForChange();
                     bool receiverNotified = receiverProbe.WaitForChange();
-                    int requestId = receiverClient.GetSocialSnapshot(receiverKey).Received.Single().IdRequest;
-                    Proxy.SocialOutcome accepted = receiverClient.AcceptFriendRequest(receiverKey, requestId);
+                    int requestId = receiverClient.GetSocialSnapshot(
+                        receiverKey).Received.Single().IdRequest;
+                    Proxy.SocialOutcome accepted = receiverClient.AcceptFriendRequest(
+                        receiverKey, requestId);
                     bool senderNotifiedAgain = senderProbe.WaitForChange();
                     bool receiverNotifiedAgain = receiverProbe.WaitForChange();
-                    bool unrelatedNotified = unrelatedProbe.WaitForChange(TimeSpan.FromMilliseconds(300));
-                    int friendId = senderClient.GetSocialSnapshot(senderKey).Friends.Single().IdPlayer;
+                    bool unrelatedNotified = unrelatedProbe.WaitForChange(
+                        TimeSpan.FromMilliseconds(300));
+                    int friendId = senderClient.GetSocialSnapshot(
+                        senderKey).Friends.Single().IdPlayer;
 
-                    Assert.That((sent, accepted, senderNotified, receiverNotified, senderNotifiedAgain,
+                    Assert.That(
+                        (sent, accepted, senderNotified, receiverNotified, senderNotifiedAgain,
                             receiverNotifiedAgain, unrelatedNotified, friendId),
-                        Is.EqualTo((Proxy.SocialOutcome.Success, Proxy.SocialOutcome.Success, true, true,
+                        Is.EqualTo(
+                            (Proxy.SocialOutcome.Success, Proxy.SocialOutcome.Success, true, true,
                             true, true, false, receiver.IdPlayer)));
                 }
                 finally
@@ -690,12 +807,14 @@ namespace DominoAllFives.Server.AdditionalTest
                     oldClient.OpenSocialSession(receiverKey);
                     replacement.OpenSocialSession(receiverKey);
                     oldClient.Close();
-                    SocialOutcome outcome = new DominoService().SendFriendRequest(senderKey, receiver.IdPlayer);
+                    SocialOutcome outcome = new DominoService().SendFriendRequest(
+                        senderKey, receiver.IdPlayer);
                     bool replacementNotified = replacementProbe.WaitForChange();
                     bool oldNotified = oldProbe.WaitForChange(TimeSpan.FromMilliseconds(200));
 
                     Assert.That((outcome, replacementNotified, oldNotified,
-                            replacement.GetSocialSnapshot(receiverKey).Received.Single().Player.IdPlayer),
+                            replacement.GetSocialSnapshot(
+                                receiverKey).Received.Single().Player.IdPlayer),
                         Is.EqualTo((SocialOutcome.Success, true, false, sender.IdPlayer)));
                 }
                 finally
@@ -722,12 +841,15 @@ namespace DominoAllFives.Server.AdditionalTest
                 try
                 {
                     faulting.OpenSocialSession(receiverKey);
-                    SocialOutcome outcome = new DominoService().SendFriendRequest(senderKey, receiver.IdPlayer);
+                    SocialOutcome outcome = new DominoService().SendFriendRequest(
+                        senderKey, receiver.IdPlayer);
                     bool failedDuringCallback = faultingProbe.WaitForChange();
                     replacement.OpenSocialSession(receiverKey);
-                    int senderId = replacement.GetSocialSnapshot(receiverKey).Received.Single().Player.IdPlayer;
+                    int senderId = replacement.GetSocialSnapshot(
+                        receiverKey).Received.Single().Player.IdPlayer;
 
-                    Assert.That((outcome, failedDuringCallback, senderId, ReadRequestStates(sender, receiver).Single()),
+                    Assert.That((outcome, failedDuringCallback,
+                        senderId, ReadRequestStates(sender, receiver).Single()),
                         Is.EqualTo((SocialOutcome.Success, true, sender.IdPlayer, Pending)));
                 }
                 finally
@@ -757,21 +879,28 @@ namespace DominoAllFives.Server.AdditionalTest
                 {
                     observer.OpenSocialSession(observingKey);
                     outsider.OpenSocialSession(strangerKey);
-                    bool initiallyOnline = observer.GetSocialSnapshot(observingKey).Friends.Single().IsOnline;
+                    bool initiallyOnline = observer.GetSocialSnapshot(
+                        observingKey).Friends.Single().IsOnline;
                     DominoService service = new DominoService();
-                    string friendKey = service.LoginWithAccount(Credentials.ForLogin(friend.Username, Password)).SessionKey;
+                    string friendKey = service.LoginWithAccount(
+                        Credentials.ForLogin(friend.Username, Password)).SessionKey;
                     _activePlayers.Add(friend.IdPlayer);
                     bool loginNotified = friendProbe.WaitForChange();
-                    bool loggedIn = observer.GetSocialSnapshot(observingKey).Friends.Single().IsOnline;
+                    bool loggedIn = observer.GetSocialSnapshot(
+                        observingKey).Friends.Single().IsOnline;
                     service.Logout(friendKey);
                     bool logoutNotified = friendProbe.WaitForChange();
-                    bool loggedOut = !observer.GetSocialSnapshot(observingKey).Friends.Single().IsOnline;
+                    bool loggedOut = !observer.GetSocialSnapshot(
+                        observingKey).Friends.Single().IsOnline;
                     SessionManager.RemoveSession(observingKey);
                     OpenSession(friend);
-                    bool revokedNotified = friendProbe.WaitForChange(TimeSpan.FromMilliseconds(300));
-                    bool strangerNotified = strangerProbe.WaitForChange(TimeSpan.FromMilliseconds(300));
+                    bool revokedNotified = friendProbe.WaitForChange(
+                        TimeSpan.FromMilliseconds(300));
+                    bool strangerNotified = strangerProbe.WaitForChange(
+                        TimeSpan.FromMilliseconds(300));
 
-                    Assert.That((initiallyOnline, loginNotified, loggedIn, logoutNotified, loggedOut,
+                    Assert.That(
+                        (initiallyOnline, loginNotified, loggedIn, logoutNotified, loggedOut,
                             revokedNotified, strangerNotified),
                         Is.EqualTo((false, true, true, true, true, false, false)));
                 }
@@ -796,8 +925,10 @@ namespace DominoAllFives.Server.AdditionalTest
             matches.CreateMatch(matchId, new[] { viewer.IdPlayer, friend.IdPlayer }, 100);
             try
             {
-                SocialPlayer online = new DominoService().GetSocialSnapshot(viewerKey).Friends.Single();
-                Assert.That((online.IdPlayer, online.IsOnline), Is.EqualTo((friend.IdPlayer, true)));
+                SocialPlayer online = new DominoService().GetSocialSnapshot(
+                    viewerKey).Friends.Single();
+                Assert.That((online.IdPlayer,
+                    online.IsOnline), Is.EqualTo((friend.IdPlayer, true)));
             }
             finally
             {
@@ -821,7 +952,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 try
                 {
                     observer.OpenSocialSession(viewerKey);
-                    bool initiallyOnline = observer.GetSocialSnapshot(viewerKey).Friends.Single().IsOnline;
+                    bool initiallyOnline = observer.GetSocialSnapshot(
+                        viewerKey).Friends.Single().IsOnline;
                     DateTime deadline = DateTime.UtcNow.AddSeconds(65);
                     bool notified;
                     do
@@ -834,14 +966,124 @@ namespace DominoAllFives.Server.AdditionalTest
                         }
                     } while (!notified && DateTime.UtcNow < deadline);
 
-                    bool finallyOnline = observer.GetSocialSnapshot(viewerKey).Friends.Single().IsOnline;
-                    Assert.That((initiallyOnline, notified, finallyOnline), Is.EqualTo((true, true, false)));
+                    bool finallyOnline = observer.GetSocialSnapshot(
+                        viewerKey).Friends.Single().IsOnline;
+                    Assert.That((initiallyOnline,
+                        notified, finallyOnline), Is.EqualTo((true, true, false)));
                 }
                 finally
                 {
                     observer.Abort();
                 }
             }
+        }
+
+        private static int SeedRequest(
+            StoredPlayer sender, StoredPlayer receiver,
+                string state = Pending, DateTime? timestamp = null)
+        {
+            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
+            {
+                FriendRequest request = new FriendRequest
+                {
+                    IdSender = sender.IdPlayer,
+                    IdReceiver = receiver.IdPlayer,
+                    State = state,
+                    Timestamp = timestamp ?? DateTime.UtcNow
+                };
+                db.FriendRequest.Add(request);
+                db.SaveChanges();
+                return request.IdFriendRequest;
+            }
+        }
+
+        private static void SeedPendingRequests(
+            StoredPlayer sender, IEnumerable<StoredPlayer> receivers)
+        {
+            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
+            {
+                List<FriendRequest> requests = new List<FriendRequest>();
+                foreach (StoredPlayer receiver in receivers)
+                {
+                    requests.Add(new FriendRequest
+                    {
+                        IdSender = sender.IdPlayer,
+                        IdReceiver = receiver.IdPlayer,
+                        State = Pending,
+                        Timestamp = DateTime.UtcNow
+                    });
+                }
+
+                db.FriendRequest.AddRange(requests);
+                db.SaveChanges();
+            }
+        }
+
+        private static string[] ReadRequestStates(StoredPlayer first, StoredPlayer second)
+        {
+            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
+            {
+                return db.FriendRequest.Where(request =>
+                        (request.IdSender == first.IdPlayer
+                            && request.IdReceiver == second.IdPlayer)
+                        || (request.IdSender == second.IdPlayer
+                        && request.IdReceiver == first.IdPlayer))
+                    .OrderBy(request => request.IdFriendRequest)
+                    .Select(request => request.State)
+                    .ToArray();
+            }
+        }
+
+        private static void SeedFriendship(StoredPlayer first, StoredPlayer second)
+        {
+            SeedFriendships(first, new[] { second });
+        }
+
+        private static void SeedFriendships(StoredPlayer player, IEnumerable<StoredPlayer> friends)
+        {
+            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
+            using (System.Data.Entity.DbContextTransaction transaction =
+                db.Database.BeginTransaction())
+            {
+                foreach (StoredPlayer friend in friends)
+                {
+                    int first = Math.Min(player.IdPlayer, friend.IdPlayer);
+                    int second = Math.Max(player.IdPlayer, friend.IdPlayer);
+                    db.Database.ExecuteSqlCommand(
+                        "INSERT dbo.Friendship (IdPlayer1, IdPlayer2) VALUES (@p0, @p1)",
+                            first, second);
+                }
+
+                transaction.Commit();
+            }
+        }
+
+        private static int CountFriendships(StoredPlayer player)
+        {
+            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
+            {
+                return db.Database.SqlQuery<int>(
+                    "SELECT COUNT(*) FROM dbo.Friendship WHERE IdPlayer1 = @p0 OR IdPlayer2 = @p0",
+                    player.IdPlayer).Single();
+            }
+        }
+
+        private static async Task<SocialOutcome[]> Race(
+            Func<SocialOutcome> first, Func<SocialOutcome> second)
+        {
+            TaskCompletionSource<bool> start = new TaskCompletionSource<bool>(
+                TaskCreationOptions.RunContinuationsAsynchronously);
+            Task<SocialOutcome> firstTask = StartAfterSignal(start.Task, first);
+            Task<SocialOutcome> secondTask = StartAfterSignal(start.Task, second);
+            start.SetResult(true);
+            return await Task.WhenAll(firstTask, secondTask);
+        }
+
+        private static async Task<SocialOutcome> StartAfterSignal(
+            Task start, Func<SocialOutcome> operation)
+        {
+            await start.ConfigureAwait(false);
+            return operation();
         }
 
         private StoredPlayer AddPlayer(string suffix, bool deleted = false)
@@ -895,106 +1137,6 @@ namespace DominoAllFives.Server.AdditionalTest
         {
             _activePlayers.Add(player.IdPlayer);
             return SessionManager.CreateSession(player.IdPlayer);
-        }
-
-        private static int SeedRequest(
-            StoredPlayer sender, StoredPlayer receiver, string state = Pending, DateTime? timestamp = null)
-        {
-            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
-            {
-                FriendRequest request = new FriendRequest
-                {
-                    IdSender = sender.IdPlayer,
-                    IdReceiver = receiver.IdPlayer,
-                    State = state,
-                    Timestamp = timestamp ?? DateTime.UtcNow
-                };
-                db.FriendRequest.Add(request);
-                db.SaveChanges();
-                return request.IdFriendRequest;
-            }
-        }
-
-        private static void SeedPendingRequests(StoredPlayer sender, IEnumerable<StoredPlayer> receivers)
-        {
-            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
-            {
-                List<FriendRequest> requests = new List<FriendRequest>();
-                foreach (StoredPlayer receiver in receivers)
-                {
-                    requests.Add(new FriendRequest
-                    {
-                        IdSender = sender.IdPlayer,
-                        IdReceiver = receiver.IdPlayer,
-                        State = Pending,
-                        Timestamp = DateTime.UtcNow
-                    });
-                }
-
-                db.FriendRequest.AddRange(requests);
-                db.SaveChanges();
-            }
-        }
-
-        private static string[] ReadRequestStates(StoredPlayer first, StoredPlayer second)
-        {
-            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
-            {
-                return db.FriendRequest.Where(request =>
-                        (request.IdSender == first.IdPlayer && request.IdReceiver == second.IdPlayer)
-                        || (request.IdSender == second.IdPlayer && request.IdReceiver == first.IdPlayer))
-                    .OrderBy(request => request.IdFriendRequest)
-                    .Select(request => request.State)
-                    .ToArray();
-            }
-        }
-
-        private static void SeedFriendship(StoredPlayer first, StoredPlayer second)
-        {
-            SeedFriendships(first, new[] { second });
-        }
-
-        private static void SeedFriendships(StoredPlayer player, IEnumerable<StoredPlayer> friends)
-        {
-            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
-            using (System.Data.Entity.DbContextTransaction transaction = db.Database.BeginTransaction())
-            {
-                foreach (StoredPlayer friend in friends)
-                {
-                    int first = Math.Min(player.IdPlayer, friend.IdPlayer);
-                    int second = Math.Max(player.IdPlayer, friend.IdPlayer);
-                    db.Database.ExecuteSqlCommand(
-                        "INSERT dbo.Friendship (IdPlayer1, IdPlayer2) VALUES (@p0, @p1)", first, second);
-                }
-
-                transaction.Commit();
-            }
-        }
-
-        private static int CountFriendships(StoredPlayer player)
-        {
-            using (DominoAllFivesEntities db = new DominoAllFivesEntities())
-            {
-                return db.Database.SqlQuery<int>(
-                    "SELECT COUNT(*) FROM dbo.Friendship WHERE IdPlayer1 = @p0 OR IdPlayer2 = @p0",
-                    player.IdPlayer).Single();
-            }
-        }
-
-        private static async Task<SocialOutcome[]> Race(Func<SocialOutcome> first, Func<SocialOutcome> second)
-        {
-            TaskCompletionSource<bool> start = new TaskCompletionSource<bool>(
-                TaskCreationOptions.RunContinuationsAsynchronously);
-            Task<SocialOutcome> firstTask = StartAfterSignal(start.Task, first);
-            Task<SocialOutcome> secondTask = StartAfterSignal(start.Task, second);
-            start.SetResult(true);
-            return await Task.WhenAll(firstTask, secondTask);
-        }
-
-        private static async Task<SocialOutcome> StartAfterSignal(Task start, Func<SocialOutcome> operation)
-        {
-            await start.ConfigureAwait(false);
-            return operation();
         }
     }
 }

@@ -31,8 +31,13 @@ namespace DominoAllFives.Client.Tests
             PlayerSession session = new PlayerSession();
             Guid guestId = Guid.NewGuid();
 
+            void StartGuestSession()
+            {
+                session.StartGuest(guestId, "GUEST_7", "test-key", participationId);
+            }
+
             // Act
-            TestDelegate start = () => session.StartGuest(guestId, "GUEST_7", "test-key", participationId);
+            TestDelegate start = StartGuestSession;
 
             // Assert
             Assert.That(start, Throws.TypeOf<ArgumentOutOfRangeException>()
@@ -53,7 +58,8 @@ namespace DominoAllFives.Client.Tests
             // Assert
             Assert.That((session.PlayerId, session.PreferredLanguageId, session.GuestId,
                 session.ParticipationId, session.Username, session.SessionKey),
-                Is.EqualTo(((int?)null, (string)null, (Guid?)guestId, (int?)-7, "GUEST_7", "guest-key")));
+                Is.EqualTo(((int?)null, (string)null,
+                    (Guid?)guestId, (int?)-7, "GUEST_7", "guest-key")));
         }
 
         [Test]
@@ -86,8 +92,13 @@ namespace DominoAllFives.Client.Tests
             session.Start(12, "Player", "pt-BR", "account-key");
             Guid guestId = Guid.NewGuid();
 
+            void StartGuestSession()
+            {
+                session.StartGuest(guestId, username, sessionKey, -7);
+            }
+
             // Act
-            TestDelegate start = () => session.StartGuest(guestId, username, sessionKey, -7);
+            TestDelegate start = StartGuestSession;
 
             // Assert
             Assert.That(start, Throws.TypeOf<ArgumentException>()
@@ -103,8 +114,13 @@ namespace DominoAllFives.Client.Tests
             // Arrange
             PlayerSession session = new PlayerSession();
 
+            void StartEmptyGuestSession()
+            {
+                session.StartGuest(Guid.Empty, "GUEST_7", "guest-key", -7);
+            }
+
             // Act
-            TestDelegate start = () => session.StartGuest(Guid.Empty, "GUEST_7", "guest-key", -7);
+            TestDelegate start = StartEmptyGuestSession;
 
             // Assert
             Assert.That(start, Throws.TypeOf<ArgumentException>()
@@ -122,8 +138,13 @@ namespace DominoAllFives.Client.Tests
             session.Clear();
 
             // Assert
-            Assert.That(new object[] { session.GuestId, session.ParticipationId, session.Username,
-                session.SessionKey }, Is.All.Null);
+            Assert.That(new object[]
+            {
+                session.GuestId,
+                session.ParticipationId,
+                session.Username,
+                session.SessionKey
+            }, Is.All.Null);
         }
     }
 }

@@ -9,6 +9,7 @@ namespace DominoAllFives.Client.Tests
     internal sealed class MatchWorkerClient : IMatchClient
     {
         private const int WorkTimeoutMilliseconds = 5000;
+
         private int _openCalls;
         private int _playCalls;
         private int _drawCalls;
@@ -16,6 +17,7 @@ namespace DominoAllFives.Client.Tests
         private int _getMatchCalls;
         private int _leaveCalls;
         private int _disposeCalls;
+
         public MatchView View { get; set; } = CreateView(1);
         public PlayerHand Hand { get; set; } = CreateHand(1);
         public ManualResetEventSlim WorkEntered { get; } = new ManualResetEventSlim();
@@ -92,6 +94,44 @@ namespace DominoAllFives.Client.Tests
         public event Action<MatchView> MatchChanged;
         public event Action<PlayerHand> HandChanged;
         public event Action ConnectionLost;
+
+        public static MatchView CreateView(long version)
+        {
+            return new MatchView
+            {
+                MatchId = 1,
+                Version = version,
+                OpeningTileId = 1,
+                CurrentPlayerId = 1,
+                Phase = MatchStatus.InProgress,
+                Board = new PublicBoard
+                {
+                    Tiles = new List<PlacedTile>(),
+                    Ends = new List<PublicEnd>()
+                },
+                Scores = new List<PlayerScore>()
+            };
+        }
+
+        public static PlayerHand CreateHand(long version)
+        {
+            return new PlayerHand
+            {
+                MatchId = 1,
+                PlayerId = 1,
+                Version = version,
+                Tiles = new List<DominoTile>
+                {
+                    new DominoTile
+                    {
+                        TileId = 1,
+                        FirstValue = 2,
+                        SecondValue = 3
+                    }
+                }
+            };
+        }
+
         public MatchView Open(string sessionKey, int matchId)
         {
             Interlocked.Increment(ref _openCalls);
@@ -176,43 +216,6 @@ namespace DominoAllFives.Client.Tests
         public void Disconnect()
         {
             ConnectionLost?.Invoke();
-        }
-
-        public static MatchView CreateView(long version)
-        {
-            return new MatchView
-            {
-                MatchId = 1,
-                Version = version,
-                OpeningTileId = 1,
-                CurrentPlayerId = 1,
-                Phase = MatchStatus.InProgress,
-                Board = new PublicBoard
-                {
-                    Tiles = new List<PlacedTile>(),
-                    Ends = new List<PublicEnd>()
-                },
-                Scores = new List<PlayerScore>()
-            };
-        }
-
-        public static PlayerHand CreateHand(long version)
-        {
-            return new PlayerHand
-            {
-                MatchId = 1,
-                PlayerId = 1,
-                Version = version,
-                Tiles = new List<DominoTile>
-                {
-                    new DominoTile
-                    {
-                        TileId = 1,
-                        FirstValue = 2,
-                        SecondValue = 3
-                    }
-                }
-            };
         }
 
         private void WaitForRelease(MatchWorkerOperation operation)

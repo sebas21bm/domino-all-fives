@@ -40,13 +40,15 @@ namespace DominoAllFives.DataAccess.Repositories
         public Player GetByEmail(string email)
         {
             return _context.Player.AsNoTracking()
-                .SingleOrDefault(player => !player.IsDeleted && player.Email == email);
+                .Where(player => !player.IsDeleted)
+                .SingleOrDefault(player => player.Email == email);
         }
 
         public Player GetByIdForUpdate(int playerId)
         {
             const string Query = "SELECT * FROM dbo.Player WITH (UPDLOCK) WHERE IdPlayer = @id";
-            return _context.Player.SqlQuery(Query, new SqlParameter("@id", playerId)).SingleOrDefault();
+            return _context.Player.SqlQuery(
+                Query, new SqlParameter("@id", playerId)).SingleOrDefault();
         }
 
         /// <inheritdoc/>
@@ -64,7 +66,9 @@ namespace DominoAllFives.DataAccess.Repositories
         /// <inheritdoc/>
         public bool EmailExists(string email)
         {
-            return _context.Player.Any(player => !player.IsDeleted && player.Email == email);
+            return _context.Player
+                .Where(player => !player.IsDeleted)
+                .Any(player => player.Email == email);
         }
 
         /// <inheritdoc/>

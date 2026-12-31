@@ -11,6 +11,7 @@ using DominoAllFives.Client.WPF.Services;
 using DominoAllFives.Client.WPF.Services.Threading;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFives.Client.WPF.ViewModels.Base;
+using DominoAllFives.Rules;
 using DominoAllFivesService;
 using Microsoft.Extensions.Logging;
 
@@ -19,8 +20,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
     /// <summary>Requests and submits a registration code without blocking the dispatcher.</summary>
     public class VerifyEmailViewModel : ViewModelBase
     {
-        private const int CodeLength = 6;
-        private const int DefaultWaitSeconds = 120;
         private readonly AccountRegistration _registration;
         private readonly PlayerSession _playerSession;
         private readonly Action _onRegistered;
@@ -42,13 +41,48 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private readonly Action<Guid, string> _verifyRecovery;
         private bool _codeVerified;
 
-        public bool ShowCurrentPassword => IsEmailChange && _verificationContext == Guid.Empty;
-        public bool ShowCode => !ShowCurrentPassword && !_codeVerified;
-        public bool ShowNewPassword => _codeVerified;
+        public bool ShowCurrentPassword
+        {
+            get
+            {
+                return IsEmailChange && _verificationContext == Guid.Empty;
+            }
+        }
 
-        public string Email => _registration?.Email ?? _accountEmail;
+        public bool ShowCode
+        {
+            get
+            {
+                return !ShowCurrentPassword && !_codeVerified;
+            }
+        }
+
+        public bool ShowNewPassword
+        {
+            get
+            {
+                return _codeVerified;
+            }
+        }
+
+        public string Email
+        {
+            get
+            {
+                return _registration?.Email ?? _accountEmail;
+            }
+        }
+
         public bool IsRecovery { get; }
-        public bool IsEmailChange => _updateAccount != null && !IsRecovery;
+
+        public bool IsEmailChange
+        {
+            get
+            {
+                return _updateAccount != null && !IsRecovery;
+            }
+        }
+
         public ObservableCollection<string> Digits { get; }
         public RelayCommand VerifyCodeCommand { get; }
         public RelayCommand ResendCodeCommand { get; }
@@ -66,36 +100,78 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
+        private string VerificationFlow
+        {
+            get
+            {
+                if (IsRecovery)
+                {
+                    return "Recovery";
+                }
+
+                return IsEmailChange ? "EmailChange" : "Registration";
+            }
+        }
+
         public VerifyEmailViewModel(
             AccountRegistration registration, PlayerSession playerSession,
-            Action onRegistered, Action onBack, Action onLogin)
+            (Action Registered, Action Back, Action Login) navigation)
         {
             _registration = registration;
             _playerSession = playerSession;
-            _onRegistered = onRegistered;
-            _onBack = onBack;
-            _onLogin = onLogin;
-            _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _onRegistered = navigation.Registered;
+            _onBack = navigation.Back;
+            _onLogin = navigation.Login;
+            _timer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(1)
+            };
             _timer.Tick += UpdateWait;
-            Digits = new ObservableCollection<string>(new string[CodeLength]);
-            VerifyCodeCommand = new RelayCommand(VerifyCode, unused => CanVerifyCode());
-            ResendCodeCommand = new RelayCommand(SendCode, unused => CanSendCode());
-            CancelCommand = new RelayCommand(GoBack, () => !_isBusy);
-            Digits.CollectionChanged += (sender, args) => VerifyCodeCommand.RaiseCanExecuteChanged();
+            Digits = new ObservableCollection<string>(
+                new string[ServiceLimits.VerificationCodeLength]);
+
+            bool CanVerify(object unused)
+            {
+                return CanVerifyCode();
+            }
+
+            VerifyCodeCommand = new RelayCommand(VerifyCode, CanVerify);
+
+            bool CanSend(object unused)
+            {
+                return CanSendCode();
+            }
+
+            ResendCodeCommand = new RelayCommand(SendCode, CanSend);
+
+            bool CanCancel()
+            {
+                return !_isBusy;
+            }
+
+            CancelCommand = new RelayCommand(GoBack, CanCancel);
+
+            void OnDigitsChanged(
+                object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs args)
+            {
+                VerifyCodeCommand.RaiseCanExecuteChanged();
+            }
+
+            Digits.CollectionChanged += OnDigitsChanged;
         }
 
-        public VerifyEmailViewModel(string email, bool recovery, Func<Guid, string, int> send,
-            Action<Guid, string, string> update, Action onComplete, Action onBack,
+        public VerifyEmailViewModel(
+            string email,
+            (Func<Guid, string, int> Send, Action<Guid, string, string> Update) operations,
+            (Action Complete, Action Back) navigation,
             Action<Guid, string> verifyRecovery = null)
-            : this(null, null, onComplete, onBack, onBack)
+            : this(null, null, (navigation.Complete, navigation.Back, navigation.Back))
         {
             _accountEmail = email;
-            _verifyRecovery = recovery
-                ? verifyRecovery ?? throw new ArgumentNullException(nameof(verifyRecovery))
-                : null;
-            IsRecovery = recovery;
-            _sendAccountCode = send;
-            _updateAccount = update;
+            _verifyRecovery = verifyRecovery;
+            IsRecovery = verifyRecovery != null;
+            _sendAccountCode = operations.Send;
+            _updateAccount = operations.Update;
         }
 
         public void Initialize(IRegistrationClient client, IDialogService dialogService,
@@ -104,6 +180,17 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _registrationClient = client;
             _dialogService = dialogService;
             _logger = logger;
+        }
+
+        internal static string RecoveryFailureKey(AccountIssue issue)
+        {
+            switch (issue)
+            {
+                case AccountIssue.PlayerNotFound: return "Recovery_msgUnknownEmail";
+                case AccountIssue.RecoveryUnavailable: return "Recovery_msgUnavailable";
+                case AccountIssue.Banned: return "Recovery_msgBanned";
+                default: return null;
+            }
         }
 
         private void SendCode(object parameter)
@@ -121,10 +208,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            BackgroundJob<Guid, int> job = new BackgroundJob<Guid, int>(
-                request => _sendAccountCode == null
+            int RequestCode(Guid request)
+            {
+                return _sendAccountCode == null
                     ? _registrationClient.SendRegistrationCode(_registration, request)
-                    : _sendAccountCode(request, password),
+                    : _sendAccountCode(request, password);
+            }
+
+            BackgroundJob<Guid, int> job = new BackgroundJob<Guid, int>(
+                RequestCode,
                 context, CompleteSend, FailSend);
             SetBusy(true);
             BackgroundWork.Start(job);
@@ -138,11 +230,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
             SetBusy(false);
         }
 
-        private string VerificationFlow => IsRecovery ? "Recovery" : IsEmailChange ? "EmailChange" : "Registration";
-
         private bool HandleExpiredSession(Exception error)
         {
-            if (!(error is FaultException<AccessIssue> access) || access.Detail != AccessIssue.SessionRequired)
+            if (!(error is FaultException<AccessIssue> access)
+                || access.Detail != AccessIssue.SessionRequired)
             {
                 return false;
             }
@@ -179,7 +270,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 if (fault.Detail == RegistrationIssue.VerificationMailRejected ||
                     fault.Detail == RegistrationIssue.VerificationMailUncertain)
                 {
-                    StartWait(DefaultWaitSeconds);
+                    StartWait(ServiceLimits.VerificationLifetimeSeconds);
                     ResendCodeCommand.RaiseCanExecuteChanged();
                 }
 
@@ -192,15 +283,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            _logger.LogError("{Flow} Send failed. Type: {ErrorType}. Stack: {StackTrace}",
-                VerificationFlow, ex.GetType().Name, ex.StackTrace);
+            _logger.LogError(ex, "{Flow} Send failed. Type: {ErrorType}.",
+                VerificationFlow, ex.GetType().Name);
             if (FailureDialogs.IsConnectionFailure(ex))
             {
                 // A lost reply may follow successful SMTP acceptance and activation.
                 _verificationContext = context;
                 SetBusy(false);
                 ClearDigits();
-                StartWait(DefaultWaitSeconds);
+                StartWait(ServiceLimits.VerificationLifetimeSeconds);
                 ShowConnectionFailure("MessageVerification_msgSendOutcomeUnknown");
                 return;
             }
@@ -228,8 +319,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            PlayerAccount RegisterAccount(string code)
+            {
+                return _registrationClient.Register(_registration, context, code);
+            }
+
             BackgroundJob<string, PlayerAccount> job = new BackgroundJob<string, PlayerAccount>(
-                code => _registrationClient.Register(_registration, context, code),
+                RegisterAccount,
                 string.Concat(Digits), CompleteRegistration, FailRegistration);
             SetBusy(true);
             BackgroundWork.Start(job);
@@ -237,35 +333,44 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void CheckRecoveryCode(Guid context)
         {
+            bool ValidateRecoveryCode(string code)
+            {
+                _verifyRecovery(context, code);
+                return true;
+            }
+
+            void CompleteVerification(bool success, string code)
+            {
+                _codeVerified = true;
+                SetBusy(false);
+            }
+
+            void FailVerification(Exception error, string code)
+            {
+                SetBusy(false);
+                if (error is FaultException<AccountIssue> accountFault)
+                {
+                    ShowAccountIssue(accountFault.Detail);
+                }
+                else if (error is FaultException<RegistrationIssue> registrationFault)
+                {
+                    ClearDigits();
+                    _dialogService.ShowDialog(
+                        RegistrationFailureDialogs.ForIssue(registrationFault.Detail));
+                }
+                else
+                {
+                    _logger.LogError(error,
+                        "Recovery verification failed: {ErrorType}.",
+                        error.GetType().Name);
+                    _dialogService.ShowDialog(FailureDialogs.ForTechnicalFailure(
+                        FailureDialogs.IsConnectionFailure(error)));
+                }
+            }
+
             BackgroundJob<string, bool> job = new BackgroundJob<string, bool>(
-                code =>
-                {
-                    _verifyRecovery(context, code);
-                    return true;
-                }, string.Concat(Digits), (success, code) =>
-                {
-                    _codeVerified = true;
-                    SetBusy(false);
-                }, (error, code) =>
-                {
-                    SetBusy(false);
-                    if (error is FaultException<AccountIssue> accountFault)
-                    {
-                        ShowAccountIssue(accountFault.Detail);
-                    }
-                    else if (error is FaultException<RegistrationIssue> registrationFault)
-                    {
-                        ClearDigits();
-                        _dialogService.ShowDialog(RegistrationFailureDialogs.ForIssue(registrationFault.Detail));
-                    }
-                    else
-                    {
-                        _logger.LogError("Recovery verification failed: {ErrorType}. Stack: {StackTrace}",
-                            error.GetType().Name, error.StackTrace);
-                        _dialogService.ShowDialog(FailureDialogs.ForTechnicalFailure(
-                            FailureDialogs.IsConnectionFailure(error)));
-                    }
-                });
+                ValidateRecoveryCode, string.Concat(Digits),
+                    CompleteVerification, FailVerification);
             SetBusy(true);
             BackgroundWork.Start(job);
         }
@@ -281,49 +386,46 @@ namespace DominoAllFives.Client.WPF.ViewModels
             if (IsRecovery && (password.Length == 0 || password != passwords[2].Password))
             {
                 _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,
-                    "MessageAccount_msgIncorrectPasswordTitle", "MessageAccount_msgIncorrectPassword"));
+                    "MessageAccount_msgIncorrectPasswordTitle",
+                        "MessageAccount_msgIncorrectPassword"));
                 return;
             }
 
+            bool UpdateAccount(string code)
+            {
+                _updateAccount(context, code, password);
+                return true;
+            }
+
+            void CompleteUpdate(bool success, string code)
+            {
+                _timer.Stop();
+                DialogRequest dialog = FailureDialogs.Create(DialogType.Success,
+                    "MessageVerification_msgEmailVerifiedTitle",
+                    IsRecovery ? "MessageAccount_msgRecoveryComplete"
+                        : "MessageAccount_msgEmailChangeComplete");
+                dialog.OnAccept = _onRegistered;
+                dialog.OnCancel = _onRegistered;
+                _dialogService.ShowDialog(dialog);
+            }
+
+            void FailUpdate(Exception error, string code)
+            {
+                if (error is FaultException<AccountIssue> fault)
+                {
+                    SetBusy(false);
+                    ShowAccountIssue(fault.Detail);
+                }
+                else
+                {
+                    FailRegistration(error, code);
+                }
+            }
+
             BackgroundJob<string, bool> job = new BackgroundJob<string, bool>(
-                code =>
-                {
-                    _updateAccount(context, code, password);
-                    return true;
-                }, string.Concat(Digits), (success, code) =>
-                {
-                    _timer.Stop();
-                    DialogRequest dialog = FailureDialogs.Create(DialogType.Success,
-                        "MessageVerification_msgEmailVerifiedTitle",
-                        IsRecovery ? "MessageAccount_msgRecoveryComplete" : "MessageAccount_msgEmailChangeComplete");
-                    dialog.OnAccept = _onRegistered;
-                    dialog.OnCancel = _onRegistered;
-                    _dialogService.ShowDialog(dialog);
-                }, (error, code) =>
-                {
-                    if (error is FaultException<AccountIssue> fault)
-                    {
-                        SetBusy(false);
-                        ShowAccountIssue(fault.Detail);
-                    }
-                    else
-                    {
-                        FailRegistration(error, code);
-                    }
-                });
+                UpdateAccount, string.Concat(Digits), CompleteUpdate, FailUpdate);
             SetBusy(true);
             BackgroundWork.Start(job);
-        }
-
-        internal static string RecoveryFailureKey(AccountIssue issue)
-        {
-            switch (issue)
-            {
-                case AccountIssue.PlayerNotFound: return "Recovery_msgUnknownEmail";
-                case AccountIssue.RecoveryUnavailable: return "Recovery_msgUnavailable";
-                case AccountIssue.Banned: return "Recovery_msgBanned";
-                default: return null;
-            }
         }
 
         private void ShowAccountIssue(AccountIssue issue)
@@ -331,7 +433,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             string reason = IsRecovery ? RecoveryFailureKey(issue) : null;
             if (reason != null)
             {
-                _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning, reason + "Title", reason));
+                _dialogService.ShowDialog(
+                    FailureDialogs.Create(DialogType.Warning, reason + "Title", reason));
                 return;
             }
 
@@ -342,12 +445,18 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            string key = issue == AccountIssue.EmailUnchanged
-                ? "MessageAccount_msgEmailUnchanged"
-                : issue == AccountIssue.InvalidPassword
-                    ? "MessageAccount_msgUnsafePassword"
-                    : "MessageAccount_msgWrongCurrentPassword";
-            _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning, key + "Title", key));
+            string key = "MessageAccount_msgWrongCurrentPassword";
+            if (issue == AccountIssue.EmailUnchanged)
+            {
+                key = "MessageAccount_msgEmailUnchanged";
+            }
+            else if (issue == AccountIssue.InvalidPassword)
+            {
+                key = "MessageAccount_msgUnsafePassword";
+            }
+
+            _dialogService.ShowDialog(
+                FailureDialogs.Create(DialogType.Warning, key + "Title", key));
         }
 
         private void CompleteRegistration(PlayerAccount account, string code)
@@ -365,7 +474,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _playerSession.Start(account.PlayerId, account.Username,
                 account.PreferredLanguageId, account.SessionKey);
             DialogRequest dialog = FailureDialogs.Create(DialogType.Success,
-                "MessageVerification_msgEmailVerifiedTitle", "MessageVerification_msgEmailVerified");
+                "MessageVerification_msgEmailVerifiedTitle",
+                    "MessageVerification_msgEmailVerified");
             dialog.OnAccept = _onRegistered;
             dialog.OnCancel = _onRegistered;
             _dialogService.ShowDialog(dialog);
@@ -380,32 +490,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (ex is FaultException<RegistrationIssue> fault)
             {
-                if (fault.Detail == RegistrationIssue.VerificationRequired
-                    || fault.Detail == RegistrationIssue.VerificationExpired
-                    || fault.Detail == RegistrationIssue.VerificationAttemptsExhausted)
-                {
-                    _verificationContext = Guid.Empty;
-                }
-
-                _codeVerified = false;
-                ClearDigits();
-                SetBusy(false);
-                if (RegistrationFailureDialogs.RequiresAccountEdit(fault.Detail))
-                {
-                    GoBack();
-                }
-                else if (_registration != null && fault.Detail == RegistrationIssue.VerificationUnavailable)
-                {
-                    ShowUnknownRegistrationOutcome(connectionFailure: false);
-                    return;
-                }
-
-                _dialogService.ShowDialog(RegistrationFailureDialogs.ForIssue(fault.Detail));
+                HandleRegistrationIssue(fault.Detail);
                 return;
             }
 
-            _logger.LogError("{Flow} Confirm failed. Type: {ErrorType}. Stack: {StackTrace}",
-                VerificationFlow, ex.GetType().Name, ex.StackTrace);
+            _logger.LogError(ex, "{Flow} Confirm failed. Type: {ErrorType}.",
+                VerificationFlow, ex.GetType().Name);
             if (FailureDialogs.IsConnectionFailure(ex))
             {
                 ShowUnknownRegistrationOutcome(connectionFailure: true);
@@ -414,9 +504,36 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             SetBusy(false);
             _dialogService.ShowDialog(_updateAccount == null
-                ? FailureDialogs.Create(DialogType.Error, "MessageAccount_msgAccountCreationErrorTitle",
+                ? FailureDialogs.Create(
+                    DialogType.Error, "MessageAccount_msgAccountCreationErrorTitle",
                     "MessageAccount_msgRegistrationPersistenceError")
                 : FailureDialogs.ForTechnicalFailure(false));
+        }
+
+        private void HandleRegistrationIssue(RegistrationIssue issue)
+        {
+            if (issue == RegistrationIssue.VerificationRequired
+                || issue == RegistrationIssue.VerificationExpired
+                || issue == RegistrationIssue.VerificationAttemptsExhausted)
+            {
+                _verificationContext = Guid.Empty;
+            }
+
+            _codeVerified = false;
+            ClearDigits();
+            SetBusy(false);
+            if (RegistrationFailureDialogs.RequiresAccountEdit(issue))
+            {
+                GoBack();
+            }
+            else if (_registration != null
+                && issue == RegistrationIssue.VerificationUnavailable)
+            {
+                ShowUnknownRegistrationOutcome(connectionFailure: false);
+                return;
+            }
+
+            _dialogService.ShowDialog(RegistrationFailureDialogs.ForIssue(issue));
         }
 
         private void ShowUnknownRegistrationOutcome(bool connectionFailure = false)
@@ -425,10 +542,18 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _timer.Stop();
             ClearDigits();
             SetBusy(false);
-            DialogRequest dialog = FailureDialogs.Create(DialogType.Warning,
-                connectionFailure ? "Global_msgConnectionErrorTitle" : "MessageAccount_msgAccountCreationErrorTitle",
-                _updateAccount == null ? "MessageAccount_msgRegistrationOutcomeUnknown"
-                    : IsRecovery ? "MessageAccount_msgRecoveryUnknown" : "MessageAccount_msgEmailChangeUnknown");
+            string title = connectionFailure
+                ? "Global_msgConnectionErrorTitle"
+                : "MessageAccount_msgAccountCreationErrorTitle";
+            string message = "MessageAccount_msgRegistrationOutcomeUnknown";
+            if (_updateAccount != null)
+            {
+                message = IsRecovery
+                    ? "MessageAccount_msgRecoveryUnknown"
+                    : "MessageAccount_msgEmailChangeUnknown";
+            }
+
+            DialogRequest dialog = FailureDialogs.Create(DialogType.Warning, title, message);
             dialog.OnAccept = _onLogin;
             dialog.OnCancel = _onLogin;
             _dialogService.ShowDialog(dialog);
@@ -450,13 +575,19 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private bool CanVerifyCode()
         {
+            bool IsDigit(string digit)
+            {
+                return digit?.Length == 1 && digit[0] >= '0' && digit[0] <= '9';
+            }
+
             return !_isBusy && !_registrationOutcomeUnknown && _verificationContext != Guid.Empty
-                && Digits.All(digit => digit?.Length == 1 && digit[0] >= '0' && digit[0] <= '9');
+                && Digits.All(IsDigit);
         }
 
         private bool CanSendCode()
         {
-            return !_isBusy && !_codeVerified && !_registrationOutcomeUnknown && DateTime.UtcNow >= _resendAfter;
+            return !_isBusy && !_codeVerified
+                && !_registrationOutcomeUnknown && DateTime.UtcNow >= _resendAfter;
         }
 
         private void SetBusy(bool isBusy)

@@ -13,7 +13,9 @@ namespace DominoAllFives.BusinessLogic.Managers
     public sealed class MatchManager
     {
         private const int MatchRetentionMinutes = 30;
+
         private static readonly MatchManager instance = new MatchManager();
+
         private readonly object _syncRoot = new object();
         private readonly Dictionary<int, ActiveMatch> _matches =
             new Dictionary<int, ActiveMatch>();
@@ -72,7 +74,8 @@ namespace DominoAllFives.BusinessLogic.Managers
         {
             lock (_syncRoot)
             {
-                if (_matches.TryGetValue(matchId, out ActiveMatch active) && !active.FinishedAt.HasValue)
+                if (_matches.TryGetValue(
+                    matchId, out ActiveMatch active) && !active.FinishedAt.HasValue)
                 {
                     active.SetConnected(playerId, connected, Stopwatch.GetTimestamp());
                 }
@@ -324,6 +327,20 @@ namespace DominoAllFives.BusinessLogic.Managers
             return hands.AsReadOnly();
         }
 
+        // The same deadline applies to moves received between timer checks.
+        private static int? ExpiredParticipant(ActiveMatch active, long now)
+        {
+            return active.TracksConnections && !active.FinishedAt.HasValue
+                ? active.GetExpiredPlayer(now) : null;
+        }
+
+        private static bool HasExpired(ActiveMatch active)
+        {
+            return active.FinishedAt.HasValue
+                && DateTime.UtcNow - active.FinishedAt.Value
+                    > TimeSpan.FromMinutes(MatchRetentionMinutes);
+        }
+
         private ActiveMatch GetActiveMatch(int matchId)
         {
             ActiveMatch active;
@@ -339,20 +356,6 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
 
             return active;
-        }
-
-        // The same deadline applies to moves received between timer checks.
-        private static int? ExpiredParticipant(ActiveMatch active, long now)
-        {
-            return active.TracksConnections && !active.FinishedAt.HasValue
-                ? active.GetExpiredPlayer(now) : null;
-        }
-
-        private static bool HasExpired(ActiveMatch active)
-        {
-            return active.FinishedAt.HasValue
-                && DateTime.UtcNow - active.FinishedAt.Value
-                    > TimeSpan.FromMinutes(MatchRetentionMinutes);
         }
     }
 }

@@ -173,7 +173,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
             if (!selection.IsSuccessful)
             {
-                ShowFailure(selection.TooLarge ? ProfileIssue.ProfilePictureTooLarge : ProfileIssue.InvalidProfilePicture);
+                ShowFailure(selection.TooLarge
+                    ? ProfileIssue.ProfilePictureTooLarge : ProfileIssue.InvalidProfilePicture);
                 return;
             }
 

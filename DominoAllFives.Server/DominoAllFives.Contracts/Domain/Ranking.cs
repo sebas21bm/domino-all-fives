@@ -10,8 +10,13 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class Ranking
     {
+        /// <summary>
+        /// Ordered entries sent to the client for the leaderboard.
+        /// </summary>
         [DataMember(Name = "TopPlayers", Order = 1, IsRequired = true)]
         private List<RankingEntry> _topPlayers;
+
+        /// <summary>Provides read-only access to the ordered leaderboard.</summary>
         public IReadOnlyList<RankingEntry> TopPlayers
         {
             get
@@ -20,6 +25,9 @@ namespace DominoAllFives.Contracts.Domain
             }
         }
 
+        /// <summary>
+        /// Position of the requesting player in the overall ranking.
+        /// </summary>
         [DataMember(Order = 2, IsRequired = true)]
         public int CurrentPlayerRank { get; private set; }
 

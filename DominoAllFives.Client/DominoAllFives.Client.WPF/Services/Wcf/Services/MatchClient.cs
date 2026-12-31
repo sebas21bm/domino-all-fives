@@ -99,6 +99,35 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             ResetConnection();
         }
 
+        private static void Close(ICommunicationObject channel)
+        {
+            try
+            {
+                if (channel.State == CommunicationState.Faulted)
+                {
+                    channel.Abort();
+                }
+                else
+                {
+                    channel.Close();
+                }
+            }
+            catch (CommunicationException ex)
+            {
+                LoggerFactoryProvider.CreateLogger<MatchClient>().LogWarning(
+                    ex,
+                    "The WCF channel could not be closed cleanly.");
+                channel.Abort();
+            }
+            catch (TimeoutException ex)
+            {
+                LoggerFactoryProvider.CreateLogger<MatchClient>().LogWarning(
+                    ex,
+                    "The WCF channel could not be closed cleanly.");
+                channel.Abort();
+            }
+        }
+
         private MatchServiceClient GetOpenService()
         {
             if (_disposed)
@@ -139,35 +168,6 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             if (ReferenceEquals(service, _service))
             {
                 ConnectionLost?.Invoke();
-            }
-        }
-
-        private static void Close(ICommunicationObject channel)
-        {
-            try
-            {
-                if (channel.State == CommunicationState.Faulted)
-                {
-                    channel.Abort();
-                }
-                else
-                {
-                    channel.Close();
-                }
-            }
-            catch (CommunicationException ex)
-            {
-                LoggerFactoryProvider.CreateLogger<MatchClient>().LogWarning(
-                    ex,
-                    "The WCF channel could not be closed cleanly.");
-                channel.Abort();
-            }
-            catch (TimeoutException ex)
-            {
-                LoggerFactoryProvider.CreateLogger<MatchClient>().LogWarning(
-                    ex,
-                    "The WCF channel could not be closed cleanly.");
-                channel.Abort();
             }
         }
 

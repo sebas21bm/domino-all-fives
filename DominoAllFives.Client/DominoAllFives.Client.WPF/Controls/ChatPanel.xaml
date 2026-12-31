@@ -92,7 +92,7 @@
                          Style="{StaticResource CreamTextBox}"
                          Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}"
                          IsEnabled="{Binding IsInputEnabled}"
-                         MaxLength="150"
+                         MaxLength="{Binding MaximumMessageLength}"
                          Height="38"
                          Padding="8,3"
                          FontSize="11"

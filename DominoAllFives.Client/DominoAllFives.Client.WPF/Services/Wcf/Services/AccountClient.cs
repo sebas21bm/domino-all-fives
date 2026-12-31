@@ -30,7 +30,11 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         }
 
         /// <inheritdoc/>
-        public void RecoverPassword(string email, Guid verificationContext, string code, string newPassword)
+        public void RecoverPassword(
+            string email,
+            Guid verificationContext,
+            string code,
+            string newPassword)
         {
             WcfInvoker.Invoke<AccountServiceClient>(
                 () => new AccountServiceClient(EndpointName),
@@ -38,7 +42,11 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         }
 
         /// <inheritdoc/>
-        public int SendEmailChangeCode(string sessionKey, string email, string password, Guid verificationContext)
+        public int SendEmailChangeCode(
+            string sessionKey,
+            string email,
+            string password,
+            Guid verificationContext)
         {
             return WcfInvoker.Invoke<AccountServiceClient, int>(
                 () => new AccountServiceClient(EndpointName),
@@ -50,7 +58,12 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         }
 
         /// <inheritdoc/>
-        public void ChangeEmail(string sessionKey, string email, string password, Guid verificationContext, string code)
+        public void ChangeEmail(
+            string sessionKey,
+            string email,
+            string password,
+            Guid verificationContext,
+            string code)
         {
             WcfInvoker.Invoke<AccountServiceClient>(
                 () => new AccountServiceClient(EndpointName),

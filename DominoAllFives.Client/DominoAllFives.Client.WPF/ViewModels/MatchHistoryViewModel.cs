@@ -8,6 +8,7 @@ using DominoAllFives.Client.WPF.Services;
 using DominoAllFives.Client.WPF.Services.Threading;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFives.Client.WPF.ViewModels.Base;
+using DominoAllFives.Rules;
 using DominoAllFivesService;
 using Microsoft.Extensions.Logging;
 
@@ -21,9 +22,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private readonly Action<string, string> _endSession;
         private readonly string _sessionKey;
         private BackgroundJob<string, MatchHistory> _request;
-
-        private const int PageSize = 10;
         private int _beforeMatchId;
+
         public bool HasMore { get; private set; }
         public RelayCommand MoreCommand { get; }
         public RelayCommand GoBackCommand { get; }
@@ -40,13 +40,28 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _client = client;
             _endSession = endSession;
             _sessionKey = session.SessionKey;
-            GoBackCommand = new RelayCommand(() =>
+
+            void ReturnToMenu()
             {
                 _request?.Cancel();
                 navigation.GoBack();
-            });
-            MoreCommand = new RelayCommand(LoadHistory, () => HasMore);
-            RetryCommand = new RelayCommand(LoadHistory, () => CanRetry);
+            }
+
+            GoBackCommand = new RelayCommand(ReturnToMenu);
+
+            bool CanLoadMore()
+            {
+                return HasMore;
+            }
+
+            MoreCommand = new RelayCommand(LoadHistory, CanLoadMore);
+
+            bool CanRetryLoad()
+            {
+                return CanRetry;
+            }
+
+            RetryCommand = new RelayCommand(LoadHistory, CanRetryLoad);
             LoadHistory();
         }
 
@@ -67,9 +82,33 @@ namespace DominoAllFives.Client.WPF.ViewModels
             OnPropertyChanged(nameof(HasMore));
             MoreCommand.RaiseCanExecuteChanged();
             SetStatus(string.Empty, false);
+
+            MatchHistory FetchHistory(string key)
+            {
+                MatchHistory history = _client.GetMatchHistory(key, _beforeMatchId);
+                ValidatePage(history);
+                return history;
+            }
+
             _request = new BackgroundJob<string, MatchHistory>(
-                key => _client.GetMatchHistory(key, _beforeMatchId), _sessionKey, CompleteHistory, HandleFailure);
+                FetchHistory, _sessionKey, CompleteHistory, HandleFailure);
             BackgroundWork.Start(_request);
+        }
+
+        private static void ValidatePage(MatchHistory history)
+        {
+            if (history?.Matches == null)
+            {
+                throw new InvalidOperationException();
+            }
+
+            foreach (MatchRecord match in history.Matches)
+            {
+                if (match?.Participants == null || match.Participants.Contains(null))
+                {
+                    throw new InvalidOperationException();
+                }
+            }
         }
 
         private void CompleteHistory(MatchHistory history, string sessionKey)
@@ -80,25 +119,21 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            if (history?.Matches == null)
-            {
-                SetStatus("History_msgError", true);
-                return;
-            }
-
+            int nextCursor = _beforeMatchId;
             List<MatchHistoryEntry> entries = new List<MatchHistoryEntry>(MatchHistoryEntries);
             foreach (MatchRecord match in history.Matches)
             {
-                if (entries.Count - MatchHistoryEntries.Count == PageSize)
+                if (entries.Count - MatchHistoryEntries.Count == ServiceLimits.HistoryPageSize)
                 {
                     HasMore = true;
                     break;
                 }
 
-                _beforeMatchId = match.MatchId;
+                nextCursor = match.MatchId;
                 entries.Add(new MatchHistoryEntry(match, LanguageManager.Instance.CurrentCulture));
             }
 
+            _beforeMatchId = nextCursor;
             MatchHistoryEntries = entries;
             OnPropertyChanged(nameof(HasMore));
             MoreCommand.RaiseCanExecuteChanged();

@@ -93,7 +93,8 @@ namespace DominoAllFives.Server.Tests
             int previousPoints = match.GetPlayer(1).Points;
             // Act
             PlayTile(match, 4, 5, BoardEndPosition.Left);
-            DominoAllFives.Contracts.Gameplay.MatchView view = MatchContractMapper.CreateMatchView(match);
+            DominoAllFives.Contracts.Gameplay.MatchView view = MatchContractMapper.CreateMatchView(
+                match);
             // Assert
             bool endValuesMatch = view.LastPlay.EndValues
                 .OrderBy(value => value)
@@ -122,7 +123,8 @@ namespace DominoAllFives.Server.Tests
             PlayTile(match, 1, 6, BoardEndPosition.Right);
             // Act
             PlayTile(match, 0, 3, BoardEndPosition.Left);
-            DominoAllFives.Contracts.Gameplay.MatchView view = MatchContractMapper.CreateMatchView(match);
+            DominoAllFives.Contracts.Gameplay.MatchView view = MatchContractMapper.CreateMatchView(
+                match);
             // Assert
             bool endValuesMatch = view.LastPlay.EndValues
                 .OrderBy(value => value)
@@ -151,7 +153,8 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             Match match = CreateMatch();
             PlayTile(match, 6, 6, BoardEndPosition.Left);
-            DominoAllFives.Contracts.Gameplay.MatchView view = MatchContractMapper.CreateMatchView(match);
+            DominoAllFives.Contracts.Gameplay.MatchView view = MatchContractMapper.CreateMatchView(
+                match);
             // Act
             view.LastPlay.EndValues.Clear();
             view.LastPlay.Tile.FirstValue = 99;

@@ -88,7 +88,8 @@ namespace DominoAllFives.Server.Tests
             match.Pass(match.CurrentPlayerId.Value, match.Version);
             // Assert
             GameplayContracts.MatchView view = MatchContractMapper.CreateMatchView(match);
-            Assert.That(view.LastRound.ClosedBoard.Tiles.Count, Is.EqualTo(previousBoard.Tiles.Count));
+            Assert.That(view.LastRound.ClosedBoard.Tiles.Count,
+                Is.EqualTo(previousBoard.Tiles.Count));
             Assert.That(view.LastRound.Version, Is.EqualTo(view.Result.Version));
             Assert.That(view.Result.WinnerIds, Is.EqualTo(new[] { 2 }));
             Assert.That(view.LastTurnAction.PlayerId, Is.EqualTo(passingPlayer));

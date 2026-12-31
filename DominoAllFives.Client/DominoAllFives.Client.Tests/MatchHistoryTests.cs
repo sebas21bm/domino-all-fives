@@ -14,31 +14,68 @@ namespace DominoAllFives.Client.Tests
     [TestFixture]
     public sealed class MatchHistoryTests
     {
-        [Test]
-        public void Retry_AfterInvalidResponse_ShowsEmptyHistoryForSameAccount()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Retry_InvalidPage_RetainsCursorAndSession(bool incompleteRecord)
         {
             // Arrange
             PlayerSession session = new PlayerSession();
             session.Start(1, "Orange", "es-MX", "test-session");
-            HistoryClient client = new HistoryClient();
-            MatchHistoryViewModel model = WpfTestHost.Invoke(() =>
-                new MatchHistoryViewModel(session, client, new MatchWorkerNavigation(),
-                    (key, message) => session.Clear()));
-            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() => model.CanRetry),
-                TimeSpan.FromSeconds(5)), Is.True);
-            string failure = WpfTestHost.Invoke(() => model.Status);
+            HistoryClient client = new HistoryClient { IncompleteRecord = incompleteRecord };
+
+            MatchHistoryViewModel CreateOnUi()
+            {
+                return new MatchHistoryViewModel(session, client, new MatchWorkerNavigation(),
+                    ClearSession);
+            }
+
+            void ClearSession(string key, string message)
+            {
+                session.Clear();
+            }
+
+            MatchHistoryViewModel model = WpfTestHost.Invoke(CreateOnUi);
+
+            bool CanRetryOnUi()
+            {
+                return WpfTestHost.Invoke(CanRetry);
+            }
+
+            bool CanRetry()
+            {
+                return model.CanRetry;
+            }
+
+            bool retryAvailable = SpinWait.SpinUntil(CanRetryOnUi, TimeSpan.FromSeconds(5));
+
+            void Retry()
+            {
+                model.RetryCommand.Execute(null);
+            }
 
             // Act
-            WpfTestHost.Invoke(() => model.RetryCommand.Execute(null));
+            WpfTestHost.Invoke(Retry);
+
+            bool HasStatusOnUi()
+            {
+                return WpfTestHost.Invoke(HasExpectedStatus);
+            }
+
+            bool HasExpectedStatus()
+            {
+                return model.Status == LanguageManager.Instance["History_msgEmpty"];
+            }
 
             // Assert
-            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() =>
-                model.Status == LanguageManager.Instance["History_msgEmpty"]),
-                TimeSpan.FromSeconds(5)), Is.True);
-            Assert.That(model.Status, Is.Not.EqualTo(failure));
-            Assert.That(model.CanRetry, Is.False);
-            Assert.That(model.MatchHistoryEntries, Is.Empty);
-            Assert.That(client.SessionKeys, Is.EqualTo(new[] { "test-session", "test-session" }));
+            bool completed = SpinWait.SpinUntil(HasStatusOnUi, TimeSpan.FromSeconds(5));
+            Assert.That(new object[]
+            {
+                retryAvailable, completed, model.CanRetry, model.MatchHistoryEntries.Count,
+                client.Cursor, client.SessionKeys
+            }, Is.EqualTo(new object[]
+            {
+                true, true, false, 0, 0, new[] { "test-session", "test-session" }
+            }));
         }
 
         [Test]
@@ -49,10 +86,19 @@ namespace DominoAllFives.Client.Tests
             session.StartGuest(Guid.NewGuid(), "GUEST", "guest-session", -1);
             HistoryClient client = new HistoryClient();
 
+            MatchHistoryViewModel CreateOnUi()
+            {
+                return new MatchHistoryViewModel(session, client, new MatchWorkerNavigation(),
+                    ClearSession);
+            }
+
+            void ClearSession(string key, string message)
+            {
+                session.Clear();
+            }
+
             // Act
-            MatchHistoryViewModel model = WpfTestHost.Invoke(() =>
-                new MatchHistoryViewModel(session, client, new MatchWorkerNavigation(),
-                    (key, message) => session.Clear()));
+            MatchHistoryViewModel model = WpfTestHost.Invoke(CreateOnUi);
 
             // Assert
             Assert.That(model.MatchHistoryEntries, Is.Empty);
@@ -71,7 +117,12 @@ namespace DominoAllFives.Client.Tests
                 GuestWon = guestWon,
                 Participants = new List<MatchParticipantRecord>
                 {
-                    new MatchParticipantRecord { Position = 2, Username = "Orange", Score = 60 },
+                    new MatchParticipantRecord
+                    {
+                        Position = 2,
+                        Username = "Orange",
+                        Score = 60
+                    },
                     new MatchParticipantRecord
                     {
                         Position = guestWon ? 2 : 1,
@@ -117,20 +168,60 @@ namespace DominoAllFives.Client.Tests
         public void LoadMore_UsesLastVisibleId_AppendsRemainingMatch()
         {
             // Arrange
-            var session = new PlayerSession();
+            PlayerSession session = new PlayerSession();
             session.Start(1, "Orange", "es-MX", "session");
-            var client = new HistoryClient { Paginated = true };
-            var model = WpfTestHost.Invoke(() => new MatchHistoryViewModel(session, client,
-                new MatchWorkerNavigation(), (key, message) => session.Clear()));
-            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() => model.HasMore),
+            HistoryClient client = new HistoryClient
+            {
+                Paginated = true
+            };
+
+            MatchHistoryViewModel CreateOnUi()
+            {
+                return new MatchHistoryViewModel(session, client,
+                    new MatchWorkerNavigation(), ClearSession);
+            }
+
+            void ClearSession(string key, string message)
+            {
+                session.Clear();
+            }
+
+            MatchHistoryViewModel model = WpfTestHost.Invoke(CreateOnUi);
+
+            bool HasMoreOnUi()
+            {
+                return WpfTestHost.Invoke(HasMore);
+            }
+
+            bool HasMore()
+            {
+                return model.HasMore;
+            }
+
+            Assert.That(SpinWait.SpinUntil(HasMoreOnUi,
                 TimeSpan.FromSeconds(5)), Is.True);
             Assert.That(model.MatchHistoryEntries.Count, Is.EqualTo(10));
 
+            void LoadMore()
+            {
+                model.MoreCommand.Execute(null);
+            }
+
             // Act
-            WpfTestHost.Invoke(() => model.MoreCommand.Execute(null));
+            WpfTestHost.Invoke(LoadMore);
+
+            bool HasEntriesOnUi()
+            {
+                return WpfTestHost.Invoke(HasExpectedCount);
+            }
+
+            bool HasExpectedCount()
+            {
+                return model.MatchHistoryEntries.Count == 11;
+            }
 
             // Assert
-            Assert.That(SpinWait.SpinUntil(() => WpfTestHost.Invoke(() => model.MatchHistoryEntries.Count == 11),
+            Assert.That(SpinWait.SpinUntil(HasEntriesOnUi,
                 TimeSpan.FromSeconds(5)), Is.True);
             Assert.That(model.HasMore, Is.False);
             Assert.That(client.Cursor, Is.EqualTo(2));
@@ -138,6 +229,7 @@ namespace DominoAllFives.Client.Tests
 
         private sealed class HistoryClient : IMatchHistoryClient
         {
+            public bool IncompleteRecord { get; set; }
             public bool Paginated { get; set; }
             public int Cursor { get; private set; }
             public List<string> SessionKeys { get; } = new List<string>();
@@ -145,13 +237,36 @@ namespace DominoAllFives.Client.Tests
             public MatchHistory GetMatchHistory(string sessionKey, int beforeMatchId)
             {
                 SessionKeys.Add(sessionKey);
+                Cursor = beforeMatchId;
+                if (IncompleteRecord && SessionKeys.Count == 1)
+                {
+                    return new MatchHistory
+                    {
+                        Matches = new List<MatchRecord>
+                        {
+                            new MatchRecord
+                            {
+                                MatchId = 7,
+                                Participants = new List<MatchParticipantRecord>()
+                            },
+                            new MatchRecord { MatchId = 6, Participants = null }
+                        }
+                    };
+                }
+
                 if (Paginated)
                 {
-                    Cursor = beforeMatchId;
-                    var page = new MatchHistory { Matches = new List<MatchRecord>() };
+                    MatchHistory page = new MatchHistory
+                    {
+                        Matches = new List<MatchRecord>()
+                    };
                     for (int id = Cursor == 0 ? 11 : Cursor - 1; id > 0; id--)
                     {
-                        page.Matches.Add(new MatchRecord { MatchId = id, Participants = new List<MatchParticipantRecord>() });
+                        page.Matches.Add(new MatchRecord
+                        {
+                            MatchId = id,
+                            Participants = new List<MatchParticipantRecord>()
+                        });
                     }
 
                     return page;

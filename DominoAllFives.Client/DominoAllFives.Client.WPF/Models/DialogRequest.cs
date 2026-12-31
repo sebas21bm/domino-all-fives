@@ -9,10 +9,12 @@ namespace DominoAllFives.Client.WPF.Models
     {
         private string _titleKey = string.Empty;
         private string _messageKey = string.Empty;
+
         /// <summary>
         /// Gets or sets the functional category or visual intent of the dialog.
         /// </summary>
         public DialogType Type { get; set; }
+
         /// <summary>
         /// Gets or sets the localization resource key for the dialog title.
         /// </summary>
@@ -30,6 +32,7 @@ namespace DominoAllFives.Client.WPF.Models
                 _titleKey = ValidateNotNullOrEmpty(value, nameof(TitleKey));
             }
         }
+
         /// <summary>
         /// Gets or sets the localization resource key for the main message.
         /// </summary>
@@ -47,12 +50,12 @@ namespace DominoAllFives.Client.WPF.Models
                 _messageKey = ValidateNotNullOrEmpty(value, nameof(MessageKey));
             }
         }
+
         /// <summary>
         /// Gets or sets the callback action executed when the user
         /// confirms or accepts the dialog.
         /// </summary>
         public Action OnAccept { get; set; }
-
         /// <summary>Optional arguments for a localized message with placeholders.</summary>
         public object[] MessageArguments { get; set; }
         /// <summary>

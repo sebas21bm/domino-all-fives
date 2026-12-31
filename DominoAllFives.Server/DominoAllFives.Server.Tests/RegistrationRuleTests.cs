@@ -172,7 +172,12 @@ namespace DominoAllFives.Server.Tests
             AccountRegistration registration = AccountRegistration.Create(
                 ValidUsername, ValidEmail, ValidPassword, PreferredLanguage);
 
-            TestDelegate register = () => controller.Register(registration, Guid.Empty, null);
+            void Register()
+            {
+                controller.Register(registration, Guid.Empty, null);
+            }
+
+            TestDelegate register = Register;
 
             Assert.That(register, Throws.TypeOf<RegistrationRuleException>()
                 .With.Property("Issue").EqualTo(RegistrationIssue.VerificationRequired));
@@ -194,7 +199,13 @@ namespace DominoAllFives.Server.Tests
             {
                 Environment.SetEnvironmentVariable(SenderVariable, "unconfigured");
                 Environment.SetEnvironmentVariable(PasswordVariable, null);
-                TestDelegate send = () => controller.SendRegistrationCode(registration, Guid.NewGuid());
+
+                void SendCode()
+                {
+                    controller.SendRegistrationCode(registration, Guid.NewGuid());
+                }
+
+                TestDelegate send = SendCode;
                 Assert.That(send, Throws.TypeOf<RegistrationRuleException>()
                     .With.Property("Issue").EqualTo(RegistrationIssue.VerificationMailUnavailable));
             }

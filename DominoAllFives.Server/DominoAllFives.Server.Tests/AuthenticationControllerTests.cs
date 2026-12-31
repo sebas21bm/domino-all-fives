@@ -14,8 +14,14 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             AuthenticationController controller = new AuthenticationController();
+
+            void LoginWithoutCredentials()
+            {
+                controller.LoginWithAccount(null);
+            }
+
             // Act
-            TestDelegate login = () => controller.LoginWithAccount(null);
+            TestDelegate login = LoginWithoutCredentials;
             // Assert
             Assert.That(
                 login,
@@ -29,8 +35,14 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             AuthenticationController controller = new AuthenticationController();
             Credentials credentials = Credentials.ForLogin("player", null);
+
+            void Login()
+            {
+                controller.LoginWithAccount(credentials);
+            }
+
             // Act
-            TestDelegate login = () => controller.LoginWithAccount(credentials);
+            TestDelegate login = Login;
             // Assert
             Assert.That(
                 login,

@@ -16,6 +16,8 @@ using LobbyService;
 using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 
+using LobbyIssue = LobbyService.LobbyIssue;
+
 namespace DominoAllFives.Client.Tests
 {
     [TestFixture]
@@ -371,6 +373,16 @@ namespace DominoAllFives.Client.Tests
         {
         }
 
+        private static void FlushDispatcher()
+        {
+            void Drain()
+            {
+                Dispatcher.CurrentDispatcher.Invoke(NoOp, DispatcherPriority.Background);
+            }
+
+            WpfTestHost.Invoke(Drain);
+        }
+
         private void InitializeLobby(int currentPlayerId, bool isGuest)
         {
             _session = new PlayerSession();
@@ -539,23 +551,8 @@ namespace DominoAllFives.Client.Tests
             }
         }
 
-        private static void FlushDispatcher()
-        {
-            void Drain()
-            {
-                Dispatcher.CurrentDispatcher.Invoke(NoOp, DispatcherPriority.Background);
-            }
-
-            WpfTestHost.Invoke(Drain);
-        }
-
         private sealed class FakeLobbyClient : ILobbyClient
         {
-            public FakeLobbyClient(Lobby lobby)
-            {
-                CurrentLobby = lobby;
-            }
-
             public CommunicationState State
             {
                 get
@@ -584,24 +581,41 @@ namespace DominoAllFives.Client.Tests
             public int LastKickedPlayerId { get; private set; }
             public int ResetCount { get; private set; }
 
+            public FakeLobbyClient(Lobby lobby)
+            {
+                CurrentLobby = lobby;
+            }
+
             public event Action<Lobby> LobbyChanged
             {
-                add { }
-                remove { }
+                add
+                {
+                }
+                remove
+                {
+                }
             }
 
             public event Action LobbyClosed
             {
-                add { }
-                remove { }
+                add
+                {
+                }
+                remove
+                {
+                }
             }
 
             public event Action<bool> PlayerExpelled;
 
             public event Action<int> MatchStarted
             {
-                add { }
-                remove { }
+                add
+                {
+                }
+                remove
+                {
+                }
             }
 
             public void CreateLobby(LobbySettings settings)
@@ -693,14 +707,22 @@ namespace DominoAllFives.Client.Tests
 
             public event Action<ChatMessage> MessageReceived
             {
-                add { }
-                remove { }
+                add
+                {
+                }
+                remove
+                {
+                }
             }
 
             public event Action ConnectionLost
             {
-                add { }
-                remove { }
+                add
+                {
+                }
+                remove
+                {
+                }
             }
 
             public void Open(string sessionKey)

@@ -10,7 +10,8 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
         /// <param name = "registrationData">The captured account information.</param>
         /// <returns>The newly created account.</returns>
         PlayerAccount Register(
-            AccountRegistration registrationData, Guid verificationContext, string verificationCode);
+            AccountRegistration registrationData,
+                Guid verificationContext, string verificationCode);
 
         /// <summary>Requests a code and returns the resend interval.</summary>
         int SendRegistrationCode(AccountRegistration registrationData, Guid verificationContext);

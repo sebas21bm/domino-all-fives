@@ -8,12 +8,24 @@ namespace DominoAllFives.Contracts.Enums
     [DataContract]
     public enum LoginStatus
     {
+        /// <summary>
+        /// No login rejection was reported.
+        /// </summary>
         [EnumMember]
         None = 0,
+        /// <summary>
+        /// The supplied identifier and password do not authenticate an account.
+        /// </summary>
         [EnumMember]
         InvalidCredentials = 1,
+        /// <summary>
+        /// An access restriction prevents this account from signing in.
+        /// </summary>
         [EnumMember]
         Banned = 2,
+        /// <summary>
+        /// The server could not complete the authentication request.
+        /// </summary>
         [EnumMember]
         ServiceUnavailable = 4
     }

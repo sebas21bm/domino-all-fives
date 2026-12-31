@@ -13,6 +13,7 @@ namespace DominoAllFives.Contracts.Domain
         private const string EmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
         private const string PasswordPattern =
             @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).{8,}$";
+
         private static readonly TimeSpan regexTimeout = TimeSpan.FromMilliseconds(250);
         private static readonly HashSet<string> validEmailDomains =
             new HashSet<string>(
@@ -24,6 +25,7 @@ namespace DominoAllFives.Contracts.Domain
             "yahoo.com",
             "icloud.com"
         };
+
         /// <summary>
         /// Determines whether a username satisfies the established
         /// business rules.

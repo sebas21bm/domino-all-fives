@@ -8,6 +8,7 @@ namespace DominoAllFives.Client.Tests
     internal static class WpfTestHost
     {
         private const int StartupTimeoutMilliseconds = 5000;
+
         private static readonly object syncRoot = new object();
         private static readonly ManualResetEventSlim started = new ManualResetEventSlim();
         private static Dispatcher dispatcher;
@@ -28,7 +29,10 @@ namespace DominoAllFives.Client.Tests
                     return;
                 }
 
-                uiThread = new Thread(RunDispatcher) { IsBackground = true };
+                uiThread = new Thread(RunDispatcher)
+                {
+                    IsBackground = true
+                };
                 uiThread.SetApartmentState(ApartmentState.STA);
                 uiThread.Start();
                 if (!started.Wait(StartupTimeoutMilliseconds))

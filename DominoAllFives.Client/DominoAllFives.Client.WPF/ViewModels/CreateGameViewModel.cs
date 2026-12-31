@@ -6,6 +6,7 @@ using DominoAllFives.Client.WPF.Services;
 using DominoAllFives.Client.WPF.Services.Threading;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFives.Client.WPF.ViewModels.Base;
+using DominoAllFives.Rules;
 using LobbyService;
 using Microsoft.Extensions.Logging;
 
@@ -27,6 +28,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool _is2PlayersSelected = true;
         private bool _is3PlayersSelected;
         private bool _is4PlayersSelected;
+
         public bool Is100PointsSelected
         {
             get
@@ -218,7 +220,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
             "Global_msgDefaultErrorTitle")
         {
             _dialogService.ShowDialog(
-                new DialogRequest { Type = type, TitleKey = title, MessageKey = message });
+                new DialogRequest
+                {
+                    Type = type,
+                    TitleKey = title,
+                    MessageKey = message
+                });
         }
 
         private void SetBusy(bool value)
@@ -255,25 +262,25 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             if (Is4PlayersSelected)
             {
-                return 4;
+                return MatchRules.MaximumPlayers;
             }
 
-            return Is3PlayersSelected ? 3 : 2;
+            return Is3PlayersSelected ? MatchRules.ThreePlayers : MatchRules.MinimumPlayers;
         }
 
         private int GetTargetPoints()
         {
             if (Is250PointsSelected)
             {
-                return 250;
+                return MatchRules.Target250;
             }
 
             if (Is200PointsSelected)
             {
-                return 200;
+                return MatchRules.Target200;
             }
 
-            return Is150PointsSelected ? 150 : 100;
+            return Is150PointsSelected ? MatchRules.Target150 : MatchRules.Target100;
         }
     }
 }

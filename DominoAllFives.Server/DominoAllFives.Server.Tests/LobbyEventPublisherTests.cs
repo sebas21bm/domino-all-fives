@@ -85,7 +85,6 @@ namespace DominoAllFives.Server.Tests
         public void PublishPlayerExpelled_NullRegistration_DoesNotLogFailure()
         {
             // Arrange
-            // No active callback registration for the expelled player.
 
             // Act
             _publisher.PublishPlayerExpelled(ExpelledPlayerId, null, false);
@@ -159,7 +158,11 @@ namespace DominoAllFives.Server.Tests
                 LobbyCode = "ABC123",
                 Participants = new List<Player>
                 {
-                    new Player { PlayerId = HostPlayerId, Username = "Host" }
+                    new Player
+                    {
+                        PlayerId = HostPlayerId,
+                        Username = "Host"
+                    }
                 }
             };
 
@@ -208,7 +211,6 @@ namespace DominoAllFives.Server.Tests
 
             public void OnLobbyClosed()
             {
-                // Not triggered in expulsion publication scenarios.
             }
 
             public void OnPlayerExpelled(bool isBanned)
@@ -224,7 +226,6 @@ namespace DominoAllFives.Server.Tests
 
             public void OnMatchStarted(int matchId)
             {
-                // Not triggered in expulsion publication scenarios.
             }
         }
 

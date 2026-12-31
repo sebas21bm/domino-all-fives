@@ -11,9 +11,14 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class RegistrationResult
     {
+        /// <summary>
+        /// Account returned when registration completes successfully.
+        /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public PlayerAccount Account { get; private set; }
-
+        /// <summary>
+        /// Outcome used to decide whether registration can proceed.
+        /// </summary>
         [DataMember(Order = 2, IsRequired = true)]
         public RegistrationStatus Status { get; private set; }
 

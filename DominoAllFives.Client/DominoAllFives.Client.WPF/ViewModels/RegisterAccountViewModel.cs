@@ -12,6 +12,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
     /// <summary>Captures and confirms account details before email verification.</summary>
     public class RegisterAccountViewModel : ViewModelBase
     {
+        private const int RequiredPasswordBoxes = 2;
         private IDialogService _dialogService;
         private readonly Action<AccountRegistration> _onVerify;
 
@@ -96,7 +97,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
         }
 
         public RelayCommand RegisterCommand { get; }
-
         public RelayCommand CancelCommand { get; }
 
         public RegisterAccountViewModel(Action<AccountRegistration> onVerify, Action onCancel)
@@ -118,7 +118,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
             PasswordBox[] passwordBoxes = parameter as PasswordBox[];
 
             if (passwordBoxes == null ||
-                passwordBoxes.Length < 2)
+                passwordBoxes.Length < RequiredPasswordBoxes)
             {
                 return;
             }
@@ -136,7 +136,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             if (password != confirmPassword)
             {
                 _dialogService.ShowDialog(FailureDialogs.Create(DialogType.Warning,
-                    "MessageAccount_msgIncorrectPasswordTitle", "MessageAccount_msgIncorrectPassword"));
+                    "MessageAccount_msgIncorrectPasswordTitle",
+                        "MessageAccount_msgIncorrectPassword"));
                 return;
             }
 

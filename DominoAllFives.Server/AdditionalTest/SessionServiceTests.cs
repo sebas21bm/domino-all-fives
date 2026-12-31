@@ -15,11 +15,14 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void LoginWithAccount_NullCredentials_ReturnsInvalidCredentialsFault()
         {
-            // Arrange
             DominoService service = new DominoService();
-            // Act
-            TestDelegate login = () => service.LoginWithAccount(null);
-            // Assert
+
+            void LoginWithoutCredentials()
+            {
+                service.LoginWithAccount(null);
+            }
+
+            TestDelegate login = LoginWithoutCredentials;
             Assert.That(
                 login,
                 Throws.TypeOf<FaultException<AccountIssue>>()
@@ -29,12 +32,15 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void LoginWithAccount_MissingPassword_ReturnsInvalidCredentialsFault()
         {
-            // Arrange
             DominoService service = new DominoService();
             Credentials credentials = Credentials.ForLogin("player", null);
-            // Act
-            TestDelegate login = () => service.LoginWithAccount(credentials);
-            // Assert
+
+            void LoginAsPlayer()
+            {
+                service.LoginWithAccount(credentials);
+            }
+
+            TestDelegate login = LoginAsPlayer;
             Assert.That(
                 login,
                 Throws.TypeOf<FaultException<AccountIssue>>()
@@ -44,11 +50,13 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Logout_GuestThroughGeneratedProxy_EndsSessionAndReturnsTypedRenewalFault()
         {
-            Uri address = new Uri("net.pipe://localhost/session-test/" + Guid.NewGuid().ToString("N"));
+            Uri address = new Uri(
+                "net.pipe://localhost/session-test/" + Guid.NewGuid().ToString("N"));
             NetNamedPipeBinding binding = new NetNamedPipeBinding(NetNamedPipeSecurityMode.None);
             ServiceHost host = new ServiceHost(typeof(DominoService), address);
             host.AddServiceEndpoint(typeof(ISessionService), binding, string.Empty);
-            Proxy.SessionAccountClient client = new Proxy.SessionAccountClient(binding, new EndpointAddress(address));
+            Proxy.SessionAccountClient client = new Proxy.SessionAccountClient(
+                binding, new EndpointAddress(address));
             string key = null;
             try
             {
@@ -60,10 +68,13 @@ namespace DominoAllFives.Server.AdditionalTest
 
                 Proxy.AccountIssue? rejected = ReadRenewalIssue(client, key);
 
-                bool guestNameAssigned = guest.Username.StartsWith("GUEST_", StringComparison.Ordinal);
-                Assert.That((guest.GuestId != Guid.Empty, guestNameAssigned, guest.ParticipationId < 0,
+                bool guestNameAssigned = guest.Username.StartsWith(
+                    "GUEST_", StringComparison.Ordinal);
+                Assert.That((guest.GuestId != Guid.Empty,
+                    guestNameAssigned, guest.ParticipationId < 0,
                     rejected, SessionManager.IsActive(key)),
-                    Is.EqualTo((true, true, true, (Proxy.AccountIssue?)Proxy.AccountIssue.InvalidSession, false)));
+                    Is.EqualTo((true, true,
+                        true, (Proxy.AccountIssue?)Proxy.AccountIssue.InvalidSession, false)));
             }
             finally
             {
@@ -83,7 +94,12 @@ namespace DominoAllFives.Server.AdditionalTest
             GuestSession guest = service.LoginAsGuest();
             try
             {
-                Assert.That(() => service.GetMyProfile(guest.SessionKey),
+                PlayerProfile GetGuestProfile()
+                {
+                    return service.GetMyProfile(guest.SessionKey);
+                }
+
+                Assert.That(GetGuestProfile,
                     Throws.TypeOf<FaultException<AccessIssue>>().With.Property("Detail")
                         .EqualTo(AccessIssue.RegisteredAccountRequired));
             }
@@ -93,7 +109,8 @@ namespace DominoAllFives.Server.AdditionalTest
             }
         }
 
-        private static Proxy.AccountIssue? ReadRenewalIssue(Proxy.SessionAccountClient client, string key)
+        private static Proxy.AccountIssue? ReadRenewalIssue(
+            Proxy.SessionAccountClient client, string key)
         {
             try
             {

@@ -158,6 +158,66 @@ return WcfInvoker.Invoke<SessionAccountClient, PlayerAccount>(
 
 El resultado de la operación es un `PlayerAccount` o un fault WCF cuando la operación no puede completarse.
 
+### Vigencia de sesión
+
+`ISessionAccount` es el nombre publicado por `ISessionService`. Este contrato también emite sesiones de invitado y expone `RenewSession` y `Logout`.
+Las claves de sesión se generan en el servidor con 32 bytes aleatorios y se mantienen en memoria.
+Cada cuenta registrada se identifica por su `IdPlayer` de SQL. Un invitado tiene un GUID temporal y un nombre visible
+`GUEST_#`, sin fila en `Player`. El servidor entrega también un `ParticipationId` negativo en
+`GuestSession`. Las cuentas usan su identificador positivo para participar. El cero
+es inválido. WPF conserva `PlayerId` vacío para invitados y utiliza `ParticipationId`
+para identificar el turno, la mano privada y los resultados. El servidor resuelve
+la identidad a partir de la clave de sesión en cada canal. El número visible del
+invitado y el identificador de participación no acreditan la sesión.
+
+El invitado puede unirse por código y volver a entrar con la misma sesión si la
+sala lo permite. Una expulsión impide el reingreso a esa sala con la misma identidad.
+Al terminar la sesión, el servidor libera su lugar en la sala en espera. Durante la
+partida se aplica la ventana de reconexión de 45 segundos con sesión vigente.
+La victoria de un invitado se representa mediante `GuestWon`. Solo las cuentas
+generan registros de participante y estadísticas permanentes.
+
+`GetPublicProfile` permite consultar una cuenta desde una sesión temporal vigente.
+La búsqueda, amistad, creación de salas, invitaciones y chat requieren cuenta.
+El invitado queda fuera de la distribución de mensajes del lobby y la partida.
+WPF intenta renovar la sesión cada 15 segundos desde las pantallas autenticadas.
+El servidor establece una vigencia de 90 segundos desde la creación o la última
+renovación aceptada. Las consultas de acceso y presencia comprueban la vigencia con
+un reloj monotónico. El temporizador de limpieza se ejecuta cada 15 segundos y
+no amplía la vigencia. Los 45 segundos de reconexión corresponden a la participación
+en sala o partida y se cuentan a partir de la desconexión detectada.
+La sesión sigue vigente cuando se cierra un proxy request/response o cambia el canal dúplex
+al navegar. Después del vencimiento se requiere iniciar sesión de nuevo.
+
+`SessionManager.GetPresence` devuelve `Online` u `Offline` para un `IdPlayer`, también durante una
+partida. Cerrar sesión, recuperar la contraseña y eliminar la cuenta invalidan la clave y retiran
+las suscripciones asociadas. Los servicios dúplex validan la clave de la conexión y los
+publicadores comprueban su vigencia antes de despachar. El cierre de un canal libera su suscripción.
+
+### Transporte en la red de demostración
+
+La configuración académica utiliza `netTcpBinding` con `security mode="None"`.
+WCF no cifra el tráfico de este canal. Las credenciales y las claves de sesión
+pueden quedar expuestas en tránsito. Para la demostración se recomienda usar
+cuentas de prueba en una red controlada.
+
+### Fotografías en las respuestas
+
+En consultas de avatares, `ProfilePicture.ImageData` y `SocialPlayer.Picture`
+representan una fotografía individual. El cliente distingue los siguientes casos.
+
+| Datos recibidos | Significado | Presentación |
+|---|---|---|
+| `null` | No hay fotografía registrada. | Avatar predeterminado. |
+| Arreglo vacío | No se pudo obtener la fotografía registrada. | Indicador de imagen no disponible. |
+| Datos válidos | Se obtuvo la imagen. | Fotografía del jugador. |
+| Datos que el cliente no puede decodificar | Falló la presentación. | Indicador de imagen no disponible. |
+
+El cliente conserva la diferencia entre ausencia y fallo al presentar los avatares
+de sala y de resultados. La ayuda del indicador se obtiene de los recursos del idioma
+activo. Estos valores describen respuestas de lectura. La carga de una fotografía
+nueva tiene sus propias validaciones de formato y tamaño.
+
 ---
 
 ### Ejemplo: Ranking

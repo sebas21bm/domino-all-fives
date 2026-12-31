@@ -26,7 +26,12 @@ namespace DominoAllFives.Server.Tests
             // Arrange
             DateTime end = new DateTime(2026, 12, 29, 18, 30, 0, DateTimeKind.Utc);
             MatchHistory history = new MatchHistory();
-            MatchRecord match = new MatchRecord { MatchId = 35, PlayedAt = end, GuestWon = true };
+            MatchRecord match = new MatchRecord
+            {
+                MatchId = 35,
+                PlayedAt = end,
+                GuestWon = true
+            };
             match.Participants.Add(new MatchParticipantRecord
             {
                 Username = "Player",

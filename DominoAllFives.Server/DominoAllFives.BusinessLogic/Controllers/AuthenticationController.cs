@@ -85,7 +85,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
         }
 
-        private static AccountRuleException RejectUnknownCredentials(string identifier, string password)
+        private static AccountRuleException RejectUnknownCredentials(
+            string identifier, string password)
         {
             if (LoginAttempts.TryRecordUnknownFailure(identifier, out AccountIssue issue))
             {

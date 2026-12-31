@@ -4,6 +4,9 @@ using DominoAllFives.Contracts.Gameplay;
 
 namespace DominoAllFives.Contracts.Services
 {
+    /// <summary>
+    /// Delivers public match events and participant-specific hand updates.
+    /// </summary>
     public interface IMatchCallback
     {
         /// <summary>

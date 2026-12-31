@@ -9,10 +9,19 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class PlayerProfile
     {
+        /// <summary>
+        /// Display name used to identify this player to other users.
+        /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public string Username { get; private set; }
+        /// <summary>
+        /// Cumulative results for the registered player.
+        /// </summary>
         [DataMember(Order = 2, IsRequired = true)]
         public PlayerStatistics Statistics { get; private set; }
+        /// <summary>
+        /// Profile photograph supplied for display when available.
+        /// </summary>
         [DataMember(Order = 3, IsRequired = true)]
         public ProfilePicture Picture { get; private set; }
 

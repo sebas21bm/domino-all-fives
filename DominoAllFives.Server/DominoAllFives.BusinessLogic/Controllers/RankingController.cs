@@ -14,7 +14,9 @@ namespace DominoAllFives.BusinessLogic.Controllers
     public class RankingController
     {
         private const int RankingLimit = 10;
+
         private readonly ProfilePictureStorage _profilePictureStorage;
+
         /// <summary>
         /// Initializes ranking operations with storage for optional profile pictures.
         /// </summary>
@@ -71,7 +73,9 @@ namespace DominoAllFives.BusinessLogic.Controllers
         /// </summary>
         /// <param name = "playerId">The positive player identifier.</param>
         /// <returns>The ranking position, or zero when absent.</returns>
-        /// <exception cref = "ArgumentOutOfRangeException">The identifier is not positive.</exception>
+        /// <exception cref = "ArgumentOutOfRangeException">
+        /// The identifier is not positive.
+        /// </exception>
         public int GetWinsRankingPositionById(int playerId)
         {
             if (playerId <= 0)

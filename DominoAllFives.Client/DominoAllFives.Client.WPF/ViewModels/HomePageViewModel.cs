@@ -26,6 +26,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool _isModalVisible;
         private bool _isSigningInAsGuest;
         private string _selectedLanguage;
+
         public ViewModelBase CurrentModal
         {
             get
@@ -37,6 +38,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 SetProperty(ref _currentModal, value);
             }
         }
+
         public bool IsModalVisible
         {
             get
@@ -112,6 +114,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _sessionClient = sessionClient;
         }
 
+        private static GuestSession LoginAsGuestOnWorker(ISessionClient client)
+        {
+            return client.LoginAsGuest();
+        }
+
         private bool CanStartAuthentication()
         {
             return !_isSigningInAsGuest && !IsModalVisible && !_playerSession.HasServerSession;
@@ -127,13 +134,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
             SetGuestSignInInProgress(true);
             BackgroundJob<ISessionClient, GuestSession> job =
                 new BackgroundJob<ISessionClient, GuestSession>(
-                    LoginAsGuestOnWorker, _sessionClient, CompleteGuestSignIn, HandleGuestSignInFailure);
+                    LoginAsGuestOnWorker,
+                        _sessionClient, CompleteGuestSignIn, HandleGuestSignInFailure);
             BackgroundWork.Start(job);
-        }
-
-        private static GuestSession LoginAsGuestOnWorker(ISessionClient client)
-        {
-            return client.LoginAsGuest();
         }
 
         private void CompleteGuestSignIn(GuestSession guest, ISessionClient client)
@@ -148,14 +151,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            _playerSession.StartGuest(guest.GuestId, guest.Username, guest.SessionKey, guest.ParticipationId);
+            _playerSession.StartGuest(
+                guest.GuestId, guest.Username, guest.SessionKey, guest.ParticipationId);
             OnLoginSuccess();
         }
 
         private void HandleGuestSignInFailure(Exception error, ISessionClient client)
         {
             SetGuestSignInInProgress(false);
-            _logger.LogWarning(error, "The authentication service could not start a guest session.");
+            _logger.LogWarning(
+                error, "The authentication service could not start a guest session.");
             _dialogService.ShowDialog(FailureDialogs.ForTechnicalFailure(
                 FailureDialogs.IsConnectionFailure(error)));
         }
@@ -210,9 +215,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void OpenVerificationModal(AccountRegistration registration)
         {
             ViewModelBase registerModal = CurrentModal;
+
+            void RestoreRegistration()
+            {
+                CurrentModal = registerModal;
+            }
+
             VerifyEmailViewModel verification = _viewModelFactory.CreateVerifyEmail(
                 registration, OpenUploadProfilePictureModal,
-                () => CurrentModal = registerModal, OpenLoginModal);
+                RestoreRegistration, OpenLoginModal);
             CurrentModal = verification;
             verification.ResendCodeCommand.Execute(null);
         }
@@ -242,7 +253,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void OpenRecoverModal()
         {
-            CurrentModal = _viewModelFactory.CreateRecoverAccount(OpenRecoveryVerification, OpenLoginModal);
+            CurrentModal = _viewModelFactory.CreateRecoverAccount(
+                OpenRecoveryVerification, OpenLoginModal);
             IsModalVisible = true;
         }
 

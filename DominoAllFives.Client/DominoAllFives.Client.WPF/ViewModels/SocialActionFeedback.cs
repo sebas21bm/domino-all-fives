@@ -39,6 +39,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
                     return Success(action);
                 case SocialOutcome.PlayerUnavailable:
                     return ProfileFailureDialogs.ProfileNotFound();
+                default:
+                    return ForRelationshipOutcome(outcome);
+            }
+        }
+
+        private static DialogRequest ForRelationshipOutcome(SocialOutcome outcome)
+        {
+            switch (outcome)
+            {
                 case SocialOutcome.CannotAddSelf:
                     return Feedback(DialogType.Warning, "MessageFriends_msgOwnRequest");
                 case SocialOutcome.AlreadyFriends:
@@ -54,7 +63,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 case SocialOutcome.RequestUnavailable:
                     return Feedback(DialogType.Information, "MessageFriends_msgRequestUnavailable");
                 case SocialOutcome.FriendshipUnavailable:
-                    return Feedback(DialogType.Information, "MessageFriends_msgFriendshipUnavailable");
+                    return Feedback(
+                        DialogType.Information, "MessageFriends_msgFriendshipUnavailable");
                 default:
                     return FailureDialogs.ForTechnicalFailure(false);
             }
@@ -65,7 +75,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             switch (issue)
             {
                 case AccessIssue.SessionRequired: return "MessageAuthentication_msgSessionExpired";
-                case AccessIssue.RegisteredAccountRequired: return "MessageFriends_msgAccountRequired";
+                case AccessIssue
+                    .RegisteredAccountRequired: return "MessageFriends_msgAccountRequired";
                 default: return "MessageFriends_msgPermissionDenied";
             }
         }
@@ -80,7 +91,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             return FailureDialogs.Create(
-                DialogType.Warning, "Global_msgDefaultErrorTitle", "MessageFriends_msgOutcomeUnknown");
+                DialogType.Warning, "Global_msgDefaultErrorTitle",
+                    "MessageFriends_msgOutcomeUnknown");
         }
 
         private static DialogRequest Success(SocialAction action)

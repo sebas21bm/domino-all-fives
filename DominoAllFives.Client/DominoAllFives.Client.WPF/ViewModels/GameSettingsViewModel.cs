@@ -32,6 +32,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool _isLanguageSectionVisible;
         private bool _isBusy;
         private SessionLifecycle _sessionLifecycle;
+        private string _newEmail;
 
         public ViewModelBase CurrentModal
         {
@@ -146,12 +147,19 @@ namespace DominoAllFives.Client.WPF.ViewModels
         public RelayCommand LogoutCommand { get; }
         public RelayCommand GoToChangePassword { get; }
         public RelayCommand GoToChangeEmail { get; }
-        private string _newEmail;
+
         public string NewEmail
         {
-            get => _newEmail;
-            set => SetProperty(ref _newEmail, value);
+            get
+            {
+                return _newEmail;
+            }
+            set
+            {
+                SetProperty(ref _newEmail, value);
+            }
         }
+
         public RelayCommand GoToDeleteAccount { get; }
 
         public GameSettingsViewModel(PlayerSession playerSession)
@@ -176,11 +184,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _logger = logger;
         }
 
-        internal void ConfigureSessionLifecycle(SessionLifecycle sessionLifecycle)
-        {
-            _sessionLifecycle = sessionLifecycle;
-        }
-
         /// <summary>Initializes the services used by the settings commands.</summary>
         /// <param name = "navigationService">The application navigation service.</param>
         /// <param name = "viewModelFactory">The factory for account dialogs.</param>
@@ -202,9 +205,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
             GoBackCommand.RaiseCanExecuteChanged();
         }
 
+        internal void ConfigureSessionLifecycle(SessionLifecycle sessionLifecycle)
+        {
+            _sessionLifecycle = sessionLifecycle;
+        }
+
         private bool CanLogout()
         {
-            return _playerSession.HasAccountSession && CanUseSettings() && _sessionLifecycle?.CanLogout() == true;
+            return _playerSession.HasAccountSession
+                && CanUseSettings() && _sessionLifecycle?.CanLogout() == true;
         }
 
         private void Logout()
@@ -475,11 +484,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             string email = NewEmail.Trim();
-            CurrentModal = _viewModelFactory.CreateEmailChangeVerification(email, () =>
+
+            void CompleteEmailChange()
             {
                 NewEmail = email;
                 CloseModal();
-            }, CloseModal);
+            }
+
+            CurrentModal = _viewModelFactory.CreateEmailChangeVerification(
+                email, CompleteEmailChange, CloseModal);
         }
 
         private void ConfirmAccountDeletion()

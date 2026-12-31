@@ -10,7 +10,8 @@ namespace DominoAllFives.BusinessLogic.Exceptions
     {
         public AccountIssue Issue { get; }
 
-        public AccountRuleException(AccountIssue issue) : base("The account operation was rejected.")
+        public AccountRuleException(AccountIssue issue) : base(
+            "The account operation was rejected.")
         {
             if (!Enum.IsDefined(typeof(AccountIssue), issue))
             {

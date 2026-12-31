@@ -73,10 +73,16 @@ namespace DominoAllFives.Server.Tests
         {
             // Arrange
             MethodInfo[] methods = typeof(ILobbyCallback).GetMethods();
+
+            bool IsOneWay(MethodInfo method)
+            {
+                return method
+                    .GetCustomAttribute<OperationContractAttribute>()
+                    .IsOneWay;
+            }
+
             // Act
-            bool allOperationsAreOneWay = methods.All(method => method
-                .GetCustomAttribute<OperationContractAttribute>()
-                .IsOneWay);
+            bool allOperationsAreOneWay = methods.All(IsOneWay);
             // Assert
             Assert.That(allOperationsAreOneWay, Is.True);
         }

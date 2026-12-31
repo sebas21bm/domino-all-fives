@@ -11,6 +11,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private IFrameNavigationService _navigationService;
         private SessionLifecycle _sessionLifecycle;
         private readonly PlayerSession _playerSession;
+
         public string Username
         {
             get
@@ -18,6 +19,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return _playerSession.Username;
             }
         }
+
         public bool IsGuest
         {
             get
@@ -25,6 +27,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return _playerSession.IsGuest;
             }
         }
+
         public Visibility AccountFeaturesVisibility
         {
             get
@@ -32,6 +35,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return _playerSession.IsAuthenticated ? Visibility.Visible : Visibility.Collapsed;
             }
         }
+
         public RelayCommand GoToProfileCommand { get; }
         public RelayCommand GoToFriendsCommand { get; }
         public RelayCommand GoToSettingsCommand { get; }
@@ -46,24 +50,25 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             _playerSession = playerSession;
             GoToProfileCommand = new RelayCommand(
-                () => _navigationService.NavigateTo<ProfileViewModel>(), CanUseAccountFeatures);
+                OpenProfile, CanUseAccountFeatures);
             GoToFriendsCommand = new RelayCommand(
-                () => _navigationService.NavigateTo<FriendsViewModel>(), CanUseAccountFeatures);
+                OpenFriends, CanUseAccountFeatures);
             GoToSettingsCommand = new RelayCommand(
-                () => _navigationService.NavigateTo<GameSettingsViewModel>(), CanUseMenu);
+                OpenSettings, CanUseMenu);
             ShowHowToPlayCommand = new RelayCommand(
-                () => _navigationService.NavigateTo<HowToPlayViewModel>(), CanUseMenu);
+                OpenRules, CanUseMenu);
             ShowLeaderboardCommand = new RelayCommand(
-                () => _navigationService.NavigateTo<RankingsViewModel>(), CanUseMenu);
+                OpenRanking, CanUseMenu);
             GoToCreateGameCommand = new RelayCommand(
-                () => _navigationService.NavigateTo<CreateGameViewModel>(), CanUseAccountFeatures);
+                OpenCreateGame, CanUseAccountFeatures);
             GoToJoinRoomCommand = new RelayCommand(
-                () => _navigationService.NavigateTo<JoinGameViewModel>(), CanUseMenu);
+                OpenJoinGame, CanUseMenu);
             LogoutCommand = new RelayCommand(Logout, CanLogout);
             ExitGameCommand = new RelayCommand(ExitGame, CanExitGame);
         }
 
-        internal void Initialize(IFrameNavigationService navigationService, SessionLifecycle sessionLifecycle)
+        internal void Initialize(
+            IFrameNavigationService navigationService, SessionLifecycle sessionLifecycle)
         {
             _navigationService = navigationService;
             _sessionLifecycle = sessionLifecycle;
@@ -104,6 +109,41 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 _sessionLifecycle.Logout();
             }
+        }
+
+        private void OpenProfile()
+        {
+            _navigationService.NavigateTo<ProfileViewModel>();
+        }
+
+        private void OpenFriends()
+        {
+            _navigationService.NavigateTo<FriendsViewModel>();
+        }
+
+        private void OpenSettings()
+        {
+            _navigationService.NavigateTo<GameSettingsViewModel>();
+        }
+
+        private void OpenRules()
+        {
+            _navigationService.NavigateTo<HowToPlayViewModel>();
+        }
+
+        private void OpenRanking()
+        {
+            _navigationService.NavigateTo<RankingsViewModel>();
+        }
+
+        private void OpenCreateGame()
+        {
+            _navigationService.NavigateTo<CreateGameViewModel>();
+        }
+
+        private void OpenJoinGame()
+        {
+            _navigationService.NavigateTo<JoinGameViewModel>();
         }
     }
 }

@@ -23,15 +23,19 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
         public SocialController(ProfilePictureStorage pictureStorage)
         {
-            _pictureStorage = pictureStorage ?? throw new ArgumentNullException(nameof(pictureStorage));
+            _pictureStorage = pictureStorage ?? throw new ArgumentNullException(
+                nameof(pictureStorage));
         }
 
         public static bool IsAvailable(int playerId)
         {
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
-                return context.Player.Any(player => player.IdPlayer == playerId
-                    && !player.IsDeleted && !player.IsGuest && !player.IsBanned);
+                return context.Player
+                    .Where(player => player.IdPlayer == playerId)
+                    .Where(player => !player.IsDeleted)
+                    .Where(player => !player.IsGuest)
+                    .Any(player => !player.IsBanned);
             }
         }
 
@@ -40,19 +44,27 @@ namespace DominoAllFives.BusinessLogic.Controllers
             return AccountRules.IsUsernameValid(username?.Trim());
         }
 
+        public static int[] GetFriendIds(int playerId)
+        {
+            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
+            {
+                return new SocialRepository(context).GetActiveFriendIds(playerId);
+            }
+        }
+
         public SocialSnapshot GetSocialSnapshot(int playerId)
         {
             SocialRepository.PlayerSummary[] friends;
             SocialRepository.PendingRequestSummary[] requests;
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
-                var repository = new SocialRepository(context);
+                SocialRepository repository = new SocialRepository(context);
                 friends = repository.GetFriends(playerId);
                 requests = repository.GetPendingRequests(playerId);
             }
 
-            var sent = new List<SocialRequest>();
-            var received = new List<SocialRequest>();
+            List<SocialRequest> sent = new List<SocialRequest>();
+            List<SocialRequest> received = new List<SocialRequest>();
             foreach (SocialRepository.PendingRequestSummary request in requests)
             {
                 List<SocialRequest> destination = request.IsOutgoing ? sent : received;
@@ -94,7 +106,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
             HashSet<int> friendIds;
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
-                var repository = new SocialRepository(context);
+                SocialRepository repository = new SocialRepository(context);
                 matches = repository.SearchPlayers(playerId, username.Trim(), MaximumSearchResults);
                 if (matches.Length == 0)
                 {
@@ -106,7 +118,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 friendIds = new HashSet<int>(repository.GetFriendIds(playerId));
             }
 
-            var requestsByPlayer = new Dictionary<int, FriendRequest>();
+            Dictionary<int, FriendRequest> requestsByPlayer = new Dictionary<int, FriendRequest>();
             foreach (FriendRequest request in requests)
             {
                 int peerId = request.IdSender == playerId ? request.IdReceiver : request.IdSender;
@@ -116,27 +128,30 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 }
             }
 
-            var results = new List<SocialPlayer>(matches.Length);
+            List<SocialPlayer> results = new List<SocialPlayer>(matches.Length);
             foreach (SocialRepository.PlayerSummary player in matches)
             {
-                SocialPlayer result = CreateSearchResult(playerId, player, friendIds, requestsByPlayer);
+                SocialPlayer result = CreateSearchResult(
+                    playerId, player, friendIds, requestsByPlayer);
                 results.Add(result);
             }
 
             return results.ToArray();
         }
 
-        /// <summary>Gets available friends and their current presence for invitation selection.</summary>
+        /// <summary>
+        /// Gets available friends and their current presence for invitation selection.
+        /// </summary>
         public SocialPlayer[] GetEligibleFriends(int playerId)
         {
             SocialRepository.PlayerSummary[] friends;
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
-                var repository = new SocialRepository(context);
+                SocialRepository repository = new SocialRepository(context);
                 friends = repository.GetFriends(playerId);
             }
 
-            var eligible = new List<SocialPlayer>();
+            List<SocialPlayer> eligible = new List<SocialPlayer>();
             foreach (SocialRepository.PlayerSummary friend in friends)
             {
                 if (!friend.IsBanned)
@@ -146,14 +161,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             return eligible.ToArray();
-        }
-
-        public static int[] GetFriendIds(int playerId)
-        {
-            using (DominoAllFivesEntities context = new DominoAllFivesEntities())
-            {
-                return new SocialRepository(context).GetActiveFriendIds(playerId);
-            }
         }
 
         public SocialOutcome SendFriendRequest(int playerId, int receiverId)
@@ -166,8 +173,9 @@ namespace DominoAllFives.BusinessLogic.Controllers
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
-                var repository = new SocialRepository(context);
-                PlayerPair players = LockPlayers(new PlayerRepository(context), playerId, receiverId);
+                SocialRepository repository = new SocialRepository(context);
+                PlayerPair players = LockPlayers(
+                    new PlayerRepository(context), playerId, receiverId);
                 SocialOutcome outcome = ValidateSend(repository, players, playerId, receiverId);
                 if (outcome != SocialOutcome.Success)
                 {
@@ -206,8 +214,9 @@ namespace DominoAllFives.BusinessLogic.Controllers
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             using (DbContextTransaction transaction = context.Database.BeginTransaction())
             {
-                var repository = new SocialRepository(context);
-                PlayerPair players = LockPlayers(new PlayerRepository(context), playerId, otherPlayerId);
+                SocialRepository repository = new SocialRepository(context);
+                PlayerPair players = LockPlayers(
+                    new PlayerRepository(context), playerId, otherPlayerId);
                 if (!CanUseSocial(players.Actor))
                 {
                     return SocialOutcome.PlayerUnavailable;
@@ -221,48 +230,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
                 transaction.Commit();
                 return SocialOutcome.Success;
             }
-        }
-
-        private SocialPlayer CreateFriend(SocialRepository.PlayerSummary player)
-        {
-            return new SocialPlayer
-            {
-                IdPlayer = player.IdPlayer,
-                Username = player.Username,
-                Picture = _pictureStorage.GetProfileThumbnail(player.PictureFile),
-                IsOnline = SessionManager.GetPresence(player.IdPlayer) == PlayerPresence.Online,
-                Relationship = SocialRelationship.Friends
-            };
-        }
-
-        private SocialPlayer CreateSearchResult(
-            int playerId,
-            SocialRepository.PlayerSummary player,
-            HashSet<int> friendIds,
-            Dictionary<int, FriendRequest> requestsByPlayer)
-        {
-            if (friendIds.Contains(player.IdPlayer))
-            {
-                return CreateFriend(player);
-            }
-
-            var result = new SocialPlayer
-            {
-                IdPlayer = player.IdPlayer,
-                Username = player.Username,
-                Picture = _pictureStorage.GetProfileThumbnail(player.PictureFile),
-                Relationship = SocialRelationship.None
-            };
-
-            if (requestsByPlayer.TryGetValue(player.IdPlayer, out FriendRequest request))
-            {
-                result.RequestId = request.IdFriendRequest;
-                result.Relationship = request.IdSender == playerId
-                    ? SocialRelationship.Outgoing
-                    : SocialRelationship.Incoming;
-            }
-
-            return result;
         }
 
         private static SocialOutcome ValidateSend(
@@ -311,17 +278,19 @@ namespace DominoAllFives.BusinessLogic.Controllers
             peerId = 0;
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
-                var repository = new SocialRepository(context);
+                SocialRepository repository = new SocialRepository(context);
                 FriendRequest snapshot = repository.FindRequest(requestId);
                 if (!CanResolveRequest(snapshot, playerId, resolution))
                 {
                     return SocialOutcome.RequestUnavailable;
                 }
 
-                int otherPlayerId = snapshot.IdSender == playerId ? snapshot.IdReceiver : snapshot.IdSender;
+                int otherPlayerId = snapshot.IdSender
+                    == playerId ? snapshot.IdReceiver : snapshot.IdSender;
                 using (DbContextTransaction transaction = context.Database.BeginTransaction())
                 {
-                    PlayerPair players = LockPlayers(new PlayerRepository(context), playerId, otherPlayerId);
+                    PlayerPair players = LockPlayers(
+                        new PlayerRepository(context), playerId, otherPlayerId);
                     FriendRequest request = repository.FindPendingRequestForUpdate(requestId);
                     if (!CanResolveRequest(request, playerId, resolution))
                     {
@@ -352,18 +321,21 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
         }
 
-        private static bool CanResolveRequest(FriendRequest request, int playerId, string resolution)
+        private static bool CanResolveRequest(
+            FriendRequest request, int playerId, string resolution)
         {
             if (request == null || request.State != SocialRepository.Pending)
             {
                 return false;
             }
 
-            int owner = resolution == SocialRepository.Cancelled ? request.IdSender : request.IdReceiver;
+            int owner = resolution == SocialRepository.Cancelled
+                ? request.IdSender : request.IdReceiver;
             return playerId == owner;
         }
 
-        private static SocialOutcome AddFriendship(SocialRepository repository, int playerId, int peerId)
+        private static SocialOutcome AddFriendship(
+            SocialRepository repository, int playerId, int peerId)
         {
             if (repository.AreFriends(playerId, peerId))
             {
@@ -387,7 +359,7 @@ namespace DominoAllFives.BusinessLogic.Controllers
 
         private static PlayerPair LockPlayers(PlayerRepository repository, int playerId, int peerId)
         {
-            // The row locks serialize both players' quotas and share the lock used by account deletion.
+            // Account deletion uses the same row locks as both players' quotas.
             Player first = repository.GetByIdForUpdate(Math.Min(playerId, peerId));
             Player second = repository.GetByIdForUpdate(Math.Max(playerId, peerId));
             if (playerId < peerId)
@@ -403,16 +375,58 @@ namespace DominoAllFives.BusinessLogic.Controllers
             return player != null && !player.IsDeleted && !player.IsGuest && !player.IsBanned;
         }
 
+        private SocialPlayer CreateFriend(SocialRepository.PlayerSummary player)
+        {
+            return new SocialPlayer
+            {
+                IdPlayer = player.IdPlayer,
+                Username = player.Username,
+                Picture = _pictureStorage.GetProfileThumbnail(player.PictureFile),
+                IsOnline = SessionManager.GetPresence(player.IdPlayer) == PlayerPresence.Online,
+                Relationship = SocialRelationship.Friends
+            };
+        }
+
+        private SocialPlayer CreateSearchResult(
+            int playerId,
+            SocialRepository.PlayerSummary player,
+            HashSet<int> friendIds,
+            Dictionary<int, FriendRequest> requestsByPlayer)
+        {
+            if (friendIds.Contains(player.IdPlayer))
+            {
+                return CreateFriend(player);
+            }
+
+            SocialPlayer result = new SocialPlayer
+            {
+                IdPlayer = player.IdPlayer,
+                Username = player.Username,
+                Picture = _pictureStorage.GetProfileThumbnail(player.PictureFile),
+                Relationship = SocialRelationship.None
+            };
+
+            if (requestsByPlayer.TryGetValue(player.IdPlayer, out FriendRequest request))
+            {
+                result.RequestId = request.IdFriendRequest;
+                result.Relationship = request.IdSender == playerId
+                    ? SocialRelationship.Outgoing
+                    : SocialRelationship.Incoming;
+            }
+
+            return result;
+        }
+
         private sealed class PlayerPair
         {
+            public Player Actor { get; }
+            public Player Peer { get; }
+
             public PlayerPair(Player actor, Player peer)
             {
                 Actor = actor;
                 Peer = peer;
             }
-
-            public Player Actor { get; }
-            public Player Peer { get; }
         }
     }
 }

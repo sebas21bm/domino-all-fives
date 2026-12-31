@@ -7,12 +7,15 @@ using DominoAllFives.Contracts.Enums;
 
 namespace DominoAllFives.BusinessLogic.Security
 {
-    /// <summary>Tracks consecutive incorrect credentials independently of account sanctions.</summary>
+    /// <summary>
+    /// Tracks consecutive incorrect credentials independently of account sanctions.
+    /// </summary>
     internal static class LoginAttempts
     {
         internal const int MaximumIdentifierLength = 254;
         private const int FailureLimit = 5;
         private const int UnknownIdentifierCapacity = 4096;
+
         private static readonly TimeSpan lockoutDuration = TimeSpan.FromMinutes(1);
         private static readonly TimeSpan unknownRetention = TimeSpan.FromMinutes(15);
         private static readonly object attemptsLock = new object();
@@ -30,7 +33,8 @@ namespace DominoAllFives.BusinessLogic.Security
             {
                 DateTime now = DateTime.UtcNow;
                 RemoveObsoleteWindows(now);
-                if (accounts.TryGetValue(playerId, out FailureWindow window) && window.IsBlocked(now))
+                if (accounts.TryGetValue(
+                    playerId, out FailureWindow window) && window.IsBlocked(now))
                 {
                     throw new AccountRuleException(AccountIssue.LoginTemporarilyBlocked);
                 }
@@ -154,9 +158,15 @@ namespace DominoAllFives.BusinessLogic.Security
         {
             private readonly int _count;
             public DateTime ExpiresAt { get; }
-            public AccountIssue Issue => _count >= FailureLimit
-                ? AccountIssue.LoginTemporarilyBlocked
-                : AccountIssue.InvalidCredentials;
+            public AccountIssue Issue
+            {
+                get
+                {
+                    return _count >= FailureLimit
+                        ? AccountIssue.LoginTemporarilyBlocked
+                        : AccountIssue.InvalidCredentials;
+                }
+            }
 
             private FailureWindow(int count, DateTime expiresAt)
             {

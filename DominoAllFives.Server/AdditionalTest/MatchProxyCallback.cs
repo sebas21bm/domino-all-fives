@@ -27,7 +27,6 @@ namespace DominoAllFives.Server.AdditionalTest
 
         public void OnRoundFinished(Proxy.RoundResult result)
         {
-            // The single opening move in this probe cannot finish a round.
         }
 
         public void OnMatchFinished(Proxy.MatchResult result)

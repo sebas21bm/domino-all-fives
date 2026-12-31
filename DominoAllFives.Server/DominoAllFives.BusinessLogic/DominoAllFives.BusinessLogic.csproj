@@ -82,10 +82,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\Rules\MatchRules.cs">
+      <Link>Rules\MatchRules.cs</Link>
+    </Compile>
+    <Compile Include="..\..\Shared\Rules\ServiceLimits.cs">
+      <Link>Rules\ServiceLimits.cs</Link>
+    </Compile>
     <Compile Include="Controllers\AccountLanguageController.cs" />
+    <Compile Include="Controllers\SqlErrors.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\AuthenticationController.cs" />
     <Compile Include="Controllers\ChatController.cs" />
+    <Compile Include="Controllers\InvitationController.cs" />
     <Compile Include="Controllers\LobbyController.cs" />
     <Compile Include="Controllers\ProfileController.cs" />
     <Compile Include="Controllers\ProfilePictureController.cs" />
@@ -95,12 +103,14 @@
     <Compile Include="Controllers\RegistrationController.cs" />
     <Compile Include="Email\GmailTransport.cs" />
     <Compile Include="Managers\ChatMessageHistory.cs" />
+    <Compile Include="Managers\LobbyInvitationManager.cs" />
     <Compile Include="Resources\BlockedWords.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>BlockedWords.resx</DependentUpon>
     </Compile>
     <Compile Include="Security\EmailVerification.cs" />
+    <Compile Include="Security\VerificationTarget.cs" />
     <Compile Include="Security\LoginAttempts.cs" />
     <Compile Include="Exceptions\AccountRuleException.cs" />
     <Compile Include="Exceptions\RegistrationRuleException.cs" />

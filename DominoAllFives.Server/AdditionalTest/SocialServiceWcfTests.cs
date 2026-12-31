@@ -21,16 +21,56 @@ namespace DominoAllFives.Server.AdditionalTest
                 Proxy.SocialServiceClientBase client = host.CreateClient(probe);
                 try
                 {
+                    void OpenGuestSession()
+                    {
+                        client.OpenSocialSession(guestKey);
+                    }
+
+                    void GetSnapshot()
+                    {
+                        client.GetSocialSnapshot(guestKey);
+                    }
+
+                    void SearchPlayers()
+                    {
+                        client.SearchPlayers(guestKey, "alex");
+                    }
+
+                    void SendRequest()
+                    {
+                        client.SendFriendRequest(guestKey, 1);
+                    }
+
+                    void AcceptRequest()
+                    {
+                        client.AcceptFriendRequest(guestKey, 1);
+                    }
+
+                    void RejectRequest()
+                    {
+                        client.RejectFriendRequest(guestKey, 1);
+                    }
+
+                    void CancelRequest()
+                    {
+                        client.CancelFriendRequest(guestKey, 1);
+                    }
+
+                    void RemoveFriend()
+                    {
+                        client.RemoveFriend(guestKey, 1);
+                    }
+
                     Action[] operations =
                     {
-                        () => client.OpenSocialSession(guestKey),
-                        () => client.GetSocialSnapshot(guestKey),
-                        () => client.SearchPlayers(guestKey, "alex"),
-                        () => client.SendFriendRequest(guestKey, 1),
-                        () => client.AcceptFriendRequest(guestKey, 1),
-                        () => client.RejectFriendRequest(guestKey, 1),
-                        () => client.CancelFriendRequest(guestKey, 1),
-                        () => client.RemoveFriend(guestKey, 1)
+                        OpenGuestSession,
+                        GetSnapshot,
+                        SearchPlayers,
+                        SendRequest,
+                        AcceptRequest,
+                        RejectRequest,
+                        CancelRequest,
+                        RemoveFriend
                     };
                     Proxy.AccessIssue?[] results = new Proxy.AccessIssue?[operations.Length];
                     for (int index = 0; index < operations.Length; index++)
@@ -38,7 +78,8 @@ namespace DominoAllFives.Server.AdditionalTest
                         results[index] = GetAccessIssue(operations[index]);
                     }
 
-                    Assert.That(results, Is.All.EqualTo(Proxy.AccessIssue.RegisteredAccountRequired));
+                    Assert.That(
+                        results, Is.All.EqualTo(Proxy.AccessIssue.RegisteredAccountRequired));
                 }
                 finally
                 {
@@ -52,7 +93,6 @@ namespace DominoAllFives.Server.AdditionalTest
         [TestCase(-1)]
         public void GetPublicProfile_GuestWithInvalidTarget_ReturnsPlayerNotFound(int target)
         {
-            // Arrange
             DominoService service = new DominoService();
             string key = service.LoginAsGuest().SessionKey;
             using (SocialCallbackProbe probe = new SocialCallbackProbe())
@@ -61,10 +101,13 @@ namespace DominoAllFives.Server.AdditionalTest
                 Proxy.SocialServiceClientBase client = host.CreateClient(probe);
                 try
                 {
-                    // Act
-                    TestDelegate read = () => client.GetPublicProfile(key, target);
+                    void GetProfile()
+                    {
+                        client.GetPublicProfile(key, target);
+                    }
 
-                    // Assert
+                    TestDelegate read = GetProfile;
+
                     Assert.That(read, Throws.TypeOf<FaultException<Proxy.ProfileIssue>>()
                         .With.Property("Detail").EqualTo(Proxy.ProfileIssue.PlayerNotFound));
                 }
@@ -79,15 +122,17 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void GetPublicProfile_ExpiredGuest_RequiresSessionBeforeReadingTarget()
         {
-            // Arrange
             DominoService service = new DominoService();
             string key = service.LoginAsGuest().SessionKey;
             service.Logout(key);
 
-            // Act
-            TestDelegate read = () => service.GetPublicProfile(key, 0);
+            void GetProfile()
+            {
+                service.GetPublicProfile(key, 0);
+            }
 
-            // Assert
+            TestDelegate read = GetProfile;
+
             Assert.That(read, Throws.TypeOf<FaultException<Contracts.Enums.AccessIssue>>()
                 .With.Property("Detail").EqualTo(Contracts.Enums.AccessIssue.SessionRequired));
         }
@@ -113,7 +158,8 @@ namespace DominoAllFives.Server.AdditionalTest
 
         public SocialWcfHost()
         {
-            Uri address = new Uri("net.pipe://localhost/social-test/" + Guid.NewGuid().ToString("N"));
+            Uri address = new Uri(
+                "net.pipe://localhost/social-test/" + Guid.NewGuid().ToString("N"));
             _address = new EndpointAddress(address);
             _host = new ServiceHost(typeof(DominoService), address);
             _host.AddServiceEndpoint(typeof(ISocialService), CreateBinding(), string.Empty);
@@ -122,7 +168,8 @@ namespace DominoAllFives.Server.AdditionalTest
 
         public Proxy.SocialServiceClientBase CreateClient(SocialCallbackProbe probe)
         {
-            return new Proxy.SocialServiceClientBase(new InstanceContext(probe), CreateBinding(), _address);
+            return new Proxy.SocialServiceClientBase(
+                new InstanceContext(probe), CreateBinding(), _address);
         }
 
         public void Dispose()

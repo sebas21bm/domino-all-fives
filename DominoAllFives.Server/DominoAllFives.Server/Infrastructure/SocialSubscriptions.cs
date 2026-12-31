@@ -88,10 +88,19 @@ namespace DominoAllFives.Server.Infrastructure
                     Invalidate(friendId);
                 }
             }
-            catch (Exception ex) when (ex is SqlException || ex is EntityException)
+            catch (SqlException ex)
             {
-                logger.LogWarning(ex, "Could not retrieve recipients for a presence change.");
+                LogPresenceFailure(ex);
             }
+            catch (EntityException ex)
+            {
+                LogPresenceFailure(ex);
+            }
+        }
+
+        private static void LogPresenceFailure(Exception error)
+        {
+            logger.LogWarning(error, "Could not retrieve recipients for a presence change.");
         }
 
         private static void RemoveSession(string sessionKey)
@@ -109,7 +118,8 @@ namespace DominoAllFives.Server.Infrastructure
         private static void Remove(Subscription subscription)
         {
             ICollection<KeyValuePair<int, Subscription>> entries = subscriptions;
-            entries.Remove(new KeyValuePair<int, Subscription>(subscription.PlayerId, subscription));
+            entries.Remove(
+                new KeyValuePair<int, Subscription>(subscription.PlayerId, subscription));
             subscription.Detach();
         }
 
@@ -127,7 +137,8 @@ namespace DominoAllFives.Server.Infrastructure
                 int playerId, string sessionKey, ISocialCallback callback, IContextChannel channel)
             {
                 PlayerId = playerId;
-                Registration = new SessionCallbackRegistration<ISocialCallback>(callback, sessionKey);
+                Registration = new SessionCallbackRegistration<ISocialCallback>(
+                    callback, sessionKey);
                 _channel = channel;
                 _channel.Closed += OnChannelEnded;
                 _channel.Faulted += OnChannelEnded;
@@ -193,20 +204,47 @@ namespace DominoAllFives.Server.Infrastructure
 
                         Registration.Callback.OnSocialChanged();
                     }
-                    catch (Exception ex) when (ex is CommunicationException
-                        || ex is TimeoutException
-                        || ex is ObjectDisposedException)
+                    catch (CommunicationException ex)
                     {
-                        Remove(this);
-                        logger.LogDebug(ex, "Social callback failed for player {PlayerId}.", PlayerId);
-                        AbortChannel();
+                        HandleCallbackFailure(ex);
                         return;
                     }
-                    catch (Exception ex) when (ex is SqlException || ex is EntityException)
+                    catch (TimeoutException ex)
                     {
-                        logger.LogWarning(ex, "Could not validate a social callback recipient.");
+                        HandleCallbackFailure(ex);
+                        return;
+                    }
+                    catch (ObjectDisposedException ex)
+                    {
+                        HandleCallbackFailure(ex);
+                        return;
+                    }
+                    catch (SqlException ex)
+                    {
+                        LogRecipientFailure(ex);
+                    }
+                    catch (EntityException ex)
+                    {
+                        LogRecipientFailure(ex);
                     }
                 }
+            }
+
+            private static void LogRecipientFailure(Exception error)
+            {
+                logger.LogWarning(error, "Could not validate a social callback recipient.");
+            }
+
+            private static void LogAbortFailure(Exception error)
+            {
+                logger.LogDebug(error, "Could not abort a failed social callback channel.");
+            }
+
+            private void HandleCallbackFailure(Exception error)
+            {
+                Remove(this);
+                logger.LogDebug(error, "Social callback failed for player {PlayerId}.", PlayerId);
+                AbortChannel();
             }
 
             private bool TakeInvalidation()
@@ -230,10 +268,17 @@ namespace DominoAllFives.Server.Infrastructure
                 {
                     _channel.Abort();
                 }
-                catch (Exception ex) when (ex is CommunicationException
-                    || ex is TimeoutException || ex is ObjectDisposedException)
+                catch (CommunicationException ex)
                 {
-                    logger.LogDebug(ex, "Could not abort a failed social callback channel.");
+                    LogAbortFailure(ex);
+                }
+                catch (TimeoutException ex)
+                {
+                    LogAbortFailure(ex);
+                }
+                catch (ObjectDisposedException ex)
+                {
+                    LogAbortFailure(ex);
                 }
             }
         }
