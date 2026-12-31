@@ -369,7 +369,6 @@ namespace DominoAllFives.Client.Tests
 
         private static void NoOp()
         {
-            // Empty action used to drain queued UI dispatcher work.
         }
 
         private void InitializeLobby(int currentPlayerId, bool isGuest)
@@ -585,10 +584,25 @@ namespace DominoAllFives.Client.Tests
             public int LastKickedPlayerId { get; private set; }
             public int ResetCount { get; private set; }
 
-            public event Action<Lobby> LobbyChanged;
-            public event Action LobbyClosed;
+            public event Action<Lobby> LobbyChanged
+            {
+                add { }
+                remove { }
+            }
+
+            public event Action LobbyClosed
+            {
+                add { }
+                remove { }
+            }
+
             public event Action<bool> PlayerExpelled;
-            public event Action<int> MatchStarted;
+
+            public event Action<int> MatchStarted
+            {
+                add { }
+                remove { }
+            }
 
             public void CreateLobby(LobbySettings settings)
             {
@@ -597,12 +611,10 @@ namespace DominoAllFives.Client.Tests
 
             public void JoinLobby(string lobbyCode)
             {
-                // Not used in expulsion scenarios.
             }
 
             public void SendLobbyInvitation(string recipientEmail)
             {
-                // Not used in expulsion scenarios.
             }
 
             public Lobby GetLobby(string lobbyCode)
@@ -633,13 +645,11 @@ namespace DominoAllFives.Client.Tests
 
             public void StartMatch()
             {
-                // Not used in expulsion scenarios.
             }
 
             public void CloseLobby()
             {
                 WasClosed = true;
-                LobbyClosed?.Invoke();
             }
 
             public void Reset()
@@ -655,7 +665,11 @@ namespace DominoAllFives.Client.Tests
             {
                 ExpulsionBan = isBanned;
                 WasClosed = true;
-                PlayerExpelled?.Invoke(isBanned);
+                Action<bool> handler = PlayerExpelled;
+                if (handler != null)
+                {
+                    handler(isBanned);
+                }
             }
 
             public void Dispose()
@@ -677,17 +691,24 @@ namespace DominoAllFives.Client.Tests
                 }
             }
 
-            public event Action<ChatMessage> MessageReceived;
-            public event Action ConnectionLost;
+            public event Action<ChatMessage> MessageReceived
+            {
+                add { }
+                remove { }
+            }
+
+            public event Action ConnectionLost
+            {
+                add { }
+                remove { }
+            }
 
             public void Open(string sessionKey)
             {
-                // No-op in-memory chat double.
             }
 
             public void SendMessage(ChatMessage message)
             {
-                // No-op in-memory chat double.
             }
 
             public List<ChatMessage> GetMissedMessages(
@@ -745,7 +766,6 @@ namespace DominoAllFives.Client.Tests
 
             public void GoBack()
             {
-                // Not used in expulsion scenarios.
             }
         }
 
@@ -775,12 +795,10 @@ namespace DominoAllFives.Client.Tests
 
             public void RenewSession(string sessionKey)
             {
-                // No-op in-memory session double.
             }
 
             public void Logout(string sessionKey)
             {
-                // No-op in-memory session double.
             }
         }
 
@@ -803,7 +821,6 @@ namespace DominoAllFives.Client.Tests
                 Exception exception,
                 Func<TState, Exception, string> formatter)
             {
-                // Silent logger for isolated unit tests.
             }
         }
     }

@@ -1,16 +1,18 @@
-using System;
-using System.Collections.Generic;
-using System.Windows.Media.Imaging;
 using DominoAllFives.Client.WPF.Commands;
 using DominoAllFives.Client.WPF.Localization;
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.Services;
 using DominoAllFives.Client.WPF.Services.ProfilePicture;
 using DominoAllFives.Client.WPF.Services.Threading;
+using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using DominoAllFives.Client.WPF.Services.Wcf.Services;
 using DominoAllFives.Client.WPF.ViewModels.Base;
 using DominoAllFivesService;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.ServiceModel;
+using System.Windows.Media.Imaging;
 
 namespace DominoAllFives.Client.WPF.ViewModels
 {
@@ -20,7 +22,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private readonly PlayerSession _session;
         private readonly string _sessionKey;
         private readonly int _playerId;
-        private readonly SocialClient _client;
+        private readonly IPlayerProfileClient _client;
         private readonly IFrameNavigationService _navigation;
         private readonly IDialogService _dialogs;
         private readonly ProfilePictureImageService _pictures;
@@ -33,13 +35,56 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private string _statusKey;
         private bool _active;
 
-        public string Username => _profile?.Username;
+        public string Username
+        {
+            get
+            {
+                return _profile?.Username;
+            }
+        }
+
         public BitmapImage AvatarSource { get; private set; }
-        public int? Wins => _profile?.Statistics.GamesWon;
-        public int? TotalPoints => _profile?.Statistics.TotalPointsScored;
-        public int? GamesPlayed => _profile?.Statistics.GamesPlayed;
-        public bool HasProfile => _profile != null;
-        public bool HasRelationship => _relationship != null;
+
+        public int? Wins
+        {
+            get
+            {
+                return _profile?.Statistics.GamesWon;
+            }
+        }
+
+        public int? TotalPoints
+        {
+            get
+            {
+                return _profile?.Statistics.TotalPointsScored;
+            }
+        }
+
+        public int? GamesPlayed
+        {
+            get
+            {
+                return _profile?.Statistics.GamesPlayed;
+            }
+        }
+
+        public bool HasProfile
+        {
+            get
+            {
+                return _profile != null;
+            }
+        }
+
+        public bool HasRelationship
+        {
+            get
+            {
+                return _relationship != null;
+            }
+        }
+
         public string FriendshipActionText
         {
             get
@@ -54,15 +99,25 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
         }
 
-        public string StatusMessage => LanguageManager.Instance[_statusKey];
+        public string StatusMessage
+        {
+            get
+            {
+                return LanguageManager.Instance[_statusKey];
+            }
+        }
 
         public RelayCommand GoBackCommand { get; }
         public RelayCommand ReloadCommand { get; }
         public RelayCommand FriendshipActionCommand { get; }
 
         internal PlayerProfileViewModel(
-            int playerId, PlayerSession session, IFrameNavigationService navigation,
-            SocialClient client, IDialogService dialogs, ProfilePictureImageService pictures)
+            int playerId,
+            PlayerSession session,
+            IFrameNavigationService navigation,
+            IPlayerProfileClient client,
+            IDialogService dialogs,
+            ProfilePictureImageService pictures)
         {
             _playerId = playerId;
             _session = session;
@@ -72,14 +127,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _dialogs = dialogs;
             _pictures = pictures;
             _logger = LoggerFactoryProvider.CreateLogger<PlayerProfileViewModel>();
-            GoBackCommand = new RelayCommand(_navigation.GoBack, () => _changeJob == null);
+            GoBackCommand = new RelayCommand(_navigation.GoBack, CanGoBack);
             ReloadCommand = new RelayCommand(LoadProfile, CanReload);
             FriendshipActionCommand = new RelayCommand(ChangeRelationship, CanChangeRelationship);
         }
 
         internal void Activate()
         {
-            if (_active || !_session.HasServerSession || _session.SessionKey != _sessionKey)
+            if (_active || !_session.HasAccountSession || _session.SessionKey != _sessionKey)
             {
                 return;
             }
@@ -106,9 +161,17 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _changeJob = null;
         }
 
+        private bool CanGoBack()
+        {
+            return _changeJob == null;
+        }
+
         private bool CanReload()
         {
-            return _active && _profileJob == null && _relationshipJob == null && _changeJob == null;
+            return _active
+                && _profileJob == null
+                && _relationshipJob == null
+                && _changeJob == null;
         }
 
         private void LoadProfile()
@@ -121,7 +184,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
             SetRelationship(null);
             SetStatus("Friends_lblLoading");
             _profileJob = new BackgroundJob<int, PlayerProfile>(
-                GetProfile, _playerId, CompleteProfile, FailProfile);
+                GetProfile,
+                _playerId,
+                CompleteProfile,
+                FailProfile);
             BackgroundWork.Start(_profileJob);
             ReloadCommand.RaiseCanExecuteChanged();
         }
@@ -137,12 +203,6 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _profile = profile;
             AvatarSource = _pictures.GetProfilePicture(profile.Picture?.ImageData);
             NotifyProfileChanged();
-            if (_session.IsGuest)
-            {
-                SetStatus(null);
-                return;
-            }
-
             LoadRelationship();
         }
 
@@ -152,7 +212,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _profile = null;
             AvatarSource = null;
             NotifyProfileChanged();
-            ProfileFailureDialogs.HandleRemoteFailure(error, _logger, "Public profile", SetProfileFailure);
+            ProfileFailureDialogs.HandleRemoteFailure(
+                error,
+                _logger,
+                "Public profile",
+                SetProfileFailure);
         }
 
         private void SetProfileFailure(ProfileIssue? issue, bool connectionFailure)
@@ -161,9 +225,13 @@ namespace DominoAllFives.Client.WPF.ViewModels
             {
                 SetStatus("Global_msgNotFound");
             }
+            else if (connectionFailure)
+            {
+                SetStatus("Global_msgConnectionError");
+            }
             else
             {
-                SetStatus(connectionFailure ? "Global_msgConnectionError" : "Global_msgDefaultError");
+                SetStatus("Global_msgDefaultError");
             }
         }
 
@@ -181,7 +249,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void LoadRelationship()
         {
             _relationshipJob = new BackgroundJob<string, SocialPlayer>(
-                FindRelationship, Username, CompleteRelationship, FailRelationship);
+                FindRelationship,
+                Username,
+                CompleteRelationship,
+                FailRelationship);
             BackgroundWork.Start(_relationshipJob);
             UpdateCommands();
         }
@@ -210,21 +281,31 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private void FailRelationship(Exception error, string username)
         {
             _relationshipJob = null;
-            _logger.LogWarning("Profile relationship could not load ({ErrorType}).", error.GetType().Name);
+            _logger.LogWarning(
+                "Profile relationship could not load ({ErrorType}).",
+                error.GetType().Name);
             SetRelationship(null);
-            if (error is System.ServiceModel.FaultException<AccessIssue> access)
+            if (error is FaultException<AccessIssue> access)
             {
                 SetStatus(SocialActionFeedback.AccessMessage(access.Detail));
                 return;
             }
 
-            SetStatus(FailureDialogs.IsConnectionFailure(error)
-                ? "Global_msgConnectionError" : "Friends_lblSearchFailure");
+            if (FailureDialogs.IsConnectionFailure(error))
+            {
+                SetStatus("Global_msgConnectionError");
+            }
+            else
+            {
+                SetStatus("Friends_lblSearchFailure");
+            }
         }
 
         private bool CanChangeRelationship()
         {
-            return _session.HasAccountSession && CanReload() && HasRelationship
+            return _session.HasAccountSession
+                && CanReload()
+                && HasRelationship
                 && (_relationship.Relationship == SocialRelationship.None
                     || (_relationship.Relationship == SocialRelationship.Incoming
                         && _relationship.RequestId.HasValue));
@@ -244,7 +325,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             _changeJob = new BackgroundJob<(SocialAction, int), SocialOutcome>(
-                ApplyChange, change, CompleteChange, FailChange);
+                ApplyChange,
+                change,
+                CompleteChange,
+                FailChange);
             BackgroundWork.Start(_changeJob);
             UpdateCommands();
         }
@@ -261,7 +345,9 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void FailChange(Exception error, (SocialAction Action, int Id) change)
         {
-            _logger.LogWarning("Profile social action failed ({ErrorType}).", error.GetType().Name);
+            _logger.LogWarning(
+                "Profile social action failed ({ErrorType}).",
+                error.GetType().Name);
             Reconcile(SocialActionFeedback.Failure(error));
         }
 
