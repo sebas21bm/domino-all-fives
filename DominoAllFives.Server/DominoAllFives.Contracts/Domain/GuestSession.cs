@@ -7,12 +7,21 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class GuestSession
     {
+        /// <summary>
+        /// Distinguishes temporary identities independently of their display names.
+        /// </summary>
         [DataMember(Order = 1)]
         public Guid GuestId { get; private set; }
 
+        /// <summary>
+        /// Display name used to identify this player to other users.
+        /// </summary>
         [DataMember(Order = 2)]
         public string Username { get; private set; }
 
+        /// <summary>
+        /// Private credential used to authorize requests during this session.
+        /// </summary>
         [DataMember(Order = 3)]
         public string SessionKey { get; private set; }
 

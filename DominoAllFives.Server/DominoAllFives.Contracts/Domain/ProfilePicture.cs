@@ -8,10 +8,19 @@ namespace DominoAllFives.Contracts.Domain
     [DataContract]
     public sealed class ProfilePicture
     {
+        /// <summary>
+        /// Serialized image payload used to render the profile photograph.
+        /// </summary>
         [DataMember(Name = "ImageData", Order = 2, IsRequired = true)]
         private readonly byte[] _imageData;
+
+        /// <summary>
+        /// Name supplied with the upload for file format validation.
+        /// </summary>
         [DataMember(Order = 1, IsRequired = true)]
         public string OriginalFileName { get; private set; }
+
+        /// <summary>Returns a defensive copy of the payload, or null for no picture.</summary>
         public byte[] ImageData
         {
             get

@@ -4,6 +4,9 @@ using DominoAllFives.Contracts.Gameplay;
 
 namespace DominoAllFives.Contracts.Services
 {
+    /// <summary>
+    /// Associates a duplex session with one participant for play and recovery.
+    /// </summary>
     [ServiceContract(
         Namespace = "urn:domino-all-fives:services",
         CallbackContract = typeof(IMatchCallback),
