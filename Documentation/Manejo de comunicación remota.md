@@ -556,6 +556,25 @@ El ViewModel no debe crear directamente un `LobbyClient`.
 
 Debe consumir la abstracción correspondiente a `ILobbyClient`.
 
+`OpenLobbySession` inicia la sesión. `RenewLobby` y las demás operaciones
+requieren el canal ya autenticado. `LobbyOperations` concede acceso al proxy
+a una operación por vez. Libera el monitor antes de la llamada WCF y de la
+espera del callback. Al salir, incluso por excepción, permite continuar a los
+demás solicitantes. Los callbacks actualizan el estado bajo un bloqueo breve
+y notifican a la interfaz fuera de él.
+
+#### Invitaciones a amigos
+
+La operación vigente es `IInvitationService.SendLobbyInvitation(sessionKey,
+targetPlayerId)` en `InvitationEndpoint`. El servidor comprueba la sesión,
+el anfitrión, la amistad y el estado de la sala. Si el destinatario está en
+línea, guarda una invitación en el juego. Si está desconectado, obtiene el
+correo de su cuenta y envía el código. El cliente no proporciona la dirección.
+
+Una invitación repetida para el mismo jugador y sala devuelve `false`.
+La operación anterior de `ILobbyService` que aceptaba una dirección de correo
+ya no está publicada. Los clientes que la utilizaban requieren actualización.
+
 ---
 
 #### `LobbyCallbackHandler`
@@ -1255,6 +1274,16 @@ recibidos y mantiene el envío deshabilitado hasta recuperar la conexión.
 `SocialSubscription` separa los manejadores antes de liberar el proxy.
 Una apertura cancelada se aborta. Una suscripción abierta usa el cierre de
 `WcfChannelCleanup` fuera del bloqueo que protege su estado.
+
+Las operaciones de `ISocialService` pueden iniciar su propio canal. Solo
+`OpenSocialSession` registra la suscripción. Si se pierde la presencia con el
+modal de invitaciones abierto, la siguiente renovación satisfactoria del lobby
+permite recuperar la suscripción y actualizar la lista de amigos. Este proceso
+no vuelve a enviar invitaciones.
+
+En partida, `MatchCallbackRegistry` comprueba que el registro sigue vigente
+antes de renovar el contacto del jugador. Una respuesta tardía de un canal
+sustituido no puede renovar el contacto ni eliminar el registro nuevo.
 
 Al detener la supervisión se cancelan las renovaciones y se desconectan los
 eventos de sesión. Solo la primera detención puede devolver una clave para

@@ -118,6 +118,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
             RefreshFriends();
         }
 
+        internal void RecoverPresence()
+        {
+            if (!_disposed && _subscription == null)
+            {
+                ConnectPresenceSubscription(true);
+            }
+        }
+
         public void RefreshFriends()
         {
             if (_disposed)
@@ -156,15 +164,33 @@ namespace DominoAllFives.Client.WPF.ViewModels
             _sendJob = null;
         }
 
-        private void ConnectPresenceSubscription()
+        private void ConnectPresenceSubscription(bool recovering = false)
         {
+            void OnOpened(bool connected, SocialSubscription subscription)
+            {
+                if (_disposed || !ReferenceEquals(_subscription, subscription))
+                {
+                    return;
+                }
+
+                _subscriptionJob = null;
+                if (!connected)
+                {
+                    StopPresenceSubscription();
+                }
+                else if (recovering)
+                {
+                    RefreshFriends();
+                }
+            }
+
             _subscription = new SocialSubscription();
             _subscription.Changed += OnPresenceChanged;
             _subscription.Disconnected += OnPresenceDisconnected;
             _subscriptionJob = new BackgroundJob<SocialSubscription, bool>(
                 OpenSubscriptionOnWorker,
                 _subscription,
-                OnSubscriptionOpened,
+                OnOpened,
                 OnSubscriptionFailed);
             BackgroundWork.Start(_subscriptionJob);
         }
@@ -174,26 +200,15 @@ namespace DominoAllFives.Client.WPF.ViewModels
             return subscription.Open(_sessionKey);
         }
 
-        private void OnSubscriptionOpened(bool connected, SocialSubscription subscription)
-        {
-            if (_disposed || !ReferenceEquals(_subscription, subscription))
-            {
-                return;
-            }
-
-            _subscriptionJob = null;
-            if (!connected)
-            {
-                StopPresenceSubscription();
-            }
-        }
-
         private void OnSubscriptionFailed(Exception ex, SocialSubscription subscription)
         {
             _logger.LogWarning(
                 "Presence updates for invitations could not connect ({ErrorType}).",
                 ex.GetType().Name);
-            OnSubscriptionOpened(false, subscription);
+            if (ReferenceEquals(_subscription, subscription))
+            {
+                StopPresenceSubscription();
+            }
         }
 
         private void StopPresenceSubscription()

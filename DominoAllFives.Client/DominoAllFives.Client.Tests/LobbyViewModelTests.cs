@@ -643,10 +643,6 @@ namespace DominoAllFives.Client.Tests
             {
             }
 
-            public void SendLobbyInvitation(string recipientEmail)
-            {
-            }
-
             public Lobby GetLobby(string lobbyCode)
             {
                 return CurrentLobby;

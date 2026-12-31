@@ -108,9 +108,9 @@ namespace DominoAllFives.Server
         {
             ValidateSessionCanAccessMatch(matchId);
             MatchView view = GetMatchView(matchId, _playerId);
-            if (view.Phase == MatchStatus.InProgress)
+            if (view.Phase == MatchStatus.InProgress && !callbacks.RefreshConnection(_registration))
             {
-                MatchManager.Instance.SetConnected(matchId, _playerId, true);
+                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
             }
 
             return view;

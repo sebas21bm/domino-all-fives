@@ -503,6 +503,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             Chat?.RecoverConnection(reconnected);
+            if (CurrentModal is InviteFriendsViewModel invitations)
+            {
+                invitations.RecoverPresence();
+            }
         }
 
         private void OnReservationLossResetCompleted(bool result, object state)
