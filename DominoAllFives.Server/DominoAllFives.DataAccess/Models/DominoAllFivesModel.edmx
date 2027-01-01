@@ -23,17 +23,6 @@
           <Property Name="IdPlayer1" Type="int" Nullable="false" />
           <Property Name="IdPlayer2" Type="int" Nullable="false" />
         </EntityType>
-        <EntityType Name="GameInvitation">
-          <Key>
-            <PropertyRef Name="IdInvitation" />
-          </Key>
-          <Property Name="IdInvitation" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="IdSender" Type="int" Nullable="false" />
-          <Property Name="IdReceiver" Type="int" Nullable="false" />
-          <Property Name="IdGame" Type="int" Nullable="false" />
-          <Property Name="Status" Type="varchar" MaxLength="20" Nullable="false" />
-          <Property Name="Timestamp" Type="datetime2" Precision="7" Nullable="false" />
-        </EntityType>
         <EntityType Name="Language">
           <Key>
             <PropertyRef Name="IdLanguage" />
@@ -155,42 +144,6 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_GameInvitation_MatchHistory1">
-          <End Role="MatchHistory" Type="Self.MatchHistory" Multiplicity="1" />
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="MatchHistory">
-              <PropertyRef Name="IdGame" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="IdGame" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_GameInvitation_Player">
-          <End Role="Player" Type="Self.Player" Multiplicity="1" />
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Player">
-              <PropertyRef Name="IdPlayer" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="IdSender" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_GameInvitation_Player1">
-          <End Role="Player" Type="Self.Player" Multiplicity="1" />
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Player">
-              <PropertyRef Name="IdPlayer" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="IdReceiver" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_MatchHistory_Player">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="MatchHistory" Type="Self.MatchHistory" Multiplicity="*" />
@@ -266,7 +219,6 @@
         <EntityContainer Name="DominoAllFivesModelStoreContainer">
           <EntitySet Name="FriendRequest" EntityType="Self.FriendRequest" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Friendship" EntityType="Self.Friendship" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="GameInvitation" EntityType="Self.GameInvitation" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Language" EntityType="Self.Language" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="MatchHistory" EntityType="Self.MatchHistory" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="MatchParticipant" EntityType="Self.MatchParticipant" Schema="dbo" store:Type="Tables" />
@@ -288,18 +240,6 @@
           <AssociationSet Name="FK_Friendship_Player1" Association="Self.FK_Friendship_Player1">
             <End Role="Player" EntitySet="Player" />
             <End Role="Friendship" EntitySet="Friendship" />
-          </AssociationSet>
-          <AssociationSet Name="FK_GameInvitation_MatchHistory1" Association="Self.FK_GameInvitation_MatchHistory1">
-            <End Role="MatchHistory" EntitySet="MatchHistory" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK_GameInvitation_Player" Association="Self.FK_GameInvitation_Player">
-            <End Role="Player" EntitySet="Player" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK_GameInvitation_Player1" Association="Self.FK_GameInvitation_Player1">
-            <End Role="Player" EntitySet="Player" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
           </AssociationSet>
           <AssociationSet Name="FK_MatchHistory_Player" Association="Self.FK_MatchHistory_Player">
             <End Role="Player" EntitySet="Player" />
@@ -332,7 +272,6 @@
       <Schema Namespace="DominoAllFivesModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
         <EntityContainer Name="DominoAllFivesEntities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="FriendRequest" EntityType="DominoAllFivesModel.FriendRequest" />
-          <EntitySet Name="GameInvitation" EntityType="DominoAllFivesModel.GameInvitation" />
           <EntitySet Name="Language" EntityType="DominoAllFivesModel.Language" />
           <EntitySet Name="MatchHistory" EntityType="DominoAllFivesModel.MatchHistory" />
           <EntitySet Name="MatchParticipant" EntityType="DominoAllFivesModel.MatchParticipant" />
@@ -346,18 +285,6 @@
           <AssociationSet Name="FK_FriendRequest_Sender" Association="DominoAllFivesModel.FK_FriendRequest_Sender">
             <End Role="Player" EntitySet="Player" />
             <End Role="FriendRequest" EntitySet="FriendRequest" />
-          </AssociationSet>
-          <AssociationSet Name="FK_GameInvitation_MatchHistory1" Association="DominoAllFivesModel.FK_GameInvitation_MatchHistory1">
-            <End Role="MatchHistory" EntitySet="MatchHistory" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK_GameInvitation_Player" Association="DominoAllFivesModel.FK_GameInvitation_Player">
-            <End Role="Player" EntitySet="Player" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK_GameInvitation_Player1" Association="DominoAllFivesModel.FK_GameInvitation_Player1">
-            <End Role="Player" EntitySet="Player" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
           </AssociationSet>
           <AssociationSet Name="FK_Player_Language1" Association="DominoAllFivesModel.FK_Player_Language1">
             <End Role="Language" EntitySet="Language" />
@@ -400,20 +327,6 @@
           <NavigationProperty Name="Player" Relationship="DominoAllFivesModel.FK_FriendRequest_Receiver" FromRole="FriendRequest" ToRole="Player" />
           <NavigationProperty Name="Player1" Relationship="DominoAllFivesModel.FK_FriendRequest_Sender" FromRole="FriendRequest" ToRole="Player" />
         </EntityType>
-        <EntityType Name="GameInvitation">
-          <Key>
-            <PropertyRef Name="IdInvitation" />
-          </Key>
-          <Property Name="IdInvitation" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="IdSender" Type="Int32" Nullable="false" />
-          <Property Name="IdReceiver" Type="Int32" Nullable="false" />
-          <Property Name="IdGame" Type="Int32" Nullable="false" />
-          <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
-          <Property Name="Timestamp" Type="DateTime" Nullable="false" Precision="7" />
-          <NavigationProperty Name="MatchHistory" Relationship="DominoAllFivesModel.FK_GameInvitation_MatchHistory1" FromRole="GameInvitation" ToRole="MatchHistory" />
-          <NavigationProperty Name="Player" Relationship="DominoAllFivesModel.FK_GameInvitation_Player" FromRole="GameInvitation" ToRole="Player" />
-          <NavigationProperty Name="Player1" Relationship="DominoAllFivesModel.FK_GameInvitation_Player1" FromRole="GameInvitation" ToRole="Player" />
-        </EntityType>
         <EntityType Name="Language">
           <Key>
             <PropertyRef Name="IdLanguage" />
@@ -432,7 +345,6 @@
           <Property Name="MatchDate" Type="DateTime" Nullable="false" Precision="7" />
           <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
           <Property Name="IdHost" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="GameInvitation" Relationship="DominoAllFivesModel.FK_GameInvitation_MatchHistory1" FromRole="MatchHistory" ToRole="GameInvitation" />
           <NavigationProperty Name="Player" Relationship="DominoAllFivesModel.FK_MatchHistory_Player" FromRole="MatchHistory" ToRole="Player" />
           <NavigationProperty Name="MatchParticipant" Relationship="DominoAllFivesModel.FK_MatchParticipant_MatchHistory1" FromRole="MatchHistory" ToRole="MatchParticipant" />
           <Property Name="GuestWon" Type="Boolean" Nullable="false" />
@@ -467,8 +379,6 @@
           <Property Name="DeletedAt" Type="DateTime" Precision="0" />
           <NavigationProperty Name="FriendRequest" Relationship="DominoAllFivesModel.FK_FriendRequest_Receiver" FromRole="Player" ToRole="FriendRequest" />
           <NavigationProperty Name="FriendRequest1" Relationship="DominoAllFivesModel.FK_FriendRequest_Sender" FromRole="Player" ToRole="FriendRequest" />
-          <NavigationProperty Name="GameInvitation" Relationship="DominoAllFivesModel.FK_GameInvitation_Player" FromRole="Player" ToRole="GameInvitation" />
-          <NavigationProperty Name="GameInvitation1" Relationship="DominoAllFivesModel.FK_GameInvitation_Player1" FromRole="Player" ToRole="GameInvitation" />
           <NavigationProperty Name="Language" Relationship="DominoAllFivesModel.FK_Player_Language1" FromRole="Player" ToRole="Language" />
           <NavigationProperty Name="MatchHistory" Relationship="DominoAllFivesModel.FK_MatchHistory_Player" FromRole="Player" ToRole="MatchHistory" />
           <NavigationProperty Name="MatchParticipant" Relationship="DominoAllFivesModel.FK_MatchParticipant_Player1" FromRole="Player" ToRole="MatchParticipant" />
@@ -527,42 +437,6 @@
             </Principal>
             <Dependent Role="FriendRequest">
               <PropertyRef Name="IdSender" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_GameInvitation_MatchHistory1">
-          <End Type="DominoAllFivesModel.MatchHistory" Role="MatchHistory" Multiplicity="1" />
-          <End Type="DominoAllFivesModel.GameInvitation" Role="GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="MatchHistory">
-              <PropertyRef Name="IdGame" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="IdGame" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_GameInvitation_Player">
-          <End Type="DominoAllFivesModel.Player" Role="Player" Multiplicity="1" />
-          <End Type="DominoAllFivesModel.GameInvitation" Role="GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Player">
-              <PropertyRef Name="IdPlayer" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="IdSender" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_GameInvitation_Player1">
-          <End Type="DominoAllFivesModel.Player" Role="Player" Multiplicity="1" />
-          <End Type="DominoAllFivesModel.GameInvitation" Role="GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Player">
-              <PropertyRef Name="IdPlayer" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="IdReceiver" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -656,18 +530,6 @@
                 <ScalarProperty Name="IdReceiver" ColumnName="IdReceiver" />
                 <ScalarProperty Name="IdSender" ColumnName="IdSender" />
                 <ScalarProperty Name="IdFriendRequest" ColumnName="IdFriendRequest" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="GameInvitation">
-            <EntityTypeMapping TypeName="DominoAllFivesModel.GameInvitation">
-              <MappingFragment StoreEntitySet="GameInvitation">
-                <ScalarProperty Name="Timestamp" ColumnName="Timestamp" />
-                <ScalarProperty Name="Status" ColumnName="Status" />
-                <ScalarProperty Name="IdGame" ColumnName="IdGame" />
-                <ScalarProperty Name="IdReceiver" ColumnName="IdReceiver" />
-                <ScalarProperty Name="IdSender" ColumnName="IdSender" />
-                <ScalarProperty Name="IdInvitation" ColumnName="IdInvitation" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
