@@ -6,7 +6,6 @@
     <edmx:Diagrams>
       <Diagram DiagramId="6959710d2bcf45a2aadd3a3ac9b821b1" Name="Diagram1" ZoomLevel="64">
         <EntityTypeShape EntityType="DominoAllFivesModel.FriendRequest" Width="1.5" PointX="5.25" PointY="17" />
-        <EntityTypeShape EntityType="DominoAllFivesModel.GameInvitation" Width="1.5" PointX="7.5" PointY="8.375" />
         <EntityTypeShape EntityType="DominoAllFivesModel.Language" Width="1.5" PointX="0.75" PointY="8.875" />
         <EntityTypeShape EntityType="DominoAllFivesModel.MatchHistory" Width="1.5" PointX="5.25" PointY="9.75" />
         <EntityTypeShape EntityType="DominoAllFivesModel.MatchParticipant" Width="1.5" PointX="10.5" PointY="8.625" />
@@ -15,9 +14,6 @@
         <EntityTypeShape EntityType="DominoAllFivesModel.VerificationCode" Width="1.5" PointX="5.25" PointY="13.25" />
         <AssociationConnector Association="DominoAllFivesModel.FK_FriendRequest_Receiver" />
         <AssociationConnector Association="DominoAllFivesModel.FK_FriendRequest_Sender" />
-        <AssociationConnector Association="DominoAllFivesModel.FK_GameInvitation_MatchHistory1" />
-        <AssociationConnector Association="DominoAllFivesModel.FK_GameInvitation_Player" />
-        <AssociationConnector Association="DominoAllFivesModel.FK_GameInvitation_Player1" />
         <AssociationConnector Association="DominoAllFivesModel.FK_Player_Language1" />
         <AssociationConnector Association="DominoAllFivesModel.FK_MatchHistory_Player" />
         <AssociationConnector Association="DominoAllFivesModel.FK_MatchParticipant_MatchHistory1" />

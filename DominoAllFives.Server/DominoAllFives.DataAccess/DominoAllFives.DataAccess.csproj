@@ -78,9 +78,6 @@
     <Compile Include="Models\FriendRequest.cs">
       <DependentUpon>DominoAllFivesModel.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\GameInvitation.cs">
-      <DependentUpon>DominoAllFivesModel.tt</DependentUpon>
-    </Compile>
     <Compile Include="Models\Language.cs">
       <DependentUpon>DominoAllFivesModel.tt</DependentUpon>
     </Compile>
