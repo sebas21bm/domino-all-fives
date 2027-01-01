@@ -5,7 +5,6 @@ using System.ServiceModel;
 using ChatService;
 using DominoAllFives.Client.WPF.Services.Wcf.Callbacks;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
-using Microsoft.Extensions.Logging;
 
 namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 {
@@ -13,17 +12,8 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     {
         private const string EndpointName = "ChatEndpoint";
 
-        private static readonly ILogger<ChatClient> logger =
-            LoggerFactoryProvider.CreateLogger<ChatClient>();
-
-        private readonly ChatCallbackHandler _callback;
-        private ChatServiceClient _service;
-        private bool _disposed;
-
-        public ChatClient()
-        {
-            _callback = new ChatCallbackHandler(OnMessageReceived);
-        }
+        private volatile DuplexChannel<ChatServiceClient> _connection;
+        private volatile bool _disposed;
 
         public event Action<ChatMessage> MessageReceived;
         public event Action ConnectionLost;
@@ -36,32 +26,30 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             }
 
             ResetConnection();
-            ChatServiceClient service = new ChatServiceClient(
-                new InstanceContext(_callback),
-                EndpointName);
-            ICommunicationObject channel = service;
+            void StartSession(ChatServiceClient proxy)
+            {
+                proxy.OpenChatSession(sessionKey);
+            }
+
+            DuplexChannel<ChatServiceClient> connection = CreateConnection();
+            _connection = connection;
+            if (_disposed)
+            {
+                ResetConnection();
+                throw new ObjectDisposedException(nameof(ChatClient));
+            }
+
             bool opened = false;
             try
             {
-                service.OpenChatSession(sessionKey);
-                channel.Faulted += OnConnectionEnded;
-                channel.Closed += OnConnectionEnded;
-                if (channel.State == CommunicationState.Closed
-                    || channel.State == CommunicationState.Faulted)
-                {
-                    throw new CommunicationException("The chat channel is unavailable.");
-                }
-
-                _service = service;
+                connection.Open(StartSession);
                 opened = true;
             }
             finally
             {
-                if (!opened)
+                if (!opened && ReferenceEquals(_connection, connection))
                 {
-                    channel.Faulted -= OnConnectionEnded;
-                    channel.Closed -= OnConnectionEnded;
-                    Close(channel);
+                    _connection = null;
                 }
             }
         }
@@ -95,34 +83,31 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             ResetConnection();
         }
 
-        private static void Close(ICommunicationObject channel)
+        private DuplexChannel<ChatServiceClient> CreateConnection()
         {
-            if (channel.State == CommunicationState.Closed)
+            DuplexChannel<ChatServiceClient> connection = null;
+
+            void ReceiveMessage(ChatMessage message)
             {
-                return;
+                if (connection.IsActive && ReferenceEquals(_connection, connection))
+                {
+                    MessageReceived?.Invoke(message);
+                }
             }
 
-            if (channel.State == CommunicationState.Faulted)
+            void NotifyDisconnect()
             {
-                logger.LogDebug("Aborting faulted chat WCF channel.");
-                channel.Abort();
-                return;
+                if (!_disposed && ReferenceEquals(_connection, connection))
+                {
+                    ConnectionLost?.Invoke();
+                }
             }
 
-            try
-            {
-                channel.Close();
-            }
-            catch (CommunicationException ex)
-            {
-                logger.LogWarning(ex, "The chat WCF channel could not be closed cleanly.");
-                channel.Abort();
-            }
-            catch (TimeoutException ex)
-            {
-                logger.LogWarning(ex, "The chat WCF channel timed out while closing.");
-                channel.Abort();
-            }
+            ChatCallbackHandler callback = new ChatCallbackHandler(ReceiveMessage);
+            ChatServiceClient service = new ChatServiceClient(
+                new InstanceContext(callback), EndpointName);
+            connection = new DuplexChannel<ChatServiceClient>(service, NotifyDisconnect);
+            return connection;
         }
 
         private ChatServiceClient GetOpenService()
@@ -132,34 +117,25 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                 throw new ObjectDisposedException(nameof(ChatClient));
             }
 
-            return _service ?? throw new InvalidOperationException("No active chat session.");
-        }
-
-        private void OnMessageReceived(ChatMessage message)
-        {
-            MessageReceived?.Invoke(message);
-        }
-
-        private void OnConnectionEnded(object sender, EventArgs eventArgs)
-        {
-            if (!_disposed && ReferenceEquals(sender, _service))
+            DuplexChannel<ChatServiceClient> connection = _connection;
+            if (connection == null)
             {
-                ConnectionLost?.Invoke();
+                throw new InvalidOperationException("No active chat session.");
             }
+
+            if (!connection.IsActive)
+            {
+                throw new CommunicationException("No active chat session.");
+            }
+
+            return connection.Proxy;
         }
 
         private void ResetConnection()
         {
-            ICommunicationObject channel = _service;
-            _service = null;
-            if (channel == null)
-            {
-                return;
-            }
-
-            channel.Faulted -= OnConnectionEnded;
-            channel.Closed -= OnConnectionEnded;
-            Close(channel);
+            DuplexChannel<ChatServiceClient> connection = _connection;
+            _connection = null;
+            connection?.Release();
         }
     }
 }

@@ -103,27 +103,23 @@ Services/Wcf/Proxies/WcfInvoker.cs
 
 Su responsabilidad es ejecutar una operación sobre un proxy generado y garantizar su liberación.
 
-El patrón utilizado es:
+La variante con resultado guarda la respuesta y delega la ejecución a la variante
+`void`. Ambas ejecutan la operación una sola vez. La liberación se realiza en
+`finally` mediante `WcfChannelCleanup`.
 
-```csharp
-TProxy proxy = createProxy();
+| Situación | Acción del cliente |
+| --- | --- |
+| La operación lanza una excepción | Intenta `Abort()` y propaga el fallo original. |
+| La operación termina y el canal está en `Closed` | Omite el cierre. |
+| La operación termina y el canal está en `Faulted` | Ejecuta `Abort()`. |
+| La operación termina en otro estado | Intenta `Close()`. |
+| Falla `Close()` por comunicación, tiempo de espera o estado inválido | Registra una advertencia, intenta `Abort()` y conserva la respuesta. |
+| Falla `Abort()` por alguno de esos tres motivos | Registra una advertencia sin sustituir el resultado o la excepción de la operación. |
 
-try
-{
-    TResult result = operation(proxy);
-    proxy.Close();
-    return result;
-}
-finally
-{
-    if (!completed)
-    {
-        proxy.Abort();
-    }
-}
-```
+`RequestPasswordRecovery`, `SendEmailChangeCode` y `SendRegistrationCode`
+usan el tiempo de espera compartido de 25 segundos para el envío de correo.
+Las demás llamadas mantienen los tiempos de su configuración.
 
-La regla para este tipo de comunicación es:
 > [!IMPORTANT]
 > Un proxy request/response se crea para la operación, se utiliza y posteriormente se libera. No se conserva como estado permanente del cliente.
 
@@ -148,12 +144,27 @@ AuthenticationEndpoint
 DominoService
 ```
 
-`SessionClient` no contiene lógica de autenticación. Su responsabilidad consiste en adaptar la llamada del cliente al proxy generado:
+`SessionClient` no contiene lógica de autenticación. La fábrica `CreateProxy` crea el proxy de sesión y la función local
+`InvokeLoginWithAccount` captura las credenciales para esa llamada.
 
 ```csharp
-return WcfInvoker.Invoke<SessionAccountClient, PlayerAccount>(
-    () => new SessionAccountClient("AuthenticationEndpoint"),
-    proxy => proxy.LoginWithAccount(credentials));
+private const string EndpointName = "AuthenticationEndpoint";
+
+public PlayerAccount LoginWithAccount(Credentials credentials)
+{
+    PlayerAccount InvokeLoginWithAccount(SessionAccountClient proxy)
+    {
+        return proxy.LoginWithAccount(credentials);
+    }
+
+    return WcfInvoker.Invoke<SessionAccountClient, PlayerAccount>(
+        CreateProxy, InvokeLoginWithAccount);
+}
+
+private static SessionAccountClient CreateProxy()
+{
+    return new SessionAccountClient(EndpointName);
+}
 ```
 
 El resultado de la operación es un `PlayerAccount` o un fault WCF cuando la operación no puede completarse.
@@ -296,7 +307,7 @@ referencia IAccountService local, BusinessLogic, repositorios ni Entity Framewor
 El perfil usa IProfileService en DominoService, con el endpoint nuevo
 PlayerProfileEndpoint en la ruta Domino/profile y los bindings existentes.
 ProfileClient consume el proxy generado mediante WcfInvoker, con el mismo
-patrón de lambdas utilizado por SessionClient y RankingClient.
+patrón de fábricas y funciones locales de SessionClient y RankingClient.
 
 | Operación | Resultado |
 | --- | --- |
@@ -357,8 +368,8 @@ u omitir el paso lleva al menú; cancelar cierra el modal conservando la cuenta.
 La previsualización decodifica bytes localmente y las imágenes dañadas recuperan
 la imagen predeterminada sin dejar escapar errores de formato o lectura.
 
-WcfInvoker dispone de una sobrecarga para operaciones void que reutiliza el
-mismo cierre/aborto del invocador con resultado. El cliente no interpreta estados
+Las dos sobrecargas de WcfInvoker comparten la liberación del canal.
+El cliente no interpreta estados
 de persistencia ni referencia IAccountService, BusinessLogic o Entity Framework.
 
 Se mantienen las URL originales de ConnectedService.json y
@@ -544,6 +555,25 @@ Su responsabilidad es:
 El ViewModel no debe crear directamente un `LobbyClient`.
 
 Debe consumir la abstracción correspondiente a `ILobbyClient`.
+
+`OpenLobbySession` inicia la sesión. `RenewLobby` y las demás operaciones
+requieren el canal ya autenticado. `LobbyOperations` concede acceso al proxy
+a una operación por vez. Libera el monitor antes de la llamada WCF y de la
+espera del callback. Al salir, incluso por excepción, permite continuar a los
+demás solicitantes. Los callbacks actualizan el estado bajo un bloqueo breve
+y notifican a la interfaz fuera de él.
+
+#### Invitaciones a amigos
+
+La operación vigente es `IInvitationService.SendLobbyInvitation(sessionKey,
+targetPlayerId)` en `InvitationEndpoint`. El servidor comprueba la sesión,
+el anfitrión, la amistad y el estado de la sala. Si el destinatario está en
+línea, guarda una invitación en el juego. Si está desconectado, obtiene el
+correo de su cuenta y envía el código. El cliente no proporciona la dirección.
+
+Una invitación repetida para el mismo jugador y sala devuelve `false`.
+La operación anterior de `ILobbyService` que aceptaba una dirección de correo
+ya no está publicada. Los clientes que la utilizaban requieren actualización.
 
 ---
 
@@ -1230,6 +1260,34 @@ TimeoutException
 > Un canal duplex se conserva mientras dura el contexto que necesita recibir notificaciones. Una vez cerrado o faulted, no debe reutilizarse.
 
 ---
+
+### Ciclo de vida de chat, partida y suscripciones sociales
+
+`ChatClient` y `MatchClient` crean un callback por apertura. Cada
+`DuplexChannel` identifica su conexión sin depender del emisor del evento WCF.
+Solo la conexión vigente entrega datos y notifica una desconexión una vez,
+aunque se produzcan los eventos `Faulted` y `Closed`. Antes del cierre local
+se desactivan las notificaciones. Si la apertura falla, se aborta el canal.
+Si el chat pierde la conexión mientras recupera mensajes, conserva los mensajes
+recibidos y mantiene el envío deshabilitado hasta recuperar la conexión.
+
+`SocialSubscription` separa los manejadores antes de liberar el proxy.
+Una apertura cancelada se aborta. Una suscripción abierta usa el cierre de
+`WcfChannelCleanup` fuera del bloqueo que protege su estado.
+
+Las operaciones de `ISocialService` pueden iniciar su propio canal. Solo
+`OpenSocialSession` registra la suscripción. Si se pierde la presencia con el
+modal de invitaciones abierto, la siguiente renovación satisfactoria del lobby
+permite recuperar la suscripción y actualizar la lista de amigos. Este proceso
+no vuelve a enviar invitaciones.
+
+En partida, `MatchCallbackRegistry` comprueba que el registro sigue vigente
+antes de renovar el contacto del jugador. Una respuesta tardía de un canal
+sustituido no puede renovar el contacto ni eliminar el registro nuevo.
+
+Al detener la supervisión se cancelan las renovaciones y se desconectan los
+eventos de sesión. Solo la primera detención puede devolver una clave para
+cerrar sesión. Liberar `ViewModelFactory` también detiene la supervisión.
 
 ### Regla para implementar otro servicio duplex
 

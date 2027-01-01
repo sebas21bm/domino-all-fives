@@ -22,42 +22,70 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
         public List<SocialPlayer> SearchPlayers(string sessionKey, string username)
         {
+            List<SocialPlayer> InvokeSearchPlayers(SocialServiceClient proxy)
+            {
+                return proxy.SearchPlayers(sessionKey, username);
+            }
+
             return WcfInvoker.Invoke<SocialServiceClient, List<SocialPlayer>>(
-                () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
-                proxy => proxy.SearchPlayers(sessionKey, username));
+                CreateRequestProxy, InvokeSearchPlayers);
         }
 
         public PlayerProfile GetPublicProfile(string sessionKey, int playerId)
         {
+            PlayerProfile InvokeGetPublicProfile(SocialServiceClient proxy)
+            {
+                return proxy.GetPublicProfile(sessionKey, playerId);
+            }
+
             return WcfInvoker.Invoke<SocialServiceClient, PlayerProfile>(
-                () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
-                proxy => proxy.GetPublicProfile(sessionKey, playerId));
+                CreateRequestProxy, InvokeGetPublicProfile);
         }
 
         public SocialOutcome Apply(string sessionKey, SocialAction action, int id)
         {
+            SocialOutcome InvokeSendFriendRequest(SocialServiceClient proxy)
+            {
+                return proxy.SendFriendRequest(sessionKey, id);
+            }
+
+            SocialOutcome InvokeAcceptFriendRequest(SocialServiceClient proxy)
+            {
+                return proxy.AcceptFriendRequest(sessionKey, id);
+            }
+
+            SocialOutcome InvokeRejectFriendRequest(SocialServiceClient proxy)
+            {
+                return proxy.RejectFriendRequest(sessionKey, id);
+            }
+
+            SocialOutcome InvokeCancelFriendRequest(SocialServiceClient proxy)
+            {
+                return proxy.CancelFriendRequest(sessionKey, id);
+            }
+
+            SocialOutcome InvokeRemoveFriend(SocialServiceClient proxy)
+            {
+                return proxy.RemoveFriend(sessionKey, id);
+            }
+
             switch (action)
             {
                 case SocialAction.Send:
                     return WcfInvoker.Invoke<SocialServiceClient, SocialOutcome>(
-                        () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
-                        proxy => proxy.SendFriendRequest(sessionKey, id));
+                        CreateRequestProxy, InvokeSendFriendRequest);
                 case SocialAction.Accept:
                     return WcfInvoker.Invoke<SocialServiceClient, SocialOutcome>(
-                        () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
-                        proxy => proxy.AcceptFriendRequest(sessionKey, id));
+                        CreateRequestProxy, InvokeAcceptFriendRequest);
                 case SocialAction.Reject:
                     return WcfInvoker.Invoke<SocialServiceClient, SocialOutcome>(
-                        () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
-                        proxy => proxy.RejectFriendRequest(sessionKey, id));
+                        CreateRequestProxy, InvokeRejectFriendRequest);
                 case SocialAction.Cancel:
                     return WcfInvoker.Invoke<SocialServiceClient, SocialOutcome>(
-                        () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
-                        proxy => proxy.CancelFriendRequest(sessionKey, id));
+                        CreateRequestProxy, InvokeCancelFriendRequest);
                 case SocialAction.Remove:
                     return WcfInvoker.Invoke<SocialServiceClient, SocialOutcome>(
-                        () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
-                        proxy => proxy.RemoveFriend(sessionKey, id));
+                        CreateRequestProxy, InvokeRemoveFriend);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(action));
             }
@@ -70,9 +98,18 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 
         internal SocialSnapshot GetSnapshot(string sessionKey)
         {
+            SocialSnapshot InvokeGetSocialSnapshot(SocialServiceClient proxy)
+            {
+                return proxy.GetSocialSnapshot(sessionKey);
+            }
+
             return WcfInvoker.Invoke<SocialServiceClient, SocialSnapshot>(
-                () => new SocialServiceClient(new InstanceContext(new SocialCallbackHandler()), EndpointName),
-                proxy => proxy.GetSocialSnapshot(sessionKey));
+                CreateRequestProxy, InvokeGetSocialSnapshot);
+        }
+
+        private static SocialServiceClient CreateRequestProxy()
+        {
+            return CreateProxy(new SocialCallbackHandler());
         }
     }
 }

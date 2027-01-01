@@ -6144,3 +6144,140 @@ La numeración corresponde a esta revisión. Para comparar versiones se usan la 
 - **Referencia funcional:** CU-01, CU-02 y CU-04.
 - **Resultado obtenido:** Aprobada (Passed).
 - **Evidencia:** `cliente-final.trx`, caso `36edc72c-6efa-684e-878c-f1cfbe9060c3`, duración `00:00:00.0010000`.
+
+## Ampliación de comunicación del 31 de diciembre de 2026
+
+Esta revisión de `feature/game-stabilization` parte de `528cd44` y los cambios
+locales del bloque 06.2. Incluye 13 pruebas unitarias nuevas. La numeración
+continúa la revisión anterior. Las pruebas con servidor WCF local se excluyen
+de estas fichas. La evidencia corresponde a la ejecución `Full` de este bloque.
+
+### PU-472. Acceso simultáneo al proxy
+
+- **Clase** `DominoAllFives.Client.Tests.LobbyOperationsTests`
+- **Caso ejecutable** `Enter_ConcurrentOperations_RunOneAtATime`
+- **Origen** [LobbyOperationsTests.cs](../DominoAllFives.Client/DominoAllFives.Client.Tests/LobbyOperationsTests.cs)
+- **Precondiciones** — Un hilo ya ocupa el proxy.
+- **Resultado esperado y postcondición** — El segundo espera hasta que el primero termina.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Client.trx`, caso `7ea565d5-0429-4e27-9b52-763370a0b9e3`, duración `00:00:00.0030000`.
+
+### PU-473. Reentrada en la sala
+
+- **Clase** `DominoAllFives.Client.Tests.LobbyOperationsTests`
+- **Caso ejecutable** `Enter_RecursiveOperation_RejectsReentry`
+- **Origen** [LobbyOperationsTests.cs](../DominoAllFives.Client/DominoAllFives.Client.Tests/LobbyOperationsTests.cs)
+- **Precondiciones** — El hilo actual ya ocupa el proxy.
+- **Resultado esperado y postcondición** — La reentrada produce InvalidOperationException.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Client.trx`, caso `4fffb307-8281-ed71-6cfa-895658ed6020`, duración `00:00:00.0030000`.
+
+### PU-474. Liberación tras un fallo
+
+- **Clase** `DominoAllFives.Client.Tests.LobbyOperationsTests`
+- **Caso ejecutable** `Enter_PreviousOperationFailed_ReleasesProxy`
+- **Origen** [LobbyOperationsTests.cs](../DominoAllFives.Client/DominoAllFives.Client.Tests/LobbyOperationsTests.cs)
+- **Precondiciones** — La operación supera el tiempo de espera.
+- **Resultado esperado y postcondición** — La siguiente operación obtiene acceso al proxy.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Client.trx`, caso `f10c34d0-dce2-3484-366b-718c4d56777b`, duración `00:00:00.0020000`.
+
+### PU-475. Referencia de invitaciones
+
+- **Clase** `DominoAllFives.Client.Tests.LobbyOperationsTests`
+- **Caso ejecutable** `LobbyProxy_Invitations_ExposesOnlyPlayerBasedDelivery`
+- **Origen** [LobbyOperationsTests.cs](../DominoAllFives.Client/DominoAllFives.Client.Tests/LobbyOperationsTests.cs)
+- **Precondiciones** — Se inspecciona el proxy del cliente.
+- **Resultado esperado y postcondición** — El proxy de lobby ya no admite envíos por dirección.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Client.trx`, caso `16502de9-837b-9334-df90-eb78a9041259`, duración `00:00:00.0010000`.
+
+### PU-476. Invitación por identificador
+
+- **Clase** `DominoAllFives.Server.Tests.LobbyManagerTests`
+- **Caso ejecutable** `LobbyContract_Invitations_ExposesOnlyPlayerBasedDelivery`
+- **Origen** [LobbyManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs)
+- **Precondiciones** — Se inspeccionan ambos contratos.
+- **Resultado esperado y postcondición** — Solo el servicio de invitaciones admite el envío con sesión e ID.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Server.trx`, caso `4210d007-8101-a9b0-480c-72c526a89a97`, duración `00:00:00.0010000`.
+
+### PU-477. Inicio de sesión de sala
+
+- **Clase** `DominoAllFives.Server.Tests.LobbyManagerTests`
+- **Caso ejecutable** `LobbyContract_Operations_OnlyOpenCanStartSession`
+- **Origen** [LobbyManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs)
+- **Precondiciones** — Se inspecciona ILobbyService.
+- **Resultado esperado y postcondición** — Solo OpenLobbySession puede iniciar la sesión.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Server.trx`, caso `a20aabb8-7c3e-d0b4-1807-271c3d12a2cf`, duración `00:00:00.0000001`.
+
+### PU-478. Consultas sociales independientes
+
+- **Clase** `DominoAllFives.Server.Tests.LobbyManagerTests`
+- **Caso ejecutable** `SocialContract_IndependentCalls_CanOpenTheirOwnChannels`
+- **Origen** [LobbyManagerTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/LobbyManagerTests.cs)
+- **Precondiciones** — Se inspecciona ISocialService.
+- **Resultado esperado y postcondición** — Todas las operaciones permiten abrir un canal.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Server.trx`, caso `68428da5-2497-aefd-bfb7-a8fb4be03eb2`, duración `00:00:00.0010000`.
+
+### PU-479. Renovación vigente
+
+- **Clase** `DominoAllFives.Server.Tests.MatchCallbackRegistryTests`
+- **Caso ejecutable** `RefreshConnection_CurrentRegistration_AcceptsHeartbeat`
+- **Origen** [MatchCallbackRegistryTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchCallbackRegistryTests.cs)
+- **Precondiciones** — La sesión y el registro siguen activos.
+- **Resultado esperado y postcondición** — Se acepta la renovación.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Server.trx`, caso `85fbe4c6-7996-f6b9-06b1-fa55668c1961`, duración `00:00:00.0030000`.
+
+### PU-480. Renovación tras desconexión
+
+- **Clase** `DominoAllFives.Server.Tests.MatchCallbackRegistryTests`
+- **Caso ejecutable** `RefreshConnection_RemovedRegistration_RejectsLateResponse`
+- **Origen** [MatchCallbackRegistryTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchCallbackRegistryTests.cs)
+- **Precondiciones** — Se retiró el registro.
+- **Resultado esperado y postcondición** — Se rechaza la renovación.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Server.trx`, caso `f0b4afbe-c059-4a61-d8d0-35269263d546`, duración `00:00:00.0010000`.
+
+### PU-481. Renovación tras cierre de sesión
+
+- **Clase** `DominoAllFives.Server.Tests.MatchCallbackRegistryTests`
+- **Caso ejecutable** `RefreshConnection_EndedSession_RejectsLateResponse`
+- **Origen** [MatchCallbackRegistryTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchCallbackRegistryTests.cs)
+- **Precondiciones** — La sesión terminó.
+- **Resultado esperado y postcondición** — Se rechaza la renovación.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Server.trx`, caso `71a9da7b-d005-8009-c23a-fa92de632cf7`, duración `00:00:00.0010000`.
+
+### PU-482. Renovación del canal anterior
+
+- **Clase** `DominoAllFives.Server.Tests.MatchCallbackRegistryTests`
+- **Caso ejecutable** `RefreshConnection_ReplacedChannel_RejectsOldHeartbeat`
+- **Origen** [MatchCallbackRegistryTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchCallbackRegistryTests.cs)
+- **Precondiciones** — El canal fue sustituido.
+- **Resultado esperado y postcondición** — El canal anterior no puede renovar el contacto.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Server.trx`, caso `f0609357-c3b8-a647-1c30-d8e8c93d6836`, duración `00:00:00.0000001`.
+
+### PU-483. Cierre tardío de canal
+
+- **Clase** `DominoAllFives.Server.Tests.MatchCallbackRegistryTests`
+- **Caso ejecutable** `Remove_ReplacedChannel_PreservesNewRegistration`
+- **Origen** [MatchCallbackRegistryTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchCallbackRegistryTests.cs)
+- **Precondiciones** — Se registraron dos canales sucesivos.
+- **Resultado esperado y postcondición** — Al retirar el primero permanece solo el segundo.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Server.trx`, caso `743f0f89-1201-0b39-47ca-cbc7a3e4bac4`, duración `00:00:00.0020000`.
+
+### PU-484. Limpieza de sesión
+
+- **Clase** `DominoAllFives.Server.Tests.MatchCallbackRegistryTests`
+- **Caso ejecutable** `RemoveSession_ActiveRegistration_RemovesCallback`
+- **Origen** [MatchCallbackRegistryTests.cs](../DominoAllFives.Server/DominoAllFives.Server.Tests/MatchCallbackRegistryTests.cs)
+- **Precondiciones** — El registro pertenece a la sesión que se retira.
+- **Resultado esperado y postcondición** — La lista de callbacks queda vacía.
+- **Resultado obtenido** — Aprobada.
+- **Evidencia** — `Server.trx`, caso `b18e6a59-3c19-39ae-c703-b7664e2b80a9`, duración `00:00:00.0010000`.

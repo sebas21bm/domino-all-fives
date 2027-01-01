@@ -3,7 +3,6 @@ using System.ServiceModel;
 using DominoAllFives.Client.WPF.Services.Wcf.Callbacks;
 using DominoAllFives.Client.WPF.Services.Wcf.Interfaces;
 using MatchService;
-using Microsoft.Extensions.Logging;
 
 namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 {
@@ -11,15 +10,8 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     {
         private const string EndpointName = "MatchEndpoint";
 
-        private readonly MatchCallbackHandler _callback;
-        private MatchServiceClient _service;
-        private EventHandler _connectionEnded;
-        private bool _disposed;
-
-        public MatchClient()
-        {
-            _callback = new MatchCallbackHandler(OnMatchChanged, OnPrivateHandChanged);
-        }
+        private volatile DuplexChannel<MatchServiceClient> _connection;
+        private volatile bool _disposed;
 
         public event Action<MatchView> MatchChanged;
         public event Action<PlayerHand> HandChanged;
@@ -33,29 +25,36 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             }
 
             ResetConnection();
+            MatchView result = null;
+
+            void StartSession(MatchServiceClient proxy)
+            {
+                result = proxy.OpenMatchSession(sessionKey, matchId);
+            }
+
+            DuplexChannel<MatchServiceClient> connection = CreateConnection();
+            _connection = connection;
+            if (_disposed)
+            {
+                ResetConnection();
+                throw new ObjectDisposedException(nameof(MatchClient));
+            }
+
+            bool opened = false;
             try
             {
-                MatchServiceClient service = new MatchServiceClient(
-                    new InstanceContext(_callback),
-                    EndpointName);
-                ConnectionNotification notification = new ConnectionNotification(this, service);
-                _service = service;
-                ICommunicationObject channel = service;
-                _connectionEnded = notification.OnConnectionEnded;
-                channel.Faulted += _connectionEnded;
-                channel.Closed += _connectionEnded;
-                return service.OpenMatchSession(sessionKey, matchId);
+                connection.Open(StartSession);
+                opened = true;
             }
-            catch (CommunicationException)
+            finally
             {
-                ResetConnection();
-                throw;
+                if (!opened && ReferenceEquals(_connection, connection))
+                {
+                    _connection = null;
+                }
             }
-            catch (TimeoutException)
-            {
-                ResetConnection();
-                throw;
-            }
+
+            return result;
         }
 
         public MatchView GetMatch(int matchId)
@@ -99,33 +98,39 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             ResetConnection();
         }
 
-        private static void Close(ICommunicationObject channel)
+        private DuplexChannel<MatchServiceClient> CreateConnection()
         {
-            try
+            DuplexChannel<MatchServiceClient> connection = null;
+
+            void ReceiveMatch(MatchView match)
             {
-                if (channel.State == CommunicationState.Faulted)
+                if (connection.IsActive && ReferenceEquals(_connection, connection))
                 {
-                    channel.Abort();
-                }
-                else
-                {
-                    channel.Close();
+                    MatchChanged?.Invoke(match);
                 }
             }
-            catch (CommunicationException ex)
+
+            void ReceiveHand(PlayerHand hand)
             {
-                LoggerFactoryProvider.CreateLogger<MatchClient>().LogWarning(
-                    ex,
-                    "The WCF channel could not be closed cleanly.");
-                channel.Abort();
+                if (connection.IsActive && ReferenceEquals(_connection, connection))
+                {
+                    HandChanged?.Invoke(hand);
+                }
             }
-            catch (TimeoutException ex)
+
+            void NotifyDisconnect()
             {
-                LoggerFactoryProvider.CreateLogger<MatchClient>().LogWarning(
-                    ex,
-                    "The WCF channel could not be closed cleanly.");
-                channel.Abort();
+                if (!_disposed && ReferenceEquals(_connection, connection))
+                {
+                    ConnectionLost?.Invoke();
+                }
             }
+
+            MatchCallbackHandler callback = new MatchCallbackHandler(ReceiveMatch, ReceiveHand);
+            MatchServiceClient service = new MatchServiceClient(
+                new InstanceContext(callback), EndpointName);
+            connection = new DuplexChannel<MatchServiceClient>(service, NotifyDisconnect);
+            return connection;
         }
 
         private MatchServiceClient GetOpenService()
@@ -135,57 +140,25 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                 throw new ObjectDisposedException(nameof(MatchClient));
             }
 
-            return _service ?? throw new InvalidOperationException("No active match session.");
-        }
+            DuplexChannel<MatchServiceClient> connection = _connection;
+            if (connection == null)
+            {
+                throw new InvalidOperationException("No active match session.");
+            }
 
-        private void OnMatchChanged(MatchView match)
-        {
-            MatchChanged?.Invoke(match);
-        }
+            if (!connection.IsActive)
+            {
+                throw new CommunicationException("No active match session.");
+            }
 
-        private void OnPrivateHandChanged(PlayerHand hand)
-        {
-            HandChanged?.Invoke(hand);
+            return connection.Proxy;
         }
 
         private void ResetConnection()
         {
-            ICommunicationObject channel = _service;
-            _service = null;
-            if (channel == null)
-            {
-                return;
-            }
-
-            channel.Faulted -= _connectionEnded;
-            channel.Closed -= _connectionEnded;
-            _connectionEnded = null;
-            Close(channel);
-        }
-
-        private void NotifyConnectionLost(MatchServiceClient service)
-        {
-            if (ReferenceEquals(service, _service))
-            {
-                ConnectionLost?.Invoke();
-            }
-        }
-
-        private sealed class ConnectionNotification
-        {
-            private readonly MatchClient _owner;
-            private readonly MatchServiceClient _service;
-
-            public ConnectionNotification(MatchClient owner, MatchServiceClient service)
-            {
-                _owner = owner;
-                _service = service;
-            }
-
-            public void OnConnectionEnded(object sender, EventArgs eventArgs)
-            {
-                _owner.NotifyConnectionLost(_service);
-            }
+            DuplexChannel<MatchServiceClient> connection = _connection;
+            _connection = null;
+            connection?.Release();
         }
     }
 }

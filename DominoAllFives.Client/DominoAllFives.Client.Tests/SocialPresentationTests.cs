@@ -24,6 +24,22 @@ namespace DominoAllFives.Client.Tests
     public sealed class SocialPresentationTests
     {
         [Test]
+        public void ValidateSnapshot_NullResponse_RejectsUpdate()
+        {
+            // Arrange
+            SocialSnapshot snapshot = null;
+
+            // Act
+            void Validate()
+            {
+                FriendsViewModel.ValidateSnapshot(snapshot);
+            }
+
+            // Assert
+            Assert.Throws<InvalidOperationException>(Validate);
+        }
+
+        [Test]
         public void ValidateSnapshot_EmptyLists_AcceptsUpdate()
         {
             // Arrange

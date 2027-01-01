@@ -8,33 +8,55 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     /// </summary>
     public sealed class SessionClient : ISessionClient
     {
+        private const string EndpointName = "AuthenticationEndpoint";
+
         public PlayerAccount LoginWithAccount(Credentials credentials)
         {
+            PlayerAccount InvokeLoginWithAccount(SessionAccountClient proxy)
+            {
+                return proxy.LoginWithAccount(credentials);
+            }
+
             return WcfInvoker.Invoke<SessionAccountClient, PlayerAccount>(
-                () => new SessionAccountClient(
-                "AuthenticationEndpoint"),
-                proxy => proxy.LoginWithAccount(credentials));
+                CreateProxy, InvokeLoginWithAccount);
         }
 
         public GuestSession LoginAsGuest()
         {
+            GuestSession InvokeLoginAsGuest(SessionAccountClient proxy)
+            {
+                return proxy.LoginAsGuest();
+            }
+
             return WcfInvoker.Invoke<SessionAccountClient, GuestSession>(
-                () => new SessionAccountClient("AuthenticationEndpoint"),
-                proxy => proxy.LoginAsGuest());
+                CreateProxy, InvokeLoginAsGuest);
         }
 
         public void RenewSession(string sessionKey)
         {
-            WcfInvoker.Invoke(
-                () => new SessionAccountClient("AuthenticationEndpoint"),
-                proxy => proxy.RenewSession(sessionKey));
+            void InvokeRenewSession(SessionAccountClient proxy)
+            {
+                proxy.RenewSession(sessionKey);
+            }
+
+            WcfInvoker.Invoke<SessionAccountClient>(
+                CreateProxy, InvokeRenewSession);
         }
 
         public void Logout(string sessionKey)
         {
-            WcfInvoker.Invoke(
-                () => new SessionAccountClient("AuthenticationEndpoint"),
-                proxy => proxy.Logout(sessionKey));
+            void InvokeLogout(SessionAccountClient proxy)
+            {
+                proxy.Logout(sessionKey);
+            }
+
+            WcfInvoker.Invoke<SessionAccountClient>(
+                CreateProxy, InvokeLogout);
+        }
+
+        private static SessionAccountClient CreateProxy()
+        {
+            return new SessionAccountClient(EndpointName);
         }
     }
 }

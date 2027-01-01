@@ -103,6 +103,7 @@
     <Compile Include="LobbyControllerTests.cs" />
     <Compile Include="LobbyManagerTests.cs" />
     <Compile Include="LobbyRuleExceptionTests.cs" />
+    <Compile Include="MatchCallbackRegistryTests.cs" />
     <Compile Include="MatchContractTests.cs" />
     <Compile Include="MatchPreparationTests.cs" />
     <Compile Include="MatchRoundTests.cs" />

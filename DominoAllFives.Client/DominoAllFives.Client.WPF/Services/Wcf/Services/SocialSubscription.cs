@@ -2,7 +2,6 @@ using System;
 using System.ServiceModel;
 using DominoAllFives.Client.WPF.Services.Wcf.Callbacks;
 using DominoAllFivesService;
-using Microsoft.Extensions.Logging;
 
 namespace DominoAllFives.Client.WPF.Services.Wcf.Services
 {
@@ -11,6 +10,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         private readonly object _stateLock = new object();
         private SocialServiceClient _proxy;
         private SocialCallbackHandler _callback;
+        private bool _opened;
         private bool _stopped;
 
         internal event Action<SocialSubscription> Changed;
@@ -31,7 +31,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
             {
                 lock (_stateLock)
                 {
-                    if (_stopped)
+                    if (_stopped || _proxy != null)
                     {
                         return false;
                     }
@@ -46,6 +46,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                 lock (_stateLock)
                 {
                     opened = channelOpen && !_stopped && ReferenceEquals(_proxy, proxy);
+                    _opened = opened;
                 }
 
                 return opened;
@@ -71,25 +72,29 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         {
             SocialServiceClient proxy;
             SocialCallbackHandler callback;
+            bool opened;
             lock (_stateLock)
             {
                 _stopped = true;
                 proxy = _proxy;
                 callback = _callback;
+                opened = _opened;
                 _proxy = null;
                 _callback = null;
             }
 
             if (proxy != null)
             {
-                DetachAndAbort(proxy, callback);
+                Detach(proxy, callback);
+                if (opened)
+                {
+                    WcfChannelCleanup.Close(proxy);
+                }
+                else
+                {
+                    WcfChannelCleanup.Abort(proxy);
+                }
             }
-        }
-
-        private static void LogAbortFailure(Exception error)
-        {
-            LoggerFactoryProvider.CreateLogger<SocialSubscription>().LogDebug(
-                "Social channel cleanup failed ({ErrorType}).", error.GetType().Name);
         }
 
         private void AbortFailedConnection(
@@ -109,31 +114,16 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                 }
             }
 
-            try
-            {
-                DetachAndAbort(proxy, callback);
-            }
-            catch (CommunicationException error)
-            {
-                LogAbortFailure(error);
-            }
-            catch (TimeoutException error)
-            {
-                LogAbortFailure(error);
-            }
-            catch (InvalidOperationException error)
-            {
-                LogAbortFailure(error);
-            }
+            Detach(proxy, callback);
+            WcfChannelCleanup.Abort(proxy);
         }
 
-        private void DetachAndAbort(SocialServiceClient proxy, SocialCallbackHandler callback)
+        private void Detach(SocialServiceClient proxy, SocialCallbackHandler callback)
         {
             ICommunicationObject channel = proxy;
             callback.Changed -= PublishChange;
             channel.Closed -= PublishDisconnection;
             channel.Faulted -= PublishDisconnection;
-            proxy.Abort();
         }
 
         private void PublishChange()

@@ -247,6 +247,19 @@ namespace DominoAllFives.Client.Tests
         }
 
         [Test]
+        public void Initialize_DisconnectedDuringHistoryRead_KeepsInputDisabled()
+        {
+            // Arrange
+            _client.DisconnectDuringRead = true;
+
+            // Act
+            RunAndWaitForStateNotifications(_viewModel.Initialize, 3);
+
+            // Assert
+            Assert.That(WpfTestHost.Invoke(GetIsInputEnabled), Is.False);
+        }
+
+        [Test]
         public void ConnectionLost_ActiveChat_DisplaysConnectionLostMessage()
         {
             // Arrange
@@ -608,6 +621,8 @@ namespace DominoAllFives.Client.Tests
             }
 
             public event Action<ChatMessage> MessageReceived;
+            public bool DisconnectDuringRead { get; set; }
+
             public event Action ConnectionLost;
 
             public void Open(string sessionKey)
@@ -634,6 +649,11 @@ namespace DominoAllFives.Client.Tests
                 int contextId,
                 int lastSequenceNumber)
             {
+                if (DisconnectDuringRead)
+                {
+                    RaiseConnectionLost();
+                }
+
                 LastRequestedSequenceNumber = lastSequenceNumber;
                 return new List<ChatMessage>(MissedMessages);
             }

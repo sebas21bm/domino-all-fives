@@ -12,7 +12,6 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     public sealed class InvitationClient : IInvitationClient
     {
         private const string EndpointName = "InvitationEndpoint";
-        private static readonly TimeSpan emailSendTimeout = TimeSpan.FromSeconds(25);
 
         /// <inheritdoc/>
         public List<InvitableFriend> GetInvitableFriends(string sessionKey)
@@ -22,10 +21,9 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                 return proxy.GetInvitableFriends(sessionKey);
             }
 
-            List<InvitableFriend> result = WcfInvoker.Invoke<InvitationServiceClient, List<InvitableFriend>>(
-                CreateProxy,
-                RetrieveFriends);
-            return result ?? new List<InvitableFriend>();
+            return WcfInvoker.Invoke<InvitationServiceClient, List<InvitableFriend>>(
+                CreateProxy, RetrieveFriends)
+                ?? throw new InvalidOperationException();
         }
 
         /// <inheritdoc/>
@@ -33,7 +31,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
         {
             bool SendInvitation(InvitationServiceClient proxy)
             {
-                proxy.InnerChannel.OperationTimeout = emailSendTimeout;
+                proxy.InnerChannel.OperationTimeout = WcfOperationTimeouts.emailDelivery;
                 return proxy.SendLobbyInvitation(sessionKey, targetPlayerId);
             }
 
@@ -50,10 +48,9 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
                 return proxy.GetPendingLobbyInvitations(sessionKey);
             }
 
-            List<LobbyInvitation> result = WcfInvoker.Invoke<InvitationServiceClient, List<LobbyInvitation>>(
-                CreateProxy,
-                RetrieveInvitations);
-            return result ?? new List<LobbyInvitation>();
+            return WcfInvoker.Invoke<InvitationServiceClient, List<LobbyInvitation>>(
+                CreateProxy, RetrieveInvitations)
+                ?? throw new InvalidOperationException();
         }
 
         private static InvitationServiceClient CreateProxy()

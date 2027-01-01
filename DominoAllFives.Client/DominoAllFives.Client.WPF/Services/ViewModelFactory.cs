@@ -70,6 +70,7 @@ namespace DominoAllFives.Client.WPF.Services
 
         public void Dispose()
         {
+            StopSessionMonitoring();
             _lobbyService.Dispose();
         }
 

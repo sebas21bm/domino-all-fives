@@ -21,7 +21,7 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Interfaces
         /// </summary>
         /// <param name="sessionKey">The authentication token for the host session.</param>
         /// <param name="targetPlayerId">The identifier of the invited friend.</param>
-        /// <returns><c>true</c> if a new invitation was sent; <c>false</c> if already invited.</returns>
+        /// <returns>True for a new invitation, false for a duplicate.</returns>
         bool SendLobbyInvitation(string sessionKey, int targetPlayerId);
 
         /// <summary>

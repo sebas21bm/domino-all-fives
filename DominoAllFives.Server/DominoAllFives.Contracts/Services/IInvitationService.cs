@@ -13,7 +13,7 @@ namespace DominoAllFives.Contracts.Services
     public interface IInvitationService
     {
         /// <summary>
-        /// Retrieves eligible friends with their current presence and invitation status for the host's lobby.
+        /// Retrieves eligible friends, presence and invitation status for the lobby.
         /// </summary>
         /// <param name="sessionKey">The authentication token for the host session.</param>
         /// <returns>The list of friends eligible to be invited.</returns>
@@ -27,7 +27,7 @@ namespace DominoAllFives.Contracts.Services
         /// </summary>
         /// <param name="sessionKey">The authentication token for the host session.</param>
         /// <param name="targetPlayerId">The identifier of the invited friend.</param>
-        /// <returns><c>true</c> if a new invitation was sent; <c>false</c> if already invited.</returns>
+        /// <returns>True for a new invitation, false for a duplicate.</returns>
         [OperationContract]
         [FaultContract(typeof(AccessIssue))]
         [FaultContract(typeof(LobbyIssue))]

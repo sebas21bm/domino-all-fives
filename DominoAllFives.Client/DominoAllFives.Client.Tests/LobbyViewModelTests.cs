@@ -79,6 +79,22 @@ namespace DominoAllFives.Client.Tests
             }
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void StopMonitoring_RepeatedShutdown_ReturnsSessionKeyOnlyOnce(bool isGuest)
+        {
+            // Arrange
+            InitializeLobby(isGuest ? GuestParticipationId : HostPlayerId, isGuest);
+            string key = _session.SessionKey;
+
+            // Act
+            string first = WpfTestHost.Invoke(_sessionLifecycle.StopMonitoring);
+            string second = WpfTestHost.Invoke(_sessionLifecycle.StopMonitoring);
+
+            // Assert
+            Assert.That(new[] { first, second }, Is.EqualTo(new[] { key, null }));
+        }
+
         [Test]
         public void KickPlayerCommand_HostConfirmsExpulsion_CallsClientWithLobbyAndTargetIds()
         {
@@ -624,10 +640,6 @@ namespace DominoAllFives.Client.Tests
             }
 
             public void JoinLobby(string lobbyCode)
-            {
-            }
-
-            public void SendLobbyInvitation(string recipientEmail)
             {
             }
 

@@ -20,6 +20,8 @@ namespace DominoAllFives.BusinessLogic.Controllers
     /// </summary>
     public sealed class InvitationController
     {
+        private const string InvitationSubject = "Domino All Fives";
+
         private readonly LobbyManager _lobbyManager;
         private readonly LobbyInvitationManager _invitationManager;
         private readonly SocialController _socialController;
@@ -72,53 +74,47 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             Lobby lobby = _lobbyManager.GetLobbyForInvitation(hostPlayerId);
-            ValidateTargetInLobby(lobby, targetPlayerId);
+            LobbyManager.ValidateTargetInLobby(lobby, targetPlayerId);
             string targetEmail = GetEligibleFriendEmail(hostPlayerId, targetPlayerId);
 
-            if (SessionManager.GetPresence(targetPlayerId) == PlayerPresence.Online)
-            {
-                byte[] senderPicture = lobby.Host.Picture != null
-                    ? lobby.Host.Picture.ImageData
-                    : null;
-                return _invitationManager.TryAddInGameInvitation(
-                    lobby.LobbyId,
-                    lobby.LobbyCode,
-                    lobby.Host.Username,
-                    senderPicture,
-                    targetPlayerId);
-            }
-
-            if (string.IsNullOrWhiteSpace(targetEmail))
+            bool online = SessionManager.GetPresence(targetPlayerId) == PlayerPresence.Online;
+            if (!online && string.IsNullOrWhiteSpace(targetEmail))
             {
                 throw new LobbyRuleException(LobbyIssue.Unavailable);
             }
 
-            if (!_invitationManager.TryMarkOfflineInvited(lobby.LobbyId, targetPlayerId))
+            InvitationReservation reservation = new InvitationReservation(
+                lobby.LobbyId, targetPlayerId, online);
+            if (!_lobbyManager.ReserveInvitation(hostPlayerId, reservation, _invitationManager))
             {
                 return false;
             }
 
+            if (!online)
+            {
+                SendInvitationEmail(lobby.LobbyCode, reservation, targetEmail);
+            }
+
+            return true;
+        }
+
+        private void SendInvitationEmail(
+            string lobbyCode, InvitationReservation reservation, string targetEmail)
+        {
+            bool sent = false;
             try
             {
                 MailAddress recipient = new MailAddress(targetEmail.Trim());
                 GmailTransport transport = new GmailTransport();
-                transport.Send(recipient, "Domino All Fives", lobby.LobbyCode);
-                return true;
+                transport.Send(recipient, InvitationSubject, lobbyCode);
+                sent = true;
             }
-            catch (SmtpException)
+            finally
             {
-                _invitationManager.UnmarkOfflineInvited(lobby.LobbyId, targetPlayerId);
-                throw;
-            }
-            catch (FormatException)
-            {
-                _invitationManager.UnmarkOfflineInvited(lobby.LobbyId, targetPlayerId);
-                throw;
-            }
-            catch (InvalidOperationException)
-            {
-                _invitationManager.UnmarkOfflineInvited(lobby.LobbyId, targetPlayerId);
-                throw;
+                if (!sent)
+                {
+                    _invitationManager.ReleaseEmailReservation(reservation);
+                }
             }
         }
 
@@ -136,30 +132,6 @@ namespace DominoAllFives.BusinessLogic.Controllers
             }
 
             return unavailable;
-        }
-
-        private static void ValidateTargetInLobby(Lobby lobby, int targetPlayerId)
-        {
-            if (lobby.Participants.Count >= lobby.Settings.MaxPlayers)
-            {
-                throw new LobbyRuleException(LobbyIssue.Full);
-            }
-
-            foreach (PlayerModel participant in lobby.Participants)
-            {
-                if (participant.PlayerId == targetPlayerId)
-                {
-                    throw new LobbyRuleException(LobbyIssue.PlayerAlreadyInLobby);
-                }
-            }
-
-            foreach (PlayerModel kicked in lobby.KickedPlayers)
-            {
-                if (kicked.PlayerId == targetPlayerId)
-                {
-                    throw new LobbyRuleException(LobbyIssue.PlayerExpelled);
-                }
-            }
         }
 
         private static string GetEligibleFriendEmail(int hostPlayerId, int targetPlayerId)

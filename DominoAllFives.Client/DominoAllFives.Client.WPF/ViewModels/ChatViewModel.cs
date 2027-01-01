@@ -212,6 +212,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
+            _connectionLost = false;
             _isBusy = true;
             NotifyStateChanged();
             BackgroundJob<int, List<ChatMessage>> job = new BackgroundJob<int, List<ChatMessage>>(
@@ -260,9 +261,12 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 return;
             }
 
-            _isConnected = true;
-            _connectionLost = false;
-            StatusMessage = string.Empty;
+            _isConnected = !_connectionLost;
+            if (_isConnected)
+            {
+                StatusMessage = string.Empty;
+            }
+
             if (missedMessages != null)
             {
                 foreach (ChatMessage message in missedMessages)

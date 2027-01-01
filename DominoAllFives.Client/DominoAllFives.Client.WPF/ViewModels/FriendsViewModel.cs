@@ -598,7 +598,7 @@ namespace DominoAllFives.Client.WPF.ViewModels
         {
             if (snapshot == null)
             {
-                return;
+                throw new InvalidOperationException();
             }
 
             ValidatePlayers(snapshot.Friends);

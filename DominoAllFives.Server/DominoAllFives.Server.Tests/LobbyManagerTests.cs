@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.ServiceModel;
 
 using DominoAllFives.BusinessLogic.Controllers;
 using DominoAllFives.BusinessLogic.Exceptions;
 using DominoAllFives.BusinessLogic.Managers;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
+using DominoAllFives.Contracts.Services;
 using DominoAllFives.Server.Infrastructure;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
@@ -15,6 +18,61 @@ namespace DominoAllFives.Server.Tests
     [TestFixture]
     public sealed class LobbyManagerTests
     {
+        [Test]
+        public void LobbyContract_Operations_OnlyOpenCanStartSession()
+        {
+            // Arrange
+            Type contract = typeof(ILobbyService);
+
+            // Act
+            List<string> initiating = new List<string>();
+            foreach (MethodInfo method in contract.GetMethods())
+            {
+                if (method.GetCustomAttribute<OperationContractAttribute>().IsInitiating)
+                {
+                    initiating.Add(method.Name);
+                }
+            }
+
+            // Assert
+            Assert.That(initiating, Is.EqualTo(new[] { nameof(ILobbyService.OpenLobbySession) }));
+        }
+
+        [Test]
+        public void SocialContract_IndependentCalls_CanOpenTheirOwnChannels()
+        {
+            // Arrange
+            Type contract = typeof(ISocialService);
+
+            // Act
+            List<string> dependent = new List<string>();
+            foreach (MethodInfo method in contract.GetMethods())
+            {
+                if (!method.GetCustomAttribute<OperationContractAttribute>().IsInitiating)
+                {
+                    dependent.Add(method.Name);
+                }
+            }
+
+            // Assert
+            Assert.That(dependent, Is.Empty);
+        }
+
+        [Test]
+        public void LobbyContract_Invitations_ExposesOnlyPlayerBasedDelivery()
+        {
+            // Arrange
+            string operation = nameof(IInvitationService.SendLobbyInvitation);
+
+            // Act
+            MethodInfo legacy = typeof(ILobbyService).GetMethod(operation);
+            MethodInfo active = typeof(IInvitationService).GetMethod(
+                operation, new[] { typeof(string), typeof(int) });
+
+            // Assert
+            Assert.That((legacy == null, active != null), Is.EqualTo((true, true)));
+        }
+
         [TestCase(2, 100)]
         [TestCase(3, 150)]
         [TestCase(4, 200)]

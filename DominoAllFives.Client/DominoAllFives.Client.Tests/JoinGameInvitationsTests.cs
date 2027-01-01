@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.ServiceModel;
 using System.Threading;
 
+using DominoAllFives.Client.WPF.Localization;
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.Services;
 using DominoAllFives.Client.WPF.Services.ProfilePicture;
@@ -52,6 +53,81 @@ namespace DominoAllFives.Client.Tests
                 _dialogService.DialogShown.Dispose();
                 _dialogService = null;
             }
+        }
+
+        [TestCase(null)]
+        [TestCase("ZZZZZZ")]
+        [TestCase("ABC")]
+        public void RefreshInvitations_IncompleteResult_KeepsPreviousList(string invalidCode)
+        {
+            // Arrange
+            InitializeViewModel(false);
+            _invitationClient.PendingInvitations.Add(CreateInvitation("Host", RoomCode));
+            RunAndWaitForInvitationsLoad(ExecuteSwitchMode);
+            _invitationClient.PendingInvitations.Clear();
+            _invitationClient.PendingInvitations.Add(CreateInvitation("Other", "112233"));
+            LobbyInvitation invalid = invalidCode == null
+                ? null
+                : CreateInvitation("Host", invalidCode);
+            _invitationClient.PendingInvitations.Add(invalid);
+
+            // Act
+            RunAndWaitForInvitationsLoad(ExecuteRefresh, "Lobby_msgOperationFailed");
+
+            // Assert
+            Assert.That(WpfTestHost.Invoke(GetFirstInvitationRoomCode), Is.EqualTo(RoomCode));
+        }
+
+        [Test]
+        public void AcceptInvitationCommand_GuestWithValidCode_CannotUseInvitation()
+        {
+            // Arrange
+            InitializeViewModel(true);
+            GameInvitationRecord invitation = new GameInvitationRecord { RoomCode = RoomCode };
+
+            // Act
+            bool CanAccept()
+            {
+                return _viewModel.AcceptInvitationCommand.CanExecute(invitation);
+            }
+
+            // Assert
+            Assert.That(WpfTestHost.Invoke(CanAccept), Is.False);
+        }
+
+        [Test]
+        public void SwitchModeCommand_BackToCodeDuringLoad_ClearsPendingStatus()
+        {
+            // Arrange
+            InitializeViewModel(false);
+            _invitationClient.PendingInvitations.Add(CreateInvitation("Host", RoomCode));
+
+            // Act
+            string SwitchBack()
+            {
+                ExecuteSwitchMode();
+                ExecuteSwitchMode();
+                return _viewModel.InvitationsStatusMessage;
+            }
+
+            // Assert
+            Assert.That(WpfTestHost.Invoke(SwitchBack), Is.Empty);
+        }
+
+        [Test]
+        public void RefreshInvitations_NullResponse_KeepsPreviousList()
+        {
+            // Arrange
+            InitializeViewModel(false);
+            _invitationClient.PendingInvitations.Add(CreateInvitation("Host", RoomCode));
+            RunAndWaitForInvitationsLoad(ExecuteSwitchMode);
+            _invitationClient.ReturnNull = true;
+
+            // Act
+            RunAndWaitForInvitationsLoad(ExecuteRefresh, "Lobby_msgOperationFailed");
+
+            // Assert
+            Assert.That(WpfTestHost.Invoke(GetFirstInvitationRoomCode), Is.EqualTo(RoomCode));
         }
 
         [Test]
@@ -177,14 +253,15 @@ namespace DominoAllFives.Client.Tests
             WpfTestHost.Invoke(CreateOnUi);
         }
 
-        private void RunAndWaitForInvitationsLoad(Action action)
+        private void RunAndWaitForInvitationsLoad(Action action, string errorKey = null)
         {
+            string expected = errorKey == null ? string.Empty : LanguageManager.Instance[errorKey];
             using (ManualResetEventSlim completed = new ManualResetEventSlim(false))
             {
                 void OnPropertyChanged(object sender, PropertyChangedEventArgs args)
                 {
                     if (args.PropertyName == nameof(JoinGameViewModel.InvitationsStatusMessage)
-                        && string.IsNullOrEmpty(_viewModel.InvitationsStatusMessage))
+                        && _viewModel.InvitationsStatusMessage == expected)
                     {
                         completed.Set();
                     }
@@ -265,6 +342,8 @@ namespace DominoAllFives.Client.Tests
         private sealed class FakeInvitationClient : IInvitationClient
         {
             public List<LobbyInvitation> PendingInvitations { get; } = new List<LobbyInvitation>();
+            public bool ReturnNull { get; set; }
+
             public int PendingRequests { get; private set; }
 
             public List<InvitableFriend> GetInvitableFriends(string sessionKey)
@@ -280,7 +359,7 @@ namespace DominoAllFives.Client.Tests
             public List<LobbyInvitation> GetPendingLobbyInvitations(string sessionKey)
             {
                 PendingRequests++;
-                return new List<LobbyInvitation>(PendingInvitations);
+                return ReturnNull ? null : new List<LobbyInvitation>(PendingInvitations);
             }
         }
 
@@ -303,10 +382,45 @@ namespace DominoAllFives.Client.Tests
             public string LastJoinedLobbyCode { get; private set; }
             public Exception JoinError { get; set; }
 
-            public event Action<Lobby> LobbyChanged;
-            public event Action LobbyClosed;
-            public event Action<bool> PlayerExpelled;
-            public event Action<int> MatchStarted;
+            public event Action<Lobby> LobbyChanged
+            {
+                add
+                {
+                }
+                remove
+                {
+                }
+            }
+
+            public event Action LobbyClosed
+            {
+                add
+                {
+                }
+                remove
+                {
+                }
+            }
+
+            public event Action<bool> PlayerExpelled
+            {
+                add
+                {
+                }
+                remove
+                {
+                }
+            }
+
+            public event Action<int> MatchStarted
+            {
+                add
+                {
+                }
+                remove
+                {
+                }
+            }
 
             public void CreateLobby(LobbySettings settings)
             {
@@ -319,10 +433,6 @@ namespace DominoAllFives.Client.Tests
                 {
                     throw JoinError;
                 }
-            }
-
-            public void SendLobbyInvitation(string recipientEmail)
-            {
             }
 
             public Lobby GetLobby(string lobbyCode)

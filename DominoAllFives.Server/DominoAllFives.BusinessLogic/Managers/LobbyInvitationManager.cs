@@ -5,6 +5,31 @@ using DominoAllFives.Contracts.Domain;
 
 namespace DominoAllFives.BusinessLogic.Managers
 {
+    /// <summary>Identifies a single delivery attempt even if the player rejoins.</summary>
+    internal sealed class InvitationReservation
+    {
+        internal int LobbyId { get; }
+        internal int ReceiverId { get; }
+        internal bool InGame { get; }
+
+        internal InvitationReservation(int lobbyId, int receiverId, bool inGame)
+        {
+            if (lobbyId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(lobbyId));
+            }
+
+            if (receiverId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(receiverId));
+            }
+
+            LobbyId = lobbyId;
+            ReceiverId = receiverId;
+            InGame = inGame;
+        }
+    }
+
     /// <summary>
     /// Manages active lobby invitations in memory for waiting lobbies.
     /// </summary>
@@ -15,8 +40,8 @@ namespace DominoAllFives.BusinessLogic.Managers
         private readonly object _syncRoot = new object();
         private readonly Dictionary<int, Dictionary<int, LobbyInvitation>> _invitationsByReceiver =
             new Dictionary<int, Dictionary<int, LobbyInvitation>>();
-        private readonly Dictionary<int, HashSet<int>> _invitedPlayersByLobby =
-            new Dictionary<int, HashSet<int>>();
+        private readonly Dictionary<int, Dictionary<int, InvitationReservation>>
+            _reservationsByLobby = new Dictionary<int, Dictionary<int, InvitationReservation>>();
 
         public static LobbyInvitationManager Instance
         {
@@ -26,91 +51,67 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
-        public bool TryAddInGameInvitation(
-            int lobbyId,
-            string lobbyCode,
-            string senderUsername,
-            byte[] senderPicture,
-            int receiverPlayerId)
+        internal bool Register(InvitationReservation reservation, LobbyInvitation invitation)
         {
-            if (lobbyId <= 0)
+            if (reservation == null)
             {
-                throw new ArgumentOutOfRangeException(nameof(lobbyId));
+                throw new ArgumentNullException(nameof(reservation));
             }
 
-            if (string.IsNullOrWhiteSpace(lobbyCode))
+            if (invitation == null
+                || string.IsNullOrWhiteSpace(invitation.LobbyCode)
+                || string.IsNullOrWhiteSpace(invitation.SenderUsername))
             {
-                throw new ArgumentException("Lobby code is required.", nameof(lobbyCode));
-            }
-
-            if (string.IsNullOrWhiteSpace(senderUsername))
-            {
-                throw new ArgumentException("Sender username is required.", nameof(senderUsername));
-            }
-
-            if (receiverPlayerId <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(receiverPlayerId));
+                throw new ArgumentException(nameof(invitation));
             }
 
             lock (_syncRoot)
             {
-                HashSet<int> invitedPlayers = GetOrCreateInvitedSet(lobbyId);
-                if (!invitedPlayers.Add(receiverPlayerId))
+                if (!_reservationsByLobby.TryGetValue(
+                    reservation.LobbyId, out Dictionary<int, InvitationReservation> players))
+                {
+                    players = new Dictionary<int, InvitationReservation>();
+                    _reservationsByLobby.Add(reservation.LobbyId, players);
+                }
+
+                if (players.ContainsKey(reservation.ReceiverId))
                 {
                     return false;
                 }
 
-                Dictionary<int, LobbyInvitation> receiverInvitations;
-                if (!_invitationsByReceiver.TryGetValue(receiverPlayerId, out receiverInvitations))
+                players.Add(reservation.ReceiverId, reservation);
+                if (reservation.InGame)
                 {
-                    receiverInvitations = new Dictionary<int, LobbyInvitation>();
-                    _invitationsByReceiver.Add(receiverPlayerId, receiverInvitations);
+                    AddForReceiver(reservation, invitation);
                 }
 
-                receiverInvitations[lobbyId] = new LobbyInvitation
-                {
-                    LobbyCode = lobbyCode,
-                    SenderUsername = senderUsername,
-                    SenderPicture = senderPicture
-                };
                 return true;
             }
         }
 
-        public bool TryMarkOfflineInvited(int lobbyId, int receiverPlayerId)
+        private void AddForReceiver(InvitationReservation reservation, LobbyInvitation invitation)
         {
-            if (lobbyId <= 0)
+            if (!_invitationsByReceiver.TryGetValue(
+                reservation.ReceiverId, out Dictionary<int, LobbyInvitation> pending))
             {
-                throw new ArgumentOutOfRangeException(nameof(lobbyId));
+                pending = new Dictionary<int, LobbyInvitation>();
+                _invitationsByReceiver.Add(reservation.ReceiverId, pending);
             }
 
-            if (receiverPlayerId <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(receiverPlayerId));
-            }
-
-            lock (_syncRoot)
-            {
-                HashSet<int> invitedPlayers = GetOrCreateInvitedSet(lobbyId);
-                return invitedPlayers.Add(receiverPlayerId);
-            }
+            pending.Add(reservation.LobbyId, CopyInvitation(invitation));
         }
 
-        public void UnmarkOfflineInvited(int lobbyId, int receiverPlayerId)
+        internal void ReleaseEmailReservation(InvitationReservation reservation)
         {
             lock (_syncRoot)
             {
-                HashSet<int> invitedPlayers;
-                if (!_invitedPlayersByLobby.TryGetValue(lobbyId, out invitedPlayers))
+                if (!reservation.InGame && _reservationsByLobby.TryGetValue(
+                    reservation.LobbyId, out Dictionary<int, InvitationReservation> players)
+                    && players.TryGetValue(
+                        reservation.ReceiverId, out InvitationReservation current)
+                    && ReferenceEquals(current, reservation))
                 {
-                    return;
-                }
-
-                invitedPlayers.Remove(receiverPlayerId);
-                if (invitedPlayers.Count == 0)
-                {
-                    _invitedPlayersByLobby.Remove(lobbyId);
+                    RemoveReservation(reservation.LobbyId, reservation.ReceiverId, players);
                 }
             }
         }
@@ -119,13 +120,13 @@ namespace DominoAllFives.BusinessLogic.Managers
         {
             lock (_syncRoot)
             {
-                HashSet<int> invitedPlayers;
-                if (!_invitedPlayersByLobby.TryGetValue(lobbyId, out invitedPlayers))
+                if (_reservationsByLobby.TryGetValue(
+                    lobbyId, out Dictionary<int, InvitationReservation> players))
                 {
-                    return new HashSet<int>();
+                    return new HashSet<int>(players.Keys);
                 }
 
-                return new HashSet<int>(invitedPlayers);
+                return new HashSet<int>();
             }
         }
 
@@ -153,24 +154,34 @@ namespace DominoAllFives.BusinessLogic.Managers
         {
             lock (_syncRoot)
             {
-                Dictionary<int, LobbyInvitation> receiverInvitations;
-                if (_invitationsByReceiver.TryGetValue(receiverPlayerId, out receiverInvitations))
+                RemovePendingInvitation(lobbyId, receiverPlayerId);
+                if (_reservationsByLobby.TryGetValue(
+                    lobbyId, out Dictionary<int, InvitationReservation> players))
                 {
-                    receiverInvitations.Remove(lobbyId);
-                    if (receiverInvitations.Count == 0)
-                    {
-                        _invitationsByReceiver.Remove(receiverPlayerId);
-                    }
+                    RemoveReservation(lobbyId, receiverPlayerId, players);
                 }
+            }
+        }
 
-                HashSet<int> invitedPlayers;
-                if (_invitedPlayersByLobby.TryGetValue(lobbyId, out invitedPlayers))
+        private void RemoveReservation(
+            int lobbyId, int receiverId, Dictionary<int, InvitationReservation> players)
+        {
+            players.Remove(receiverId);
+            if (players.Count == 0)
+            {
+                _reservationsByLobby.Remove(lobbyId);
+            }
+        }
+
+        private void RemovePendingInvitation(int lobbyId, int receiverId)
+        {
+            if (_invitationsByReceiver.TryGetValue(
+                receiverId, out Dictionary<int, LobbyInvitation> pending))
+            {
+                pending.Remove(lobbyId);
+                if (pending.Count == 0)
                 {
-                    invitedPlayers.Remove(receiverPlayerId);
-                    if (invitedPlayers.Count == 0)
-                    {
-                        _invitedPlayersByLobby.Remove(lobbyId);
-                    }
+                    _invitationsByReceiver.Remove(receiverId);
                 }
             }
         }
@@ -179,35 +190,19 @@ namespace DominoAllFives.BusinessLogic.Managers
         {
             lock (_syncRoot)
             {
-                _invitedPlayersByLobby.Remove(lobbyId);
-
-                List<int> emptyReceivers = new List<int>();
-                foreach (KeyValuePair<int, Dictionary<int, LobbyInvitation>> entry in _invitationsByReceiver)
+                if (!_reservationsByLobby.TryGetValue(
+                    lobbyId, out Dictionary<int, InvitationReservation> players))
                 {
-                    entry.Value.Remove(lobbyId);
-                    if (entry.Value.Count == 0)
-                    {
-                        emptyReceivers.Add(entry.Key);
-                    }
+                    return;
                 }
 
-                foreach (int receiverId in emptyReceivers)
+                foreach (int receiverId in players.Keys)
                 {
-                    _invitationsByReceiver.Remove(receiverId);
+                    RemovePendingInvitation(lobbyId, receiverId);
                 }
-            }
-        }
 
-        private HashSet<int> GetOrCreateInvitedSet(int lobbyId)
-        {
-            HashSet<int> invitedPlayers;
-            if (!_invitedPlayersByLobby.TryGetValue(lobbyId, out invitedPlayers))
-            {
-                invitedPlayers = new HashSet<int>();
-                _invitedPlayersByLobby.Add(lobbyId, invitedPlayers);
+                _reservationsByLobby.Remove(lobbyId);
             }
-
-            return invitedPlayers;
         }
 
         private static LobbyInvitation CopyInvitation(LobbyInvitation source)

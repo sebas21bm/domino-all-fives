@@ -22,6 +22,8 @@ namespace DominoAllFives.Client.WPF.ViewModels
 {
     public sealed class JoinGameViewModel : ViewModelBase
     {
+        private const int LobbyCodeLength = 6;
+
         private readonly PlayerSession _playerSession;
         private readonly string _sessionKey;
         private IFrameNavigationService _navigation;
@@ -166,9 +168,16 @@ namespace DominoAllFives.Client.WPF.ViewModels
 
         private void GoBack()
         {
+            CancelInvitationLoad();
+            _navigation.GoBack();
+        }
+
+        private void CancelInvitationLoad()
+        {
             _loadInvitationsJob?.Cancel();
             _loadInvitationsJob = null;
-            _navigation.GoBack();
+            _isLoadingInvitations = false;
+            InvitationsStatusMessage = string.Empty;
         }
 
         private void SwitchMode()
@@ -179,7 +188,11 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             IsJoinByCodeMode = !IsJoinByCodeMode;
-            if (!IsJoinByCodeMode)
+            if (IsJoinByCodeMode)
+            {
+                CancelInvitationLoad();
+            }
+            else
             {
                 LoadInvitations();
             }
@@ -226,7 +239,24 @@ namespace DominoAllFives.Client.WPF.ViewModels
                 client = new InvitationClient();
             }
 
-            return client.GetPendingLobbyInvitations(sessionKey);
+            List<LobbyInvitation> invitations = client.GetPendingLobbyInvitations(sessionKey)
+                ?? throw new InvalidOperationException();
+            foreach (LobbyInvitation invitation in invitations)
+            {
+                if (invitation == null || string.IsNullOrWhiteSpace(invitation.SenderUsername)
+                    || !IsValidLobbyCode(invitation.LobbyCode))
+                {
+                    throw new InvalidOperationException();
+                }
+            }
+
+            return invitations;
+        }
+
+        private static bool IsValidLobbyCode(string code)
+        {
+            return code != null && code.Length == LobbyCodeLength
+                && Array.TrueForAll(code.ToCharArray(), Uri.IsHexDigit);
         }
 
         private void OnInvitationsLoaded(List<LobbyInvitation> invitations, string sessionKey)
@@ -275,8 +305,10 @@ namespace DominoAllFives.Client.WPF.ViewModels
         private bool CanAcceptInvitation(object parameter)
         {
             return CanJoinRoom()
+                && CanSeeInvitations
+                && !_isLoadingInvitations
                 && parameter is GameInvitationRecord invitation
-                && !string.IsNullOrWhiteSpace(invitation.RoomCode);
+                && IsValidLobbyCode(invitation.RoomCode);
         }
 
         private void AcceptInvitation(object parameter)
@@ -308,13 +340,14 @@ namespace DominoAllFives.Client.WPF.ViewModels
             }
 
             string code = (RoomCode ?? string.Empty).Trim().ToUpperInvariant();
-            if (code.Length != 6)
+            if (code.Length != LobbyCodeLength)
             {
-                Show(DialogType.Warning, code.Length == 0 ? "Lobby_msgEmptyCode" : "Lobby_msgCodeLength");
+                string key = code.Length == 0 ? "Lobby_msgEmptyCode" : "Lobby_msgCodeLength";
+                Show(DialogType.Warning, key);
                 return;
             }
 
-            if (!Array.TrueForAll(code.ToCharArray(), Uri.IsHexDigit))
+            if (!IsValidLobbyCode(code))
             {
                 Show(DialogType.Warning, "Lobby_msgInvalidFormat");
                 return;

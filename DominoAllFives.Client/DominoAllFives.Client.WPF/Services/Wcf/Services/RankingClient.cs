@@ -9,20 +9,33 @@ namespace DominoAllFives.Client.WPF.Services.Wcf.Services
     /// </summary>
     public sealed class RankingClient : IRankingClient
     {
+        private const string EndpointName = "RankingEndpoint";
+
         public List<RankingEntry> GetTopWinsRanking()
         {
+            List<RankingEntry> InvokeGetTopWinsRanking(RankingRemoteServiceClient proxy)
+            {
+                return proxy.GetTopWinsRanking();
+            }
+
             return WcfInvoker.Invoke<RankingRemoteServiceClient, List<RankingEntry>>(
-                () => new RankingRemoteServiceClient(
-                "RankingEndpoint"),
-                proxy => proxy.GetTopWinsRanking());
+                CreateProxy, InvokeGetTopWinsRanking);
         }
 
         public int GetWinsRankingPositionById(int playerId)
         {
+            int InvokeGetWinsRankingPositionById(RankingRemoteServiceClient proxy)
+            {
+                return proxy.GetWinsRankingPositionById(playerId);
+            }
+
             return WcfInvoker.Invoke<RankingRemoteServiceClient, int>(
-                () => new RankingRemoteServiceClient(
-                "RankingEndpoint"),
-                proxy => proxy.GetWinsRankingPositionById(playerId));
+                CreateProxy, InvokeGetWinsRankingPositionById);
+        }
+
+        private static RankingRemoteServiceClient CreateProxy()
+        {
+            return new RankingRemoteServiceClient(EndpointName);
         }
     }
 }

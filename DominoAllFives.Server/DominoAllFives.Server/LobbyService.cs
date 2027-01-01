@@ -4,7 +4,6 @@ using System.Data;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
-using System.Net.Mail;
 using System.ServiceModel;
 using System.Threading;
 
@@ -15,7 +14,6 @@ using DominoAllFives.BusinessLogic.Storage;
 using DominoAllFives.Contracts.Domain;
 using DominoAllFives.Contracts.Enums;
 using DominoAllFives.Contracts.Services;
-using DominoAllFives.Rules;
 using DominoAllFives.Server.Infrastructure;
 using DominoAllFives.Server.Infrastructure.Lobby;
 using DominoAllFives.Server.Logging;
@@ -30,7 +28,6 @@ namespace DominoAllFives.Server
     public sealed class LobbyService : ILobbyService
     {
         private static readonly TimeSpan checkInterval = TimeSpan.FromSeconds(1);
-        private static readonly TimeSpan invitationInterval = TimeSpan.FromSeconds(5);
         private static readonly LobbyController controller;
         private static readonly LobbyCallbackRegistry callbacks;
         private static readonly LobbyEventPublisher publisher;
@@ -39,13 +36,9 @@ namespace DominoAllFives.Server
         private static readonly Timer connectionTimer;
         private static int checkingConnections;
 
-        private readonly HashSet<string> _invitedAddresses =
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private SessionCallbackRegistration<ILobbyCallback> _registration;
         private string _sessionKey;
         private Player _player;
-        private int _invitationLobbyId;
-        private DateTime _lastInvitationAttemptUtc;
 
         static LobbyService()
         {
@@ -153,7 +146,8 @@ namespace DominoAllFives.Server
 
                 if (!player.IsGuest)
                 {
-                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(player.PlayerId, lobby.LobbyId);
+                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(
+                        player.PlayerId, lobby.LobbyId);
                 }
 
                 LobbyManager.Instance.TrackConnection(
@@ -180,68 +174,6 @@ namespace DominoAllFives.Server
             catch (LobbyRuleException ex)
             {
                 throw new FaultException<LobbyIssue>(ex.Issue);
-            }
-        }
-
-        public void SendLobbyInvitation(string recipientEmail)
-        {
-            int playerId = GetRegisteredPlayer().PlayerId;
-            Lobby lobby;
-            try
-            {
-                lobby = controller.GetLobbyForInvitation(playerId);
-            }
-            catch (LobbyRuleException ex)
-            {
-                throw new FaultException<LobbyIssue>(ex.Issue);
-            }
-            catch (UnauthorizedAccessException)
-            {
-                throw new FaultException<AccessIssue>(AccessIssue.PermissionDenied);
-            }
-
-            MailAddress recipient = ParseInvitationAddress(recipientEmail);
-            if (_invitationLobbyId != lobby.LobbyId)
-            {
-                _invitationLobbyId = lobby.LobbyId;
-                _invitedAddresses.Clear();
-            }
-
-            if (_invitedAddresses.Contains(recipient.Address))
-            {
-                return;
-            }
-
-            DateTime nowUtc = DateTime.UtcNow;
-            if (nowUtc - _lastInvitationAttemptUtc < invitationInterval)
-            {
-                throw new FaultException("Please wait before sending another invitation.");
-            }
-
-            _lastInvitationAttemptUtc = nowUtc;
-            try
-            {
-                ValidateSession(_sessionKey);
-                LobbyInvitationEmail.Send(recipient, lobby.LobbyCode);
-                _invitedAddresses.Add(recipient.Address);
-            }
-            catch (SmtpException ex)
-            {
-                logger.LogWarning(
-                    "Gmail rejected a lobby invitation. SMTP status: {Status}.",
-                    ex.StatusCode);
-                throw new FaultException("The invitation email could not be sent.");
-            }
-            catch (FormatException)
-            {
-                logger.LogWarning("The Gmail sender address is invalid.");
-                throw new FaultException("The invitation email could not be sent.");
-            }
-            catch (InvalidOperationException)
-            {
-                logger.LogWarning(
-                    "The Gmail sender could not be configured for lobby invitations.");
-                throw new FaultException("The invitation email could not be sent.");
             }
         }
 
@@ -287,7 +219,8 @@ namespace DominoAllFives.Server
 
                 if (targetPlayerId > 0)
                 {
-                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(targetPlayerId, lobbyId);
+                    LobbyInvitationManager.Instance.RemoveForReceiverAndLobby(
+                        targetPlayerId, lobbyId);
                 }
 
                 publisher.PublishPlayerExpelled(targetPlayerId, registration, banned);
@@ -561,28 +494,6 @@ namespace DominoAllFives.Server
             {
                 publisher.PublishLobbyChanged(lobby);
             }
-        }
-
-        private static MailAddress ParseInvitationAddress(string recipientEmail)
-        {
-            string address = recipientEmail?.Trim();
-            if (!string.IsNullOrEmpty(address) && address.Length <= ServiceLimits.EmailLength)
-            {
-                try
-                {
-                    MailAddress recipient = new MailAddress(address);
-                    if (string.Equals(recipient.Address, address, StringComparison.Ordinal))
-                    {
-                        return recipient;
-                    }
-                }
-                catch (FormatException)
-                {
-                    throw new FaultException("Enter a valid recipient email address.");
-                }
-            }
-
-            throw new FaultException("Enter a valid recipient email address.");
         }
 
         private static FaultException CreateExpulsionPersistenceFault(Exception ex)

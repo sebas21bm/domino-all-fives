@@ -235,6 +235,54 @@ namespace DominoAllFives.BusinessLogic.Managers
             }
         }
 
+        internal bool ReserveInvitation(
+            int hostId, InvitationReservation reservation, LobbyInvitationManager invitations)
+        {
+            lock (_syncRoot)
+            {
+                Lobby lobby = GetPlayerLobby(hostId);
+                if (lobby.LobbyId != reservation.LobbyId)
+                {
+                    throw new LobbyRuleException(LobbyIssue.Unavailable);
+                }
+
+                ValidatePlayerIsHost(lobby, hostId);
+                ValidateLobbyIsWaiting(lobby);
+                ValidateTargetInLobby(lobby, reservation.ReceiverId);
+                LobbyInvitation invitation = new LobbyInvitation
+                {
+                    LobbyCode = lobby.LobbyCode,
+                    SenderUsername = lobby.Host.Username,
+                    SenderPicture = lobby.Host.Picture?.ImageData
+                };
+                return invitations.Register(reservation, invitation);
+            }
+        }
+
+        internal static void ValidateTargetInLobby(Lobby lobby, int targetPlayerId)
+        {
+            if (lobby.Participants.Count >= lobby.Settings.MaxPlayers)
+            {
+                throw new LobbyRuleException(LobbyIssue.Full);
+            }
+
+            foreach (Player participant in lobby.Participants)
+            {
+                if (participant.PlayerId == targetPlayerId)
+                {
+                    throw new LobbyRuleException(LobbyIssue.PlayerAlreadyInLobby);
+                }
+            }
+
+            foreach (Player kicked in lobby.KickedPlayers)
+            {
+                if (kicked.PlayerId == targetPlayerId)
+                {
+                    throw new LobbyRuleException(LobbyIssue.PlayerExpelled);
+                }
+            }
+        }
+
         /// <summary>Tracks membership separately from the lifetime of the WCF channel.</summary>
         public void TrackConnection(int playerId, int lobbyId, string sessionKey, DateTime now)
         {

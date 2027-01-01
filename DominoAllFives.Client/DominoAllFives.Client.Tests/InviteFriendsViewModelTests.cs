@@ -42,6 +42,45 @@ namespace DominoAllFives.Client.Tests
             }
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void RefreshFriends_IncompleteResult_KeepsPreviousList(bool missingList)
+        {
+            // Arrange
+            _invitationClient = new FakeInvitationClient();
+            _invitationClient.Friends.Add(CreateFriend(2, "Ana", true, false));
+            CreateViewModel();
+            RefreshAndWaitForLoad();
+            _invitationClient.Friends.Clear();
+            _invitationClient.Friends.Add(CreateFriend(3, "Luis", true, false));
+            _invitationClient.Friends.Add(null);
+            _invitationClient.ReturnNull = missingList;
+
+            // Act
+            RefreshAndWaitForStatusChange();
+
+            // Assert
+            Assert.That(WpfTestHost.Invoke(GetFirstOnlineUsername), Is.EqualTo("Ana"));
+        }
+
+        [Test]
+        public void SendInviteCommand_ReplacedFriendRecord_RejectsStaleSelection()
+        {
+            // Arrange
+            _invitationClient = new FakeInvitationClient();
+            _invitationClient.Friends.Add(CreateFriend(2, "Ana", true, false));
+            CreateViewModel();
+            RefreshAndWaitForLoad();
+            FriendRecord previous = WpfTestHost.Invoke(GetFirstOnlineFriend);
+            RefreshAndWaitForLoad();
+
+            // Act
+            bool canInvite = CanSendInvite(previous);
+
+            // Assert
+            Assert.That(canInvite, Is.False);
+        }
+
         [Test]
         public void RefreshFriends_ValidFriends_PopulatesOnlineFriends()
         {
@@ -178,8 +217,7 @@ namespace DominoAllFives.Client.Tests
                     SessionKey,
                     _invitationClient,
                     pictureService,
-                    NoOpClose,
-                    NullLogger<InviteFriendsViewModel>.Instance);
+                    NoOpClose);
             }
 
             WpfTestHost.Invoke(CreateOnUi);
@@ -196,7 +234,10 @@ namespace DominoAllFives.Client.Tests
             {
                 void OnCanExecuteChanged(object sender, EventArgs args)
                 {
-                    completed.Set();
+                    if (!_viewModel.IsLoadingFriends)
+                    {
+                        completed.Set();
+                    }
                 }
 
                 void StartOnUi()
@@ -335,6 +376,8 @@ namespace DominoAllFives.Client.Tests
         private sealed class FakeInvitationClient : IInvitationClient
         {
             public List<InvitableFriend> Friends { get; } = new List<InvitableFriend>();
+            public bool ReturnNull { get; set; }
+
             public Exception LoadError { get; set; }
             public Exception SendError { get; set; }
 
@@ -345,7 +388,7 @@ namespace DominoAllFives.Client.Tests
                     throw LoadError;
                 }
 
-                return new List<InvitableFriend>(Friends);
+                return ReturnNull ? null : new List<InvitableFriend>(Friends);
             }
 
             public bool SendLobbyInvitation(string sessionKey, int targetPlayerId)

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using DominoAllFives.BusinessLogic.Managers;
@@ -10,52 +9,79 @@ namespace DominoAllFives.Server.Infrastructure
     internal sealed class MatchCallbackRegistry
     {
         private readonly object _connectionLock = new object();
-        private readonly ConcurrentDictionary<Tuple<int, int>, MatchCallbackRegistration>
-            _callbacks =
-            new ConcurrentDictionary<Tuple<int, int>, MatchCallbackRegistration>();
+        private readonly Dictionary<(int MatchId, int PlayerId), MatchCallbackRegistration>
+            _callbacks = new Dictionary<(int, int), MatchCallbackRegistration>();
 
         public bool Register(MatchCallbackRegistration registration)
         {
-            Tuple<int, int> key = Tuple.Create(registration.MatchId, registration.PlayerId);
+            (int, int) key = (registration.MatchId, registration.PlayerId);
             lock (_connectionLock)
             {
                 if (!SessionManager.IsActive(registration.SessionKey))
                 {
                     return false;
                 }
+
                 if (_callbacks.TryGetValue(key, out MatchCallbackRegistration current)
                     && current.SessionKey != registration.SessionKey
                     && SessionManager.IsActive(current.SessionKey))
                 {
                     return false;
                 }
+
                 _callbacks[key] = registration;
-                MatchManager.Instance.SetConnected(registration.MatchId, registration.PlayerId, true);
+                SetConnected(registration, true);
                 return true;
             }
         }
 
         public void Remove(MatchCallbackRegistration registration)
         {
-            Tuple<int, int> key = Tuple.Create(registration.MatchId, registration.PlayerId);
-            RemoveEntry(key, registration);
+            lock (_connectionLock)
+            {
+                if (IsCurrent(registration))
+                {
+                    _callbacks.Remove((registration.MatchId, registration.PlayerId));
+                    SetConnected(registration, false);
+                }
+            }
         }
 
         public bool IsRegistered(MatchCallbackRegistration registration)
         {
-            Tuple<int, int> key = Tuple.Create(registration.MatchId, registration.PlayerId);
-            return _callbacks.TryGetValue(key, out MatchCallbackRegistration current)
-                && ReferenceEquals(current, registration);
+            lock (_connectionLock)
+            {
+                return IsCurrent(registration);
+            }
+        }
+
+        public bool RefreshConnection(MatchCallbackRegistration registration)
+        {
+            lock (_connectionLock)
+            {
+                if (!IsCurrent(registration) || !SessionManager.IsActive(registration.SessionKey))
+                {
+                    return false;
+                }
+
+                SetConnected(registration, true);
+                return true;
+            }
         }
 
         public void RemoveSession(string sessionKey)
         {
-            foreach (KeyValuePair<Tuple<int, int>, MatchCallbackRegistration> entry in _callbacks)
+            List<MatchCallbackRegistration> expired;
+            lock (_connectionLock)
             {
-                if (string.Equals(entry.Value.SessionKey, sessionKey, StringComparison.Ordinal))
-                {
-                    RemoveEntry(entry.Key, entry.Value);
-                }
+                expired = _callbacks.Values
+                    .Where(entry => entry.SessionKey == sessionKey)
+                    .ToList();
+            }
+
+            foreach (MatchCallbackRegistration entry in expired)
+            {
+                Remove(entry);
             }
         }
 
@@ -66,23 +92,27 @@ namespace DominoAllFives.Server.Infrastructure
                 throw new ArgumentOutOfRangeException(nameof(matchId));
             }
 
-            return _callbacks.Values
-                .Where(registration => registration.MatchId == matchId)
-                .ToList();
-        }
-
-        private void RemoveEntry(Tuple<int, int> key, MatchCallbackRegistration registration)
-        {
-            ICollection<KeyValuePair<Tuple<int, int>, MatchCallbackRegistration>> entries =
-                _callbacks;
             lock (_connectionLock)
             {
-                if (entries.Remove(new KeyValuePair<Tuple<int, int>, MatchCallbackRegistration>(
-                    key, registration)))
-                {
-                    MatchManager.Instance.SetConnected(registration.MatchId, registration.PlayerId, false);
-                }
+                return _callbacks.Values
+                    .Where(registration => registration.MatchId == matchId)
+                    .ToList();
             }
+        }
+
+        private bool IsCurrent(MatchCallbackRegistration registration)
+        {
+            return registration != null
+                && _callbacks.TryGetValue(
+                    (registration.MatchId, registration.PlayerId),
+                    out MatchCallbackRegistration current)
+                && ReferenceEquals(current, registration);
+        }
+
+        private static void SetConnected(MatchCallbackRegistration registration, bool connected)
+        {
+            MatchManager.Instance.SetConnected(
+                registration.MatchId, registration.PlayerId, connected);
         }
     }
 
