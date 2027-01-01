@@ -13,22 +13,30 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void MatchStart_CancelledTransition_RestoresWaitingState()
         {
+            // Arrange
             LobbyManager manager = new LobbyManager();
             LobbyController controller = new LobbyController(manager);
             Lobby lobby = CreateLobby(controller);
+
+            // Act
             controller.PrepareLobbyForMatch(1);
             controller.RestoreLobbyAfterMatchStartFailure(1);
+
+            // Assert
             Assert.That(controller.GetLobby(lobby.LobbyCode).State, Is.EqualTo(LobbyState.Waiting));
         }
 
         [Test]
         public void ReleaseMatch_FinishedMatch_AllowsParticipantsToCreateAnotherLobby()
         {
+            // Arrange
             LobbyManager manager = new LobbyManager();
             LobbyController controller = new LobbyController(manager);
             Lobby lobby = CreateLobby(controller);
             controller.PrepareLobbyForMatch(1);
             controller.ConfirmMatchStarted(1);
+
+            // Act
             manager.ReleaseMatch(lobby.LobbyId);
 
             void CreateSecondLobby()
@@ -36,6 +44,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 controller.CreateLobby(CreatePlayer(2), CreateSettings());
             }
 
+            // Assert
             Assert.DoesNotThrow(
                 CreateSecondLobby);
         }

@@ -32,12 +32,15 @@ namespace DominoAllFives.Client.Tests
             {
                 InitializeModel(model);
                 client.BlockedOperation = MatchWorkerOperation.GetMatch;
-                Assert.That(client.WorkEntered.Wait(TimeSpan.FromSeconds(8)), Is.True);
+                if (!client.WorkEntered.Wait(TimeSpan.FromSeconds(8)))
+                {
+                    throw new TimeoutException("Timed out waiting for the worker.");
+                }
 
                 // Act
-                Assert.That(CanLeave(model), Is.True);
+                bool couldLeave = CanLeave(model);
                 LeaveMatch(model);
-                Assert.That(client.LeaveCalls, Is.Zero);
+                int callsBeforeRelease = client.LeaveCalls;
                 client.ReleaseWork.Set();
 
                 bool HasReturnedToMenu()
@@ -45,9 +48,16 @@ namespace DominoAllFives.Client.Tests
                     return IsAtRoot(navigation);
                 }
 
-                // Assert
                 WaitUntil(HasReturnedToMenu);
-                Assert.That(client.LeaveCalls, Is.EqualTo(1));
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    couldLeave, callsBeforeRelease, client.LeaveCalls
+                }, Is.EqualTo(new object[]
+                {
+                    true, 0, 1
+                }));
             }
             finally
             {
@@ -77,13 +87,16 @@ namespace DominoAllFives.Client.Tests
                 bool canReconnect = CanReconnect(model);
                 client.ReleaseWork.Set();
                 WaitUntilReady(model);
+
                 // Assert
-                Assert.That(canReconnect, Is.False);
-                Assert.That(isStarting, Is.True);
-                Assert.That(client.OpenCalls, Is.EqualTo(1));
-                Assert.That(client.WorkerThreadId, Is.Not.EqualTo(uiThreadId));
-                Assert.That(CountTiles(model), Is.EqualTo(1));
-                Assert.That(IsStarting(model), Is.False);
+                Assert.That(new object[]
+                {
+                    canReconnect, isStarting, client.OpenCalls, client.WorkerThreadId != uiThreadId,
+                    CountTiles(model), IsStarting(model)
+                }, Is.EqualTo(new object[]
+                {
+                    false, true, 1, true, 1, false
+                }));
             }
             finally
             {
@@ -116,7 +129,7 @@ namespace DominoAllFives.Client.Tests
                 }
 
                 string failure = WpfTestHost.Invoke(ReadFailureMessage);
-                Assert.That(HasConnectionAlert(model), Is.EqualTo(showAlert));
+                bool hadAlert = HasConnectionAlert(model);
                 client.OpenError = null;
                 if (showAlert)
                 {
@@ -127,17 +140,23 @@ namespace DominoAllFives.Client.Tests
                     WpfTestHost.Invoke(model.Initialize);
                 }
                 WaitUntilReady(model);
-                // Assert
-                Assert.That(failure, Is.Not.Null.And.Not.Empty);
-                Assert.That(client.OpenCalls, Is.EqualTo(2));
-                Assert.That(CountTiles(model), Is.EqualTo(1));
+                bool hadFailure = !string.IsNullOrEmpty(failure);
+                int openCalls = client.OpenCalls;
+                int tileCount = CountTiles(model);
 
                 string ReadStatus()
                 {
                     return model.Status;
                 }
 
-                Assert.That(WpfTestHost.Invoke(ReadStatus), Is.Empty);
+                // Assert
+                Assert.That(new object[]
+                {
+                    hadAlert, hadFailure, openCalls, tileCount, WpfTestHost.Invoke(ReadStatus)
+                }, Is.EqualTo(new object[]
+                {
+                    showAlert, true, 2, 1, string.Empty
+                }));
             }
             finally
             {
@@ -148,14 +167,17 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void Reconnect_ChannelLoss_ConfirmsSameVersionAndPreventsDoubleClick()
         {
+            // Arrange
             MatchWorkerClient client = new MatchWorkerClient();
             MatchViewModel model = CreateModel(client);
             try
             {
                 InitializeModel(model);
                 SelectFirstTile(model);
-                Assert.That(CanPlay(model), Is.True);
-                Assert.That(CanReconnect(model), Is.False);
+
+                // Act
+                bool couldPlay = CanPlay(model);
+                bool couldReconnect = CanReconnect(model);
 
                 client.Disconnect();
 
@@ -165,35 +187,44 @@ namespace DominoAllFives.Client.Tests
                 }
 
                 WaitUntil(HasAlertOnUi);
-                Assert.That(CountTiles(model), Is.EqualTo(1));
-                Assert.That(CanPlay(model), Is.False);
+                int retainedTiles = CountTiles(model);
+                bool playWhileOffline = CanPlay(model);
 
                 bool CanDraw()
                 {
                     return model.DrawCommand.CanExecute(null);
                 }
 
-                Assert.That(WpfTestHost.Invoke(CanDraw), Is.False);
+                bool drawWhileOffline = WpfTestHost.Invoke(CanDraw);
 
                 bool CanPass()
                 {
                     return model.PassCommand.CanExecute(null);
                 }
 
-                Assert.That(WpfTestHost.Invoke(CanPass), Is.False);
+                bool passWhileOffline = WpfTestHost.Invoke(CanPass);
                 string alert = ReadConnectionMessage(model);
                 client.BlockedOperation = MatchWorkerOperation.GetMatch;
                 Reconnect(model);
                 WaitFor(client.WorkEntered);
-                Assert.That(ReadConnectionMessage(model), Is.Not.EqualTo(alert));
-                Assert.That(CanReconnect(model), Is.False);
+                bool messageChanged = ReadConnectionMessage(model) != alert;
+                bool retryWhileConnecting = CanReconnect(model);
                 Reconnect(model);
 
                 client.ReleaseWork.Set();
                 WaitUntilReady(model);
-                Assert.That(client.OpenCalls, Is.EqualTo(2));
-                Assert.That(HasConnectionAlert(model), Is.False);
-                Assert.That(CanPlay(model), Is.True);
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    (couldPlay, couldReconnect),
+                    (retainedTiles, playWhileOffline, drawWhileOffline, passWhileOffline),
+                    (messageChanged, retryWhileConnecting),
+                    (client.OpenCalls, HasConnectionAlert(model), CanPlay(model))
+                }, Is.EqualTo(new object[]
+                {
+                    (true, false), (1, false, false, false), (true, false), (2, false, true)
+                }));
             }
             finally
             {
@@ -205,6 +236,7 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void Reconnect_MismatchedVersions_KeepsAlertUntilFreshMatchingPair()
         {
+            // Arrange
             MatchWorkerClient client = new MatchWorkerClient
             {
                 View = MatchWorkerClient.CreateView(2)
@@ -212,20 +244,30 @@ namespace DominoAllFives.Client.Tests
             MatchViewModel model = CreateModel(client);
             try
             {
+
+                // Act
                 InitializeModel(model);
-                Assert.That(client.GetMatchCalls, Is.EqualTo(8));
+                int initialQueries = client.GetMatchCalls;
 
                 Reconnect(model);
                 WaitUntilReady(model);
-                Assert.That(HasConnectionAlert(model), Is.True);
-                Assert.That(ReadHand(model), Is.Empty);
-                Assert.That(CanReconnect(model), Is.True);
+                bool alertAfterRetry = HasConnectionAlert(model);
+                int handCount = ReadHand(model).Count;
+                bool canRetry = CanReconnect(model);
 
                 client.Hand = MatchWorkerClient.CreateHand(2);
                 Reconnect(model);
                 WaitUntilReady(model);
-                Assert.That(HasConnectionAlert(model), Is.False);
-                Assert.That(CountTiles(model), Is.EqualTo(1));
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    initialQueries, alertAfterRetry, handCount, canRetry, HasConnectionAlert(model),
+                    CountTiles(model)
+                }, Is.EqualTo(new object[]
+                {
+                    8, true, 0, true, false, 1
+                }));
             }
             finally
             {
@@ -236,6 +278,7 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void Reconnect_AfterLostPlayReply_RecoversFinalResultWithoutReplaying()
         {
+            // Arrange
             MatchWorkerClient client = new MatchWorkerClient();
             MatchViewModel model = CreateModel(client);
             try
@@ -243,9 +286,11 @@ namespace DominoAllFives.Client.Tests
                 InitializeModel(model);
                 client.PlayError = new TimeoutException("The play response was lost.");
                 SelectFirstTile(model);
+
+                // Act
                 Play(model);
                 WaitUntilReady(model);
-                Assert.That(HasConnectionAlert(model), Is.True);
+                bool alertAfterPlay = HasConnectionAlert(model);
 
                 MatchView terminal = MatchWorkerClient.CreateView(2);
                 terminal.Phase = MatchStatus.Completed;
@@ -263,10 +308,15 @@ namespace DominoAllFives.Client.Tests
                 Reconnect(model);
                 WaitUntilReady(model);
 
-                Assert.That(client.PlayCalls, Is.EqualTo(1));
-                Assert.That(IsResultVisible(model), Is.True);
-                Assert.That(HasConnectionAlert(model), Is.False);
-                Assert.That(ReadHand(model), Is.Empty);
+                // Assert
+                Assert.That(new object[]
+                {
+                    alertAfterPlay, client.PlayCalls, IsResultVisible(model), HasConnectionAlert(model),
+                    ReadHand(model).Count
+                }, Is.EqualTo(new object[]
+                {
+                    true, 1, true, false, 0
+                }));
             }
             finally
             {
@@ -277,12 +327,15 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void Reconnect_ExpiredMatch_ReturnsToMenuWithoutReplaying()
         {
+            // Arrange
             MatchWorkerClient client = new MatchWorkerClient();
             MatchWorkerNavigation navigation = new MatchWorkerNavigation();
             MatchViewModel model = CreateModel(client, navigation);
             try
             {
                 InitializeModel(model);
+
+                // Act
                 client.Disconnect();
 
                 bool HasAlertOnUi()
@@ -301,8 +354,15 @@ namespace DominoAllFives.Client.Tests
                 }
 
                 WaitUntil(HasReturnedToMenu);
-                Assert.That(client.PlayCalls, Is.Zero);
-                Assert.That(client.LeaveCalls, Is.Zero);
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    client.PlayCalls, client.LeaveCalls
+                }, Is.EqualTo(new object[]
+                {
+                    0, 0
+                }));
             }
             finally
             {
@@ -313,6 +373,7 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void Continue_AfterSavedMatchAndConnectionLoss_ReturnsLocally()
         {
+            // Arrange
             MatchWorkerClient client = new MatchWorkerClient();
             MatchWorkerNavigation navigation = new MatchWorkerNavigation();
             MatchViewModel model = CreateModel(client, navigation);
@@ -329,6 +390,8 @@ namespace DominoAllFives.Client.Tests
                     WinnerIds = new List<int> { 1 },
                     SaveStatus = MatchSaveStatus.Saved
                 };
+
+                // Act
                 client.Emit(final, MatchWorkerClient.CreateHand(2));
 
                 bool HasResultOnUi()
@@ -341,10 +404,15 @@ namespace DominoAllFives.Client.Tests
                 client.Disconnect();
                 LeaveMatch(model);
 
-                Assert.That(CountNavigations(navigation), Is.EqualTo(1));
-                Assert.That(HasConnectionAlert(model), Is.False);
-                Assert.That(client.LeaveCalls, Is.Zero);
-                Assert.That(client.OpenCalls, Is.EqualTo(1));
+                // Assert
+                Assert.That(new object[]
+                {
+                    CountNavigations(navigation), HasConnectionAlert(model), client.LeaveCalls,
+                    client.OpenCalls
+                }, Is.EqualTo(new object[]
+                {
+                    1, false, 0, 1
+                }));
             }
             finally
             {
@@ -403,11 +471,19 @@ namespace DominoAllFives.Client.Tests
                     return model.IsMatchCancelled;
                 }
 
+                if (!SpinWait.SpinUntil(HasCancellationOnUi, TimeSpan.FromSeconds(9)))
+                {
+                    throw new TimeoutException("Timed out waiting for HasCancellationOnUi.");
+                }
+
                 // Assert
-                Assert.That(SpinWait.SpinUntil(HasCancellationOnUi,
-                    TimeSpan.FromSeconds(9)), Is.True);
-                Assert.That(IsSummaryVisible(model), Is.False);
-                Assert.That(client.PlayCalls, Is.Zero);
+                Assert.That(new object[]
+                {
+                    IsSummaryVisible(model), client.PlayCalls
+                }, Is.EqualTo(new object[]
+                {
+                    false, 0
+                }));
             }
             finally
             {
@@ -419,6 +495,7 @@ namespace DominoAllFives.Client.Tests
         [TestCase(false)]
         public void Reconnect_DuringRoundSummary_DoesNotReplayTheSameClosure(bool manual)
         {
+            // Arrange
             MatchWorkerClient client = new MatchWorkerClient();
             MatchViewModel model = CreateModel(client);
             try
@@ -446,6 +523,7 @@ namespace DominoAllFives.Client.Tests
 
                 WaitUntil(HasSummaryOnUi);
 
+                // Act
                 client.Disconnect();
 
                 bool HasAlertOnUi()
@@ -460,7 +538,7 @@ namespace DominoAllFives.Client.Tests
                     return model.ContinueRoundCommand.CanExecute(null);
                 }
 
-                Assert.That(WpfTestHost.Invoke(CanContinue), Is.False);
+                bool couldContinue = WpfTestHost.Invoke(CanContinue);
                 if (manual)
                 {
                     Reconnect(model);
@@ -472,11 +550,13 @@ namespace DominoAllFives.Client.Tests
                         return client.OpenCalls == 2;
                     }
 
-                    Assert.That(SpinWait.SpinUntil(HasReopened,
-                        TimeSpan.FromSeconds(9)), Is.True);
+                    if (!SpinWait.SpinUntil(HasReopened, TimeSpan.FromSeconds(9)))
+                    {
+                        throw new TimeoutException("Timed out waiting for HasReopened.");
+                    }
                 }
                 WaitUntilReady(model);
-                Assert.That(IsSummaryVisible(model), Is.True);
+                bool summaryRestored = IsSummaryVisible(model);
 
                 void ContinueRound()
                 {
@@ -497,10 +577,19 @@ namespace DominoAllFives.Client.Tests
 
                 WaitUntil(HasUpdatedHandOnUi);
 
-                Assert.That(HasConnectionAlert(model), Is.False);
-                Assert.That(IsSummaryVisible(model), Is.False);
+                bool alertAfterContinue = HasConnectionAlert(model);
+                bool summaryAfterContinue = IsSummaryVisible(model);
                 client.Emit(nextRound, client.Hand);
-                Assert.That(IsSummaryVisible(model), Is.False);
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    couldContinue, summaryRestored, alertAfterContinue, summaryAfterContinue,
+                    IsSummaryVisible(model)
+                }, Is.EqualTo(new object[]
+                {
+                    false, true, false, false, false
+                }));
             }
             finally
             {
@@ -563,12 +652,16 @@ namespace DominoAllFives.Client.Tests
                 Play(model);
                 client.ReleaseWork.Set();
                 WaitUntilReady(model);
+
                 // Assert
-                Assert.That(client.PlayCalls, Is.EqualTo(1));
-                Assert.That(client.PlayedTile.TileId, Is.EqualTo(1));
-                Assert.That(client.PlayedTile, Is.Not.SameAs(original));
-                Assert.That(client.PlayedEnd, Is.EqualTo(BoardEnd.Left));
-                Assert.That(client.PlayedVersion, Is.EqualTo(1));
+                Assert.That(new object[]
+                {
+                    client.PlayCalls, client.PlayedTile.TileId,
+                    ReferenceEquals(client.PlayedTile, original), client.PlayedEnd, client.PlayedVersion
+                }, Is.EqualTo(new object[]
+                {
+                    1, 1, false, BoardEnd.Left, 1
+                }));
             }
             finally
             {
@@ -602,11 +695,15 @@ namespace DominoAllFives.Client.Tests
                 // Act
                 Play(model);
                 WaitUntilReady(model);
+
                 // Assert
-                Assert.That(client.PlayCalls, Is.EqualTo(1));
-                Assert.That(client.GetMatchCalls, Is.EqualTo(previousQueries + 1));
-                Assert.That(CountTiles(model), Is.EqualTo(
-                    recoveryFails ? 1 : 0));
+                Assert.That(new object[]
+                {
+                    client.PlayCalls, client.GetMatchCalls, CountTiles(model)
+                }, Is.EqualTo(new object[]
+                {
+                    1, previousQueries + 1, recoveryFails ? 1 : 0
+                }));
             }
             finally
             {
@@ -636,14 +733,16 @@ namespace DominoAllFives.Client.Tests
                 bool closedTooEarly = client.DisposeEntered.IsSet;
                 client.ReleaseWork.Set();
                 WaitFor(client.DisposeEntered);
+
                 // Assert
-                Assert.That(closedTooEarly, Is.False);
-                Assert.That(client.DisposeCalls, Is.EqualTo(1));
-                Assert.That(client.LeaveCalls, Is.Zero);
-                Assert.That(client.DisposeThreadId, Is.Not.EqualTo(uiThreadId));
-                Assert.That(CountTiles(model), Is.Zero);
-                Assert.That(CanReconnect(model),
-                    Is.False);
+                Assert.That(new object[]
+                {
+                    closedTooEarly, client.DisposeCalls, client.LeaveCalls,
+                    client.DisposeThreadId != uiThreadId, CountTiles(model), CanReconnect(model)
+                }, Is.EqualTo(new object[]
+                {
+                    false, 1, 0, true, 0, false
+                }));
             }
             finally
             {
@@ -673,11 +772,15 @@ namespace DominoAllFives.Client.Tests
                 int earlyNavigations = CountNavigations(navigation);
                 client.ReleaseWork.Set();
                 WaitUntilReady(model);
+
                 // Assert
-                Assert.That(earlyNavigations, Is.Zero);
-                Assert.That(client.LeaveCalls, Is.EqualTo(1));
-                Assert.That(CountNavigations(navigation), Is.EqualTo(
-                    fails ? 0 : 1));
+                Assert.That(new object[]
+                {
+                    earlyNavigations, client.LeaveCalls, CountNavigations(navigation)
+                }, Is.EqualTo(new object[]
+                {
+                    0, 1, fails ? 0 : 1
+                }));
             }
             finally
             {
@@ -709,9 +812,15 @@ namespace DominoAllFives.Client.Tests
                 // Act
                 WpfTestHost.Invoke(ExecuteCommand);
                 WaitUntilReady(model);
+
                 // Assert
-                Assert.That(client.DrawCalls, Is.EqualTo(draw ? 1 : 0));
-                Assert.That(client.PassCalls, Is.EqualTo(draw ? 0 : 1));
+                Assert.That(new object[]
+                {
+                    client.DrawCalls, client.PassCalls
+                }, Is.EqualTo(new object[]
+                {
+                    draw ? 1 : 0, draw ? 0 : 1
+                }));
             }
             finally
             {
@@ -762,14 +871,18 @@ namespace DominoAllFives.Client.Tests
 
         private static void WaitUntil(Func<bool> condition)
         {
-            Assert.That(SpinWait.SpinUntil(condition, CompletionTimeoutMilliseconds), Is.True,
-                "The expected match continuation did not complete.");
+            if (!SpinWait.SpinUntil(condition, CompletionTimeoutMilliseconds))
+            {
+                throw new TimeoutException("The expected match continuation did not complete.");
+            }
         }
 
         private static void WaitFor(ManualResetEventSlim signal)
         {
-            Assert.That(signal.Wait(CompletionTimeoutMilliseconds), Is.True,
-                "The expected worker signal did not arrive.");
+            if (!signal.Wait(CompletionTimeoutMilliseconds))
+            {
+                throw new TimeoutException("The expected worker signal did not arrive.");
+            }
         }
 
         private static bool IsStarting(MatchViewModel model)

@@ -17,8 +17,11 @@ namespace DominoAllFives.Server.Tests
         public void UnreachableDatabase_UsesCommitBoundary(bool requested,
             DominoAllFives.Contracts.Gameplay.MatchSaveStatus expected)
         {
+            // Arrange
+            bool commitRequested = requested;
+
             // Act
-            MatchSaveStatus status = MatchHistoryController.UnreachableSaveStatus(requested);
+            MatchSaveStatus status = MatchHistoryController.UnreachableSaveStatus(commitRequested);
 
             // Assert
             Assert.That(status, Is.EqualTo(expected));

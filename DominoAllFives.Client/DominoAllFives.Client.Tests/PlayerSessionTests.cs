@@ -84,7 +84,7 @@ namespace DominoAllFives.Client.Tests
         [TestCase("GUEST_7", null, "sessionKey")]
         [TestCase("GUEST_7", "", "sessionKey")]
         [TestCase("GUEST_7", " ", "sessionKey")]
-        public void StartGuest_InvalidCredentials_PreservesAccount(
+        public void StartGuest_InvalidCredentials_IdentifiesInvalidParameter(
             string username, string sessionKey, string parameter)
         {
             // Arrange
@@ -103,9 +103,37 @@ namespace DominoAllFives.Client.Tests
             // Assert
             Assert.That(start, Throws.TypeOf<ArgumentException>()
                 .With.Property("ParamName").EqualTo(parameter));
-            Assert.That((session.GuestId, session.PlayerId, session.ParticipationId,
+        }
+
+        [TestCase(null, "guest-key", "username")]
+        [TestCase("", "guest-key", "username")]
+        [TestCase(" ", "guest-key", "username")]
+        [TestCase("GUEST_7", null, "sessionKey")]
+        [TestCase("GUEST_7", "", "sessionKey")]
+        [TestCase("GUEST_7", " ", "sessionKey")]
+        public void StartGuest_InvalidCredentials_PreservesAccount(
+            string username, string sessionKey, string parameter)
+        {
+            // Arrange
+            PlayerSession session = new PlayerSession();
+            session.Start(12, "Player", "pt-BR", "account-key");
+            Guid guestId = Guid.NewGuid();
+
+            // Act
+            string rejectedParameter = null;
+            try
+            {
+                session.StartGuest(guestId, username, sessionKey, -7);
+            }
+            catch (ArgumentException exception)
+            {
+                rejectedParameter = exception.ParamName;
+            }
+
+            // Assert
+            Assert.That((rejectedParameter, session.GuestId, session.PlayerId, session.ParticipationId,
                 session.Username, session.PreferredLanguageId, session.SessionKey),
-                Is.EqualTo(((Guid?)null, (int?)12, (int?)12, "Player", "pt-BR", "account-key")));
+                Is.EqualTo((parameter, (Guid?)null, (int?)12, (int?)12, "Player", "pt-BR", "account-key")));
         }
 
         [Test]

@@ -22,24 +22,21 @@ namespace DominoAllFives.Server.Tests
             long previousVersion = match.Version;
             // Act
             GameplayTests.PlayNextLegalAction(match);
-            // Assert
             GameplayContracts.MatchView view = MatchContractMapper.CreateMatchView(match);
-            Assert.That(view.Board.Tiles, Is.Empty);
-            Assert.That(view.LastRound.ClosedBoard.Tiles.Count, Is.EqualTo(placedCount + 1));
-            Assert.That(view.LastRound.Version, Is.EqualTo(match.Version));
-            Assert.That(view.Result, Is.Null);
-            Assert.That(
-                new object[]
-                {
-                    ReferenceEquals(first, match.GetPlayer(1)),
-                    ReferenceEquals(second, match.GetPlayer(2)), previousBoard.Tiles.Count,
-                    first.Tiles.Count, second.Tiles.Count, match.RoundNumber, match.TurnNumber,
-                    match.Version
-                },
-                Is.EqualTo(new object[]
-                {
-                    true, true, placedCount, 7, 7, 2, 0, previousVersion + 1
-                }));
+
+            // Assert
+            Assert.That(new object[]
+            {
+                view.Board.Tiles.Count, view.LastRound.ClosedBoard.Tiles.Count, view.LastRound.Version,
+                view.Result, ReferenceEquals(first, match.GetPlayer(1)),
+                ReferenceEquals(second, match.GetPlayer(2)), previousBoard.Tiles.Count,
+                first.Tiles.Count, second.Tiles.Count, match.RoundNumber, match.TurnNumber,
+                match.Version
+            }, Is.EqualTo(new object[]
+            {
+                0, placedCount + 1, match.Version, null, true, true, placedCount, 7, 7, 2, 0,
+                previousVersion + 1
+            }));
         }
 
         [TestCase(109)]
@@ -86,27 +83,22 @@ namespace DominoAllFives.Server.Tests
             int passingPlayer = match.CurrentPlayerId.Value;
             // Act
             match.Pass(match.CurrentPlayerId.Value, match.Version);
-            // Assert
             GameplayContracts.MatchView view = MatchContractMapper.CreateMatchView(match);
-            Assert.That(view.LastRound.ClosedBoard.Tiles.Count,
-                Is.EqualTo(previousBoard.Tiles.Count));
-            Assert.That(view.LastRound.Version, Is.EqualTo(view.Result.Version));
-            Assert.That(view.Result.WinnerIds, Is.EqualTo(new[] { 2 }));
-            Assert.That(view.LastTurnAction.PlayerId, Is.EqualTo(passingPlayer));
-            Assert.That(view.LastTurnAction.IsPass, Is.True);
-            Assert.That(view.LastTurnAction.Version, Is.EqualTo(view.Version));
-            Assert.That(
-                new object[]
-                {
-                    match.GetPlayer(2).Points, match.Phase,
-                    match.RoundNumber, match.StockCount, match.CurrentPlayerId,
-                    ReferenceEquals(previousBoard, match.Board), match.GetPlayer(2).Tiles,
-                    match.Version
-                },
-                Is.EqualTo(new object[]
-                {
-                    100, MatchState.Completed, 1, 0, null, true, previousHand, previousVersion + 1
-                }));
+
+            // Assert
+            Assert.That(new object[]
+            {
+                view.LastRound.ClosedBoard.Tiles.Count, view.LastRound.Version, view.Result.WinnerIds,
+                view.LastTurnAction.PlayerId, view.LastTurnAction.IsPass, view.LastTurnAction.Version,
+                match.GetPlayer(2).Points, match.Phase, match.RoundNumber, match.StockCount,
+                match.CurrentPlayerId, ReferenceEquals(previousBoard, match.Board),
+                match.GetPlayer(2).Tiles, match.Version
+            }, Is.EqualTo(new object[]
+            {
+                previousBoard.Tiles.Count, view.Result.Version, new[] { 2 }, passingPlayer, true,
+                view.Version, 100, MatchState.Completed, 1, 0, null, true, previousHand,
+                previousVersion + 1
+            }));
         }
 
         [Test]
@@ -134,18 +126,17 @@ namespace DominoAllFives.Server.Tests
             revealedHand.Tiles.Clear();
             view.LastRound.Scores.Clear();
             view.LastRound.ClosedBoard.Tiles.Clear();
+
             // Assert
-            Assert.That(MatchContractMapper.CreateMatchView(match).LastRound.ClosedBoard.Tiles,
-                Is.Not.Empty);
-            Assert.That(
-                new object[]
-                {
-                    match.LastRound.Scores.Count,
-                    match.LastRound.Scores[1],
-                    match.LastRound.RemainingHands[2].Count,
-                    match.LastRound.RemainingHands[2][0].FirstValue
-                },
-                Is.EqualTo(new object[] { 2, 60, previousCount, previousValue }));
+            Assert.That(new object[]
+            {
+                MatchContractMapper.CreateMatchView(match).LastRound.ClosedBoard.Tiles.Count > 0,
+                match.LastRound.Scores.Count, match.LastRound.Scores[1],
+                match.LastRound.RemainingHands[2].Count, match.LastRound.RemainingHands[2][0].FirstValue
+            }, Is.EqualTo(new object[]
+            {
+                true, 2, 60, previousCount, previousValue
+            }));
         }
 
         [TestCase(0, 12, 1, 0)]
@@ -312,29 +303,24 @@ namespace DominoAllFives.Server.Tests
             match.GetPlayer(1).Points = 85;
             // Act
             GameplayTests.PlayNextLegalAction(match);
-            // Assert
             GameplayContracts.MatchView view = MatchContractMapper.CreateMatchView(match);
-            Assert.That(view.Result.WinnerIds, Is.EqualTo(new[] { 1 }));
-            Assert.That(view.Result.Version, Is.EqualTo(view.Version));
-            Assert.That(view.LastRound, Is.Null);
-            Assert.That(
-                new object[]
-                {
-                    match.GetPlayer(1).Points,
-                    match.GetPlayer(1).Tiles.Count,
-                    match.LastPlay.Points,
-                    match.LastPlay.RoundPoints,
-                    match.LastRound,
-                    match.Phase,
-                    match.RoundNumber,
-                    match.Version
-                },
-                Is.EqualTo(new object[] { 100, 0, 15, 0, null, MatchState.Completed, 1, 15L }));
+
+            // Assert
+            Assert.That(new object[]
+            {
+                view.Result.WinnerIds, view.Result.Version, view.LastRound, match.GetPlayer(1).Points,
+                match.GetPlayer(1).Tiles.Count, match.LastPlay.Points, match.LastPlay.RoundPoints,
+                match.LastRound, match.Phase, match.RoundNumber, match.Version
+            }, Is.EqualTo(new object[]
+            {
+                new[] { 1 }, view.Version, null, 100, 0, 15, 0, null, MatchState.Completed, 1, 15L
+            }));
         }
 
         [Test]
         public void Draw_StockAction_ProjectsActorAndVersion()
         {
+            // Arrange
             Match match = new Match(1, new[] { 1, 2 }, 250, CreateDeck(109));
             MatchPlayer player = match.GetPlayer(match.CurrentPlayerId.Value);
             while (match.Board.HasMove(player.Tiles, match.TurnNumber))
@@ -344,13 +330,21 @@ namespace DominoAllFives.Server.Tests
             }
 
             long previousVersion = match.Version;
+
+            // Act
             match.Draw(player.PlayerId, previousVersion);
 
             GameplayContracts.MatchView view = MatchContractMapper.CreateMatchView(match);
-            Assert.That(view.LastTurnAction.PlayerId, Is.EqualTo(player.PlayerId));
-            Assert.That(view.LastTurnAction.IsPass, Is.False);
-            Assert.That(view.LastTurnAction.Version, Is.EqualTo(previousVersion + 1));
-            Assert.That(view.CurrentPlayerId, Is.EqualTo(player.PlayerId));
+
+            // Assert
+            Assert.That(new object[]
+            {
+                view.LastTurnAction.PlayerId, view.LastTurnAction.IsPass, view.LastTurnAction.Version,
+                view.CurrentPlayerId
+            }, Is.EqualTo(new object[]
+            {
+                player.PlayerId, false, previousVersion + 1, player.PlayerId
+            }));
         }
 
         private static void Advance(Match match, int actionCount)

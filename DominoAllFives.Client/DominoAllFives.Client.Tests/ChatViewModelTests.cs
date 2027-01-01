@@ -334,10 +334,13 @@ namespace DominoAllFives.Client.Tests
             RunAndWaitForStateNotifications(ExecuteRecoverConnection, 2);
 
             // Assert
-            Assert.That(_client.LastRequestedSequenceNumber, Is.EqualTo(1));
-            Assert.That(
-                WpfTestHost.Invoke(GetMessageContents),
-                Is.EqualTo(new List<string> { "Primero", "Segundo", "Tercero" }));
+            Assert.That(new object[]
+            {
+                _client.LastRequestedSequenceNumber, WpfTestHost.Invoke(GetMessageContents)
+            }, Is.EqualTo(new object[]
+            {
+                1, new List<string> { "Primero", "Segundo", "Tercero" }
+            }));
         }
 
         [Test]
@@ -362,10 +365,13 @@ namespace DominoAllFives.Client.Tests
             RunAndWaitForStateNotifications(ExecuteRecoverConnection, 2);
 
             // Assert
-            Assert.That(_client.LastRequestedSequenceNumber, Is.EqualTo(1));
-            Assert.That(
-                WpfTestHost.Invoke(GetMessageContents),
-                Is.EqualTo(new List<string> { "Primero", "Segundo", "Tercero" }));
+            Assert.That(new object[]
+            {
+                _client.LastRequestedSequenceNumber, WpfTestHost.Invoke(GetMessageContents)
+            }, Is.EqualTo(new object[]
+            {
+                1, new List<string> { "Primero", "Segundo", "Tercero" }
+            }));
         }
 
         [Test]
@@ -395,10 +401,13 @@ namespace DominoAllFives.Client.Tests
             RunAndWaitForStateNotifications(ExecuteForceRecoverConnection, 2);
 
             // Assert
-            Assert.That(_client.OpenCount, Is.EqualTo(2));
-            Assert.That(
-                WpfTestHost.Invoke(GetMessageContents),
-                Is.EqualTo(new List<string> { "Recuperado" }));
+            Assert.That(new object[]
+            {
+                _client.OpenCount, WpfTestHost.Invoke(GetMessageContents)
+            }, Is.EqualTo(new object[]
+            {
+                2, new List<string> { "Recuperado" }
+            }));
         }
 
         [TestCase(ChatScope.Match, LobbyContextId)]

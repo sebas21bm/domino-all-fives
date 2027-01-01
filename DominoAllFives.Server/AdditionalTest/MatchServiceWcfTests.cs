@@ -24,25 +24,42 @@ namespace DominoAllFives.Server.AdditionalTest
         [TestCase(4)]
         public void GeneratedClients_PlayMatchAndRecoverSharedStateAfterTransportLoss(int count)
         {
-            PlayAndReconnect(count, false);
+            // Arrange
+            const bool IncludeGuests = false;
+
+            // Act
+            Proxy.MatchView final = PlayAndReconnect(count, IncludeGuests);
+
+            // Assert
+            Assert.That(final.Result.WinnerIds.Count, Is.EqualTo(1));
         }
 
         [TestCase(2)]
         [TestCase(4)]
         public void GeneratedClients_GuestsRecoverPrivateHandsAndFinishMixedMatch(int count)
         {
-            PlayAndReconnect(count, true);
+            // Arrange
+            const bool IncludeGuests = true;
+
+            // Act
+            Proxy.MatchView final = PlayAndReconnect(count, IncludeGuests);
+
+            // Assert
+            Assert.That(final.Result.WinnerIds.Count, Is.EqualTo(1));
         }
 
         [TestCase(false)]
         [TestCase(true)]
         public void LeaveMatch_GeneratedProxy_PublishesSingleTerminalSnapshot(bool repeat)
         {
+            // Arrange
             using (CommandSession session = new CommandSession(false))
             {
                 session.Client.LeaveMatch(session.MatchId);
                 if (repeat)
                 {
+
+                    // Act
                     session.Client.LeaveMatch(session.MatchId);
                 }
 
@@ -50,6 +67,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 Proxy.MatchView after = session.Client.GetMatch(session.MatchId);
                 Proxy.MatchResult result;
                 session.Callback.Results.TryPeek(out result);
+
+                // Assert
                 Assert.That(new object[]
                 {
                     received, after.Version, after.Phase, result?.Phase,
@@ -76,6 +95,7 @@ namespace DominoAllFives.Server.AdditionalTest
             string scenario,
             Proxy.MatchIssue expectedIssue)
         {
+            // Arrange
             using (CommandSession session = new CommandSession(scenario == "turn"))
             {
                 Proxy.MatchView request = session.Client.GetMatch(session.MatchId);
@@ -89,6 +109,7 @@ namespace DominoAllFives.Server.AdditionalTest
                     request.OpeningTileId = -1;
                 }
 
+                // Act
                 Proxy.MatchIssue? issue = null;
                 try
                 {
@@ -100,6 +121,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 }
 
                 Proxy.MatchView after = session.Client.GetMatch(session.MatchId);
+
+                // Assert
                 Assert.That(new object[] { issue, after.Version, after.Phase }, Is.EqualTo(
                     new object[] { expectedIssue, 0L, Proxy.MatchStatus.InProgress }));
             }
@@ -117,6 +140,7 @@ namespace DominoAllFives.Server.AdditionalTest
             string operation,
             bool revoked)
         {
+            // Arrange
             using (CommandSession session = new CommandSession(false))
             {
                 Proxy.MatchView request = session.Client.GetMatch(session.MatchId);
@@ -131,6 +155,7 @@ namespace DominoAllFives.Server.AdditionalTest
                     request.MatchId++;
                 }
 
+                // Act
                 Proxy.AccessIssue? issue = null;
                 try
                 {
@@ -144,6 +169,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 MatchView after = MatchManager.Instance.GetMatchView(
                     session.MatchId,
                     session.PlayerId);
+
+                // Assert
                 Assert.That(new object[] { issue, after.Version, after.Phase }, Is.EqualTo(
                     new object[] { expectedIssue, 0L, MatchStatus.InProgress }));
             }
@@ -152,18 +179,22 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void OpenMatchSession_NewLoginForSamePlayer_DeniesPreviousMatch()
         {
+            // Arrange
             using (CommandSession session = new CommandSession(false))
             {
                 SessionManager.RemoveSession(session.Key);
                 string newKey = SessionManager.CreateSession(session.PlayerId);
                 try
                 {
+
+                    // Act
                     void ReopenMatch()
                     {
                         OpenGeneratedClient(
                             session.Client.Endpoint.Address, newKey, session.MatchId);
                     }
 
+                    // Assert
                     FaultException<Proxy.AccessIssue> fault =
                         Assert.Throws<FaultException<Proxy.AccessIssue>>(ReopenMatch);
                     Assert.That(fault.Detail, Is.EqualTo(Proxy.AccessIssue.PermissionDenied));
@@ -178,6 +209,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Close_OldMatchChannel_PreservesReconnectedChannelAndPrivateCallback()
         {
+            // Arrange
             using (CommandSession oldSession = new CommandSession(false))
             {
                 string currentKey = oldSession.Key;
@@ -188,6 +220,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 try
                 {
                     currentClient.OpenMatchSession(currentKey, oldSession.MatchId);
+
+                    // Act
                     oldSession.Client.Close();
                     Proxy.PlayerHand hand = currentClient.GetHand(oldSession.MatchId);
                     currentClient.LeaveMatch(oldSession.MatchId);
@@ -200,6 +234,8 @@ namespace DominoAllFives.Server.AdditionalTest
                     bool delivered = SpinWait.SpinUntil(HasPrivateHand, 5000);
                     Proxy.PlayerHand updatedHand;
                     callback.Hands.TryPeek(out updatedHand);
+
+                    // Assert
                     Assert.That((hand.PlayerId, delivered, updatedHand?.PlayerId,
                         SessionManager.GetPresence(oldSession.PlayerId)),
                         Is.EqualTo((oldSession.PlayerId,
@@ -215,6 +251,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void PlayTile_GeneratedProxy_PreservesWireContractsAndPrivateCallbacks()
         {
+            // Arrange
             const int FirstPlayerId = 83001;
             const int SecondPlayerId = 83002;
             const int CallbackTimeoutMilliseconds = 5000;
@@ -257,6 +294,8 @@ namespace DominoAllFives.Server.AdditionalTest
                     Proxy.DominoTile tile = clients[activeIndex].GetHand(matchId).Tiles.Single(
                         candidate => candidate.TileId == view.OpeningTileId);
                     int originalValue = tile.FirstValue;
+
+                    // Act
                     tile.FirstValue = 99;
                     clients[activeIndex].PlayTile(matchId, tile,
                         Proxy.BoardEnd.Left, view.Version);
@@ -264,6 +303,8 @@ namespace DominoAllFives.Server.AdditionalTest
                     bool received = WaitForProxyHands(
                         callbacks,
                         CallbackTimeoutMilliseconds);
+
+                    // Assert
                     Assert.That(typeof(Proxy.DominoTile).Assembly, Is.Not.EqualTo(typeof(
                         DominoTile).Assembly));
                     Assert.That(after.Board.Tiles[0].Tile.FirstValue, Is.EqualTo(originalValue));
@@ -325,6 +366,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void PlayTile_NamedPipe_IgnoresForgedValuesAndPublishesOnlyOwnHand()
         {
+            // Arrange
             int matchId = Interlocked.Increment(ref nextMatchId);
             string[] keys =
             {
@@ -369,10 +411,14 @@ namespace DominoAllFives.Server.AdditionalTest
                         SecondValue = 99,
                         SpecialPower = SpecialPower.DoublePoints
                     };
+
+                    // Act
                     channels[activeIndex].PlayTile(matchId, forged,
                         BoardEnd.Left, view.Version);
                     MatchView after = channels[activeIndex].GetMatch(matchId);
                     bool received = WaitForHands(callbacks, 5000);
+
+                    // Assert
                     Assert.That(after.Board.Tiles[0].Tile.FirstValue, Is.EqualTo(owned.FirstValue));
                     Assert.That(after.Board.Tiles[0].Tile.SpecialPower, Is.EqualTo(
                         owned.SpecialPower));
@@ -430,6 +476,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void OpenMatchSession_NonParticipant_CannotReadMatch()
         {
+            // Arrange
             int matchId = Interlocked.Increment(ref nextMatchId);
             CreateMatch(matchId, new[] { 82001, 82002 }, 100);
             string key = SessionManager.CreateSession(82003);
@@ -445,6 +492,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 try
                 {
                     FaultException<MatchIssue> ex = null;
+
+                    // Act
                     try
                     {
                         channel.OpenMatchSession(key, matchId);
@@ -454,6 +503,7 @@ namespace DominoAllFives.Server.AdditionalTest
                         ex = fault;
                     }
 
+                    // Assert
                     Assert.That(ex.Detail, Is.EqualTo(MatchIssue.PlayerNotInMatch));
                 }
                 finally
@@ -465,7 +515,7 @@ namespace DominoAllFives.Server.AdditionalTest
             }
         }
 
-        private static void PlayAndReconnect(int count, bool includeGuests)
+        private static Proxy.MatchView PlayAndReconnect(int count, bool includeGuests)
         {
             const int MaximumActions = 600;
             int matchId = Interlocked.Increment(ref nextMatchId);
@@ -537,7 +587,6 @@ namespace DominoAllFives.Server.AdditionalTest
                     }
 
                     Assert.That(current.Phase, Is.EqualTo(Proxy.MatchStatus.Completed));
-                    Assert.That(current.Result.WinnerIds.Count, Is.EqualTo(1));
                     clients[0].Abort();
                     clients[0] = OpenGeneratedClient(address, keys[0], matchId);
                     for (int index = 0; index < count; index++)
@@ -549,6 +598,8 @@ namespace DominoAllFives.Server.AdditionalTest
                         Assert.That(hand.PlayerId, Is.EqualTo(players[index]));
                         Assert.That(hand.Version, Is.EqualTo(final.Version));
                     }
+
+                    return current;
                 }
                 finally
                 {

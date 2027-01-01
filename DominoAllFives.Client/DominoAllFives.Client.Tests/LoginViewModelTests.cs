@@ -81,35 +81,66 @@ namespace DominoAllFives.Client.Tests
             // Act
             ExecuteLogin(CreateViewModel());
             // Assert
-            AssertFailure(messageKey, DialogType.Warning);
-            AssertLog(LogLevel.Debug);
-            Assert.That(_logger.Messages[0], Does.Contain(issue.ToString()));
+            Assert.That(ReadFailure(true, issue.ToString()),
+                Is.EqualTo(ExpectedFailure(messageKey, DialogType.Warning, LogLevel.Debug)));
         }
 
         [Test]
         public void Login_Success_StartsSessionAndAppliesAccountLanguage()
         {
             // Arrange
-            _client.Account = new PlayerAccount
+            _client.Account = CreateAccount();
+
+            // Act
+            ExecuteLogin(CreateViewModel());
+
+            // Assert
+            Assert.That(new object[]
+            {
+                _session.PlayerId, _session.Username, _session.PreferredLanguageId, _session.SessionKey,
+                _languages.CurrentLanguageCode, _savedPreferences
+            }, Is.EqualTo(new object[]
+            {
+                42, "player", "en-US", "valid-session-key", "en-US", 0
+            }));
+        }
+
+        [Test]
+        public void Login_Success_ForwardsEnteredCredentials()
+        {
+            // Arrange
+            _client.Account = CreateAccount();
+
+            // Act
+            ExecuteLogin(CreateViewModel());
+
+            // Assert
+            Assert.That((_client.Credentials.EmailOrUsername, _client.Credentials.Password),
+                Is.EqualTo(("player", "password")));
+        }
+
+        [Test]
+        public void Login_Success_NavigatesOnceWithoutDialog()
+        {
+            // Arrange
+            _client.Account = CreateAccount();
+
+            // Act
+            ExecuteLogin(CreateViewModel());
+
+            // Assert
+            Assert.That((_navigations, _dialogs.Requests.Count), Is.EqualTo((1, 0)));
+        }
+
+        private static PlayerAccount CreateAccount()
+        {
+            return new PlayerAccount
             {
                 PlayerId = 42,
                 Username = "player",
                 PreferredLanguageId = "en-US",
                 SessionKey = "valid-session-key"
             };
-            // Act
-            ExecuteLogin(CreateViewModel());
-            // Assert
-            Assert.That(_session.PlayerId, Is.EqualTo(42));
-            Assert.That(_session.Username, Is.EqualTo("player"));
-            Assert.That(_session.PreferredLanguageId, Is.EqualTo("en-US"));
-            Assert.That(_session.SessionKey, Is.EqualTo("valid-session-key"));
-            Assert.That(_languages.CurrentLanguageCode, Is.EqualTo("en-US"));
-            Assert.That(_savedPreferences, Is.Zero);
-            Assert.That(_navigations, Is.EqualTo(1));
-            Assert.That(_dialogs.Requests, Is.Empty);
-            Assert.That(_client.Credentials.EmailOrUsername, Is.EqualTo("player"));
-            Assert.That(_client.Credentials.Password, Is.EqualTo("password"));
         }
 
         [Test]
@@ -120,8 +151,8 @@ namespace DominoAllFives.Client.Tests
             // Act
             ExecuteLogin(CreateViewModel());
             // Assert
-            AssertFailure("Global_msgDefaultError", DialogType.Error);
-            AssertLog(LogLevel.Error);
+            Assert.That(ReadFailure(true),
+                Is.EqualTo(ExpectedFailure("Global_msgDefaultError", DialogType.Error, LogLevel.Error)));
         }
 
         [Test]
@@ -132,8 +163,9 @@ namespace DominoAllFives.Client.Tests
             // Act
             ExecuteLogin(CreateViewModel());
             // Assert
-            AssertFailure("MessageAuthentication_msgConnectionError", DialogType.Error);
-            AssertLog(LogLevel.Error);
+            Assert.That(ReadFailure(true),
+                Is.EqualTo(ExpectedFailure(
+                    "MessageAuthentication_msgConnectionError", DialogType.Error, LogLevel.Error)));
         }
 
         [Test]
@@ -144,8 +176,9 @@ namespace DominoAllFives.Client.Tests
             // Act
             ExecuteLogin(CreateViewModel());
             // Assert
-            AssertFailure("MessageAuthentication_msgConnectionError", DialogType.Error);
-            AssertLog(LogLevel.Error);
+            Assert.That(ReadFailure(true),
+                Is.EqualTo(ExpectedFailure(
+                    "MessageAuthentication_msgConnectionError", DialogType.Error, LogLevel.Error)));
         }
 
         [Test]
@@ -156,7 +189,8 @@ namespace DominoAllFives.Client.Tests
             // Act
             ExecuteLogin(CreateViewModel());
             // Assert
-            AssertFailure("Global_msgDefaultError", DialogType.Error);
+            Assert.That(ReadFailure(),
+                Is.EqualTo(ExpectedFailure("Global_msgDefaultError", DialogType.Error)));
         }
 
         [TestCase(null, null)]
@@ -170,13 +204,16 @@ namespace DominoAllFives.Client.Tests
             viewModel.Password = password;
             // Act
             ExecuteLogin(viewModel);
+
             // Assert
-            Assert.That(viewModel.IsEmailRequiredVisible, Is.True);
-            Assert.That(viewModel.IsPasswordRequiredVisible, Is.True);
-            Assert.That(_client.CallCount, Is.Zero);
-            Assert.That(_session.IsAuthenticated, Is.False);
-            Assert.That(_navigations, Is.Zero);
-            Assert.That(_dialogs.Requests, Is.Empty);
+            Assert.That(new object[]
+            {
+                viewModel.IsEmailRequiredVisible, viewModel.IsPasswordRequiredVisible, _client.CallCount,
+                _session.IsAuthenticated, _navigations, _dialogs.Requests.Count
+            }, Is.EqualTo(new object[]
+            {
+                true, true, 0, false, 0, 0
+            }));
         }
 
         [TestCase(0, "player")]
@@ -193,7 +230,8 @@ namespace DominoAllFives.Client.Tests
             // Act
             ExecuteLogin(CreateViewModel());
             // Assert
-            AssertFailure("Global_msgDefaultError", DialogType.Error);
+            Assert.That(ReadFailure(),
+                Is.EqualTo(ExpectedFailure("Global_msgDefaultError", DialogType.Error)));
         }
 
         [Test]
@@ -203,18 +241,43 @@ namespace DominoAllFives.Client.Tests
             // Act
             ExecuteLogin(CreateViewModel());
             // Assert
-            AssertFailure("Global_msgDefaultError", DialogType.Error);
+            Assert.That(ReadFailure(),
+                Is.EqualTo(ExpectedFailure("Global_msgDefaultError", DialogType.Error)));
         }
 
         private static void NoOperation()
         {
         }
 
-        private void AssertLog(LogLevel level)
+        private object[] ReadFailure(bool includeLog = false, string issue = null)
         {
-            Assert.That(_logger.Levels, Is.EqualTo(new[] { level }));
-            Assert.That(_logger.Exceptions[0], Is.SameAs(_client.Error));
-            Assert.That(_logger.Messages[0], Does.Not.Contain("password"));
+            object[] log = null;
+            if (includeLog)
+            {
+                log = new object[]
+                {
+                    _logger.Levels,
+                    ReferenceEquals(_logger.Exceptions[0], _client.Error),
+                    _logger.Messages[0].Contains("password"),
+                    issue == null || _logger.Messages[0].Contains(issue)
+                };
+            }
+
+            return new object[]
+            {
+                _client.CallCount, _session.IsAuthenticated, _navigations,
+                _languages.CurrentLanguageCode, _savedPreferences, _dialogs.Requests.Count,
+                _dialogs.Requests[0].MessageKey, _dialogs.Requests[0].Type, log
+            };
+        }
+
+        private static object[] ExpectedFailure(
+            string key, DialogType type, LogLevel? level = null)
+        {
+            object[] log = level.HasValue
+                ? new object[] { new[] { level.Value }, true, false, true }
+                : null;
+            return new object[] { 1, false, 0, "es-MX", 0, 1, key, type, log };
         }
 
         private void ExecuteLogin(LoginViewModel viewModel)
@@ -240,7 +303,10 @@ namespace DominoAllFives.Client.Tests
             bool completed = SpinWait.SpinUntil(
                 HasLoginCompleted,
                 CompletionTimeoutMilliseconds);
-            Assert.That(completed, Is.True, "The login continuation did not complete.");
+            if (!completed)
+            {
+                throw new TimeoutException("The login continuation did not complete.");
+            }
         }
 
         private LoginViewModel CreateViewModel()
@@ -258,18 +324,6 @@ namespace DominoAllFives.Client.Tests
             };
             viewModel.Initialize(_dialogs, _client, _logger, _languages);
             return viewModel;
-        }
-
-        private void AssertFailure(string messageKey, DialogType dialogType)
-        {
-            Assert.That(_client.CallCount, Is.EqualTo(1));
-            Assert.That(_session.IsAuthenticated, Is.False);
-            Assert.That(_navigations, Is.Zero);
-            Assert.That(_languages.CurrentLanguageCode, Is.EqualTo("es-MX"));
-            Assert.That(_savedPreferences, Is.Zero);
-            Assert.That(_dialogs.Requests.Count, Is.EqualTo(1));
-            Assert.That(_dialogs.Requests[0].MessageKey, Is.EqualTo(messageKey));
-            Assert.That(_dialogs.Requests[0].Type, Is.EqualTo(dialogType));
         }
 
         private sealed class SessionClient : ISessionClient

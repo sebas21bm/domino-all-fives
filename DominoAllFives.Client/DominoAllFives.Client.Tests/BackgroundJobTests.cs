@@ -21,8 +21,8 @@ namespace DominoAllFives.Client.Tests
             ((IBackgroundJob)job).Complete();
 
             // Assert
-            Assert.That(received, Is.SameAs(expected));
-            Assert.That(job.Error, Is.SameAs(expected));
+            Assert.That((ReferenceEquals(received, expected), ReferenceEquals(job.Error, expected)),
+                Is.EqualTo((true, true)));
 
             bool Fail(object state)
             {
@@ -56,9 +56,13 @@ namespace DominoAllFives.Client.Tests
             ((IBackgroundJob)job).Complete();
 
             // Assert
-            Assert.That(receivedResult, Is.True);
-            Assert.That(receivedState, Is.SameAs(expectedState));
-            Assert.That(job.Error, Is.Null);
+            Assert.That(new object[]
+            {
+                receivedResult, ReferenceEquals(receivedState, expectedState), job.Error
+            }, Is.EqualTo(new object[]
+            {
+                true, true, null
+            }));
 
             void CaptureResult(bool result, object state)
             {
@@ -81,8 +85,13 @@ namespace DominoAllFives.Client.Tests
             ((IBackgroundJob)job).Complete();
 
             // Assert
-            Assert.That(callbackInvoked, Is.False);
-            Assert.That(job.Error, Is.TypeOf<NotSupportedException>());
+            Assert.That(new object[]
+            {
+                callbackInvoked, job.Error?.GetType()
+            }, Is.EqualTo(new object[]
+            {
+                false, typeof(NotSupportedException)
+            }));
 
             bool Fail(object state)
             {
@@ -101,7 +110,7 @@ namespace DominoAllFives.Client.Tests
 
         private static void FailUnexpectedly(Exception ex, object state)
         {
-            Assert.Fail("Unexpected failure: {0}", ex);
+            throw new InvalidOperationException("Unexpected failure.", ex);
         }
     }
 }

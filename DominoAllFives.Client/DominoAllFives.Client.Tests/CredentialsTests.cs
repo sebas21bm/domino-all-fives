@@ -13,11 +13,26 @@ namespace DominoAllFives.Client.Tests
         public void Serialize_Credentials_PreservesWireNameAndPassword()
         {
             // Arrange
-            Credentials credentials = new Credentials
+            Credentials credentials = CreateCredentials();
+            DataContractSerializer serializer = new DataContractSerializer(typeof(Credentials));
+            using (MemoryStream stream = new MemoryStream())
             {
-                EmailOrUsername = "player",
-                Password = "  secret  "
-            };
+                // Act
+                serializer.WriteObject(stream, credentials);
+                stream.Position = 0;
+                Credentials restored = (Credentials)serializer.ReadObject(stream);
+
+                // Assert
+                Assert.That((restored.EmailOrUsername, restored.Password),
+                    Is.EqualTo(("player", "  secret  ")));
+            }
+        }
+
+        [Test]
+        public void Serialize_Credentials_UsesExpectedContractNameAndNamespace()
+        {
+            // Arrange
+            Credentials credentials = CreateCredentials();
             DataContractSerializer serializer = new DataContractSerializer(typeof(Credentials));
             using (MemoryStream stream = new MemoryStream())
             {
@@ -26,17 +41,21 @@ namespace DominoAllFives.Client.Tests
                 stream.Position = 0;
                 XmlDocument document = new XmlDocument();
                 document.Load(stream);
-                stream.Position = 0;
-                Credentials restored = (Credentials)serializer.ReadObject(stream);
+
                 // Assert
-                Assert.That(document.DocumentElement.LocalName, Is.EqualTo("Credentials"));
-                Assert.That(
-                    document.DocumentElement.NamespaceURI,
-                    Is.EqualTo(
-                    "http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain"));
-                Assert.That(restored.EmailOrUsername, Is.EqualTo("player"));
-                Assert.That(restored.Password, Is.EqualTo("  secret  "));
+                Assert.That((document.DocumentElement.LocalName, document.DocumentElement.NamespaceURI),
+                    Is.EqualTo(("Credentials",
+                        "http://schemas.datacontract.org/2004/07/DominoAllFives.Contracts.Domain")));
             }
+        }
+
+        private static Credentials CreateCredentials()
+        {
+            return new Credentials
+            {
+                EmailOrUsername = "player",
+                Password = "  secret  "
+            };
         }
     }
 }

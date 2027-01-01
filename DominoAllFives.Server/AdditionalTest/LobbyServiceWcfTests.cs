@@ -15,6 +15,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void OpenLobbySession_InvalidKey_ReturnsTypedAccessFaultOverNamedPipe()
         {
+            // Arrange
             string address = "net.pipe://localhost/DominoAllFives/LobbyTest/"
                 + Guid.NewGuid().ToString("N");
             NetNamedPipeBinding binding =
@@ -38,7 +39,10 @@ namespace DominoAllFives.Server.AdditionalTest
                         channel.OpenLobbySession("invalid-session-key");
                     }
 
+                    // Act
                     TestDelegate openSession = OpenInvalidSession;
+
+                    // Assert
                     Assert.That(
                         openSession,
                         Throws.TypeOf<FaultException<AccessIssue>>()
@@ -55,6 +59,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void JoinLobby_GuestReentersAndLogsOut_ReleasesWaitingSeat()
         {
+            // Arrange
             const int HostId = 90152;
             LobbyManager manager = LobbyManager.Instance;
             Lobby lobby = manager.CreateLobby(new Player
@@ -85,10 +90,12 @@ namespace DominoAllFives.Server.AdditionalTest
                     channel.JoinLobby(lobby.LobbyCode);
                     channel.LeaveLobby();
 
+                    // Act
                     channel.JoinLobby(lobby.LobbyCode);
                     Player member = channel.GetLobby(lobby.LobbyCode).Participants[1];
                     SessionManager.RemoveSession(guest.SessionKey);
 
+                    // Assert
                     Assert.That((member.PlayerId, member.IsGuest, member.Username,
                         manager.GetLobby(lobby.LobbyCode).Participants.Count),
                         Is.EqualTo((guest.ParticipationId, true, guest.Username, 1)));

@@ -16,14 +16,20 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Register_NullRequest_ReturnsTypedInvalidDataFault()
         {
+            // Arrange
             Proxy.AccountRegistration request = null;
+
+            // Act
             Proxy.RegistrationIssue issue = InvokeRegistration(request);
+
+            // Assert
             Assert.That(issue, Is.EqualTo(Proxy.RegistrationIssue.InvalidRegistrationData));
         }
 
         [Test]
         public void Register_WithoutVerification_ReturnsTypedVerificationFault()
         {
+            // Arrange
             Proxy.AccountRegistration request = new Proxy.AccountRegistration
             {
                 Username = "phase-one",
@@ -32,29 +38,40 @@ namespace DominoAllFives.Server.AdditionalTest
                 PreferredLanguageId = "en-US"
             };
 
+            // Act
             Proxy.RegistrationIssue issue = InvokeRegistration(request);
 
+            // Assert
             Assert.That(issue, Is.EqualTo(Proxy.RegistrationIssue.VerificationRequired));
         }
 
         [Test]
         public void SendRegistrationCode_NullRequest_ReturnsTypedInvalidDataFault()
         {
-            Proxy.RegistrationIssue issue = InvokeRegistration(null, send: true);
+            // Arrange
+            Proxy.AccountRegistration request = null;
 
+            // Act
+            Proxy.RegistrationIssue issue = InvokeRegistration(request, send: true);
+
+            // Assert
             Assert.That(issue, Is.EqualTo(Proxy.RegistrationIssue.InvalidRegistrationData));
         }
 
         [Test]
         public void RegistrationProxy_OperationsMatchServerWireContract()
         {
+            // Arrange
             System.ServiceModel.Description.ContractDescription server =
                 System.ServiceModel.Description.ContractDescription.GetContract(
                 typeof(IRegistrationService));
+
+            // Act
             System.ServiceModel.Description.ContractDescription proxy =
                 System.ServiceModel.Description.ContractDescription.GetContract(
                 typeof(Proxy.IRegistrationService));
 
+            // Assert
             Assert.That(proxy.Operations.Select(DescribeOperation),
                 Is.EquivalentTo(server.Operations.Select(DescribeOperation)));
         }
@@ -62,11 +79,15 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void AccountProxy_OperationsMatchServerWireContract()
         {
+            // Arrange
             System.ServiceModel.Description.ContractDescription server = System
                 .ServiceModel.Description.ContractDescription.GetContract(typeof(IAccountService));
+
+            // Act
             System.ServiceModel.Description.ContractDescription proxy = System.ServiceModel
                 .Description.ContractDescription.GetContract(typeof(Proxy.IAccountService));
 
+            // Assert
             Assert.That(proxy.Operations.Select(DescribeOperation),
                 Is.EquivalentTo(server.Operations.Select(DescribeOperation)));
         }
@@ -74,6 +95,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void RequestPasswordRecovery_InvalidAddress_ReturnsFaultThroughProxy()
         {
+            // Arrange
             Uri address = new Uri("net.pipe://localhost/account/" + Guid.NewGuid().ToString("N"));
             NetNamedPipeBinding binding = new NetNamedPipeBinding(NetNamedPipeSecurityMode.None);
             ServiceHost host = new ServiceHost(typeof(DominoService), address);
@@ -84,11 +106,13 @@ namespace DominoAllFives.Server.AdditionalTest
             {
                 host.Open();
 
+                // Act
                 int RequestRecovery()
                 {
                     return client.RequestPasswordRecovery(null, Guid.NewGuid());
                 }
 
+                // Assert
                 Assert.That(RequestRecovery,
                     Throws.TypeOf<FaultException<Proxy.RegistrationIssue>>()
                         .With.Property("Detail").EqualTo(Proxy.RegistrationIssue.InvalidEmail));
@@ -115,6 +139,7 @@ namespace DominoAllFives.Server.AdditionalTest
             string password,
             Proxy.RegistrationIssue expectedIssue)
         {
+            // Arrange
             Proxy.AccountRegistration request = new Proxy.AccountRegistration
             {
                 Username = username,
@@ -122,13 +147,18 @@ namespace DominoAllFives.Server.AdditionalTest
                 Password = password,
                 PreferredLanguageId = "es-MX"
             };
+
+            // Act
             Proxy.RegistrationIssue issue = InvokeRegistration(request);
+
+            // Assert
             Assert.That(issue, Is.EqualTo(expectedIssue));
         }
 
         [Test]
         public void Serialize_RegistrationRequest_PreservesFieldsAcrossGeneratedProxy()
         {
+            // Arrange
             AccountRegistration request = AccountRegistration.Create(
                 "player",
                 "player@gmail.com",
@@ -145,11 +175,15 @@ namespace DominoAllFives.Server.AdditionalTest
                 Proxy.AccountRegistration generatedRequest =
                     (Proxy.AccountRegistration)proxySerializer.ReadObject(stream);
                 stream.SetLength(0);
+
+                // Act
                 stream.Position = 0;
                 proxySerializer.WriteObject(stream, generatedRequest);
                 stream.Position = 0;
                 AccountRegistration restored =
                     (AccountRegistration)serverSerializer.ReadObject(stream);
+
+                // Assert
                 Assert.That(
                     typeof(Proxy.AccountRegistration).Assembly,
                     Is.Not.EqualTo(typeof(AccountRegistration).Assembly));

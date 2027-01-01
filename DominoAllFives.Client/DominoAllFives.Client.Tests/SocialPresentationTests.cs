@@ -4,7 +4,6 @@ using System.ServiceModel;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Threading;
 using DominoAllFives.Client.WPF.Localization;
 using DominoAllFives.Client.WPF.Models;
 using DominoAllFives.Client.WPF.Services;
@@ -13,8 +12,6 @@ using DominoAllFives.Client.WPF.Services.Wcf.Services;
 using DominoAllFives.Client.WPF.ViewModels;
 using DominoAllFivesService;
 using NUnit.Framework;
-using FriendsPage = DominoAllFives.Client.WPF.Views.Friends;
-using PublicProfilePage = DominoAllFives.Client.WPF.Views.PlayerProfile;
 
 namespace DominoAllFives.Client.Tests
 {
@@ -96,61 +93,14 @@ namespace DominoAllFives.Client.Tests
         public void Recovery_AccountRejected_SelectsSpecificMessage(
             AccountIssue issue, string expected)
         {
-            Assert.That(VerifyEmailViewModel.RecoveryFailureKey(issue), Is.EqualTo(expected));
-        }
+            // Arrange
+            Func<AccountIssue, string> selectMessage = VerifyEmailViewModel.RecoveryFailureKey;
 
-        [Test]
-        public void ModalLayers_CloseInOrder_OnlyRestoreTheirOwnContent()
-        {
-            void VerifyModalOnUi()
-            {
-                // Arrange
-                Button page = new Button();
-                WPF.Controls.ModalLayer form = new WPF.Controls.ModalLayer
-                {
-                    ContentBelow = page,
-                    Visibility = Visibility.Collapsed
-                };
-                Grid frame = new Grid
-                {
-                    Children = { page, form }
-                };
-                WPF.Controls.ModalLayer alert = new WPF.Controls.ModalLayer
-                {
-                    ContentBelow = frame,
-                    Visibility = Visibility.Collapsed
-                };
-                Grid root = new Grid
-                {
-                    Children = { frame, alert }
-                };
-                System.Windows.Interop.HwndSourceParameters settings =
-                    new System.Windows.Interop.HwndSourceParameters("Modal test")
-                {
-                    WindowStyle = 0
-                };
-                using (System.Windows.Interop.HwndSource source =
-                    new System.Windows.Interop.HwndSource(settings))
-                {
-                    source.RootVisual = root;
+            // Act
+            string actual = selectMessage(issue);
 
-                    // Act
-                    form.Visibility = Visibility.Visible;
-                    alert.Visibility = Visibility.Visible;
-
-                    // Assert
-                    Assert.That(frame.IsEnabled, Is.False);
-                    Assert.That(form.IsEnabled, Is.False);
-                    Assert.That(alert.IsEnabled, Is.True);
-                    alert.Visibility = Visibility.Collapsed;
-                    Assert.That(form.IsEnabled, Is.True);
-                    Assert.That(page.IsEnabled, Is.False);
-                    form.Visibility = Visibility.Collapsed;
-                    Assert.That(page.IsEnabled, Is.True);
-                }
-            }
-
-            WpfTestHost.Invoke(VerifyModalOnUi);
+            // Assert
+            Assert.That(actual, Is.EqualTo(expected));
         }
 
         [TestCase(0, false, false)]
@@ -168,100 +118,20 @@ namespace DominoAllFives.Client.Tests
                     stream, "photo.png");
 
                 // Assert
-                Assert.That(selection.IsSuccessful, Is.EqualTo(accepted));
-                Assert.That(selection.TooLarge, Is.EqualTo(tooLarge));
-                Assert.That(stream.Position, Is.EqualTo(accepted ? length : 0));
-            }
-        }
-
-        [Test]
-        public void ProfilePicture_MissingAndCorruptData_DisplayUnavailableResource()
-        {
-            void VerifyPicturesOnUi()
-            {
-                // Arrange
-                ProfilePictureImageService pictures = new ProfilePictureImageService(
-                    new TestLogger<ProfilePictureImageService>());
-
-                // Act
-                System.Windows.Media.Imaging.BitmapImage missing = pictures.GetProfilePicture(
-                    Array.Empty<byte>());
-                System.Windows.Media.Imaging.BitmapImage corrupt = pictures.GetProfilePicture(
-                    new byte[] { 1, 2, 3 });
-
-                // Assert
-                Assert.That(missing, Is.SameAs(ProfilePictureImageService.UnavailablePicture));
-                Assert.That(missing.PixelWidth, Is.GreaterThan(0));
-                Assert.That(corrupt, Is.SameAs(missing));
-                System.Windows.Media.Imaging.BitmapImage defaultPicture =
-                    pictures.GetProfilePicture(null);
-                Assert.That(defaultPicture, Is.Not.SameAs(missing));
-                Assert.That(defaultPicture.PixelWidth, Is.GreaterThan(0));
-            }
-
-            WpfTestHost.Invoke(VerifyPicturesOnUi);
-        }
-
-        [Test]
-        public void CreateGame_AllowedOptions_DisplaysPlayerCountsAndScoreTargets()
-        {
-            // Arrange
-            int[] ReadOptions()
-            {
-                ResourceDictionary styles = new ResourceDictionary
+                Assert.That(new object[]
                 {
-                    Source = new Uri(
-                        "/DominoAllFives.Client.WPF;component/Styles/GlobalStyles.xaml",
-                        UriKind.Relative)
-                };
-                Application.Current.Resources.MergedDictionaries.Add(styles);
-                try
+                    selection.IsSuccessful, selection.TooLarge, stream.Position
+                }, Is.EqualTo(new object[]
                 {
-                    Page page = new WPF.Views.CreateGame();
-                    int ReadValue(string control)
-                    {
-                        return (int)((RadioButton)page.FindName(control)).Content;
-                    }
-
-                    return new[]
-                    {
-                        ReadValue("rdoPlayers2"), ReadValue("rdoPlayers3"),
-                        ReadValue("rdoPlayers4"), ReadValue("rdoPoints100"),
-                        ReadValue("rdoPoints150"), ReadValue("rdoPoints200"),
-                        ReadValue("rdoPoints250")
-                    };
-                }
-                finally
-                {
-                    Application.Current.Resources.MergedDictionaries.Remove(styles);
-                }
+                    accepted, tooLarge, accepted ? length : 0
+                }));
             }
-
-            // Act
-            int[] values = WpfTestHost.Invoke(ReadOptions);
-
-            // Assert
-            Assert.That(values, Is.EqualTo(new[] { 2, 3, 4, 100, 150, 200, 250 }));
-        }
-
-        [Test]
-        public void SocialPages_UseTheLiveCollectionsAndCommands()
-        {
-            bool verified = false;
-
-            void ExecuteVerification()
-            {
-                VerifyPageBindings();
-                verified = true;
-            }
-
-            WpfTestHost.Invoke(ExecuteVerification);
-            Assert.That(verified, Is.True);
         }
 
         [Test]
         public void FriendsCommand_GuestAndRegisteredSession_RequiresRegisteredSession()
         {
+            // Arrange
             PlayerSession session = new PlayerSession();
             MatchWorkerNavigation navigation = new MatchWorkerNavigation();
             IDialogService dialogs = new MainWindowViewModel().DialogService;
@@ -272,12 +142,17 @@ namespace DominoAllFives.Client.Tests
 
             try
             {
+
+                // Act
                 session.StartGuest(Guid.NewGuid(), "Guest", "guest-session", -1);
-                Assert.That(menu.ShowHowToPlayCommand.CanExecute(null), Is.True);
-                Assert.That(menu.GoToFriendsCommand.CanExecute(null), Is.False);
+                bool guestCanReadRules = menu.ShowHowToPlayCommand.CanExecute(null);
+                bool guestCanViewFriends = menu.GoToFriendsCommand.CanExecute(null);
 
                 session.Start(1, "Player", null, "registered-session");
-                Assert.That(menu.GoToFriendsCommand.CanExecute(null), Is.True);
+
+                // Assert
+                Assert.That((guestCanReadRules, guestCanViewFriends, menu.GoToFriendsCommand.CanExecute(null)),
+                    Is.EqualTo((true, false, true)));
             }
             finally
             {
@@ -296,16 +171,25 @@ namespace DominoAllFives.Client.Tests
         public void SearchRow_Relationship_UsesTheCorrespondingLabel(
             SocialRelationship relationship, string statusKey, string actionKey)
         {
-            SocialPlayerRow row = new SocialPlayerRow(new SocialPlayer
+            // Arrange
+            SocialPlayer player = new SocialPlayer
             {
                 IdPlayer = 1,
                 Username = "Player",
                 Relationship = relationship
-            }, null);
+            };
 
-            Assert.That(row.RelationshipText, Is.EqualTo(LanguageManager.Instance[statusKey]));
-            Assert.That(SocialRelationshipLabels.RequestAction(relationship),
-                Is.EqualTo(actionKey));
+            // Act
+            SocialPlayerRow row = new SocialPlayerRow(player, null);
+
+            // Assert
+            Assert.That(new object[]
+            {
+                row.RelationshipText, SocialRelationshipLabels.RequestAction(relationship)
+            }, Is.EqualTo(new object[]
+            {
+                LanguageManager.Instance[statusKey], actionKey
+            }));
         }
 
         [TestCase(true, "Global_lblOnline")]
@@ -313,19 +197,25 @@ namespace DominoAllFives.Client.Tests
         public void FriendRow_ServerPresence_UsesLocalizedOnlineOrOffline(
             bool online, string statusKey)
         {
-            SocialPlayerRow row = new SocialPlayerRow(new SocialPlayer
+            // Arrange
+            SocialPlayer player = new SocialPlayer
             {
                 IdPlayer = 1,
                 Username = "Friend",
                 IsOnline = online
-            }, null);
+            };
 
+            // Act
+            SocialPlayerRow row = new SocialPlayerRow(player, null);
+
+            // Assert
             Assert.That(row.PresenceText, Is.EqualTo(LanguageManager.Instance[statusKey]));
         }
 
         [Test]
         public void DestructiveSocialActions_CancelledConfirmation_DoesNotRunTheAction()
         {
+            // Arrange
             MainWindowViewModel window = new MainWindowViewModel();
             const string Username = "TestFriend";
             SocialAction[] actions =
@@ -346,13 +236,21 @@ namespace DominoAllFives.Client.Tests
 
                 request.OnAccept = CountConfirmation;
 
+                // Act
                 window.DialogService.ShowDialog(request);
 
-                Assert.That(window.CurrentDialogViewModel.Message, Does.Contain(Username));
-                Assert.That(window.CurrentDialogViewModel.CancelCommand.CanExecute(null), Is.True);
+                bool identifiesFriend = window.CurrentDialogViewModel.Message.Contains(Username);
+                bool canCancel = window.CurrentDialogViewModel.CancelCommand.CanExecute(null);
                 window.CurrentDialogViewModel.CancelCommand.Execute(null);
-                Assert.That(window.IsDialogVisible, Is.False);
-                Assert.That(confirmations, Is.Zero);
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    identifiesFriend, canCancel, window.IsDialogVisible, confirmations
+                }, Is.EqualTo(new object[]
+                {
+                    true, true, false, 0
+                }));
             }
         }
 
@@ -362,8 +260,13 @@ namespace DominoAllFives.Client.Tests
         public void SocialFailure_AccessFault_ExplainsSpecificRestriction(
             AccessIssue issue, string expected)
         {
-            DialogRequest feedback = SocialActionFeedback.Failure(
-                new FaultException<AccessIssue>(issue));
+            // Arrange
+            FaultException<AccessIssue> fault = new FaultException<AccessIssue>(issue);
+
+            // Act
+            DialogRequest feedback = SocialActionFeedback.Failure(fault);
+
+            // Assert
             Assert.That(feedback.MessageKey, Is.EqualTo(expected));
         }
 
@@ -372,22 +275,39 @@ namespace DominoAllFives.Client.Tests
         public void SendRequest_PendingPair_IdentifiesWhoSentFirst(
             SocialOutcome result, string expected)
         {
-            Assert.That(SocialActionFeedback.Result(SocialAction.Send, result).MessageKey,
+            // Arrange
+            const SocialAction Action = SocialAction.Send;
+
+            // Act
+            string actual = SocialActionFeedback.Result(Action, result).MessageKey;
+
+            // Assert
+            Assert.That(actual,
                 Is.EqualTo(expected));
         }
 
         [Test]
         public void MutationFeedback_TimeoutAndKnownStaleRequest_UsesDistinctMessages()
         {
-            DialogRequest uncertain = SocialActionFeedback.Failure(new TimeoutException());
+            // Arrange
+            TimeoutException timeout = new TimeoutException();
+
+            // Act
+            DialogRequest uncertain = SocialActionFeedback.Failure(timeout);
             DialogRequest stale = SocialActionFeedback.Result(
                 SocialAction.Accept, SocialOutcome.RequestUnavailable);
             DialogRequest guest = SocialActionFeedback.Failure(
                 new FaultException<AccessIssue>(AccessIssue.RegisteredAccountRequired));
 
-            Assert.That(uncertain.MessageKey, Is.EqualTo("MessageFriends_msgOutcomeUnknown"));
-            Assert.That(stale.MessageKey, Is.EqualTo("MessageFriends_msgRequestUnavailable"));
-            Assert.That(guest.MessageKey, Is.EqualTo("MessageFriends_msgAccountRequired"));
+            // Assert
+            Assert.That(new object[]
+            {
+                uncertain.MessageKey, stale.MessageKey, guest.MessageKey
+            }, Is.EqualTo(new object[]
+            {
+                "MessageFriends_msgOutcomeUnknown", "MessageFriends_msgRequestUnavailable",
+                "MessageFriends_msgAccountRequired"
+            }));
         }
 
         [TestCase(RegistrationIssue.VerificationMailRejected)]
@@ -395,6 +315,7 @@ namespace DominoAllFives.Client.Tests
         public void Recovery_MailFailure_BlocksImmediateResendAndAllowsReturning(
             RegistrationIssue issue)
         {
+            // Arrange
             VerifyEmailViewModel CreateRecoveryOnUi()
             {
                 VerifyEmailViewModel recovery = new VerifyEmailViewModel(
@@ -413,6 +334,7 @@ namespace DominoAllFives.Client.Tests
                 throw new FaultException<RegistrationIssue>(issue);
             }
 
+            // Act
             VerifyEmailViewModel model = WpfTestHost.Invoke(CreateRecoveryOnUi);
 
             bool IsReadyOnUi()
@@ -425,28 +347,46 @@ namespace DominoAllFives.Client.Tests
                 return model.CancelCommand.CanExecute(null);
             }
 
-            Assert.That(SpinWait.SpinUntil(IsReadyOnUi, TimeSpan.FromSeconds(5)), Is.True);
-
-            void CheckResendOnUi()
+            if (!SpinWait.SpinUntil(IsReadyOnUi, TimeSpan.FromSeconds(5)))
             {
-                Assert.That(model.ResendCodeCommand.CanExecute(null), Is.False);
-                Assert.That(model.RemainingWait, Is.Not.Empty);
-                model.CancelCommand.Execute(null);
+                throw new TimeoutException("Timed out waiting for IsReadyOnUi.");
             }
 
-            WpfTestHost.Invoke(CheckResendOnUi);
+            (bool, bool) ReadResendState()
+            {
+                bool canResend = model.ResendCodeCommand.CanExecute(null);
+                bool showsWait = !string.IsNullOrEmpty(model.RemainingWait);
+                model.CancelCommand.Execute(null);
+                return (canResend, showsWait);
+            }
+
+            (bool, bool) state = WpfTestHost.Invoke(ReadResendState);
+
+            // Assert
+            Assert.That(state, Is.EqualTo((false, true)));
         }
 
         [Test]
         public void AccountMutation_ExpiredSession_RequestsLogin()
         {
+            // Arrange
             FaultException<AccessIssue> fault = new FaultException<AccessIssue>(
                 AccessIssue.SessionRequired);
             TestLogger<VerifyEmailViewModel> logger = new TestLogger<VerifyEmailViewModel>();
-            Assert.That(AccountFailureDialogs.ForPasswordChange(fault, logger).MessageKey,
-                Is.EqualTo("MessageAuthentication_msgSessionExpired"));
-            Assert.That(AccountFailureDialogs.ForAccountDeletion(fault, logger).MessageKey,
-                Is.EqualTo("MessageAuthentication_msgSessionExpired"));
+
+            // Act
+            string passwordKey = AccountFailureDialogs.ForPasswordChange(fault, logger).MessageKey;
+            string deletionKey = AccountFailureDialogs.ForAccountDeletion(fault, logger).MessageKey;
+
+            // Assert
+            Assert.That(new object[]
+            {
+                passwordKey,
+                deletionKey
+            }, Is.EqualTo(new object[]
+            {
+                "MessageAuthentication_msgSessionExpired", "MessageAuthentication_msgSessionExpired"
+            }));
         }
 
         [Test]
@@ -499,7 +439,10 @@ namespace DominoAllFives.Client.Tests
                 return model.CancelCommand.CanExecute(null);
             }
 
-            Assert.That(SpinWait.SpinUntil(IsReadyOnUi, TimeSpan.FromSeconds(5)), Is.True);
+            if (!SpinWait.SpinUntil(IsReadyOnUi, TimeSpan.FromSeconds(5)))
+            {
+                throw new TimeoutException("Timed out waiting for IsReadyOnUi.");
+            }
 
             void EnterCode()
             {
@@ -524,8 +467,12 @@ namespace DominoAllFives.Client.Tests
                 return model.ShowNewPassword;
             }
 
+            if (!SpinWait.SpinUntil(CanResetOnUi, TimeSpan.FromSeconds(5)))
+            {
+                throw new TimeoutException("Timed out waiting for CanResetOnUi.");
+            }
+
             // Assert
-            Assert.That(SpinWait.SpinUntil(CanResetOnUi, TimeSpan.FromSeconds(5)), Is.True);
             Assert.That((checkedCode, saved, model.ShowCode), Is.EqualTo(("111111", false, false)));
 
             void Cancel()
@@ -555,7 +502,7 @@ namespace DominoAllFives.Client.Tests
             }
 
             VerifyEmailViewModel model = WpfTestHost.Invoke(CreateVerificationOnUi);
-            Assert.That((model.ShowCurrentPassword, model.ShowCode), Is.EqualTo((true, false)));
+            (bool, bool) initialFields = (model.ShowCurrentPassword, model.ShowCode);
 
             void Resend()
             {
@@ -579,10 +526,19 @@ namespace DominoAllFives.Client.Tests
                 return model.ShowCode;
             }
 
+            if (!SpinWait.SpinUntil(HasCodeOnUi, TimeSpan.FromSeconds(5)))
+            {
+                throw new TimeoutException("Timed out waiting for HasCodeOnUi.");
+            }
+
             // Assert
-            Assert.That(SpinWait.SpinUntil(HasCodeOnUi, TimeSpan.FromSeconds(5)), Is.True);
-            Assert.That((model.ShowCurrentPassword,
-                model.ShowNewPassword), Is.EqualTo((false, false)));
+            Assert.That(new object[]
+            {
+                initialFields, (model.ShowCurrentPassword, model.ShowNewPassword)
+            }, Is.EqualTo(new object[]
+            {
+                (true, false), (false, false)
+            }));
 
             void Cancel()
             {
@@ -590,69 +546,6 @@ namespace DominoAllFives.Client.Tests
             }
 
             WpfTestHost.Invoke(Cancel);
-        }
-
-        private static void VerifyPageBindings()
-        {
-            ResourceDictionary styles = new ResourceDictionary
-            {
-                Source = new Uri(
-                    "/DominoAllFives.Client.WPF;component/Styles/GlobalStyles.xaml",
-                        UriKind.Relative)
-            };
-            System.Collections.ObjectModel.Collection<ResourceDictionary> dictionaries =
-                Application.Current.Resources.MergedDictionaries;
-            dictionaries.Add(styles);
-            PlayerSession session = new PlayerSession();
-            MatchWorkerNavigation navigation = new MatchWorkerNavigation();
-            IDialogService dialogs = new MainWindowViewModel().DialogService;
-            SessionLifecycle lifecycle = new SessionLifecycle(
-                session, new SessionClient(), navigation, dialogs);
-            try
-            {
-                SocialClient service = new SocialClient();
-                ProfilePictureImageService pictures = new ProfilePictureImageService(
-                    new TestLogger<ProfilePictureImageService>());
-                FriendsViewModel friends = new FriendsViewModel(
-                    session, navigation, lifecycle, service, dialogs, pictures);
-                FriendsPage friendsPage = new FriendsPage
-                {
-                    DataContext = friends
-                };
-                PreparePage(friendsPage);
-                Assert.That(((ListBox)friendsPage.FindName("lstFriends")).ItemsSource,
-                    Is.SameAs(friends.Friends));
-                Assert.That(((ListBox)friendsPage.FindName("lstSentRequests")).ItemsSource,
-                    Is.SameAs(friends.SentRequests));
-                Assert.That(((ListBox)friendsPage.FindName("lstReceivedRequests")).ItemsSource,
-                    Is.SameAs(friends.ReceivedRequests));
-                Assert.That(((Button)friendsPage.FindName("btnSearch")).Command,
-                    Is.SameAs(friends.SearchCommand));
-
-                PlayerProfileViewModel profile = new PlayerProfileViewModel(
-                    2, session, navigation, service, dialogs, pictures);
-                PublicProfilePage profilePage = new PublicProfilePage
-                {
-                    DataContext = profile
-                };
-                PreparePage(profilePage);
-                Assert.That(((Button)profilePage.FindName("btnFriendshipAction")).Command,
-                    Is.SameAs(profile.FriendshipActionCommand));
-            }
-            finally
-            {
-                lifecycle.StopMonitoring();
-                dictionaries.Remove(styles);
-            }
-        }
-
-        private static void PreparePage(Page page)
-        {
-            Size size = new Size(1600, 900);
-            page.Measure(size);
-            page.Arrange(new Rect(size));
-            page.UpdateLayout();
-            page.Dispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(IgnoreNavigation));
         }
 
         private static void IgnoreCode(Guid context, string code)

@@ -83,9 +83,11 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Register_CorrectCode_SavesAccountAndStatsAndConsumesCode()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             (Guid Context, string Code) challenge = PrepareChallenge(request);
 
+            // Act
             PlayerAccount account = new DominoService().Register(
                 request, challenge.Context, challenge.Code);
 
@@ -96,6 +98,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 PlayerStats stats = db.PlayerStats.Single(row => row.IdPlayer == account.PlayerId);
                 VerificationCode proof = db.VerificationCode.Single(
                     row => row.IdPlayer == account.PlayerId);
+
+                // Assert
                 Assert.That((stored.IsBanned,
                     stored.ExpulsionCount, stats.GamesPlayed, proof.IsUsed,
                     string.IsNullOrWhiteSpace(account.SessionKey)),
@@ -106,6 +110,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Register_ConcurrentSameCode_ConsumesOnlyOnce()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             (Guid Context, string Code) challenge = PrepareChallenge(request);
 
@@ -119,11 +124,13 @@ namespace DominoAllFives.Server.AdditionalTest
                 return TryRegister(request, challenge.Context, challenge.Code);
             }
 
+            // Act
             RegistrationIssue?[] results = Task.WhenAll(
                 Task.Run(RegisterFirst),
                 Task.Run(RegisterSecond))
                 .GetAwaiter().GetResult();
 
+            // Assert
             Assert.That(results, Is.EquivalentTo(new RegistrationIssue?[]
                 { null, RegistrationIssue.VerificationUnavailable }));
         }
@@ -131,6 +138,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Register_ConcurrentSameUsername_ReturnsOneDuplicate()
         {
+            // Arrange
             AccountRegistration first = NewRequest();
             AccountRegistration second = NewRequest(username: first.Username);
             (Guid Context, string Code) firstChallenge = PrepareChallenge(first);
@@ -146,11 +154,13 @@ namespace DominoAllFives.Server.AdditionalTest
                 return TryRegister(second, secondChallenge.Context, secondChallenge.Code);
             }
 
+            // Act
             RegistrationIssue?[] results = Task.WhenAll(
                 Task.Run(RegisterFirst),
                 Task.Run(RegisterSecond))
                 .GetAwaiter().GetResult();
 
+            // Assert
             Assert.That(results, Is.EquivalentTo(new RegistrationIssue?[]
                 { null, RegistrationIssue.UsernameAlreadyExists }));
         }
@@ -158,6 +168,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Register_ActiveEmail_ReportsDuplicateAndKeepsProofUnconsumed()
         {
+            // Arrange
             AccountRegistration first = NewRequest();
             (Guid Context, string Code) firstChallenge = PrepareChallenge(first);
             new RegistrationController().Register(
@@ -165,12 +176,15 @@ namespace DominoAllFives.Server.AdditionalTest
             AccountRegistration duplicate = NewRequest(email: first.Email);
             (Guid Context, string Code) challenge = PrepareChallenge(duplicate);
 
+            // Act
             RegistrationIssue? result = TryRegister(duplicate, challenge.Context, challenge.Code);
 
             using (DominoAllFivesEntities db = new DominoAllFivesEntities())
             {
                 bool wasConsumed = db.VerificationCode.Single(
                     row => row.VerificationContext == challenge.Context).IsUsed;
+
+                // Assert
                 Assert.That((result, wasConsumed),
                     Is.EqualTo(((RegistrationIssue?)RegistrationIssue.EmailAlreadyExists, false)));
             }
@@ -179,6 +193,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Register_DeletedAccountEmail_IsReusableAndResolvesToNewAccount()
         {
+            // Arrange
             AccountRegistration first = NewRequest();
             (Guid Context, string Code) firstChallenge = PrepareChallenge(first);
             PlayerAccount original = new RegistrationController().Register(
@@ -195,6 +210,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 duplicate, duplicateChallenge.Context, duplicateChallenge.Code);
             AccountRegistration replacement = NewRequest(email: first.Email);
             (Guid Context, string Code) challenge = PrepareChallenge(replacement);
+
+            // Act
             PlayerAccount current = new RegistrationController().Register(
                 replacement, challenge.Context, challenge.Code);
 
@@ -202,6 +219,8 @@ namespace DominoAllFives.Server.AdditionalTest
             {
                 DataAccess.Models.Player loginAccount = new PlayerRepository(db)
                     .GetByUsernameOrEmail(first.Email);
+
+                // Assert
                 Assert.That((duplicateIssue, loginAccount.IdPlayer),
                     Is.EqualTo(((RegistrationIssue?)RegistrationIssue.UsernameAlreadyExists,
                         current.PlayerId)));
@@ -211,6 +230,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Register_ConcurrentWrongCodes_CapsPersistedAttemptsAtThree()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             (Guid Context, string Code) challenge = PrepareChallenge(request);
             char firstDigit = challenge.Code[0] == '0' ? '1' : '0';
@@ -226,6 +246,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 return TryRegister(request, challenge.Context, wrongCode);
             }
 
+            // Act
             Task.WhenAll(Enumerable.Range(0, 4).Select(StartRegistration))
                 .GetAwaiter().GetResult();
             RegistrationIssue? correct = TryRegister(request, challenge.Context, challenge.Code);
@@ -234,6 +255,8 @@ namespace DominoAllFives.Server.AdditionalTest
             {
                 int attempts = db.VerificationCode.Single(
                     row => row.TargetEmail == request.Email).AttemptCount;
+
+                // Assert
                 Assert.That((correct, attempts),
                     Is.EqualTo(((RegistrationIssue?)RegistrationIssue.VerificationAttemptsExhausted,
                         3)));
@@ -243,6 +266,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Register_StatsInsertFails_RollsBackAndAllowsExplicitRetry()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             (Guid Context, string Code) challenge = PrepareChallenge(request);
             using (DominoAllFivesEntities db = new DominoAllFivesEntities())
@@ -252,12 +276,15 @@ namespace DominoAllFives.Server.AdditionalTest
                     + RejectStatsConstraint + " CHECK (GamesPlayed < 0)");
                 try
                 {
+
+                    // Act
                     void RegisterWithCode()
                     {
                         new RegistrationController()
                             .Register(request, challenge.Context, challenge.Code);
                     }
 
+                    // Assert
                     Assert.Throws<DbUpdateException>(RegisterWithCode);
                 }
                 finally
@@ -273,6 +300,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void RecoverPassword_ValidCode_ChangesPasswordAndRevokesSession()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             (Guid Context, string Code) proof = PrepareChallenge(
@@ -280,7 +308,10 @@ namespace DominoAllFives.Server.AdditionalTest
             string password = Guid.NewGuid().ToString("N") + "Aa1!";
             AccountController controller = CreateAccountController();
 
+            // Act
             controller.VerifyRecoveryCode(request.Email, proof.Context, proof.Code);
+
+            // Assert
             Assert.That(SessionManager.GetPlayerId(account.SessionKey),
                 Is.EqualTo(account.PlayerId));
             controller.RecoverPassword(request.Email, proof.Context, proof.Code, password);
@@ -300,6 +331,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void RecoverPassword_FailedWrite_KeepsSessionAndProof()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             (Guid Context, string Code) proof = PrepareChallenge(
@@ -307,6 +339,7 @@ namespace DominoAllFives.Server.AdditionalTest
             string password = Guid.NewGuid().ToString("N") + "Aa1!";
             AccountController controller = CreateAccountController();
 
+            // Act
             void RecoverPassword()
             {
                 controller.RecoverPassword(request.Email, proof.Context, proof.Code, password);
@@ -318,6 +351,8 @@ namespace DominoAllFives.Server.AdditionalTest
                     "ALTER TABLE dbo.Player WITH NOCHECK ADD CONSTRAINT CK_Phase2A_RejectPassword CHECK (PasswordHash = '')");
                 try
                 {
+
+                    // Assert
                     Assert.Throws<DbUpdateException>(RecoverPassword);
                 }
                 finally
@@ -335,6 +370,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void ChangeEmail_ValidCode_ChangesAddressAndInvalidatesPriorRecovery()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             AccountRegistration target = NewRequest();
@@ -344,9 +380,11 @@ namespace DominoAllFives.Server.AdditionalTest
                 request, "PasswordRecovery", account.PlayerId);
             AccountController controller = CreateAccountController();
 
+            // Act
             controller.ChangeEmail(
                 account.SessionKey, target.Email, request.Password, proof);
 
+            // Assert
             Assert.That(SessionManager.GetPlayerId(account.SessionKey),
                 Is.EqualTo(account.PlayerId));
 
@@ -369,6 +407,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void ChangePassword_FromSettings_PreservesSessionAndInvalidatesRecovery()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             (Guid Context, string Code) stale = PrepareChallenge(
@@ -376,8 +415,10 @@ namespace DominoAllFives.Server.AdditionalTest
             string password = Guid.NewGuid().ToString("N") + "Aa1!";
             AccountController controller = CreateAccountController();
 
+            // Act
             controller.ChangePassword(account.SessionKey, request.Password, password);
 
+            // Assert
             Assert.That(SessionManager.GetPlayerId(account.SessionKey),
                 Is.EqualTo(account.PlayerId));
 
@@ -396,6 +437,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [TestCase(false)]
         public void RecoverPassword_IneligibleAccount_RejectsEvenCorrectCode(bool banned)
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             (Guid Context, string Code) proof = PrepareChallenge(
@@ -410,11 +452,13 @@ namespace DominoAllFives.Server.AdditionalTest
                 context.SaveChanges();
             }
 
+            // Act
             int RequestRecovery()
             {
                 return new DominoService().RequestPasswordRecovery(request.Email, Guid.NewGuid());
             }
 
+            // Assert
             Assert.That(RequestRecovery,
                 Throws.TypeOf<FaultException<AccountIssue>>()
                     .With.Property("Detail").EqualTo(AccountIssue.PlayerNotFound));
@@ -433,6 +477,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void ChangeEmail_RejectsWrongPasswordAndProofFromAnotherPlayer()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             PlayerAccount another = CreateVerifiedAccount(NewRequest());
@@ -440,12 +485,14 @@ namespace DominoAllFives.Server.AdditionalTest
             (Guid Context, string Code) proof = PrepareChallenge(
                 target, "EmailChange", another.PlayerId);
 
+            // Act
             int SendChangeCode()
             {
                 return CreateAccountController().SendEmailChangeCode(
                     account.SessionKey, target.Email, Guid.NewGuid().ToString("N"), proof.Context);
             }
 
+            // Assert
             Assert.That(SendChangeCode,
                 Throws.TypeOf<AccountRuleException>().With.Property("Issue")
                     .EqualTo(AccountIssue.IncorrectCurrentPassword));
@@ -465,6 +512,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void ChangeEmail_CompetingRegistration_OnlyOneAccountAcquiresTheAddress()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             AccountRegistration target = NewRequest();
@@ -477,6 +525,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 return TryRegister(target, registrationProof.Context, registrationProof.Code);
             }
 
+            // Act
             RegistrationIssue?[] results = Task.WhenAll(
                 Task.Run(ChangeEmail),
                 Task.Run(RegisterTarget))
@@ -487,6 +536,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 PlayerRepository players = new PlayerRepository(context);
                 bool originalPreserved = players.GetByEmail(
                     request.Email)?.IdPlayer == account.PlayerId;
+
+                // Assert
                 Assert.That((results.Count(result => result == null),
                     results.Count(result => result == RegistrationIssue.EmailAlreadyExists),
                     originalPreserved), Is.EqualTo((1, 1, results[0].HasValue)));
@@ -510,12 +561,17 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void RequestPasswordRecovery_AbsentAccount_RejectsBeforeSending()
         {
+            // Arrange
+            string email = NewRequest().Email;
+
+            // Act
             int RequestRecovery()
             {
                 return new DominoService().RequestPasswordRecovery(
-                    NewRequest().Email, Guid.NewGuid());
+                    email, Guid.NewGuid());
             }
 
+            // Assert
             Assert.That(RequestRecovery,
                 Throws.TypeOf<FaultException<AccountIssue>>()
                     .With.Property("Detail").EqualTo(AccountIssue.PlayerNotFound));
@@ -524,6 +580,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void DeleteAccount_ClearsSocialLinksAndPreservesPlayerStats()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             PlayerAccount peer = CreateVerifiedAccount(NewRequest());
@@ -542,6 +599,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 context.SaveChanges();
             }
 
+            // Act
             CreateAccountController().DeleteAccount(account.SessionKey, request.Password);
 
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
@@ -555,6 +613,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 string requestState = context.FriendRequest.Single(
                     row => row.IdReceiver == account.PlayerId).State;
                 PlayerPresence presence = SessionManager.GetPresence(account.PlayerId);
+
+                // Assert
                 Assert.That((deleted, stats, friends, requestState, presence),
                     Is.EqualTo((true, true, 0, "Cancelled", PlayerPresence.Offline)));
             }
@@ -563,6 +623,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public async Task DeleteAccount_ConcurrentProfileAndLanguageChanges_PreservesCommittedResults()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             string newName = NewRequest().Username;
@@ -580,6 +641,7 @@ namespace DominoAllFives.Server.AdditionalTest
                     service.UpdateProfileName(account.SessionKey, newName);
                 }
 
+                // Act
                 Task<bool> updateProfile = Task.Run(ChangeNameAfterSignal);
 
                 bool ChangeLanguageAfterSignal()
@@ -612,6 +674,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 {
                     DataAccess.Models.Player stored = context.Player.Single(
                         row => row.IdPlayer == account.PlayerId);
+
+                    // Assert
                     Assert.That((stored.IsDeleted, stored.Username, stored.PreferredLanguageId,
                         SessionManager.GetPresence(account.PlayerId)),
                         Is.EqualTo((true, expectedName, expectedLanguage, PlayerPresence.Offline)));
@@ -647,6 +711,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public async Task RecoverPassword_ConcurrentLoginWithNewPassword_LeavesReplacementActive()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount original = CreateVerifiedAccount(request);
             (Guid Context, string Code) proof = PrepareChallenge(
@@ -661,6 +726,7 @@ namespace DominoAllFives.Server.AdditionalTest
                         request.Email, proof.Context, proof.Code, password);
                 }
 
+                // Act
                 Task recover = Task.Run(RecoverAfterSignal);
 
                 AccountIssue? LoginAfterStart()
@@ -683,6 +749,7 @@ namespace DominoAllFives.Server.AdditionalTest
                             && (firstLogin == AccountIssue.InvalidCredentials
                             || firstLogin == AccountIssue.ActiveSession);
 
+                    // Assert
                     Assert.That((oneLoginSucceeded, SessionManager.IsActive(original.SessionKey),
                         SessionManager.GetPresence(original.PlayerId)),
                             Is.EqualTo((true, false, PlayerPresence.Online)));
@@ -697,16 +764,20 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void LoginWithAccount_RegisteredPlayerAuthenticatesAfterLogout()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount registered = CreateVerifiedAccount(request);
             DominoService service = new DominoService();
             AccountIssue? duplicate = TryLogin(request.Username, request.Password);
             service.Logout(registered.SessionKey);
 
+            // Act
             PlayerAccount login = service.LoginWithAccount(
                 Credentials.ForLogin(request.Email, request.Password));
             try
             {
+
+                // Assert
                 Assert.That((duplicate, login.PlayerId, SessionManager.GetPresence(login.PlayerId),
                     SessionManager.IsActive(registered.SessionKey)),
                     Is.EqualTo(((AccountIssue?)AccountIssue.ActiveSession, registered.PlayerId,
@@ -723,6 +794,7 @@ namespace DominoAllFives.Server.AdditionalTest
         public void LoginWithAccount_DisabledAccount_ReturnsExpectedIssue(
             bool banned, AccountIssue expected)
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
@@ -735,8 +807,11 @@ namespace DominoAllFives.Server.AdditionalTest
                 context.SaveChanges();
             }
 
+            // Act
             try
             {
+
+                // Assert
                 Assert.That(TryLogin(request.Username, request.Password), Is.EqualTo(expected));
             }
             finally
@@ -748,6 +823,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public async Task LoginWithAccount_ConcurrentCorrectCredentials_IssuesOneSession()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount registered = CreateVerifiedAccount(request);
             SessionManager.RemoveSession(registered.SessionKey);
@@ -758,6 +834,7 @@ namespace DominoAllFives.Server.AdditionalTest
                     return LoginAfterSignal(request.Username);
                 }
 
+                // Act
                 Task<AccountIssue?> first = Task.Run(LoginByName);
 
                 AccountIssue? LoginByEmail()
@@ -769,6 +846,8 @@ namespace DominoAllFives.Server.AdditionalTest
                 try
                 {
                     start.Set();
+
+                    // Assert
                     Assert.That(await Task.WhenAll(first, second),
                         Is.EquivalentTo(new AccountIssue?[] { null, AccountIssue.ActiveSession }));
                 }
@@ -788,6 +867,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public async Task RenewSession_OneClientStopsHeartbeat_OnlyAbandonedSessionAllowsReplacement()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             AccountRegistration connectedRequest = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
@@ -795,6 +875,8 @@ namespace DominoAllFives.Server.AdditionalTest
             try
             {
                 AccountIssue? active = TryLogin(request.Username, request.Password);
+
+                // Act
                 await Task.Delay(TimeSpan.FromSeconds(24));
                 new DominoService().RenewSession(connected.SessionKey);
                 await Task.Delay(TimeSpan.FromSeconds(22));
@@ -803,6 +885,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 AccountIssue? afterHeartbeat = TryLogin(
                     connectedRequest.Email, connectedRequest.Password);
 
+                // Assert
                 Assert.That((active, offline,
                     afterDisconnect, SessionManager.IsActive(account.SessionKey),
                     SessionManager.GetPresence(account.PlayerId), afterHeartbeat),
@@ -820,11 +903,14 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public async Task LoginWithAccount_FiveWrongAttemptsAcrossAliases_BlocksForOneMinute()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount registered = CreateVerifiedAccount(request);
             const string WrongPassword = "incorrect-password";
             try
             {
+
+                // Act
                 AccountIssue?[] wrongAttempts =
                 {
                     TryLogin(request.Email, WrongPassword),
@@ -845,6 +931,7 @@ namespace DominoAllFives.Server.AdditionalTest
                     AccountIssue.InvalidCredentials, AccountIssue.LoginTemporarilyBlocked
                 });
 
+                // Assert
                 Assert.That((exactSequence,
                     originalStillActive, blocked, afterWaiting), Is.EqualTo((true,
                     true, (AccountIssue?)AccountIssue.LoginTemporarilyBlocked,
@@ -859,6 +946,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public async Task LoginWithAccount_ConcurrentWrongAttempts_CorrectLoginResetsCounter()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
             SessionManager.RemoveSession(account.SessionKey);
@@ -875,6 +963,7 @@ namespace DominoAllFives.Server.AdditionalTest
                     return TryLogin(request.Email, WrongPassword);
                 }
 
+                // Act
                 AccountIssue?[] firstFailures = await Task.WhenAll(
                     Enumerable.Range(0, 4).Select(StartEmailLogin));
                 AccountIssue? success = TryLogin(request.Username, request.Password);
@@ -896,6 +985,7 @@ namespace DominoAllFives.Server.AdditionalTest
                 bool allInitialFailures = firstFailures.Concat(secondFailures)
                     .All(issue => issue == AccountIssue.InvalidCredentials);
 
+                // Assert
                 Assert.That((allInitialFailures, success, fifthAfterSuccess, active), Is.EqualTo((
                     true, (AccountIssue?)null,
                         (AccountIssue?)AccountIssue.LoginTemporarilyBlocked, true)));
@@ -909,13 +999,18 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void LoginAsGuest_TemporaryIdentity_DoesNotInsertAccount()
         {
+            // Arrange
             using (DominoAllFivesEntities context = new DominoAllFivesEntities())
             {
                 int before = context.Player.Count();
                 DominoService service = new DominoService();
+
+                // Act
                 GuestSession guest = service.LoginAsGuest();
                 try
                 {
+
+                    // Assert
                     Assert.That((context.Player.Count(), SessionManager.IsGuest(guest.SessionKey)),
                         Is.EqualTo((before, true)));
                 }
@@ -929,6 +1024,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void LoginWithAccount_UnknownIdentifierAndIncorrectCredentials_ReturnSameIssues()
         {
+            // Arrange
             AccountRegistration request = NewRequest();
             AccountRegistration unknown = NewRequest();
             PlayerAccount account = CreateVerifiedAccount(request);
@@ -950,11 +1046,13 @@ namespace DominoAllFives.Server.AdditionalTest
                     return TryLogin(identifier, WrongPassword);
                 }
 
+                // Act
                 AccountIssue?[] known = knownIdentifiers
                     .Select(LoginWithWrongPassword).ToArray();
                 AccountIssue?[] missing = unknownIdentifiers
                     .Select(LoginWithWrongPassword).ToArray();
 
+                // Assert
                 Assert.That(missing, Is.EqualTo(known));
             }
             finally
@@ -968,6 +1066,7 @@ namespace DominoAllFives.Server.AdditionalTest
         public void RevokeAccountSession_OpenLobbyAndChat_StopsOperationsAndLobbyCallbacks(
             bool deleteAccount)
         {
+            // Arrange
             AccountRegistration hostRequest = NewRequest();
             AccountRegistration peerRequest = NewRequest();
             PlayerAccount hostAccount = CreateVerifiedAccount(hostRequest);
@@ -1002,6 +1101,7 @@ namespace DominoAllFives.Server.AdditionalTest
                     peerChannel.JoinLobby(lobbyCode);
                     peer.WaitForLobbyCode();
 
+                    // Act
                     DominoService accountService = new DominoService();
                     if (deleteAccount)
                     {
@@ -1031,6 +1131,8 @@ namespace DominoAllFives.Server.AdditionalTest
                     hostChannel.CloseLobby();
                     bool deliveredToHost = host.Closed.Wait(TimeSpan.FromSeconds(5));
                     bool deliveredToPeer = peer.Closed.Wait(TimeSpan.FromMilliseconds(500));
+
+                    // Assert
                     Assert.That((lobbyDenial, chatDenial, deliveredToHost, deliveredToPeer,
                         SessionManager.GetPresence(peerAccount.PlayerId)), Is.EqualTo((
                         (AccessIssue?)AccessIssue.SessionRequired,
@@ -1056,6 +1158,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void KickPlayer_WithTwoRegisteredAccounts_PersistsOnceAndBansOnFifthExpulsion()
         {
+            // Arrange
             AccountRegistration hostRequest = NewRequest();
             AccountRegistration peerRequest = NewRequest();
             PlayerAccount hostAccount = CreateVerifiedAccount(hostRequest);
@@ -1085,7 +1188,11 @@ namespace DominoAllFives.Server.AdditionalTest
                                 });
                                 string code = host.WaitForLobbyCode();
                                 peerChannel.OpenLobbySession(peerAccount.SessionKey);
+
+                                // Act
                                 peerChannel.JoinLobby(code);
+
+                                // Assert
                                 Assert.That(peer.WaitForLobbyCode(), Is.EqualTo(code));
                                 Assert.That(host.WaitForLobbyCode(), Is.EqualTo(code));
                                 Lobby lobby = hostChannel.GetLobby(code);

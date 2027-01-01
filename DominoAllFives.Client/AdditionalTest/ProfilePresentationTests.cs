@@ -17,7 +17,7 @@ namespace DominoAllFives.Client.AdditionalTest
     [TestFixture]
     [NonParallelizable]
     [Apartment(ApartmentState.STA)]
-    public sealed class ProfilePresentationTests
+    public sealed partial class ProfilePresentationTests
     {
         private const int PlayerId = 42;
         private const string Username = "player";
@@ -38,22 +38,28 @@ namespace DominoAllFives.Client.AdditionalTest
         [TestCase(new byte[] { 1, 2, 3 })]
         public void GetParticipantPicture_UnreadableBytes_ShowsUnavailableMarker(byte[] data)
         {
+            // Arrange
             ProfilePictureImageService service = new ProfilePictureImageService(
                 NullLogger<ProfilePictureImageService>.Instance);
 
+            // Act
             System.Windows.Media.ImageSource image = service.GetParticipantPicture(data);
 
+            // Assert
             Assert.That(image, Is.SameAs(ProfilePictureImageService.UnavailablePicture));
         }
 
         [Test]
         public void GetParticipantPicture_NoPicture_ReturnsDefaultBitmap()
         {
+            // Arrange
             ProfilePictureImageService service = new ProfilePictureImageService(
                 NullLogger<ProfilePictureImageService>.Instance);
 
+            // Act
             System.Windows.Media.ImageSource image = service.GetParticipantPicture(null);
 
+            // Assert
             Assert.That(image, Is.InstanceOf<BitmapImage>());
         }
 
@@ -99,14 +105,19 @@ namespace DominoAllFives.Client.AdditionalTest
         public void Profile_WithoutServerSession_ShowsNotFoundAndDisablesProfileActions(
             bool hasLocalIdentity)
         {
+            // Arrange
             StartLocalIdentityIfRequested(hasLocalIdentity);
             ProfileViewModel viewModel = new ProfileViewModel(_session);
             viewModel.ConfigureLogger(NullLogger<ProfileViewModel>.Instance);
+
+            // Act
             viewModel.Initialize(
                 _navigation,
                 _client,
                 _imageService,
                 _window.DialogService);
+
+            // Assert
             Assert.That(
                 new object[]
                 {
@@ -133,14 +144,19 @@ namespace DominoAllFives.Client.AdditionalTest
         public void EditProfile_WithoutServerSession_ShowsNotFoundAndDisablesChanges(
             bool hasLocalIdentity)
         {
+            // Arrange
             StartLocalIdentityIfRequested(hasLocalIdentity);
             EditProfileViewModel viewModel = new EditProfileViewModel(_session);
             viewModel.ConfigurePictures(_imageService, _fileService);
+
+            // Act
             viewModel.Initialize(
                 _navigation,
                 _client,
                 _window.DialogService,
                 NullLogger<EditProfileViewModel>.Instance);
+
+            // Assert
             Assert.That(
                 new object[]
                 {
@@ -167,9 +183,14 @@ namespace DominoAllFives.Client.AdditionalTest
         [Test]
         public void AddPhoto_WithoutSelection_ShowsInvalidImageAndPreservesSession()
         {
+            // Arrange
             StartServerSession();
             UploadProfilePictureViewModel viewModel = CreateUpload();
+
+            // Act
             viewModel.AddPhotoCommand.Execute(null);
+
+            // Assert
             Assert.That(
                 new object[]
                 {
@@ -199,10 +220,13 @@ namespace DominoAllFives.Client.AdditionalTest
         [TestCase(true)]
         public void SkipOrCancel_IdleUpload_InvokesCallbackAndPreservesCreatedAccount(bool cancel)
         {
+            // Arrange
             StartServerSession();
             UploadProfilePictureViewModel viewModel = CreateUpload();
             int expectedFinished = 1;
             int expectedCancelled = 0;
+
+            // Act
             if (cancel)
             {
                 expectedFinished = 0;
@@ -214,6 +238,7 @@ namespace DominoAllFives.Client.AdditionalTest
                 viewModel.SkipPhotoCommand.Execute(null);
             }
 
+            // Assert
             Assert.That(
                 new object[]
                 {
@@ -240,15 +265,41 @@ namespace DominoAllFives.Client.AdditionalTest
         [Test]
         public void GetProfilePicture_NoPicture_ReturnsFrozenDefaultImage()
         {
-            AssertDefaultImage(_imageService.GetProfilePicture(null));
+            // Arrange
+            byte[] data = null;
+
+            // Act
+            BitmapImage image = _imageService.GetProfilePicture(data);
+
+            // Assert
+            Assert.That(
+                new object[]
+                {
+                    image.UriSource?.AbsoluteUri,
+                    image.IsFrozen,
+                    image.PixelWidth > 0,
+                    image.PixelHeight > 0
+                },
+                Is.EqualTo(new object[]
+                {
+                    "pack://application:,,,/DominoAllFives.Client.WPF;component/Assets/Images/ProfilePictures/defaultProfilePic.png",
+                    true,
+                    true,
+                    true
+                }));
         }
 
         [TestCase(new byte[0])]
         [TestCase(new byte[] { 0, 1, 2, 3 })]
         public void GetProfilePicture_UnreadableContent_ReturnsFrozenUnavailableImage(byte[] bytes)
         {
-            BitmapImage image = _imageService.GetProfilePicture(bytes);
+            // Arrange
+            ProfilePictureImageService service = _imageService;
 
+            // Act
+            BitmapImage image = service.GetProfilePicture(bytes);
+
+            // Assert
             Assert.That(image, Is.SameAs(ProfilePictureImageService.UnavailablePicture));
             Assert.That(image.IsFrozen, Is.True);
         }
@@ -256,8 +307,13 @@ namespace DominoAllFives.Client.AdditionalTest
         [Test]
         public void Constructor_ProfileWithActiveSession_DoesNotLoadAndDisablesCommands()
         {
+            // Arrange
             StartServerSession();
+
+            // Act
             ProfileViewModel viewModel = new ProfileViewModel(_session);
+
+            // Assert
             Assert.That(
                 new object[]
                 {
@@ -273,8 +329,13 @@ namespace DominoAllFives.Client.AdditionalTest
         [Test]
         public void Constructor_EditWithActiveSession_DoesNotLoadAndDisablesCommands()
         {
+            // Arrange
             StartServerSession();
+
+            // Act
             EditProfileViewModel viewModel = new EditProfileViewModel(_session);
+
+            // Assert
             Assert.That(
                 new object[]
                 {
@@ -292,11 +353,16 @@ namespace DominoAllFives.Client.AdditionalTest
         [Test]
         public void Constructor_UploadWithActiveSession_DoesNotLoadAndDisablesCommands()
         {
+            // Arrange
             StartServerSession();
+
+            // Act
             UploadProfilePictureViewModel viewModel = new UploadProfilePictureViewModel(
                 _session,
                 OnFinished,
                 OnCancelled);
+
+            // Assert
             Assert.That(
                 new object[]
                 {
@@ -312,25 +378,6 @@ namespace DominoAllFives.Client.AdditionalTest
                 Is.EqualTo(new object[]
                 {
                     false, false, false, false, false, 0, 0, SessionKey
-                }));
-        }
-
-        private static void AssertDefaultImage(BitmapImage image)
-        {
-            Assert.That(
-                new object[]
-                {
-                    image.UriSource?.AbsoluteUri,
-                    image.IsFrozen,
-                    image.PixelWidth > 0,
-                    image.PixelHeight > 0
-                },
-                Is.EqualTo(new object[]
-                {
-                    "pack://application:,,,/DominoAllFives.Client.WPF;component/Assets/Images/ProfilePictures/defaultProfilePic.png",
-                    true,
-                    true,
-                    true
                 }));
         }
 

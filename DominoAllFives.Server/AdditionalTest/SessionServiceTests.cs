@@ -15,6 +15,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void LoginWithAccount_NullCredentials_ReturnsInvalidCredentialsFault()
         {
+            // Arrange
             DominoService service = new DominoService();
 
             void LoginWithoutCredentials()
@@ -22,7 +23,10 @@ namespace DominoAllFives.Server.AdditionalTest
                 service.LoginWithAccount(null);
             }
 
+            // Act
             TestDelegate login = LoginWithoutCredentials;
+
+            // Assert
             Assert.That(
                 login,
                 Throws.TypeOf<FaultException<AccountIssue>>()
@@ -32,6 +36,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void LoginWithAccount_MissingPassword_ReturnsInvalidCredentialsFault()
         {
+            // Arrange
             DominoService service = new DominoService();
             Credentials credentials = Credentials.ForLogin("player", null);
 
@@ -40,7 +45,10 @@ namespace DominoAllFives.Server.AdditionalTest
                 service.LoginWithAccount(credentials);
             }
 
+            // Act
             TestDelegate login = LoginAsPlayer;
+
+            // Assert
             Assert.That(
                 login,
                 Throws.TypeOf<FaultException<AccountIssue>>()
@@ -50,6 +58,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Logout_GuestThroughGeneratedProxy_EndsSessionAndReturnsTypedRenewalFault()
         {
+            // Arrange
             Uri address = new Uri(
                 "net.pipe://localhost/session-test/" + Guid.NewGuid().ToString("N"));
             NetNamedPipeBinding binding = new NetNamedPipeBinding(NetNamedPipeSecurityMode.None);
@@ -61,6 +70,8 @@ namespace DominoAllFives.Server.AdditionalTest
             try
             {
                 host.Open();
+
+                // Act
                 Proxy.GuestSession guest = client.LoginAsGuest();
                 key = guest.SessionKey;
                 client.RenewSession(key);
@@ -70,6 +81,8 @@ namespace DominoAllFives.Server.AdditionalTest
 
                 bool guestNameAssigned = guest.Username.StartsWith(
                     "GUEST_", StringComparison.Ordinal);
+
+                // Assert
                 Assert.That((guest.GuestId != Guid.Empty,
                     guestNameAssigned, guest.ParticipationId < 0,
                     rejected, SessionManager.IsActive(key)),
@@ -90,15 +103,19 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void GetMyProfile_GuestSession_ReturnsRegisteredAccountRequired()
         {
+            // Arrange
             DominoService service = new DominoService();
             GuestSession guest = service.LoginAsGuest();
             try
             {
+
+                // Act
                 PlayerProfile GetGuestProfile()
                 {
                     return service.GetMyProfile(guest.SessionKey);
                 }
 
+                // Assert
                 Assert.That(GetGuestProfile,
                     Throws.TypeOf<FaultException<AccessIssue>>().With.Property("Detail")
                         .EqualTo(AccessIssue.RegisteredAccountRequired));

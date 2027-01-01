@@ -141,12 +141,16 @@ namespace DominoAllFives.Client.Tests
             DialogService dialogs = new DialogService();
             // Act
             RankingsViewModel viewModel = CreateViewModel(rankingClient, dialogs, true);
+
             // Assert
-            Assert.That(viewModel.Leaderboard, Is.Empty);
-            Assert.That(viewModel.CurrentPlayerRank, Is.Empty);
-            Assert.That(dialogs.Requests.Count, Is.EqualTo(1));
-            Assert.That(dialogs.Requests[0].MessageKey, Is.EqualTo("Global_msgConnectionError"));
-            Assert.That(rankingClient.Calls, Is.EqualTo(new[] { "top", "position:42" }));
+            Assert.That(new object[]
+            {
+                viewModel.Leaderboard.Count, viewModel.CurrentPlayerRank, dialogs.Requests.Count,
+                dialogs.Requests[0].MessageKey, rankingClient.Calls
+            }, Is.EqualTo(new object[]
+            {
+                0, string.Empty, 1, "Global_msgConnectionError", new[] { "top", "position:42" }
+            }));
         }
 
         [Test]
@@ -157,10 +161,15 @@ namespace DominoAllFives.Client.Tests
             DialogService dialogs = new DialogService();
             // Act
             RankingsViewModel viewModel = CreateViewModel(rankingClient, dialogs, false);
+
             // Assert
-            Assert.That(rankingClient.Calls, Is.Empty);
-            Assert.That(dialogs.Requests, Is.Empty);
-            Assert.That(viewModel.Leaderboard, Is.Empty);
+            Assert.That(new object[]
+            {
+                rankingClient.Calls.Count, dialogs.Requests.Count, viewModel.Leaderboard.Count
+            }, Is.EqualTo(new object[]
+            {
+                0, 0, 0
+            }));
         }
 
         [TestCase(false)]
@@ -201,14 +210,19 @@ namespace DominoAllFives.Client.Tests
                 NullLogger<ProfilePictureImageService>.Instance);
             NavigationService navigation = new NavigationService();
             RankingsViewModel viewModel = new RankingsViewModel(session);
-            // Assert
-            Assert.That(client.Calls, Is.Empty);
+            int callsBeforeInitialization = client.Calls.Count;
             // Act
             viewModel.Initialize(navigation, client, pictures, dialogs);
             WaitForRanking(viewModel, dialogs);
+
             // Assert
-            Assert.That(client.Calls, Is.EqualTo(new[] { "top", "position:42" }));
-            Assert.That(viewModel.CurrentPlayerRank, Is.EqualTo("7"));
+            Assert.That(new object[]
+            {
+                callsBeforeInitialization, client.Calls, viewModel.CurrentPlayerRank
+            }, Is.EqualTo(new object[]
+            {
+                0, new[] { "top", "position:42" }, "7"
+            }));
         }
 
         [Test]
@@ -216,59 +230,78 @@ namespace DominoAllFives.Client.Tests
         {
             // Arrange
             NavigationService navigation = new NavigationService();
-            PlayerSession session = new PlayerSession();
-            session.Start(42, "player");
-            RankingClient client = new RankingClient
-            {
-                TopRanking = new List<RankingEntry>(),
-                Position = 7
-            };
             DialogService dialogs = new DialogService();
-            using (ViewModelFactory factory = new ViewModelFactory(navigation,
-                dialogs, new WPF.Services.Wcf.Services.SessionClient(),
-                new WPF.Services.Wcf.Services.RegistrationClient(), client,
-                new WPF.Services.Wcf.Services.ProfileClient(),
-                new WPF.Services.Wcf.Services.AccountClient(), session,
-                new ProfilePictureImageService(
-                    NullLogger<ProfilePictureImageService>.Instance)))
+            using (ViewModelFactory factory = CreateFactory(navigation, dialogs))
             {
                 // Act
                 HomePageViewModel home = factory.Create<HomePageViewModel>();
                 home.ShowLoginCommand.Execute(null);
-                // Assert
-                Assert.That(home.IsModalVisible, Is.True);
-                Assert.That(home.CurrentModal, Is.TypeOf<LoginViewModel>());
-                // Arrange
+                bool loginVisible = home.IsModalVisible;
+                Type loginType = home.CurrentModal?.GetType();
                 LoginViewModel login = (LoginViewModel)home.CurrentModal;
-                // Act
                 login.LoginCommand.Execute(null);
-                // Assert
-                Assert.That(login.IsEmailRequiredVisible, Is.True);
-                Assert.That(login.GoToRegisterCommand.CanExecute(null), Is.True);
-                // Act
+                bool emailRequired = login.IsEmailRequiredVisible;
+                bool canRegister = login.GoToRegisterCommand.CanExecute(null);
                 login.GoToRegisterCommand.Execute(null);
-                // Assert
-                Assert.That(home.CurrentModal, Is.TypeOf<RegisterAccountViewModel>());
+                Type registrationType = home.CurrentModal?.GetType();
                 RegisterAccountViewModel registration = (RegisterAccountViewModel)home.CurrentModal;
-                Assert.That(registration.RegisterCommand.CanExecute(null), Is.True);
-                // Act
+                bool registerEnabled = registration.RegisterCommand.CanExecute(null);
                 registration.CancelCommand.Execute(null);
-                // Assert
-                Assert.That(home.CurrentModal, Is.TypeOf<LoginViewModel>());
-                // Act
+                Type restoredType = home.CurrentModal?.GetType();
                 ((LoginViewModel)home.CurrentModal).CancelCommand.Execute(null);
+
                 // Assert
-                Assert.That(home.CurrentModal, Is.Null);
-                Assert.That(home.IsModalVisible, Is.False);
+                Assert.That(new object[]
+                {
+                    loginVisible, loginType, emailRequired, canRegister, registrationType,
+                    registerEnabled, restoredType, home.CurrentModal, home.IsModalVisible
+                }, Is.EqualTo(new object[]
+                {
+                    true, typeof(LoginViewModel), true, true, typeof(RegisterAccountViewModel), true,
+                    typeof(LoginViewModel), null, false
+                }));
+            }
+        }
+
+        [Test]
+        public void Factory_AuthenticatedSession_ShowsUsername()
+        {
+            // Arrange
+            NavigationService navigation = new NavigationService();
+            DialogService dialogs = new DialogService();
+            using (ViewModelFactory factory = CreateFactory(navigation, dialogs))
+            {
                 // Act
                 MainMenuViewModel mainMenu = factory.Create<MainMenuViewModel>();
                 // Assert
                 Assert.That(mainMenu.Username, Is.EqualTo("player"));
+            }
+        }
+
+        [Test]
+        public void Factory_AuthenticatedSession_LoadsRanking()
+        {
+            // Arrange
+            NavigationService navigation = new NavigationService();
+            DialogService dialogs = new DialogService();
+            using (ViewModelFactory factory = CreateFactory(navigation, dialogs))
+            {
                 // Act
                 RankingsViewModel rankings = factory.Create<RankingsViewModel>();
                 WaitForRanking(rankings, dialogs);
                 // Assert
                 Assert.That(rankings.CurrentPlayerRank, Is.EqualTo("7"));
+            }
+        }
+
+        [Test]
+        public void Factory_AuthenticatedSession_ConnectsBackCommands()
+        {
+            // Arrange
+            NavigationService navigation = new NavigationService();
+            DialogService dialogs = new DialogService();
+            using (ViewModelFactory factory = CreateFactory(navigation, dialogs))
+            {
                 // Act
                 factory.Create<CreateGameViewModel>().GoBackCommand.Execute(null);
                 factory.Create<JoinGameViewModel>().GoBackCommand.Execute(null);
@@ -278,16 +311,33 @@ namespace DominoAllFives.Client.Tests
                 factory.Create<HowToPlayViewModel>().NavigateBackCommand.Execute(null);
                 factory.Create<MatchHistoryViewModel>().GoBackCommand.Execute(null);
                 factory.Create<ProfileViewModel>().GoBackCommand.Execute(null);
-                // Assert
-                Assert.That(navigation.BackCalls, Is.EqualTo(7));
-                Assert.That(navigation.LastRefreshedViewModel,
-                    Is.EqualTo(typeof(MainMenuViewModel)));
 
+                // Assert
+                Assert.That(new object[]
+                {
+                    navigation.BackCalls, navigation.LastRefreshedViewModel
+                }, Is.EqualTo(new object[]
+                {
+                    7, typeof(MainMenuViewModel)
+                }));
+            }
+        }
+
+        [Test]
+        public void Factory_AuthenticatedSession_RejectsMissingLobby()
+        {
+            // Arrange
+            NavigationService navigation = new NavigationService();
+            DialogService dialogs = new DialogService();
+            using (ViewModelFactory factory = CreateFactory(navigation, dialogs))
+            {
+                // Act
                 void CreateLobbyPage()
                 {
                     factory.Create<LobbyViewModel>();
                 }
 
+                // Assert
                 Assert.Throws<InvalidOperationException>(CreateLobbyPage);
             }
         }
@@ -300,9 +350,28 @@ namespace DominoAllFives.Client.Tests
             MainWindowViewModel shell = new MainWindowViewModel();
             // Act
             shell.Initialize(navigation);
+
             // Assert
-            Assert.That(shell.Navigation, Is.SameAs(navigation));
-            Assert.That(shell.DialogService, Is.Not.Null);
+            Assert.That((ReferenceEquals(shell.Navigation, navigation), shell.DialogService != null),
+                Is.EqualTo((true, true)));
+        }
+
+        private static ViewModelFactory CreateFactory(NavigationService navigation, DialogService dialogs)
+        {
+            PlayerSession session = new PlayerSession();
+            session.Start(42, "player");
+            RankingClient client = new RankingClient
+            {
+                TopRanking = new List<RankingEntry>(),
+                Position = 7
+            };
+            return new ViewModelFactory(navigation,
+                dialogs, new WPF.Services.Wcf.Services.SessionClient(),
+                new WPF.Services.Wcf.Services.RegistrationClient(), client,
+                new WPF.Services.Wcf.Services.ProfileClient(),
+                new WPF.Services.Wcf.Services.AccountClient(), session,
+                new ProfilePictureImageService(
+                    NullLogger<ProfilePictureImageService>.Instance));
         }
 
         private static RankingsViewModel CreateViewModel(RankingClient client,
@@ -343,7 +412,10 @@ namespace DominoAllFives.Client.Tests
             bool completed = SpinWait.SpinUntil(
                 HasDialogOnUi,
                 CompletionTimeoutMilliseconds);
-            Assert.That(completed, Is.True, "The ranking continuation did not complete.");
+            if (!completed)
+            {
+                throw new TimeoutException("The ranking continuation did not complete.");
+            }
         }
 
         private sealed class RankingClient : IRankingClient

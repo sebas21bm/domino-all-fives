@@ -101,9 +101,13 @@ namespace DominoAllFives.Client.Tests
             MatchHistoryViewModel model = WpfTestHost.Invoke(CreateOnUi);
 
             // Assert
-            Assert.That(model.MatchHistoryEntries, Is.Empty);
-            Assert.That(model.CanRetry, Is.False);
-            Assert.That(client.SessionKeys, Is.Empty);
+            Assert.That(new object[]
+            {
+                model.MatchHistoryEntries.Count, model.CanRetry, client.SessionKeys.Count
+            }, Is.EqualTo(new object[]
+            {
+                0, false, 0
+            }));
         }
 
         [TestCase(false, "Pineapple")]
@@ -136,9 +140,13 @@ namespace DominoAllFives.Client.Tests
             MatchHistoryEntry entry = new MatchHistoryEntry(record, CultureInfo.InvariantCulture);
 
             // Assert
-            Assert.That(entry.WinnerName, Is.EqualTo(winner));
-            Assert.That(entry.Participants.Count, Is.EqualTo(2));
-            Assert.That(entry.Participants[1].Score, Is.EqualTo(guestWon ? 60 : 105));
+            Assert.That(new object[]
+            {
+                entry.WinnerName, entry.Participants.Count, entry.Participants[1].Score
+            }, Is.EqualTo(new object[]
+            {
+                winner, 2, guestWon ? 60 : 105
+            }));
         }
 
         [TestCase("es-MX")]
@@ -160,8 +168,13 @@ namespace DominoAllFives.Client.Tests
             MatchHistoryEntry entry = new MatchHistoryEntry(record, culture);
 
             // Assert
-            Assert.That(entry.MatchDate, Is.EqualTo(local.ToString("d", culture)));
-            Assert.That(entry.MatchTime, Is.EqualTo("17:04"));
+            Assert.That(new object[]
+            {
+                entry.MatchDate, entry.MatchTime
+            }, Is.EqualTo(new object[]
+            {
+                local.ToString("d", culture), "17:04"
+            }));
         }
 
         [Test]
@@ -198,9 +211,11 @@ namespace DominoAllFives.Client.Tests
                 return model.HasMore;
             }
 
-            Assert.That(SpinWait.SpinUntil(HasMoreOnUi,
-                TimeSpan.FromSeconds(5)), Is.True);
-            Assert.That(model.MatchHistoryEntries.Count, Is.EqualTo(10));
+            if (!SpinWait.SpinUntil(HasMoreOnUi, TimeSpan.FromSeconds(5)))
+            {
+                throw new TimeoutException("Timed out waiting for HasMoreOnUi.");
+            }
+            int firstPageSize = model.MatchHistoryEntries.Count;
 
             void LoadMore()
             {
@@ -220,11 +235,19 @@ namespace DominoAllFives.Client.Tests
                 return model.MatchHistoryEntries.Count == 11;
             }
 
+            if (!SpinWait.SpinUntil(HasEntriesOnUi, TimeSpan.FromSeconds(5)))
+            {
+                throw new TimeoutException("Timed out waiting for HasEntriesOnUi.");
+            }
+
             // Assert
-            Assert.That(SpinWait.SpinUntil(HasEntriesOnUi,
-                TimeSpan.FromSeconds(5)), Is.True);
-            Assert.That(model.HasMore, Is.False);
-            Assert.That(client.Cursor, Is.EqualTo(2));
+            Assert.That(new object[]
+            {
+                firstPageSize, model.HasMore, client.Cursor
+            }, Is.EqualTo(new object[]
+            {
+                10, false, 2
+            }));
         }
 
         private sealed class HistoryClient : IMatchHistoryClient

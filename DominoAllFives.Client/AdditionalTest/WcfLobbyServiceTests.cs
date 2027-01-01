@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading;
 using DominoAllFives.Client.WPF.Models;
-using DominoAllFives.Client.WPF.Services.Wcf.Callbacks;
+using DominoAllFives.Client.Tests;
 using DominoAllFives.Client.WPF.Services.Wcf.Services;
 using LobbyService;
 using NUnit.Framework;
 
-namespace DominoAllFives.Client.Tests
+namespace DominoAllFives.Client.AdditionalTest
 {
     [TestFixture]
     public class WcfLobbyServiceTests
@@ -32,10 +32,8 @@ namespace DominoAllFives.Client.Tests
 
                     // Act
                     Assert.Throws<FaultException>(CreateLobby);
-                    // Assert
                     Assert.That(service.State, Is.EqualTo(CommunicationState.Closed));
                     Assert.That(service.CurrentLobby, Is.Null);
-                    // Act
                     service.CreateLobby(new LobbySettings());
                     // Assert
                     Assert.That(service.IsActive, Is.True);
@@ -152,7 +150,7 @@ namespace DominoAllFives.Client.Tests
                 using (LobbyClient service = host.CreateClient())
                 {
                     service.JoinLobby("ROOM");
-                    LobbyCallbackHandler previousCallback = host.Callbacks[0];
+                    ILobbyServiceCallback previousCallback = host.Callbacks[0];
                     // Act
                     service.LeaveLobby();
                     service.JoinLobby("ROOM");
@@ -201,7 +199,7 @@ namespace DominoAllFives.Client.Tests
             private readonly EndpointAddress _endpointAddress;
             private readonly ServiceHost _host;
 
-            public List<LobbyCallbackHandler> Callbacks { get; } = new List<LobbyCallbackHandler>();
+            public List<ILobbyServiceCallback> Callbacks { get; } = new List<ILobbyServiceCallback>();
 
             public TestLobbyHost(TestLobbyService service)
             {
@@ -219,7 +217,7 @@ namespace DominoAllFives.Client.Tests
             {
                 PlayerSession playerSession = new PlayerSession();
                 playerSession.Start(1, "Player", "en-US", "session-key");
-                return new LobbyClient(playerSession, CreateProxy);
+                return LobbyClientFixture.Create(playerSession, CreateProxy);
             }
 
             public void Dispose()
@@ -234,7 +232,7 @@ namespace DominoAllFives.Client.Tests
                 }
             }
 
-            private LobbyServiceClient CreateProxy(LobbyCallbackHandler callback)
+            private LobbyServiceClient CreateProxy(ILobbyServiceCallback callback)
             {
                 Callbacks.Add(callback);
                 return new LobbyServiceClient(

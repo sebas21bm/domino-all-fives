@@ -40,20 +40,11 @@ namespace DominoAllFives.Client.Tests
 
             // Act
             List<TilePosition> positions = BoardLayout.Arrange(board);
+            List<Rect> rectangles = positions.Select(Bounds).ToList();
+            bool inside = rectangles.All(rect => rect.Left >= 0 && rect.Top >= 0);
+
             // Assert
-            Assert.That(positions.Count, Is.EqualTo(28));
-            List<Rect> rectangles = positions.Select(Bounds)
-                .ToList();
-            for (int tileIndex = 0; tileIndex < rectangles.Count; tileIndex++)
-            {
-                Assert.That(rectangles[tileIndex].Left, Is.GreaterThanOrEqualTo(0));
-                Assert.That(rectangles[tileIndex].Top, Is.GreaterThanOrEqualTo(0));
-                for (int otherIndex = tileIndex + 1; otherIndex < rectangles.Count; otherIndex++)
-                {
-                    Assert.That(rectangles[tileIndex].IntersectsWith(rectangles[otherIndex]),
-                        Is.False);
-                }
-            }
+            Assert.That((positions.Count, inside, HasOverlap(rectangles)), Is.EqualTo((28, true, false)));
         }
 
         [Test]
@@ -61,6 +52,7 @@ namespace DominoAllFives.Client.Tests
         {
             // Arrange
             Random random = new Random(42);
+            List<int> invalidLayouts = new List<int>();
             for (int scenario = 0; scenario < 100; scenario++)
             {
                 PublicBoard board = new PublicBoard
@@ -86,7 +78,7 @@ namespace DominoAllFives.Client.Tests
                             FirstValue = 3,
                             SecondValue = random.Next(7)
                         },
-                        End = ( BoardEnd)random.Next(4),
+                        End = (BoardEnd)random.Next(4),
                         ConnectingValue = 3,
                         ExposedValue = 3
                     });
@@ -94,20 +86,30 @@ namespace DominoAllFives.Client.Tests
 
                 // Act
                 List<TilePosition> positions = BoardLayout.Arrange(board);
-                // Assert
-                Assert.That(positions.Count, Is.EqualTo(28));
-                List<Rect> rectangles = positions.Select(Bounds)
-                    .ToList();
-                for (int tileIndex = 0; tileIndex < rectangles.Count; tileIndex++)
+                if (positions.Count != board.Tiles.Count || HasOverlap(positions.Select(Bounds).ToList()))
                 {
-                    for (int otherIndex = tileIndex
-                        + 1; otherIndex < rectangles.Count; otherIndex++)
+                    invalidLayouts.Add(scenario);
+                }
+            }
+
+            // Assert
+            Assert.That(invalidLayouts, Is.Empty);
+        }
+
+        private static bool HasOverlap(List<Rect> rectangles)
+        {
+            for (int index = 0; index < rectangles.Count; index++)
+            {
+                for (int other = index + 1; other < rectangles.Count; other++)
+                {
+                    if (rectangles[index].IntersectsWith(rectangles[other]))
                     {
-                        Assert.That(rectangles[tileIndex].IntersectsWith(
-                            rectangles[otherIndex]), Is.False);
+                        return true;
                     }
                 }
             }
+
+            return false;
         }
 
         private static Rect Bounds(TilePosition position)

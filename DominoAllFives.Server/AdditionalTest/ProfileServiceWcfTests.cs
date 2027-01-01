@@ -46,13 +46,18 @@ namespace DominoAllFives.Server.AdditionalTest
             string operation,
             string sessionKind)
         {
+            // Arrange
             string sessionKey = CreateInvalidSessionKey(sessionKind);
             using (ProfileChannel channel = new ProfileChannel())
             {
+
+                // Act
                 Proxy.AccessIssue issue = InvokeRejectedOperation(
                     channel.Client,
                     operation,
                     sessionKey);
+
+                // Assert
                 Assert.That(issue, Is.EqualTo(Proxy.AccessIssue.SessionRequired));
             }
         }
@@ -66,16 +71,21 @@ namespace DominoAllFives.Server.AdditionalTest
             string selection,
             Proxy.ProfileIssue expectedIssue)
         {
+            // Arrange
             string sessionKey = SessionManager.CreateSession(UnstoredPlayerId);
             Proxy.ProfilePicture picture = CreateInvalidPicture(selection);
             try
             {
                 using (ProfileChannel channel = new ProfileChannel())
                 {
+
+                    // Act
                     Proxy.ProfileIssue issue = InvokeRejectedPicture(
                         channel.Client,
                         sessionKey,
                         picture);
+
+                    // Assert
                     Assert.That(issue, Is.EqualTo(expectedIssue));
                 }
             }
@@ -88,6 +98,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void UpdateProfileWithPicture_NullSelection_ReturnsTypedFaultBeforePersistence()
         {
+            // Arrange
             string sessionKey = SessionManager.CreateSession(UnstoredPlayerId);
             try
             {
@@ -96,6 +107,8 @@ namespace DominoAllFives.Server.AdditionalTest
                     Proxy.ProfileIssue? issue = null;
                     try
                     {
+
+                        // Act
                         channel.Client.UpdateProfileWithPicture(sessionKey, "player", null);
                     }
                     catch (FaultException<Proxy.ProfileIssue> ex)
@@ -103,6 +116,7 @@ namespace DominoAllFives.Server.AdditionalTest
                         issue = ex.Detail;
                     }
 
+                    // Assert
                     Assert.That(issue, Is.EqualTo(Proxy.ProfileIssue.InvalidProfilePicture));
                 }
             }
@@ -116,6 +130,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [TestCase(true)]
         public void Serialize_Profile_PreservesIdentityStatisticsAndOptionalPicture(bool hasPicture)
         {
+            // Arrange
             byte[] bytes = null;
             if (hasPicture)
             {
@@ -126,7 +141,11 @@ namespace DominoAllFives.Server.AdditionalTest
                 "player",
                 PlayerStatistics.FromStoredStatistics(0, 120, 7),
                 ProfilePicture.FromStoredContent(bytes));
+
+            // Act
             PlayerProfile restored = Roundtrip<PlayerProfile, Proxy.PlayerProfile>(profile);
+
+            // Assert
             Assert.That(
                 new object[]
                 {
@@ -143,10 +162,15 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void Serialize_SelectedPicture_PreservesOriginalNameAndCopiedContent()
         {
+            // Arrange
             byte[] bytes = { 8, 6, 4, 2 };
             ProfilePicture selected = ProfilePicture.FromSelectedContent("avatar.PNG", bytes);
             bytes[0] = 0;
+
+            // Act
             ProfilePicture restored = Roundtrip<ProfilePicture, Proxy.ProfilePicture>(selected);
+
+            // Assert
             Assert.That(
                 new object[] { restored.OriginalFileName, restored.ImageData },
                 Is.EqualTo(new object[] { "avatar.PNG", new byte[] { 8, 6, 4, 2 } }));

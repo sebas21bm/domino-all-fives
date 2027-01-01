@@ -13,6 +13,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void SocialOperations_GuestSession_ReturnsRegisteredAccountRequiredThroughProxy()
         {
+            // Arrange
             DominoService service = new DominoService();
             string guestKey = service.LoginAsGuest().SessionKey;
             using (SocialCallbackProbe probe = new SocialCallbackProbe())
@@ -72,12 +73,15 @@ namespace DominoAllFives.Server.AdditionalTest
                         CancelRequest,
                         RemoveFriend
                     };
+
+                    // Act
                     Proxy.AccessIssue?[] results = new Proxy.AccessIssue?[operations.Length];
                     for (int index = 0; index < operations.Length; index++)
                     {
                         results[index] = GetAccessIssue(operations[index]);
                     }
 
+                    // Assert
                     Assert.That(
                         results, Is.All.EqualTo(Proxy.AccessIssue.RegisteredAccountRequired));
                 }
@@ -93,6 +97,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [TestCase(-1)]
         public void GetPublicProfile_GuestWithInvalidTarget_ReturnsPlayerNotFound(int target)
         {
+            // Arrange
             DominoService service = new DominoService();
             string key = service.LoginAsGuest().SessionKey;
             using (SocialCallbackProbe probe = new SocialCallbackProbe())
@@ -106,8 +111,10 @@ namespace DominoAllFives.Server.AdditionalTest
                         client.GetPublicProfile(key, target);
                     }
 
+                    // Act
                     TestDelegate read = GetProfile;
 
+                    // Assert
                     Assert.That(read, Throws.TypeOf<FaultException<Proxy.ProfileIssue>>()
                         .With.Property("Detail").EqualTo(Proxy.ProfileIssue.PlayerNotFound));
                 }
@@ -122,6 +129,7 @@ namespace DominoAllFives.Server.AdditionalTest
         [Test]
         public void GetPublicProfile_ExpiredGuest_RequiresSessionBeforeReadingTarget()
         {
+            // Arrange
             DominoService service = new DominoService();
             string key = service.LoginAsGuest().SessionKey;
             service.Logout(key);
@@ -131,8 +139,10 @@ namespace DominoAllFives.Server.AdditionalTest
                 service.GetPublicProfile(key, 0);
             }
 
+            // Act
             TestDelegate read = GetProfile;
 
+            // Assert
             Assert.That(read, Throws.TypeOf<FaultException<Contracts.Enums.AccessIssue>>()
                 .With.Property("Detail").EqualTo(Contracts.Enums.AccessIssue.SessionRequired));
         }

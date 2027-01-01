@@ -59,10 +59,15 @@ namespace DominoAllFives.Client.Tests
                 // Act
                 client.Emit(view, Hand(1));
                 Pump();
+
                 // Assert
-                Assert.That(model.AwardedPointsText, Is.EqualTo(pointsText));
-                Assert.That(model.ScoreMultiplierText, Is.EqualTo(multiplierText));
-                Assert.That(model.HasScoredPlay, Is.EqualTo(points > 0));
+                Assert.That(new object[]
+                {
+                    model.AwardedPointsText, model.ScoreMultiplierText, model.HasScoredPlay
+                }, Is.EqualTo(new object[]
+                {
+                    pointsText, multiplierText, points > 0
+                }));
             }
         }
 
@@ -121,12 +126,16 @@ namespace DominoAllFives.Client.Tests
                 // Act
                 client.Emit(view, Hand(1));
                 Pump();
+
                 // Assert
-                Assert.That(model.TargetPoints, Is.EqualTo(150));
-                Assert.That(model.Players[0].Username, Is.EqualTo("Alice"));
-                Assert.That(model.Opponents.Count, Is.EqualTo(1));
-                Assert.That(model.Opponents[0].Username, Is.EqualTo("Bob"));
-                Assert.That(model.Opponents[0].TileCount, Is.EqualTo(5));
+                Assert.That(new object[]
+                {
+                    model.TargetPoints, model.Players[0].Username, model.Opponents.Count,
+                    model.Opponents[0].Username, model.Opponents[0].TileCount
+                }, Is.EqualTo(new object[]
+                {
+                    150, "Alice", 1, "Bob", 5
+                }));
             }
         }
 
@@ -140,11 +149,18 @@ namespace DominoAllFives.Client.Tests
                 // Act
                 client.Emit(View(2), Hand(1));
                 Pump();
-                // Assert
-                Assert.That(model.Hand, Is.Empty);
+                int unmatchedHandCount = model.Hand.Count;
                 client.Emit(View(2), Hand(2));
                 Pump();
-                Assert.That(model.Hand.Count, Is.EqualTo(1));
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    unmatchedHandCount, model.Hand.Count
+                }, Is.EqualTo(new object[]
+                {
+                    0, 1
+                }));
             }
         }
 
@@ -202,26 +218,37 @@ namespace DominoAllFives.Client.Tests
                 Pump();
                 // Act
                 model.SelectedTile = model.Hand[0];
+
                 // Assert
-                Assert.That(model.PlayCommand.CanExecute(null), Is.EqualTo(expected));
-                Assert.That(model.DrawCommand.CanExecute(null), Is.False);
-                Assert.That(model.PassCommand.CanExecute(null), Is.False);
+                Assert.That(new object[]
+                {
+                    model.PlayCommand.CanExecute(null), model.DrawCommand.CanExecute(null),
+                    model.PassCommand.CanExecute(null)
+                }, Is.EqualTo(new object[]
+                {
+                    expected, false, false
+                }));
             }
         }
 
         [Test]
         public void Callbacks_EmptyBoard_AnnouncesOpeningPlayer()
         {
+            // Arrange
             Client client = new Client();
             using (MatchViewModel model = CreateModel(client))
             {
                 MatchView view = View(1);
                 view.CurrentPlayerId = 2;
+
+                // Act
                 client.Emit(view, Hand(1));
                 Pump();
 
                 string template = DominoAllFives.Client.WPF.Localization.Resources.ResourceManager
                     .GetString("Match_lblOpener");
+
+                // Assert
                 Assert.That(model.TurnText, Is.EqualTo(string.Format(template, "Bob")));
             }
         }
@@ -229,6 +256,7 @@ namespace DominoAllFives.Client.Tests
         [Test]
         public void SelectTile_OneLegalEnd_AutoSelectsAndIgnoresBlockedAndIncompatibleEnds()
         {
+            // Arrange
             Client client = new Client();
             using (MatchViewModel model = CreateModel(client))
             {
@@ -250,18 +278,26 @@ namespace DominoAllFives.Client.Tests
                         Value = 6
                     }), Hand(1));
                 Pump();
+
+                // Act
                 model.SelectedTile = model.Hand[0];
 
-                Assert.That(model.Ends.Select(end => end.End),
-                    Is.EqualTo(new[] { BoardEnd.Right }));
-                Assert.That(model.SelectedEnd, Is.EqualTo(BoardEnd.Right));
-                Assert.That(model.PlayCommand.CanExecute(null), Is.True);
+                // Assert
+                Assert.That(new object[]
+                {
+                    model.Ends.Select(end => end.End), model.SelectedEnd,
+                    model.PlayCommand.CanExecute(null)
+                }, Is.EqualTo(new object[]
+                {
+                    new[] { BoardEnd.Right }, BoardEnd.Right, true
+                }));
             }
         }
 
         [Test]
         public void SelectTile_MultipleLegalEnds_RequiresChoiceAndClearsItForUnplayableTile()
         {
+            // Arrange
             Client client = new Client();
             using (MatchViewModel model = CreateModel(client))
             {
@@ -286,23 +322,32 @@ namespace DominoAllFives.Client.Tests
                 });
                 client.Emit(view, hand);
                 Pump();
+
+                // Act
                 model.SelectedTile = model.Hand[0];
 
-                Assert.That(model.Ends.Select(end => end.End),
-                    Is.EqualTo(new[] { BoardEnd.Left, BoardEnd.Right }));
-                Assert.That(model.SelectedEnd, Is.Null);
-                Assert.That(model.PlayCommand.CanExecute(null), Is.False);
-                Assert.That(model.NeedsEndSelection, Is.True);
+                BoardEnd[] availableEnds = model.Ends.Select(end => end.End).ToArray();
+                BoardEnd? initialSelection = model.SelectedEnd;
+                bool couldPlay = model.PlayCommand.CanExecute(null);
+                bool neededSelection = model.NeedsEndSelection;
                 model.SelectedEnd = BoardEnd.Right;
-                Assert.That(model.PlayCommand.CanExecute(null), Is.True);
-                Assert.That(model.NeedsEndSelection, Is.False);
+                bool canPlayWithEnd = model.PlayCommand.CanExecute(null);
+                bool needsSelectionWithEnd = model.NeedsEndSelection;
 
                 model.SelectedTile = model.Hand[1];
-                Assert.That(model.Ends, Is.Empty);
-                Assert.That(model.SelectedEnd, Is.Null);
-                Assert.That(model.PlayCommand.CanExecute(null), Is.False);
-                Assert.That(model.DrawCommand.CanExecute(null), Is.False);
-                Assert.That(model.PassCommand.CanExecute(null), Is.False);
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    availableEnds, initialSelection, couldPlay, neededSelection, canPlayWithEnd,
+                    needsSelectionWithEnd, model.Ends.Count, model.SelectedEnd,
+                    model.PlayCommand.CanExecute(null), model.DrawCommand.CanExecute(null),
+                    model.PassCommand.CanExecute(null)
+                }, Is.EqualTo(new object[]
+                {
+                    new[] { BoardEnd.Left, BoardEnd.Right }, null, false, true, true, false, 0, null,
+                    false, false, false
+                }));
             }
         }
 
@@ -311,6 +356,7 @@ namespace DominoAllFives.Client.Tests
         public void SelectTile_NoLegalEnds_AllowsDrawOrPassBasedOnStock(
             int stockCount, bool canDraw)
         {
+            // Arrange
             Client client = new Client();
             using (MatchViewModel model = CreateModel(client))
             {
@@ -329,13 +375,19 @@ namespace DominoAllFives.Client.Tests
                 view.StockCount = stockCount;
                 client.Emit(view, Hand(1));
                 Pump();
+
+                // Act
                 model.SelectedTile = model.Hand[0];
 
-                Assert.That(model.Ends, Is.Empty);
-                Assert.That(model.SelectedEnd, Is.Null);
-                Assert.That(model.PlayCommand.CanExecute(null), Is.False);
-                Assert.That(model.DrawCommand.CanExecute(null), Is.EqualTo(canDraw));
-                Assert.That(model.PassCommand.CanExecute(null), Is.EqualTo(!canDraw));
+                // Assert
+                Assert.That(new object[]
+                {
+                    model.Ends.Count, model.SelectedEnd, model.PlayCommand.CanExecute(null),
+                    model.DrawCommand.CanExecute(null), model.PassCommand.CanExecute(null)
+                }, Is.EqualTo(new object[]
+                {
+                    0, null, false, canDraw, !canDraw
+                }));
             }
         }
 
@@ -344,6 +396,7 @@ namespace DominoAllFives.Client.Tests
         public void Callbacks_TurnAction_ShowsActorOnlyForTheMatchingVersion(
             bool isPass, string key)
         {
+            // Arrange
             Client client = new Client();
             using (MatchViewModel model = CreateModel(client))
             {
@@ -355,16 +408,25 @@ namespace DominoAllFives.Client.Tests
                 };
                 MatchView view = View(1);
                 view.LastTurnAction = action;
+
+                // Act
                 client.Emit(view, Hand(1));
                 Pump();
-                Assert.That(model.TurnActionText,
-                    Is.EqualTo(string.Format(ResourceText(key), "Bob")));
+                string matchingAction = model.TurnActionText;
 
                 MatchView later = View(2);
                 later.LastTurnAction = action;
                 client.Emit(later, Hand(2));
                 Pump();
-                Assert.That(model.TurnActionText, Is.Empty);
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    matchingAction, model.TurnActionText
+                }, Is.EqualTo(new object[]
+                {
+                    string.Format(ResourceText(key), "Bob"), string.Empty
+                }));
             }
         }
 
@@ -372,6 +434,7 @@ namespace DominoAllFives.Client.Tests
         [TestCase(true)]
         public void Callbacks_ClosedRound_PreservesBoardThenShowsNewestState(bool winsMatch)
         {
+            // Arrange
             Client client = new Client();
             using (MatchViewModel model = CreateModel(client))
             {
@@ -389,18 +452,17 @@ namespace DominoAllFives.Client.Tests
                     closed.Result = FinalResult(2, MatchStatus.Completed);
                 }
 
+                // Act
                 client.Emit(closed, Hand(2));
                 Pump();
-                Assert.That(model.IsRoundSummaryVisible, Is.True);
-                Assert.That(model.BoardTiles.Count, Is.EqualTo(1));
-                Assert.That(model.RoundPlayers[0].Tiles[0].TileId, Is.EqualTo(1));
-                Assert.That(model.RoundSummaryText, Is.EqualTo(winsMatch
-                    ? string.Format(ResourceText("Match_msgRoundAward"), "Bob", 10)
-                    : ResourceText("Match_msgRoundTied")));
-                Assert.That(model.IsMatchResultVisible, Is.False);
-                Assert.That(model.PlayCommand.CanExecute(null), Is.False);
-                Assert.That(model.DrawCommand.CanExecute(null), Is.False);
-                Assert.That(model.PassCommand.CanExecute(null), Is.False);
+                object[] summary =
+                {
+                    model.IsRoundSummaryVisible, model.BoardTiles.Count, model.RoundPlayers[0].Tiles[0].TileId,
+                    model.RoundSummaryText, model.IsMatchResultVisible, model.PlayCommand.CanExecute(null),
+                    model.DrawCommand.CanExecute(null), model.PassCommand.CanExecute(null)
+                };
+                int? heldTile = null;
+
 
                 if (!winsMatch)
                 {
@@ -416,26 +478,42 @@ namespace DominoAllFives.Client.Tests
                     newerHand.Tiles[0].TileId = 8;
                     client.Emit(newer, newerHand);
                     Pump();
-                    Assert.That(model.Hand[0].TileId, Is.EqualTo(1));
+                    heldTile = model.Hand[0].TileId;
                 }
 
-                Assert.That(model.ContinueRoundCommand.CanExecute(null), Is.True);
+                bool canContinue = model.ContinueRoundCommand.CanExecute(null);
                 model.ContinueRoundCommand.Execute(null);
-                Assert.That(model.IsRoundSummaryVisible, Is.False);
-                Assert.That(model.IsMatchResultVisible, Is.EqualTo(winsMatch));
-                Assert.That(model.BoardTiles, Is.Empty);
+                bool summaryVisible = model.IsRoundSummaryVisible;
+                bool resultVisible = model.IsMatchResultVisible;
+                int boardCount = model.BoardTiles.Count;
+                object[] nextState;
                 if (winsMatch)
                 {
-                    Assert.That(model.WinnerNames, Is.EqualTo("Bob"));
+                    nextState = new object[] { model.WinnerNames };
                 }
                 else
                 {
-                    Assert.That(model.Hand[0].TileId, Is.EqualTo(8));
-                    Assert.That(model.HasScoredPlay, Is.False);
+                    int tileId = model.Hand[0].TileId;
+                    bool scored = model.HasScoredPlay;
                     client.Emit(closed, Hand(2));
                     Pump();
-                    Assert.That(model.IsRoundSummaryVisible, Is.False);
+                    nextState = new object[] { tileId, scored, model.IsRoundSummaryVisible };
                 }
+
+                string award = winsMatch
+                    ? string.Format(ResourceText("Match_msgRoundAward"), "Bob", 10)
+                    : ResourceText("Match_msgRoundTied");
+                object[] expectedSummary = { true, 1, 1, award, false, false, false, false };
+                object[] expectedNext = winsMatch ? new object[] { "Bob" } : new object[] { 8, false, false };
+
+                // Assert
+                Assert.That(new object[]
+                {
+                    summary, heldTile, canContinue, summaryVisible, resultVisible, boardCount, nextState
+                }, Is.EqualTo(new object[]
+                {
+                    expectedSummary, winsMatch ? (int?)null : 1, true, false, winsMatch, 0, expectedNext
+                }));
             }
         }
 
@@ -444,6 +522,7 @@ namespace DominoAllFives.Client.Tests
         public void Callbacks_TerminalSnapshot_ShowsResultWithoutReplayingEarlierRound(
             MatchStatus phase, bool hasWinner)
         {
+            // Arrange
             Client client = new Client();
             using (MatchViewModel model = CreateModel(client))
             {
@@ -452,14 +531,20 @@ namespace DominoAllFives.Client.Tests
                 view.Phase = phase;
                 view.LastRound = ClosedRound(2, 2);
                 view.Result = FinalResult(3, phase);
+
+                // Act
                 client.Emit(view, Hand(3));
                 Pump();
 
-                Assert.That(model.IsRoundSummaryVisible, Is.False);
-                Assert.That(model.IsMatchResultVisible, Is.True);
-                Assert.That(model.HasWinner, Is.EqualTo(hasWinner));
-                Assert.That(model.IsMatchCancelled, Is.EqualTo(!hasWinner));
-                Assert.That(model.Players[0].Points, Is.EqualTo(150));
+                // Assert
+                Assert.That(new object[]
+                {
+                    model.IsRoundSummaryVisible, model.IsMatchResultVisible, model.HasWinner,
+                    model.IsMatchCancelled, model.Players[0].Points
+                }, Is.EqualTo(new object[]
+                {
+                    false, true, hasWinner, !hasWinner, 150
+                }));
             }
         }
 
@@ -470,6 +555,7 @@ namespace DominoAllFives.Client.Tests
         public void FinalSave_SameVersion_ShowsResolvedResultOnce(
             MatchSaveStatus status, string key)
         {
+            // Arrange
             Client client = new Client();
             SaveDialogs dialogs = new SaveDialogs();
             using (MatchViewModel model = CreateModel(client, dialogs))
@@ -478,11 +564,13 @@ namespace DominoAllFives.Client.Tests
                 pending.Phase = MatchStatus.Completed;
                 pending.Result = FinalResult(2, pending.Phase);
                 pending.Result.SaveStatus = MatchSaveStatus.Pending;
+
+                // Act
                 client.Emit(pending, Hand(2));
                 Pump();
-                Assert.That(model.IsSaving, Is.True);
-                Assert.That(model.IsMatchResultVisible, Is.False);
-                Assert.That(dialogs.Messages, Is.Empty);
+                bool wasSaving = model.IsSaving;
+                bool resultWhileSaving = model.IsMatchResultVisible;
+                int messagesWhileSaving = dialogs.Messages.Count;
 
                 MatchView final = View(2);
                 final.Phase = MatchStatus.Completed;
@@ -492,10 +580,16 @@ namespace DominoAllFives.Client.Tests
                 client.Emit(final, Hand(2));
                 Pump();
 
-                Assert.That(model.IsSaving, Is.False);
-                Assert.That(model.IsMatchResultVisible, Is.True);
-                Assert.That(dialogs.Messages.Count, Is.EqualTo(key == null ? 0 : 1));
-                Assert.That(dialogs.Messages.SingleOrDefault(), Is.EqualTo(key));
+                // Assert
+                Assert.That(new object[]
+                {
+                    wasSaving, resultWhileSaving, messagesWhileSaving, model.IsSaving,
+                    model.IsMatchResultVisible, dialogs.Messages.Count,
+                    dialogs.Messages.SingleOrDefault()
+                }, Is.EqualTo(new object[]
+                {
+                    true, false, 0, false, true, key == null ? 0 : 1, key
+                }));
             }
         }
 

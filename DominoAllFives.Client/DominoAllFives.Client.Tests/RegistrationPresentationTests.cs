@@ -35,15 +35,18 @@ namespace DominoAllFives.Client.Tests
             PasswordBox[] passwords = { new PasswordBox(), new PasswordBox() };
             // Act
             viewModel.RegisterCommand.Execute(passwords);
+
             // Assert
-            Assert.That(viewModel.IsUsernameRequiredVisible, Is.True);
-            Assert.That(viewModel.IsEmailRequiredVisible, Is.True);
-            Assert.That(viewModel.IsPasswordRequiredVisible, Is.True);
-            Assert.That(viewModel.IsConfirmPasswordRequiredVisible, Is.True);
-            Assert.That(viewModel.RegisterCommand.CanExecute(passwords), Is.True);
-            Assert.That(_session.IsAuthenticated, Is.False);
-            Assert.That(_window.IsDialogVisible, Is.False);
-            Assert.That(_successes, Is.Zero);
+            Assert.That(new object[]
+            {
+                viewModel.IsUsernameRequiredVisible, viewModel.IsEmailRequiredVisible,
+                viewModel.IsPasswordRequiredVisible, viewModel.IsConfirmPasswordRequiredVisible,
+                viewModel.RegisterCommand.CanExecute(passwords), _session.IsAuthenticated,
+                _window.IsDialogVisible, _successes
+            }, Is.EqualTo(new object[]
+            {
+                true, true, true, true, true, false, false, 0
+            }));
         }
 
         [Test]
@@ -66,13 +69,16 @@ namespace DominoAllFives.Client.Tests
             };
             // Act
             viewModel.RegisterCommand.Execute(passwords);
+
             // Assert
-            Assert.That(_window.IsDialogVisible, Is.True);
-            Assert.That(_window.CurrentDialogViewModel.Message,
-                Is.EqualTo(LanguageManager.Instance["MessageAccount_msgIncorrectPassword"]));
-            Assert.That(viewModel.RegisterCommand.CanExecute(passwords), Is.True);
-            Assert.That(_session.IsAuthenticated, Is.False);
-            Assert.That(_successes, Is.Zero);
+            Assert.That(new object[]
+            {
+                _window.IsDialogVisible, _window.CurrentDialogViewModel.Message,
+                viewModel.RegisterCommand.CanExecute(passwords), _session.IsAuthenticated, _successes
+            }, Is.EqualTo(new object[]
+            {
+                true, LanguageManager.Instance["MessageAccount_msgIncorrectPassword"], true, false, 0
+            }));
         }
 
         [Test]
@@ -82,15 +88,21 @@ namespace DominoAllFives.Client.Tests
             RegisterAccountViewModel viewModel = CreateViewModel();
             // Act
             viewModel.CancelCommand.Execute(null);
+
             // Assert
-            Assert.That(_cancellations, Is.EqualTo(1));
-            Assert.That(_successes, Is.Zero);
-            Assert.That(_session.IsAuthenticated, Is.False);
+            Assert.That(new object[]
+            {
+                _cancellations, _successes, _session.IsAuthenticated
+            }, Is.EqualTo(new object[]
+            {
+                1, 0, false
+            }));
         }
 
         [Test]
         public void Register_ConfirmedFields_OpensVerificationWithoutStartingSession()
         {
+            // Arrange
             RegisterAccountViewModel viewModel = CreateViewModel();
             viewModel.Username = " phase-one ";
             viewModel.Email = " test@example.invalid ";
@@ -107,15 +119,23 @@ namespace DominoAllFives.Client.Tests
                 }
             };
 
+            // Act
             viewModel.RegisterCommand.Execute(passwords);
 
-            Assert.That(_successes, Is.EqualTo(1));
-            Assert.That(_session.IsAuthenticated, Is.False);
+            // Assert
+            Assert.That(new object[]
+            {
+                _successes, _session.IsAuthenticated
+            }, Is.EqualTo(new object[]
+            {
+                1, false
+            }));
         }
 
         [Test]
         public void RecoverAccount_SendCode_PassesTrimmedAddressWithoutStartingSession()
         {
+            // Arrange
             string requestedAddress = null;
 
             void RecordAddress(string email)
@@ -129,8 +149,10 @@ namespace DominoAllFives.Client.Tests
                 Email = " account@example.invalid "
             };
 
+            // Act
             viewModel.SendCodeCommand.Execute(null);
 
+            // Assert
             Assert.That((requestedAddress,
                 _session.IsAuthenticated), Is.EqualTo(("account@example.invalid", false)));
         }
